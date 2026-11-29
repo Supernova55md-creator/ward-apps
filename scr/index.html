@@ -252,6 +252,11 @@ textarea{width:100%;line-height:1.5;resize:vertical}
     <div class="rowbtn"><button type="button" class="btn pri" id="copyBtn">コピー</button><button type="button" class="btn sm" id="regen">作り直す</button></div>
     <p class="hint">日付と検査名だけです。患者の氏名・IDは入れていません。手で直した後に入力を変えると、作り直すまで上書きしません。</p>
   </section>
+  <section class="card" id="conCard">
+    <h2>他科へのコンサルト文</h2>
+    <p class="hint">判定で他科への依頼が必要になったときだけ出ます。［　］は手で埋めてください。</p>
+    <div id="conBox"></div>
+  </section>
 </div>
 
 <!-- ===== 出典 ===== -->
@@ -283,7 +288,7 @@ textarea{width:100%;line-height:1.5;resize:vertical}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const MODE=(location.protocol==="file:")?"karte":"pwa";
-const VER="ver1_2026-11-29a";
+const VER="ver1_2026-11-29b";
 const KEY="scr-nav-v1";
 
 /* ---------- 開始前チェックの項目（併用時はキーでまとめる） ---------- */
@@ -690,6 +695,8 @@ function alerts(){
   if(st&&(M.live||M.inact)){const lv=addD(st,-28),ia=addD(st,-14),t=today();
     if(M.live)add(lv<t?"warn":"info",lv<t?"開始まで4週を切っている：生ワクチンが必要なら接種して開始を4週以上遅らせる（不要なら打たずに開始）":"生ワクチンの期限："+fmt(lv)+"（開始4週前）",lv<t?"#生ワクチン：開始まで4週未満のため、必要なら開始を延期":"#生ワクチンは"+fmt(lv)+"まで");
     if(M.inact)add("info","不活化ワクチンの目安："+fmt(ia)+"まで（開始2週前）");}
+  /* 他科依頼 */
+  if(typeof consults==="function"&&!alerts._in){alerts._in=1;try{const cs=consults();if(cs.length)add("info","他科への依頼："+cs.map(c=>c.dept.replace(/（.*）/,"")+"（"+c.why+"）").join("、")+" → 出力タブにコンサルト文");}finally{alerts._in=0;}}
   /* 適応外 */
   const off=ds.filter(d=>d.ap==="off");if(off.length)add("info","適応外："+off.map(d=>d.g).join("、")+"（施設の手続きで）");
   return A;
@@ -910,6 +917,7 @@ function buildOut(){
     if(lab.length)lab.slice(0,n).forEach(x=>L.push(" "+x));else L.push(" 定期検査の予定なし（症状に応じて）");
     if(lab.length>n)L.push(" （以降 "+(lab.length-n)+"件はナビの定期タブ）");
   }
+  const Cn=consults();if(Cn.length){L.push("＜他科依頼＞");Cn.forEach(c=>L.push(" "+c.dept.replace(/（.*）/,"")+"："+c.why));}
   if(S.outO==="1"){const ord=[];todo.forEach(k=>{if(CK[k].o)CK[k].o.split(", ").forEach(x=>{if(ord.indexOf(x)<0)ord.push(x);});});
     if(M.hbv&&hbvState()==="past-nodna")ord.push("HBV-DNA定量");
     if(ord.length)L.push("＜オーダー＞"+ord.join("、"));}
@@ -923,10 +931,36 @@ function outItem(it,multi){
   else if(it.k==="lvl")s="血中濃度";
   return s+(multi&&it.k!=="hbv"?"〔"+it.who.join("・")+"〕":"");
 }
+/* ---------- 他科へのコンサルト（依頼が必要な場面だけ） ---------- */
+function consults(){
+  const C=[],ds=sel();if(!ds.length)return C;
+  const M=merged(),st=pd(S.start),stTxt=st?"（開始予定 "+fmt(st)+"）":"（開始予定 ［　］）";
+  const names=f=>ds.filter(f).map(d=>d.g.replace(/（.*）/,"")+"（"+d.b.split(/[・／]/)[0].replace(/(点滴静注|皮下注|静注用|髄注|カプセル|錠|内用液|散分包|シリンジ|ペン).*$/,"")+"）").join("、");
+  const all=names(()=>true);
+  const head=(dept)=>dept+"　御担当先生 御侍史\nいつもお世話になっております。\n［疾患名］に対して、"+all+"の導入を予定しています"+stTxt+"。\n";
+  const tail="\nご多忙のところ恐縮ですが、よろしくお願いいたします。\n脳神経内科";
+  const hs=hbvState(),res=resLine().filter(x=>/HBs抗原|HBV/.test(x)).join("");
+  if(M.hbv&&hs==="carrier")C.push({dept:"肝臓内科（消化器内科）",why:"HBs抗原陽性",text:head("肝臓内科")+"開始前のスクリーニングでHBs抗原陽性が判明しました（"+res+"）。\n日本肝臓学会の「免疫抑制・化学療法により発症するB型肝炎対策ガイドライン」に沿って、HBe抗原・HBe抗体・HBV-DNAの評価と、核酸アナログの投与についてご高診をお願いいたします。\n核酸アナログを開始してから導入する予定です。開始時期についてもご指示いただけますと幸いです。"+tail});
+  if(M.hbv&&hs==="past-hi")C.push({dept:"肝臓内科（消化器内科）",why:"HBV-DNA 20 IU/mL以上",text:head("肝臓内科")+"開始前のスクリーニングでHBV既往感染を認め、HBV-DNAが20 IU/mL以上でした（"+res+"）。\n核酸アナログの開始についてご高診をお願いいたします。導入の時期についてもご指示いただけますと幸いです。"+tail});
+  if(M.tb&&(R("igra")==="p"||R("igra")==="i")){const tbd=names(d=>d.grp[0]!=="ster"&&(d.pre||[]).some(p=>p.replace("?","")==="tb"));
+    C.push({dept:"呼吸器内科",why:R("igra")==="p"?"IGRA陽性":"IGRA判定保留",text:head("呼吸器内科")+(R("igra")==="p"?"開始前のスクリーニングでIGRA陽性でした":"開始前のスクリーニングでIGRAが判定保留でした")+"（胸部X線：［所見］、結核の既往・接触歴：［あり／なし］）。\n活動性結核の除外と、潜在性結核感染症の治療の要否についてご高診をお願いいたします。\n"+(tbd?"潜在性結核感染症の治療を行う場合、"+tbd+"は治療開始後3週を目安に開始する予定です。":"")+tail});}
+  if(hasAny(["fty","sipo"])&&!isDone("eye")){const s=names(d=>d.id==="fty"||d.id==="sipo");
+    C.push({dept:"眼科",why:"黄斑浮腫の評価（S1P受容体調節薬）",text:head("眼科")+s+"は黄斑浮腫が起こることがあり、初期は自覚症状がないことが多いため、投与開始前と開始3〜4ヵ月後の眼科的検査（眼底・OCT）をお願いいたします。\n糖尿病：［あり／なし］、ぶどう膜炎の既往：［あり／なし］"+tail});}
+  if(has("vgb")&&!isDone("vf"))C.push({dept:"眼科",why:"視野検査（ビガバトリン）",text:head("眼科")+"ビガバトリンは不可逆的な視野狭窄が起こることがあるため、投与開始前の視野検査と、投与中の定期的な視野検査（3ヵ月毎を目安）をお願いいたします。視野検査が難しい場合は網膜電図など代わりの評価をご検討ください。"+tail});
+  if(has("fty"))C.push({dept:"循環器内科",why:"フィンゴリモド初回投与時の徐脈性不整脈",text:head("循環器内科")+"フィンゴリモドは初回投与時に心拍数低下・房室伝導の遅延が起こることがあり、循環器を専門とする医師と連携して投与を開始するよう求められています。\n初回投与は投与前と6時間後に12誘導心電図、6時間まで1時間ごとのバイタル、24時間の心電図モニターで行う予定です。\n投与前の心電図の評価と、初回投与時に異常があった場合の対応についてご相談させてください。\n心疾患・伝導障害の既往：［あり／なし］、併用薬（β遮断薬など）：［　］"+tail});
+  return C;
+}
+const CON_EDIT={};
+document.addEventListener("input",e=>{const ta=e.target.closest(".conTxt");if(ta)CON_EDIT[ta.dataset.ckey]=ta.value;});
+function renderCon(){
+  const C=consults();$("conCard").classList.toggle("hidden",!C.length);
+  $("conBox").innerHTML=C.map((c,i)=>'<h3>'+esc(c.dept)+'<small style="font-weight:400;color:var(--muted)">　'+esc(c.why)+'</small></h3><textarea class="conTxt" rows="9" spellcheck="false" id="con'+i+'" data-ckey="'+esc(c.dept+c.why)+'">'+esc(CON_EDIT[c.dept+c.why]!=null?CON_EDIT[c.dept+c.why]:c.text)+'</textarea><div class="rowbtn"><button type="button" class="btn sm pri" data-copy="con'+i+'">コピー</button></div>').join("");
+}
 function renderOut(force){
   $$("#outN button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.outN));
   $$("#outO button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.outO));
   if(!outDirty||force){$("outTxt").value=buildOut()||"薬を選ぶと、カルテに貼る文を作ります。";outDirty=false;}
+  renderCon();
 }
 function renderRef(){
   $("refBox").innerHTML=REFS.map(r=>'<div><small>'+esc(r[0])+'</small><a href="'+esc(r[2])+'" target="_blank" rel="noopener">'+esc(r[1])+'</a></div>').join("");
@@ -964,7 +998,9 @@ $("startToday").addEventListener("click",()=>setStart(ymd(today())));
 $("selClear").addEventListener("click",()=>{S.sel=[];outDirty=false;save();renderAll();});
 $("ckReset").addEventListener("click",()=>{S.done={};outDirty=false;save();renderAll();});
 $("outTxt").addEventListener("input",()=>{outDirty=true;});
-$("regen").addEventListener("click",()=>renderOut(true));
+$("regen").addEventListener("click",()=>{Object.keys(CON_EDIT).forEach(k=>delete CON_EDIT[k]);renderOut(true);});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const ta=$(b.dataset.copy);
+  try{await navigator.clipboard.writeText(ta.value);toast("コピーしました");}catch(_){try{ta.focus();ta.select();document.execCommand("copy");toast("コピーしました");}catch(__){toast("コピーできませんでした");}}});
 $("copyBtn").addEventListener("click",async()=>{const ta=$("outTxt"),t=ta.value;
   try{await navigator.clipboard.writeText(t);toast("コピーしました");}
   catch(e){try{ta.focus();ta.select();document.execCommand("copy");toast("コピーしました");}catch(_){toast("コピーできませんでした。選択してコピーしてください");}}});
