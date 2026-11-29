@@ -283,7 +283,7 @@ textarea{width:100%;line-height:1.5;resize:vertical}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const MODE=(location.protocol==="file:")?"karte":"pwa";
-const VER="ver1_2026-11-28b";
+const VER="ver1_2026-11-29a";
 const KEY="scr-nav-v1";
 
 /* ---------- 開始前チェックの項目（併用時はキーでまとめる） ---------- */
@@ -612,65 +612,74 @@ function resDone(k){
     case "hbv":{const st=hbvState();return st!=="none"&&st!=="neg-partial"&&st!=="past-nodna";}
     case "igra":return !!R("igra");
     case "jcv":return !!R("jcv");
-    case "men":return R("men")==="2"||(R("men")==="1"&&!!R("menD"));
+    case "men":return R("men")==="2"||(R("men")==="1"&&!!R("menD")&&!menImm());
     case "vzv":return !!R("vzv");
     case "nudt":return !!R("nudt");case "hla":return !!R("hla");case "cyp":return !!R("cyp");case "apoe":return !!R("apoe");
   }return false;
 }
 function isDone(k){const c=CK[k];if(S.done[k])return true;if(c&&c.res)return resDone(c.res);return false;}
 
+/* 髄膜炎菌：免疫抑制状態（手引き：免疫抑制状態では8週以上あけて2回、5年毎に追加） */
+function menImm(){const v=R("menImm");if(v==="y")return true;if(v==="n")return false;return hasAny(IMMS);}
+function menPlan(){/* 予定日の一覧 [{d,t}] */
+  const P=[],st=pd(S.start),mv=R("men"),d1=pd(R("menD")),d2=pd(R("menD2")),imm=menImm();
+  if(!mv){if(st){const a=addD(st,-14);P.push({d:a,t:"髄膜炎菌ワクチン1回目（開始2週前まで）"});if(imm)P.push({d:addD(a,56),t:"髄膜炎菌ワクチン2回目（1回目の8週以上後）"});}}
+  else if(mv==="1"){if(d1&&imm)P.push({d:addD(d1,56),t:"髄膜炎菌ワクチン2回目（1回目の8週以上後）"});const base=d1?(imm?addD(d1,56):d1):null;if(base)P.push({d:addD(base,365*5),t:"髄膜炎菌ワクチン追加接種（5年毎）"});}
+  else{const base=d2||(d1?(imm?addD(d1,56):d1):null);if(base)P.push({d:addD(base,365*5),t:"髄膜炎菌ワクチン追加接種（5年毎）"});}
+  return P;
+}
 /* ---------- 要対応の判定 ---------- */
 function alerts(){
-  const A=[],p=prof(),M=merged(),add=(t,m)=>A.push({t,m});
+  const A=[],p=prof(),M=merged(),add=(t,m,k)=>A.push({t,m,k});
   const ds=sel();if(!ds.length)return A;
   /* HBV */
   if(M.hbv){const st=hbvState(),cl=hbvClass();
     const mon={a:"HBV-DNAを月1回、治療中と終了後少なくとも12ヵ月（リツキシマブ等：高リスク）",c:"開始後と治療内容の変更・中止後少なくとも6ヵ月は月1回、以後3ヵ月毎にHBV-DNA",b:"HBV-DNAを1〜3ヵ月毎を目安（治療内容で間隔と期間を調整）"}[cl||"b"];
-    if(st==="carrier")add("crit","HBs抗原陽性：開始前に肝臓専門医へ。HBe抗原・HBe抗体・HBV-DNAを測り、核酸アナログ（エンテカビル〈バラクルード〉、テノホビル アラフェナミド〈ベムリディ〉）を開始してから"+(hasAny(BDEP)?"。B細胞除去薬は特に危険（オファツムマブはHBs抗原陽性に使わない）":""));
-    else if(st==="past-nodna")add("warn","HBV既往感染（HBc抗体または HBs抗体陽性）：リアルタイムPCRでHBV-DNAを測定");
-    else if(st==="past-hi")add("crit","HBV-DNA 20 IU/mL（1.3 LogIU/mL）以上：直ちに核酸アナログを開始（肝臓専門医と相談）。免疫抑制薬はすぐに止めず方針を相談");
-    else if(st==="past-lo")add("warn","HBV既往感染・HBV-DNA 20 IU/mL未満："+mon+"。20 IU/mL以上で直ちに核酸アナログ");
+    if(st==="carrier")add("crit","HBs抗原陽性：開始前に肝臓専門医へ。HBe抗原・HBe抗体・HBV-DNAを測り、核酸アナログ（エンテカビル〈バラクルード〉、テノホビル アラフェナミド〈ベムリディ〉）を開始してから"+(hasAny(BDEP)?"。B細胞除去薬は特に危険（オファツムマブはHBs抗原陽性に使わない）":""),"#HBs抗原陽性：肝臓専門医へ紹介。核酸アナログを先行してから開始");
+    else if(st==="past-nodna")add("warn","HBV既往感染（HBc抗体または HBs抗体陽性）：リアルタイムPCRでHBV-DNAを測定","#HBV既往感染：HBV-DNA定量を提出");
+    else if(st==="past-hi")add("crit","HBV-DNA 20 IU/mL（1.3 LogIU/mL）以上：直ちに核酸アナログを開始（肝臓専門医と相談）。免疫抑制薬はすぐに止めず方針を相談","#HBV-DNA 20 IU/mL以上：核酸アナログ開始（肝臓専門医と相談）");
+    else if(st==="past-lo")add("warn","HBV既往感染・HBV-DNA 20 IU/mL未満："+mon+"。20 IU/mL以上で直ちに核酸アナログ","#HBV既往感染（HBV-DNA 20 IU/mL未満）："+{a:"HBV-DNA 月1回（治療中・終了後12ヵ月以上）",c:"HBV-DNA 6ヵ月までは月1回、以後3ヵ月毎",b:"HBV-DNA 1〜3ヵ月毎"}[cl||"b"]+"。20 IU/mL以上で核酸アナログ");
     else if(st==="naive"&&R("hbsab")==="n")add("info","HBV未感染：HBワクチンを検討（効果は開始前のほうが出やすい）");
     else if(st==="naive")add("ok","HBV：通常の対応");
   }
   /* 結核 */
-  if(M.tb){const g=R("igra");if(g==="p")add("warn","IGRA陽性（潜在性結核）：LTBI治療（イソニアジド〈イスコチン〉6〜9ヵ月など）を先行。生物学的製剤はLTBI治療開始後3週を目安に開始。活動性結核は胸部X線・CTで除外");else if(g==="i")add("warn","IGRA判定保留：再検、または胸部画像・接触歴で判断（呼吸器内科と相談）");}
+  if(M.tb){const g=R("igra");if(g==="p")add("warn","IGRA陽性（潜在性結核）：LTBI治療（イソニアジド〈イスコチン〉6〜9ヵ月など）を先行。生物学的製剤はLTBI治療開始後3週を目安に開始。活動性結核は胸部X線・CTで除外","#IGRA陽性：活動性結核を除外し、LTBI治療を先行（開始はLTBI治療開始の3週後目安）");else if(g==="i")add("warn","IGRA判定保留：再検、または胸部画像・接触歴で判断（呼吸器内科と相談）","#IGRA判定保留：再検予定");}
   /* 髄膜炎菌 */
-  if(hasAny(CPL)){const mv=R("men"),md=pd(R("menD")),st=pd(S.start),imm=hasAny(IMMS);
-    if(!mv)add("crit","髄膜炎菌ワクチン未接種：メンクアッドフィを開始の少なくとも2週前までに。緊急で始めるときは接種後2週間は抗菌薬を予防投与（施設の方針で選択）");
+  if(hasAny(CPL)){const mv=R("men"),md=pd(R("menD")),st=pd(S.start),imm=menImm(),why=R("menImm")?"":"（選んだ薬から判定）";
+    if(!mv)add("crit","髄膜炎菌ワクチン未接種：メンクアッドフィを開始の少なくとも2週前までに"+(imm?"。免疫抑制状態"+why+"のため8週以上あけて2回":"")+(st?"（1回目 "+fmt(addD(st,-14))+" まで"+(imm?"、2回目 "+fmt(addD(st,42))+" 以降":"")+"）":""),"#髄膜炎菌ワクチン未接種：開始2週前までに1回目"+(imm?"、免疫抑制状態のため8週以上あけて2回目":""));
     else{
       if(md){const safe=addD(md,14);
-        if(st&&st<safe)add("warn","開始予定日 "+fmt(st)+" はワクチン1回目から2週未満："+fmt(safe)+" までは抗菌薬を予防投与");
-        else if(st)add("ok","髄膜炎菌ワクチン：1回目から2週以上あけて開始できる（"+fmt(safe)+"以降）");
-        if(mv==="1"&&imm)add("warn","免疫抑制薬・ステロイドを併用中：2回目を "+fmt(addD(md,56))+" 以降（8週以上あける）");
-      }else if(mv==="1")add("info","1回目の接種日を入れると、2週後・2回目の日付を出します");
+        if(st&&st<safe)add("warn","開始予定日 "+fmt(st)+" はワクチン1回目から2週未満（"+fmt(safe)+"で2週）。臨床試験では接種後2週間は抗菌薬（セフトリアキソン等）を投与する規定（手引き）","#髄膜炎菌ワクチン接種後2週未満で開始："+fmt(safe)+"まで抗菌薬予防を検討");
+        else if(st)add("ok","髄膜炎菌ワクチン：1回目から2週以上あけて開始できる（"+fmt(safe)+"以降）");}
+      if(mv==="1"&&imm)add("warn","免疫抑制状態"+why+"：2回目が必要"+(md?"（"+fmt(addD(md,56))+" 以降、8週以上あける）":"（1回目の8週以上後。1回目の日付を入れると日程を出す）"),"#髄膜炎菌ワクチン2回目"+(md?"："+fmt(addD(md,56))+"以降":"：1回目の8週以上後"));
+      else if(mv==="1"&&!md)add("info","1回目の接種日を入れると、2週後と追加接種の日付を出します");
     }
-    const cards=ds.filter(d=>d.cpl).map(d=>d.s+"：中止後"+d.cpl);add("info","患者安全性カード（"+cards.join("、")+"は携帯）。B群ワクチンは国内未承認");
+    const cards=ds.filter(d=>d.cpl).map(d=>d.s+"：中止後"+d.cpl);add("info","患者安全性カード（"+cards.join("、")+"は携帯）。B群ワクチンは国内未承認だが、入手できれば推奨（保険外）");
   }
   /* JCV（ナタリズマブ） */
   if(has("ntz")){const j=R("jcv"),is=R("ntzIS")==="y";
     const T={n:["info","抗JCV抗体陰性：PML推定 0.1/1,000人。新規感染・偽陰性に備え6ヵ月毎に再検"],l:["info","抗JCV抗体陽性・index 0.9以下：投与72回（6年）時点の累積推定 1.6/1,000人。6ヵ月毎にindexを再検"],m:["warn","index 0.9超〜1.5以下：6年時点の累積推定 8.5/1,000人。継続の利益とリスクを定期的に評価"],h:["crit","index 1.5超：6年時点の累積推定 28.0/1,000人。投与継続の是非を再評価（他剤への切替を検討）。継続するならMRIを3〜6ヵ月毎に"]};
     if(!j)add("warn","ナタリズマブ：開始前に抗JCV抗体（index）を測り、結果を説明して同意を得る");
-    else add(T[j][0],T[j][1]);
+    else add(T[j][0],T[j][1],"#抗JCV抗体 "+{n:"陰性：6ヵ月毎に再検",l:"陽性 index≤0.9：6ヵ月毎にindex再検",m:"陽性 index 0.9〜1.5：継続の利益とリスクを定期評価",h:"陽性 index>1.5：継続の是非を再評価、MRI 3〜6ヵ月毎"}[j]);
     if(j&&j!=="n"&&is)add("crit","免疫抑制剤の治療歴あり：PMLリスクがさらに高い（適正使用ガイドの表で確認）。MRIの頻度を増やす");
   }
   /* VZV（S1P受容体調節薬） */
-  if(M.vzv&&R("vzv")==="n")add("warn","VZV抗体陰性：水痘ワクチン（乾燥弱毒生水痘ワクチン「ビケン」）を接種し、1ヵ月あけてから開始");
+  if(M.vzv&&R("vzv")==="n")add("warn","VZV抗体陰性：水痘ワクチン（乾燥弱毒生水痘ワクチン「ビケン」）を接種し、1ヵ月あけてから開始","#VZV抗体陰性：水痘ワクチン接種後1ヵ月あけて開始");
   /* CYP2C9 */
-  if(has("sipo")){const c=R("cyp");if(c==="33")add("crit","CYP2C9*3/*3：シポニモドは禁忌");else if(c==="13")add("warn","CYP2C9*1/*3・*2/*3：シポニモドの維持量は1 mg");else if(c==="11")add("ok","CYP2C9 *1/*1・*1/*2・*2/*2：維持量は2 mg");else add("warn","シポニモド：開始前にCYP2C9遺伝子型が必要");}
+  if(has("sipo")){const c=R("cyp");if(c==="33")add("crit","CYP2C9*3/*3：シポニモドは禁忌");else if(c==="13")add("warn","CYP2C9*1/*3・*2/*3：シポニモドの維持量は1 mg","#CYP2C9 *1/*3・*2/*3：維持量1 mg");else if(c==="11")add("ok","CYP2C9 *1/*1・*1/*2・*2/*2：維持量は2 mg");else add("warn","シポニモド：開始前にCYP2C9遺伝子型が必要");}
   /* NUDT15 */
-  if(has("aza")){const n=R("nudt");if(n==="hom")add("crit","NUDT15 ホモ（Cys/Cys など）：重い白血球減少・全脱毛の危険。アザチオプリンは避ける");else if(n==="het")add("warn","NUDT15 ヘテロ：少量から開始し、血算をこまめに");else if(!n)add("warn","アザチオプリン：開始前にNUDT15遺伝子型を確認");}
+  if(has("aza")){const n=R("nudt");if(n==="hom")add("crit","NUDT15 ホモ（Cys/Cys など）：重い白血球減少・全脱毛の危険。アザチオプリンは避ける");else if(n==="het")add("warn","NUDT15 ヘテロ：少量から開始し、血算をこまめに","#NUDT15ヘテロ：アザチオプリン少量から開始、血算を頻回に");else if(!n)add("warn","アザチオプリン：開始前にNUDT15遺伝子型を確認");}
   /* HLA */
   if(hasAny(["cbz","oxc"])){const h=R("hla");if(h==="p")add("crit","HLA-A*31:01陽性：カルバマゼピンは避け、代替薬を選ぶ（オクスカルバゼピンも交差に注意）");else if(h==="n")add("info","HLA-A*31:01陰性でも薬疹は起こる（GENCATで2.0%）。開始8週は皮疹に注意");else if(has("cbz"))add("info","HLA-A*31:01は任意（保険適用外、2018年時点）。検査しないときは開始8週の皮疹に特に注意");}
   /* APOE・抗凝固 */
   if(hasAny(["lec","don"])){const a=R("apoe");if(a==="hom")add("warn","APOE ε4ホモ接合型：ARIAの頻度・重症度・症候性ARIAが高い。適応を慎重に判断");else if(!a)add("info","APOE遺伝子検査は2026年7月に保険収載。8月の添付文書改訂で投与前の実施を考慮と追記");
     if(p.at==="ac"||p.at==="both")add("warn","抗凝固薬を内服中（共通プロファイル）：ARIAに伴う脳出血のリスク。適応を慎重に");}
   /* ラモトリギン */
-  if(has("ltg")){const c=ltgCombo();add("info","ラモトリギンの漸増："+LTG[c].name+"（定期タブに増量日）");}
+  if(has("ltg")){const c=ltgCombo();add("info","ラモトリギンの漸増："+LTG[c].name+"（定期タブに増量日）","#ラモトリギン漸増（"+LTG[c].name+"）："+LTG[c].steps.map(([o,x])=>(o===0?"1〜2週":o===14?"3〜4週":"5週〜")+" "+x.replace(/（.*$/,"")).join(" → "));}
   /* ステロイド */
   if(has("psl")){const d=R("pslD"),w=R("pslW");
-    if(d==="hi"&&(w==="l"||w==="vl"))add("warn","PSL 20 mg/日以上を4週以上：PJP予防（ST合剤：バクタ配合錠 1錠/日 連日、または2錠 週3回）");
-    if(w==="vl")add("warn","経口ステロイド3ヵ月以上：GIOPの評価（骨密度・既存骨折）。骨粗鬆症薬：アレンドロン酸（フォサマック・ボナロン）、デノスマブ（プラリア）など");
+    if(d==="hi"&&(w==="l"||w==="vl"))add("warn","PSL 20 mg/日以上を4週以上：PJP予防（ST合剤：バクタ配合錠 1錠/日 連日、または2錠 週3回）","#PJP予防：ST合剤（バクタ配合錠）を開始");
+    if(w==="vl")add("warn","経口ステロイド3ヵ月以上：GIOPの評価（骨密度・既存骨折）。骨粗鬆症薬：アレンドロン酸（フォサマック・ボナロン）、デノスマブ（プラリア）など","#GIOP：骨密度・既存骨折を評価し骨粗鬆症薬を検討");
     if(d==="hi"&&w&&w!=="s")add("info","PSL 20 mg/日以上を2週以上：生ワクチンは禁忌");}
   /* 妊娠 */
   if(p.preg==="preg"){const ng=ds.filter(d=>d.noPreg);if(ng.length)add("crit","妊娠中（共通プロファイル）："+ng.map(d=>d.g).join("、")+" は禁忌・原則避ける。妊娠・授乳と神経疾患薬ナビで確認");}
@@ -679,7 +688,7 @@ function alerts(){
   /* 開始日とワクチン期限 */
   const st=pd(S.start);
   if(st&&(M.live||M.inact)){const lv=addD(st,-28),ia=addD(st,-14),t=today();
-    if(M.live)add(lv<t?"warn":"info",lv<t?"開始まで4週を切っている：生ワクチンが必要なら接種して開始を4週以上遅らせる（不要なら打たずに開始）":"生ワクチンの期限："+fmt(lv)+"（開始4週前）");
+    if(M.live)add(lv<t?"warn":"info",lv<t?"開始まで4週を切っている：生ワクチンが必要なら接種して開始を4週以上遅らせる（不要なら打たずに開始）":"生ワクチンの期限："+fmt(lv)+"（開始4週前）",lv<t?"#生ワクチン：開始まで4週未満のため、必要なら開始を延期":"#生ワクチンは"+fmt(lv)+"まで");
     if(M.inact)add("info","不活化ワクチンの目安："+fmt(ia)+"まで（開始2週前）");}
   /* 適応外 */
   const off=ds.filter(d=>d.ap==="off");if(off.length)add("info","適応外："+off.map(d=>d.g).join("、")+"（施設の手続きで）");
@@ -717,8 +726,7 @@ function occs(){
     else{for(let i=2;i<=+S.hz;i+=2)push(addM(st,i),"hbv","1〜3ヵ月毎（ここでは2ヵ月で表示）","HBV",0);}
   }
   /* 髄膜炎菌 */
-  const md=pd(R("menD"));
-  if(hasAny(CPL)&&md){if(R("men")==="1"&&hasAny(IMMS))push(addD(md,56),"vac","髄膜炎菌 2回目（8週以上あける）","MEN",0);push(addD(md,365*5),"vac","髄膜炎菌 追加接種（5年毎が目安）","MEN",0);}
+  if(hasAny(CPL))menPlan().forEach(p=>push(p.d,"vac",p.t.replace("髄膜炎菌ワクチン","髄膜炎菌 "),"MEN",0));
   /* ラモトリギン */
   if(has("ltg"))LTG[ltgCombo()].steps.forEach(([o,t])=>push(addD(st,o),"step","ラモトリギン "+t,"LTG",1));
   return O.sort((a,b)=>a.date-b.date);
@@ -783,7 +791,11 @@ function renderRes(){
   const M=merged();let h="";
   if(M.hbv)h+='<h3>HBV</h3><div class="res">'+seg("hbs",[["","未"],["n","陰性"],["p","陽性","bad"]],"HBs抗原")+(R("hbs")!=="p"?seg("hbc",[["","未"],["n","陰性"],["p","陽性","mid"]],"HBc抗体")+seg("hbsab",[["","未"],["n","陰性"],["p","陽性","mid"],["v","陽性（ワクチン歴が明らか）"]],"HBs抗体"):"")+((R("hbc")==="p"||R("hbsab")==="p")&&R("hbs")!=="p"?seg("dna",[["","未"],["lo","20 IU/mL未満（検出せずを含む）"],["hi","20 IU/mL以上","bad"]],"HBV-DNA"):"")+'</div>';
   if(M.tb)h+='<h3>結核</h3><div class="res">'+seg("igra",[["","未"],["n","陰性"],["p","陽性","bad"],["i","判定保留","mid"]],"IGRA")+'</div>';
-  if(hasAny(CPL))h+='<h3>髄膜炎菌ワクチン</h3><div class="res">'+seg("men",[["","未接種","bad"],["1","1回済"],["2","必要回数済"]],"接種状況")+'<div class="q"><span class="lb">1回目の接種日</span><input type="date" id="menD" value="'+esc(R("menD"))+'"></div></div>';
+  if(hasAny(CPL)){const auto=hasAny(IMMS)?"自動：あり（選んだ薬）":"自動：なし";
+    h+='<h3>髄膜炎菌ワクチン</h3><div class="res">'+seg("menImm",[["",auto],["y","あり（2回接種）"],["n","なし（1回）"]],"免疫抑制状態（ステロイド・免疫抑制薬を使用中など）")+seg("men",[["","未接種","bad"],["1","1回済"],["2","必要回数済"]],"接種状況")
+      +'<div class="q"><span class="lb">1回目の接種日</span><input type="date" id="menD" value="'+esc(R("menD"))+'"></div>'
+      +(R("men")==="2"&&menImm()?'<div class="q"><span class="lb">2回目の接種日（追加接種の起点）</span><input type="date" id="menD2" value="'+esc(R("menD2"))+'"></div>':'')
+      +(menPlan().length?'<p class="hint">予定：'+menPlan().map(p=>esc(p.t)+" "+fmt(p.d)).join("／")+'</p>':'')+'<p class="hint">手引き：免疫抑制状態では8週以上あけて2回、5年毎に追加接種。</p></div>';}
   if(has("ntz"))h+='<h3>抗JCV抗体（ナタリズマブ）</h3><div class="res">'+seg("jcv",[["","未"],["n","陰性"],["l","陽性 index ≤0.9"],["m","0.9〜1.5","mid"],["h","1.5超","bad"]],"抗体・index")+seg("ntzIS",[["","なし"],["y","あり","bad"]],"免疫抑制剤の治療歴")+'</div>';
   if(M.vzv)h+='<h3>VZV</h3><div class="res">'+seg("vzv",[["","未"],["h","既往・接種歴あり"],["p","抗体陽性"],["n","抗体陰性","mid"]],"水痘・帯状疱疹")+'</div>';
   if(has("sipo"))h+='<h3>CYP2C9（シポニモド）</h3><div class="res">'+seg("cyp",[["","未"],["11","*1/*1・*1/*2・*2/*2"],["13","*1/*3・*2/*3","mid"],["33","*3/*3","bad"]],"遺伝子型")+'</div>';
@@ -793,7 +805,7 @@ function renderRes(){
   if(has("psl"))h+='<h3>ステロイドの量と期間</h3><div class="res">'+seg("pslD",[["","未選択"],["lo","PSL 20 mg/日未満"],["hi","20 mg/日以上","mid"]],"量")+seg("pslW",[["","未選択"],["s","4週未満"],["l","4週〜3ヵ月"],["vl","3ヵ月以上"]],"予定期間")+'</div>';
   if(has("ltg"))h+='<h3>ラモトリギンの併用</h3><div class="res">'+seg("ltgC",[["","自動（選んだ薬から）"],["mono","単剤・その他"],["vpa","バルプロ酸併用"],["ind","誘導薬併用（バルプロ酸なし）"]],"漸増の表")+'</div>';
   $("resCard").classList.toggle("hidden",!h);$("resBox").innerHTML=h;
-  const md=$("menD");if(md)md.addEventListener("change",()=>{S.res.menD=md.value;save();renderAll();});
+  ["menD","menD2"].forEach(id=>{const el=$(id);if(el)el.addEventListener("change",()=>{S.res[id]=el.value;outDirty=false;save();renderAll();});});
 }
 function renderCk(){
   const M=merged(),ks=Object.keys(M);
@@ -854,38 +866,62 @@ function renderCau(){
 }
 /* ---------- 出力 ---------- */
 let outDirty=false;
+const PM={n:"(−)",p:"(＋)",v:"(＋、ワクチン)"};
 function resLine(){
   const L=[],M=merged();
-  if(M.hbv&&R("hbs")){const t={n:"陰性",p:"陽性",v:"陽性（ワクチン）"};let s="HBs抗原 "+t[R("hbs")];if(R("hbc"))s+="／HBc抗体 "+t[R("hbc")];if(R("hbsab"))s+="／HBs抗体 "+t[R("hbsab")];if(R("dna"))s+="／HBV-DNA "+(R("dna")==="hi"?"20 IU/mL以上":"20 IU/mL未満");L.push(s);}
-  if(M.tb&&R("igra"))L.push("IGRA "+({n:"陰性",p:"陽性",i:"判定保留"}[R("igra")]));
-  if(hasAny(CPL))L.push("髄膜炎菌ワクチン "+({"":"未接種","1":"1回済","2":"必要回数済"}[R("men")])+(R("menD")?"（1回目 "+fmt(pd(R("menD")))+"）":""));
-  if(has("ntz")&&R("jcv"))L.push("抗JCV抗体 "+({n:"陰性",l:"陽性 index≤0.9",m:"陽性 index 0.9〜1.5",h:"陽性 index>1.5"}[R("jcv")]));
-  if(M.vzv&&R("vzv"))L.push("VZV "+({h:"既往・接種歴あり",p:"抗体陽性",n:"抗体陰性"}[R("vzv")]));
+  if(M.hbv&&R("hbs")){let s="HBs抗原"+PM[R("hbs")];if(R("hbc"))s+="、HBc抗体"+PM[R("hbc")];if(R("hbsab"))s+="、HBs抗体"+PM[R("hbsab")];if(R("dna"))s+="、HBV-DNA "+(R("dna")==="hi"?"≥20 IU/mL":"<20 IU/mL");L.push(s);}
+  if(M.tb&&R("igra"))L.push("IGRA"+({n:"(−)",p:"(＋)",i:" 判定保留"}[R("igra")]));
+  if(hasAny(CPL))L.push("髄膜炎菌ワクチン "+({"":"未接種","1":"1回接種済","2":"必要回数済"}[R("men")])+(R("menD")?"（1回目 "+fmt(pd(R("menD")))+(R("menD2")?"、2回目 "+fmt(pd(R("menD2"))):"")+"）":"")+(menImm()?"・免疫抑制状態あり":""));
+  if(has("ntz")&&R("jcv"))L.push("抗JCV抗体"+({n:"(−)",l:"(＋) index≤0.9",m:"(＋) index 0.9〜1.5",h:"(＋) index>1.5"}[R("jcv")])+(R("ntzIS")==="y"?"、免疫抑制剤歴あり":""));
+  if(M.vzv&&R("vzv"))L.push("VZV "+({h:"既往・接種歴あり",p:"抗体(＋)",n:"抗体(−)"}[R("vzv")]));
   if(has("sipo")&&R("cyp"))L.push("CYP2C9 "+({"11":"*1/*1等","13":"*1/*3・*2/*3","33":"*3/*3"}[R("cyp")]));
   if(has("aza")&&R("nudt"))L.push("NUDT15 "+({wt:"Arg/Arg",het:"ヘテロ",hom:"ホモ"}[R("nudt")]));
-  if(hasAny(["cbz","oxc"])&&R("hla"))L.push("HLA-A*31:01 "+({n:"陰性",p:"陽性"}[R("hla")]));
+  if(hasAny(["cbz","oxc"])&&R("hla"))L.push("HLA-A*31:01"+({n:"(−)",p:"(＋)"}[R("hla")]));
   if(hasAny(["lec","don"])&&R("apoe"))L.push("APOE "+({non:"ε4非保有",het:"ε4ヘテロ",hom:"ε4ホモ"}[R("apoe")]));
+  if(has("psl")&&(R("pslD")||R("pslW")))L.push("PSL "+({lo:"20 mg/日未満",hi:"20 mg/日以上"}[R("pslD")]||"")+({s:"・4週未満",l:"・4週〜3ヵ月",vl:"・3ヵ月以上"}[R("pslW")]||""));
   return L;
 }
-function shortL(k){return CK[k].l.split("（")[0].replace(/：.*/,"")+(k==="hbv"?"（HBs抗原・HBc抗体・HBs抗体）":"");}
+const SHORT={hbv:"HBs抗原・HBc抗体・HBs抗体",tb:"IGRA・胸部X線",jcv:"抗JCV抗体",live:"生ワクチンの要否",inact:"不活化ワクチン",hz:"帯状疱疹ワクチン",men:"髄膜炎菌ワクチン",pnc:"莢膜菌ワクチン歴",vzv:"VZV既往・抗体",nudt:"NUDT15",hla:"HLA-A*31:01",cyp:"CYP2C9",apoe:"APOE",sod1:"SOD1変異",mri:"基準MRI",mriA:"基準MRI（ARIA）",cxr:"胸部X線",ecg:"心電図",echo:"心エコー",eye:"眼底",vf:"視野",preg:"妊娠の確認",cbc:"血算",lft:"肝機能",ren:"腎機能・電解質",na:"Na",igg:"IgG",iga:"IgA",lip:"脂質",glu:"血糖・HbA1c",thy:"甲状腺機能",coag:"凝固",uri:"尿検査",amy:"アミラーゼ・リパーゼ",vitA:"ビタミンA補充",bone:"骨密度",pjp:"PJP予防の要否",bp:"血圧",dep:"抑うつの問診",reg:"登録・患者カード"};
+function shortL(k){return SHORT[k]||CK[k].l.split("（")[0];}
+function drugName(d){const b=d.b.split(/[・／]/)[0].replace(/(点滴静注|皮下注|静注用|髄注|カプセル|錠|内用液|散分包|シリンジ|ペン).*$/,"");return d.g.replace(/（.*）/,"")+"（"+b+"）";}
 function buildOut(){
   const ds=sel();if(!ds.length)return "";
-  const M=merged(),ks=Object.keys(M),done=ks.filter(isDone),todo=ks.filter(k=>!isDone(k)&&M[k].req),opt=ks.filter(k=>!isDone(k)&&!M[k].req);
-  let t="【治療開始前スクリーニング】"+ds.map(d=>d.g+"（"+d.b.split("・")[0].split("／")[0]+"）").join("、")+"\n";
-  t+="済："+(done.length?done.map(shortL).join("、"):"なし")+"\n";
-  t+="未："+(todo.length?todo.map(shortL).join("、"):"なし")+"\n";
-  if(opt.length)t+="考慮："+opt.map(shortL).join("、")+"\n";
-  const rl=resLine();if(rl.length)t+="結果："+rl.join("／")+"\n";
-  const A=alerts().filter(a=>a.t==="crit"||a.t==="warn");if(A.length)t+="要対応：\n"+A.map(a=>"・"+a.m).join("\n")+"\n";
+  const M=merged(),ks=Object.keys(M).sort((a,b)=>CAT.indexOf(CK[a].c)-CAT.indexOf(CK[b].c));
+  const done=ks.filter(isDone),todo=ks.filter(k=>!isDone(k)&&M[k].req),opt=ks.filter(k=>!isDone(k)&&!M[k].req);
+  const multi=ds.length>1,L=[];
+  L.push("【治療開始前スクリーニング】"+fmt(today()));
+  L.push("対象："+ds.map(drugName).join("、")+(ds.some(d=>d.ap==="off")?"（"+ds.filter(d=>d.ap==="off").map(d=>d.g).join("・")+"は適応外）":""));
+  if(S.start)L.push("開始予定："+fmt(pd(S.start)));
+  L.push("■済："+(done.length?done.map(shortL).join("、"):"なし"));
+  L.push("□未："+(todo.length?todo.map(shortL).join("、"):"なし"));
+  if(opt.length)L.push("△考慮："+opt.map(shortL).join("、"));
+  const rl=resLine();if(rl.length){L.push("＜結果＞");rl.forEach(x=>L.push(" "+x));}
+  const A=alerts().filter(a=>a.t==="crit"||a.t==="warn");
+  if(A.length){L.push("＜評価・方針＞");A.forEach(a=>L.push(" "+(a.k||("#"+a.m))));}
   const st=pd(S.start);
-  if(st){const V=visits().filter(v=>v.date>=today()),n=+S.outN;
-    t+="【次回検査予定】開始日 "+fmt(st)+"\n";
-    t+=V.length?V.slice(0,n).map(v=>"・"+fmt(v.date)+" "+Object.values(v.items).map(it=>itemText(it,false)).join("、")).join("\n")+"\n":"・予定なし（症状に応じて）\n";
+  if(st){
+    const V=visits(),t0=today(),n=+S.outN,vac=[],lab=[];
+    V.forEach(v=>{if(v.date<t0)return;const its=Object.values(v.items);
+      const va=its.filter(it=>it.k==="vac"),ot=its.filter(it=>it.k!=="vac");
+      if(ot.length)lab.push(fmt(v.date)+" "+ot.map(it=>outItem(it,multi)).join("、"));});
+    if(hasAny(CPL))menPlan().forEach(p=>vac.push(fmt(p.d)+" "+p.t+(p.d<t0?" ※期限を過ぎている":"")));
+    if(vac.length){L.push("＜ワクチン予定＞");vac.forEach(x=>L.push(" "+x));}
+    L.push("＜次回検査予定＞");
+    if(lab.length)lab.slice(0,n).forEach(x=>L.push(" "+x));else L.push(" 定期検査の予定なし（症状に応じて）");
+    if(lab.length>n)L.push(" （以降 "+(lab.length-n)+"件はナビの定期タブ）");
   }
-  if(S.outO==="1"){const ord=[];todo.concat(opt.filter(k=>M[k].req)).forEach(k=>{if(CK[k].o)CK[k].o.split(", ").forEach(x=>{if(ord.indexOf(x)<0)ord.push(x);});});
-    const hs=hbvState();if(M.hbv&&hs==="past-nodna"&&ord.indexOf("HBV-DNA（リアルタイムPCR）")<0)ord.push("HBV-DNA（リアルタイムPCR）");
-    if(ord.length)t+="【オーダーの控え】"+ord.join("、")+"\n";}
-  return t.trim();
+  if(S.outO==="1"){const ord=[];todo.forEach(k=>{if(CK[k].o)CK[k].o.split(", ").forEach(x=>{if(ord.indexOf(x)<0)ord.push(x);});});
+    if(M.hbv&&hbvState()==="past-nodna")ord.push("HBV-DNA定量");
+    if(ord.length)L.push("＜オーダー＞"+ord.join("、"));}
+  return L.join("\n");
+}
+function outItem(it,multi){
+  const lab=SL[it.k]||it.k,n=it.n.join("／");
+  let s=lab;
+  if(it.k==="step")s=n;
+  else if(it.k==="dose"||it.k==="eval"||it.k==="mri"||it.k==="pet")s=lab+(n?"（"+n+"）":"");
+  else if(it.k==="lvl")s="血中濃度";
+  return s+(multi&&it.k!=="hbv"?"〔"+it.who.join("・")+"〕":"");
 }
 function renderOut(force){
   $$("#outN button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.outN));
