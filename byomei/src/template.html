@@ -161,7 +161,7 @@ label.ck{display:inline-flex;gap:6px;align-items:center;font-size:13.5px}
 </section>
 <section class="card">
   <h2>文字を貼り付けて照合</h2>
-  <p class="lead">iPhoneは写真の文字を長押し（テキスト認識表示）→コピー、Androidは Googleレンズ →テキストをコピー、が一番正確です。電子カルテの処方画面からのコピーもそのまま貼れます。</p>
+  <p class="lead">電子カルテの処方画面からコピーした文字は、この画面のどこで Ctrl+V を押してもここに入り、すぐ照合します（文字があれば画像より文字を優先）。iPhoneは写真の文字を長押し→コピー、Androidは Googleレンズ →テキストをコピーでも貼れます。</p>
   <textarea id="txt" placeholder="ここに処方の文字（読み取り結果）が入ります。直してから「照合」も可"></textarea>
   <div class="bar" style="margin-top:8px"><button type="button" class="btn pri" id="matchBtn">照合</button><button type="button" class="btn" id="txtClr">消す</button></div>
 </section>
@@ -504,7 +504,17 @@ $("withDrug").addEventListener("change",function(){S.withDrug=this.checked;save(
 $("withNote").addEventListener("change",function(){S.withNote=this.checked;save();});
 /* パソコン：Win+Shift+S などで切り取った画像を Ctrl+V で貼り付け、またはドラッグで読み取る */
 document.addEventListener("paste",function(e){
-  if(!canOCR)return;var it=(e.clipboardData&&e.clipboardData.items)||[];
+  var cd=e.clipboardData;if(!cd)return;
+  /* 電子カルテからのコピーは、文字と一緒に画像（ビットマップ）も入っていることが多い。文字があれば必ず文字を使う */
+  var txt="";try{txt=cd.getData("text/plain")||"";}catch(x){}
+  var tg=e.target,inBox=tg&&tg.id==="txt",inInput=tg&&/^(INPUT|TEXTAREA)$/.test(tg.tagName);
+  if(txt.trim()){
+    if(inBox){setTimeout(function(){renderHits(matchText($("txt").value));},0);return;}
+    if(inInput)return;
+    e.preventDefault();setTab("ocr");$("txt").value=txt;renderHits(matchText(txt));
+    setTimeout(function(){$("hitCard").scrollIntoView({block:"start",behavior:"smooth"});},50);return;
+  }
+  if(!canOCR)return;var it=cd.items||[];
   for(var i=0;i<it.length;i++){if(it[i].type&&it[i].type.indexOf("image/")===0){var f=it[i].getAsFile();if(f){e.preventDefault();setTab("ocr");runOCR(f);}return;}}
 });
 $("ocrCard").addEventListener("dragover",function(e){e.preventDefault();});
