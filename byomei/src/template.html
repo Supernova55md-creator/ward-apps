@@ -58,6 +58,8 @@ textarea{min-height:120px;font-size:14px;line-height:1.5}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
 .dnote{font-size:12.5px;line-height:1.5;margin-top:6px;color:var(--muted)}
 .dnote.w{color:var(--warn)}
+.cus{display:flex;gap:6px;margin-top:6px;align-items:center}
+.cus input{font:inherit;font-size:14px;flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);color:var(--ink)}
 .alt{font:inherit;font-size:12px;border:1px dashed var(--info);background:transparent;color:var(--info);border-radius:8px;padding:3px 8px;margin-top:5px;cursor:pointer}
 .res{border:2px solid var(--accent);border-radius:12px;padding:10px 12px;background:var(--accent-soft)}
 .res .big{font-weight:800;color:var(--accent);font-size:15px}
@@ -206,10 +208,11 @@ label.ck{display:inline-flex;gap:6px;align-items:center;font-size:13.5px}
     <li>社会保険診療報酬支払基金 審査情報提供事例：<a href="https://www.ssk.or.jp/shinsajoho/teikyojirei/index.html" target="_blank" rel="noopener">https://www.ssk.or.jp/shinsajoho/teikyojirei/index.html</a>（クエチアピン・ハロペリドール・ペロスピロン・リスペリドン「器質的疾患に伴うせん妄・精神運動興奮状態・易怒性」2011年9月）</li>
     <li>厚生労働省 保医発1224第8号（令和3年12月24日）プラスグレル塩酸塩製剤の留意事項（脳梗塞に使う場合の要件）。2026年に後発品へ拡大：<a href="https://www.mhlw.go.jp/hourei/doc/tsuchi/T260806S0050.pdf" target="_blank" rel="noopener">https://www.mhlw.go.jp/hourei/doc/tsuchi/T260806S0050.pdf</a></li>
     <li>ヒフデュラ配合皮下注 審査報告書（CIDP追加 2024年12月27日承認）：<a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399501A1020" target="_blank" rel="noopener">https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399501A1020</a></li>
+    <li>厚生労働省 薬価基準収載品目リスト（令和8年11月13日適用、内用薬・注射薬・外用薬）：品名→成分名・薬効分類の照合に使用。<a href="https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html" target="_blank" rel="noopener">https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html</a></li>
     <li>レセプト電算処理システム 傷病名マスター（社会保険診療報酬支払基金）：<a href="https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/index.html" target="_blank" rel="noopener">https://www.ssk.or.jp/seikyushiharai/tensuhyo/kihonmasta/index.html</a></li>
     <li>文字認識：Tesseract.js（Apache License 2.0）・tessdata 日本語モデル（jpn, best_int）</li>
   </ol>
-  <p style="margin:12px 0 0;font-size:13.5px">アプリの版：<b>__VERSION__</b>（薬 <span id="nVer"></span> 件）　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  <p style="margin:12px 0 0;font-size:13.5px">アプリの版：<b>__VERSION__</b>（病名つきの薬 <span id="nVer"></span> 件・品目リストの成分 <span id="nM"></span> 件）　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
 </section>
 </div>
 </main>
@@ -217,6 +220,7 @@ label.ck{display:inline-flex;gap:6px;align-items:center;font-size:13.5px}
 <!--karte-ocr-->
 <script>
 var DRUGS=__DATA__;
+var MASTER=__MASTER__;
 </script>
 <script>
 (function(){
@@ -252,6 +256,20 @@ DRUGS.forEach(function(d,i){
   d.key=norm(d.g+d.b.join("")+d.a.join("")+d.dz.map(function(z){return z.n;}).join(""));
 });
 
+/* ---------- 薬価基準の品目リスト（辞書にない薬も成分名・薬効分類で拾う） ---------- */
+var YK=MASTER.y,MIDX={};
+MASTER.i.forEach(function(m,i){MIDX["m:"+m[0]+"|"+m[2]]=i;});
+function clsName(yj){return YK[String(yj).slice(0,3)]||"";}
+function mdrug(i){
+  var m=MASTER.i[i],id="m:"+m[0]+"|"+m[2];if(BYID[id])return BYID[id];
+  var cn=clsName(m[1]);
+  var d={id:id,c:(cn||"薬効分類不明")+"・"+({"内":"内用","注":"注射","外":"外用"}[m[2]]||"")+"（辞書外）",g:m[0],b:[],dz:[],a:[],hint:[],sal:[],al:[],key:"",i:99999,unc:true,inj:m[2]==="注",
+    nt:"病名候補は辞書に未登録（薬効分類："+(cn||"不明")+"）。添付文書の効能・効果を見て、下の欄に病名を入れてください"};
+  BYID[id]=d;return d;
+}
+function resolveM(i){var m=MASTER.i[i];if(m[3].length){var r=m[3].map(function(id){return BYID[id];}).filter(Boolean);if(r.length)return r;}return [mdrug(i)];}
+var MAL=[];MASTER.b.forEach(function(x){var n=norm(x[0]);if(n.length>=2)MAL.push([n,x[1],x[0]]);});
+
 /* ---------- 検索 ---------- */
 function search(q,limit){
   q=norm(q);if(!q)return [];
@@ -263,26 +281,37 @@ function search(q,limit){
     if(best<99)r.push([best,d]);
   });
   r.sort(function(a,b){return a[0]-b[0]||a[1].i-b[1].i;});
-  return r.slice(0,limit||10).map(function(x){return x[1];});
+  var out=r.slice(0,limit||10).map(function(x){return x[1];}),ids={};out.forEach(function(d){ids[d.id]=1;});
+  if(q.length>=2&&out.length<(limit||10)){
+    var mr=[];MAL.forEach(function(x){var p=x[0].indexOf(q);if(p<0)return;x[1].forEach(function(mi){resolveM(mi).forEach(function(d){if(!ids[d.id]){ids[d.id]=1;mr.push([p===0?0:1,d,x[2]]);}});});});
+    mr.sort(function(a,b){return a[0]-b[0];});
+    mr.slice(0,(limit||10)-out.length).forEach(function(x){x[1]._via=x[2];out.push(x[1]);});
+  }
+  return out;
 }
 
 /* ---------- 選んだ薬 ---------- */
 function findSel(id){for(var i=0;i<S.sel.length;i++)if(S.sel[i].id===id)return i;return -1;}
 function addDrug(id,silent){
+  if(!BYID[id]&&MIDX[id]!=null)mdrug(MIDX[id]);
   var d=BYID[id];if(!d)return false;
   if(findSel(id)>=0){if(!silent)toast("すでに入っています");return false;}
-  S.sel.push({id:id,on:[0]});save();if(!silent)toast(d.g+" を追加");return true;
+  S.sel.push({id:id,on:d.dz.length?[0]:[],cus:[]});save();if(!silent)toast(d.g+" を追加");return true;
 }
 function dname(d){return d.g+(d.b.length?"（"+d.b.slice(0,2).join("・")+"）":"");}
 function renderSel(){
   var h="";
+  S.sel.forEach(function(s){if(!BYID[s.id]&&MIDX[s.id]!=null)mdrug(MIDX[s.id]);if(!s.cus)s.cus=[];});
   S.sel=S.sel.filter(function(s){return BYID[s.id];});
   S.sel.forEach(function(s,k){
     var d=BYID[s.id];
-    h+='<div class="drug"><div class="hd"><div class="nm">'+esc(d.g)+'<span>'+esc(d.b.join("・"))+'｜'+esc(d.c)+'</span></div><button type="button" class="x" data-del="'+k+'" aria-label="外す">外す</button></div><div class="chips">';
+    h+='<div class="drug"><div class="hd"><div class="nm">'+esc(d.g)+'<span>'+esc((d.b.length?d.b.join("・")+"｜":"")+d.c)+'</span></div><button type="button" class="x" data-del="'+k+'" aria-label="外す">外す</button></div><div class="chips">';
     d.dz.forEach(function(z,j){var on=s.on.indexOf(j)>=0;
       h+='<button type="button" class="chip" data-k="'+k+'" data-j="'+j+'" aria-pressed="'+on+'" title="'+esc(z.t||"")+'">'+esc(z.n)+'</button>';});
+    s.cus.forEach(function(n,j){h+='<button type="button" class="chip" aria-pressed="true" data-cdel="'+k+'" data-cj="'+j+'" title="押すと外す">'+esc(n)+' ×</button>';});
     h+='</div>';
+    if(d.unc||s.copen)h+='<div class="cus"><input type="text" placeholder="病名を手で足す（例：高血圧症）" data-cin="'+k+'" enterkeyhint="done"><button type="button" class="alt" data-cadd="'+k+'">＋病名</button></div>';
+    else h+='<button type="button" class="alt" data-copen="'+k+'">＋病名を手で足す</button>';
     var tx=s.on.map(function(j){return d.dz[j]&&d.dz[j].t;}).filter(Boolean);
     if(tx.length)h+='<div class="dnote">適応：'+esc(tx.join(" ／ "))+'</div>';
     if(d.nt)h+='<div class="dnote w">⚠ '+esc(d.nt)+'</div>';
@@ -299,20 +328,21 @@ function collect(){
     s.on.slice().sort(function(a,b){return a-b;}).forEach(function(j){var z=d.dz[j];if(!z)return;
       if(!map[z.n]){map[z.n]=[];order.push(z.n);}
       var g=d.g.replace(/（[^）]*）/g,"");if(map[z.n].indexOf(g)<0)map[z.n].push(g);});
-    if(d.nt)notes.push([d.g.replace(/（[^）]*）/g,""),d.nt]);
+    (s.cus||[]).forEach(function(n){if(!map[n]){map[n]=[];order.push(n);}var g=d.g.replace(/（[^）]*）/g,"");if(map[n].indexOf(g)<0)map[n].push(g);});
+    if(d.nt&&!d.unc)notes.push([d.g.replace(/（[^）]*）/g,""),d.nt]);
   });
   return {map:map,order:order,notes:notes};
 }
 function renderRes(){
   var c=collect(),h;
-  var noDz=S.sel.filter(function(s){return !s.on.length;}).map(function(s){return BYID[s.id].g;});
+  var noDz=S.sel.filter(function(s){return !s.on.length&&!(s.cus&&s.cus.length);}).map(function(s){var d=BYID[s.id];return d.g+(d.unc?"（"+d.c.replace("（辞書外）","")+"）":"");});
   if(!S.sel.length){h='<div class="big">薬を入れると、登録する病名の候補がここに出ます</div>';
     try{window.wcSum&&wcSum.set(null);}catch(e){}}
   else{
     h='<div class="big">登録する病名 '+c.order.length+'件（'+S.sel.length+'剤から）</div><ul>';
     c.order.forEach(function(n){h+='<li><b>'+esc(n)+'</b> <small>← '+esc(c.map[n].join("、"))+'</small></li>';});
     h+='</ul>';
-    if(noDz.length)h+='<div class="dnote w">病名が未選択：'+esc(noDz.join("、"))+'</div>';
+    if(noDz.length)h+='<div class="dnote w">病名が未選択（辞書にない薬は手で入れる）：'+esc(noDz.join("、"))+'</div>';
     try{window.wcSum&&wcSum.set("病名 "+c.order.length+"件："+c.order.slice(0,6).join("、")+(c.order.length>6?" ほか":""),{tone:noDz.length?"warn":"ok",pill:S.sel.length+"剤"});}catch(e){}
   }
   $("res").innerHTML=h;
@@ -324,6 +354,8 @@ function renderRes(){
 function copyText(){
   var c=collect();if(!c.order.length){toast("病名がまだありません");return;}
   var t="【病名候補】\n"+c.order.map(function(n){return "・"+n+(S.withDrug?"（"+c.map[n].join("、")+"）":"");}).join("\n");
+  var nd=S.sel.filter(function(s){return !s.on.length&&!(s.cus&&s.cus.length);}).map(function(s){var d=BYID[s.id];return "・"+d.g+"（"+d.c.replace("（辞書外）","")+"）";});
+  if(nd.length)t+="\n【病名未選択の薬】\n"+nd.join("\n");
   if(S.withNote&&c.notes.length)t+="\n【確認】\n"+c.notes.map(function(x){return "・"+x[0]+"："+x[1];}).join("\n");
   var done=function(){toast("コピーしました");};
   var fb=function(){try{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done();}catch(x){toast("コピーできませんでした");}};
@@ -364,6 +396,8 @@ function matchText(text){
     var inj=INJ.test(L),found=[];
     DRUGS.forEach(function(d){d.al.forEach(function(a){var p=L.indexOf(a);
       while(p>=0){found.push({d:d,s:p,e:p+a.length,len:a.length,fz:false});p=L.indexOf(a,p+1);}});});
+    MAL.forEach(function(x){var a=x[0];if(a.length<3&&!/^[一-龥]+$/.test(a))return;var p=L.indexOf(a);
+      while(p>=0){x[1].forEach(function(mi){var ds=resolveM(mi);ds.forEach(function(d){found.push({d:d,s:p,e:p+a.length,len:a.length,fz:false,grp:ds.length>1?"g"+mi:null});});});p=L.indexOf(a,p+1);}});
     /* 長い一致を優先し、内側の短い一致は捨てる */
     found.sort(function(a,b){return b.len-a.len||a.s-b.s;});
     var keep=[];
@@ -371,7 +405,11 @@ function matchText(text){
       var cover=keep.some(function(k){return f.s>=k.s&&f.e<=k.e&&!(f.s===k.s&&f.e===k.e);});
       if(cover)return;
       var same=keep.filter(function(k){return k.s===f.s&&k.e===f.e;});
-      if(same.length){same[0].alts=same[0].alts||[];if(same[0].d!==f.d&&same[0].alts.indexOf(f.d)<0)same[0].alts.push(f.d);return;}
+      if(same.some(function(k){return k.d===f.d;}))return;
+      /* 配合剤（1つの成分名が辞書の複数の薬につながる）は両方残す。それ以外の同じ文字列は別製剤の候補 */
+      if(same.length&&!(f.grp&&same.some(function(k){return k.grp===f.grp;}))){
+        var o=same[0];if(f.d.unc&&!o.d.unc)return;if(o.d.unc&&!f.d.unc){o.d=f.d;o.grp=f.grp;return;}
+        o.alts=o.alts||[];if(o.alts.indexOf(f.d)<0)o.alts.push(f.d);return;}
       keep.push(f);
     });
     /* 同じ文字列に複数の製剤：注射かどうかで選ぶ */
@@ -402,7 +440,7 @@ function renderHits(r){
   $("hitN").textContent=r.hits.length+"剤";
   var h="";
   r.hits.forEach(function(o,i){var d=BYID[o.id],inSel=findSel(o.id)>=0;
-    h+='<label class="hit"><input type="checkbox" data-hit="'+i+'"'+(inSel?"":" checked")+'><div class="t"><b>'+esc(d.g)+'</b>'+(o.fz?'<span class="tag fz">あいまい</span>':'')+(inSel?'<span class="tag ex">追加済み</span>':'')+'<span>'+esc(o.line)+'</span>'+(o.alts.length?'<span>同名の別製剤：'+esc(o.alts.map(function(x){return BYID[x].g;}).join("、"))+'（病名タブで替えられます）</span>':'')+'</div></label>';});
+    h+='<label class="hit"><input type="checkbox" data-hit="'+i+'"'+(inSel?"":" checked")+'><div class="t"><b>'+esc(d.g)+'</b>'+(d.unc?'<span class="tag fz">辞書外：'+esc(d.c.replace("（辞書外）",""))+'</span>':'')+(o.fz?'<span class="tag fz">あいまい</span>':'')+(inSel?'<span class="tag ex">追加済み</span>':'')+'<span>'+esc(o.line)+'</span>'+(o.alts.length?'<span>同名の別製剤：'+esc(o.alts.map(function(x){return BYID[x].g;}).join("、"))+'（病名タブで替えられます）</span>':'')+'</div></label>';});
   $("hits").innerHTML=h||'<div class="empty">辞書の薬は見つかりませんでした。</div>';
   $("missBox").innerHTML=r.miss.length?'<div class="dnote w" style="margin-top:10px">辞書にない（または読めなかった）薬らしい行：</div><ul class="miss">'+r.miss.slice(0,20).map(function(m){return "<li>"+esc(m)+"</li>";}).join("")+'</ul><div class="dnote">「処方→病名」の検索で探すか、文字を直して再照合してください。</div>':"";
 }
@@ -496,10 +534,11 @@ function setTab(t){S.tab=t;save();
 $("q").addEventListener("input",function(){
   var r=search(this.value,10);
   $("sug").innerHTML=r.map(function(d){var inSel=findSel(d.id)>=0;
-    return '<button type="button" data-add="'+esc(d.id)+'"><b>'+esc(d.g)+'</b>'+(inSel?"（追加済み）":"")+'<span>'+esc(d.b.join("・"))+' → '+esc(d.dz.map(function(z){return z.n;}).slice(0,4).join("／"))+'</span></button>';}).join("")+(this.value&&!r.length?'<div class="empty">辞書にありません（「確認してほしい点」に追加候補として伝えてください）</div>':"");
+    return '<button type="button" data-add="'+esc(d.id)+'"><b>'+esc(d.g)+'</b>'+(inSel?"（追加済み）":"")+'<span>'+esc((d._via&&norm(d._via)!==norm(d.g)?d._via+"｜":"")+d.b.join("・"))+' → '+esc(d.unc?d.c:d.dz.map(function(z){return z.n;}).slice(0,4).join("／"))+'</span></button>';}).join("")+(this.value&&!r.length?'<div class="empty">辞書にありません（「確認してほしい点」に追加候補として伝えてください）</div>':"");
 });
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter"){var r=search(this.value,1);if(r[0]){addDrug(r[0].id);this.value="";$("sug").innerHTML="";renderSel();}}});
 $("lq").addEventListener("input",renderList);
+document.addEventListener("keydown",function(e){var t=e.target;if(e.key==="Enter"&&t&&t.dataset&&t.dataset.cin!=null){e.preventDefault();var b=document.querySelector('[data-cadd="'+t.dataset.cin+'"]');if(b)b.click();}});
 $("withDrug").addEventListener("change",function(){S.withDrug=this.checked;save();});
 $("withNote").addEventListener("change",function(){S.withNote=this.checked;save();});
 /* パソコン：Win+Shift+S などで切り取った画像を Ctrl+V で貼り付け、またはドラッグで読み取る */
@@ -538,6 +577,9 @@ document.addEventListener("click",function(e){
   var t=e.target.closest("button,[data-tab]");if(!t)return;
   if(t.dataset.tab&&t.closest("nav.tabs")){setTab(t.dataset.tab);return;}
   if(t.dataset.add){addDrug(t.dataset.add);$("q").value="";$("sug").innerHTML="";renderSel();return;}
+  if(t.dataset.cadd!=null){var k2=+t.dataset.cadd,inp=document.querySelector('[data-cin="'+k2+'"]'),v=(inp&&inp.value||"").trim();if(!v){toast("病名を入れてください");return;}if(S.sel[k2].cus.indexOf(v)<0)S.sel[k2].cus.push(v);save();renderSel();return;}
+  if(t.dataset.copen!=null){S.sel[+t.dataset.copen].copen=1;renderSel();var ip=document.querySelector('[data-cin="'+t.dataset.copen+'"]');if(ip)ip.focus();return;}
+  if(t.dataset.cdel!=null){S.sel[+t.dataset.cdel].cus.splice(+t.dataset.cj,1);save();renderSel();return;}
   if(t.dataset.del!=null){S.sel.splice(+t.dataset.del,1);save();renderSel();return;}
   if(t.dataset.j!=null){var s=S.sel[+t.dataset.k],j=+t.dataset.j,p=s.on.indexOf(j);if(p>=0)s.on.splice(p,1);else s.on.push(j);save();renderSel();return;}
   if(t.dataset.swap!=null){var k=+t.dataset.swap,to=t.dataset.to;if(findSel(to)>=0){S.sel.splice(k,1);}else{var old=S.sel[k].id;S.sel[k]={id:to,on:[0]};}save();renderSel();toast("替えました");return;}
@@ -554,7 +596,7 @@ document.addEventListener("click",function(e){
 load();
 if(!canOCR){$("ocrCard").hidden=true;$("ocrNo").hidden=false;}
 if(EMB){$("prepOcr").hidden=true;$("ocrStat").textContent="このファイルに文字認識の部品が入っています（通信なしで読み取れます）。初回の読み取りは準備に数秒かかります。";}
-$("nAll").textContent=DRUGS.length+"件";$("nVer").textContent=DRUGS.length;
+$("nAll").textContent=DRUGS.length+"件";$("nVer").textContent=DRUGS.length;$("nM").textContent=MASTER.i.length;
 setTab(S.tab||"rx");renderSel();
 window.__byomei={match:matchText,search:search,norm:norm,state:S};
 })();

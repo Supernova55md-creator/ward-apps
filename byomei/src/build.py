@@ -35,6 +35,80 @@ for ln, line in enumerate(open(os.path.join(HERE, "drugs.txt"), encoding="utf-8"
                   "dz": dl, "nt": note,
                   "a": [a.strip() for a in alias.split(",") if a.strip()]})
 
+# ---- 薬価基準収載品目リスト（master.tsv）：品名の呼び名 → 成分名・薬効分類、成分名 → 辞書の薬 ----
+import unicodedata
+NF = lambda s: unicodedata.normalize("NFKC", s).replace(" ", "").replace("\u3000", "")
+SALT = re.compile(r"(\(遺伝子組換え\)|\(遺伝子組換え.*?\)|塩酸塩|ベシル酸塩|マレイン酸塩|メシル酸塩|酒石酸塩|フマル酸塩|コハク酸塩|臭化水素酸塩|硫酸塩|リン酸塩|リン酸エステル|酢酸エステル|酢酸塩|クエン酸塩|トシル酸塩|シュウ酸塩|乳酸塩|ヒドロキシナフトエ酸塩|カルシウム|ナトリウム|カリウム|マグネシウム|水和物|エキス|エステル|プロピオン酸|塩酸|二|L-|d-|dl-)$")
+def core(x):
+    x = NF(re.sub(r"（[^）]*）", "", x))
+    for _ in range(4):
+        y = SALT.sub("", x)
+        if y == x or len(y) < 3: break
+        x = y
+    return x
+YK = {}
+for line in open(os.path.join(HERE, "yakkou.tsv"), encoding="utf-8"):
+    if line.startswith("#") or not line.strip(): continue
+    a, b = line.rstrip("\n").split("\t"); YK[a] = b
+def variant(d):
+    if re.search(r"（注）|（重積）", d["g"]) or any(re.search(r"注$|注射|静注", b) for b in d["b"]): return "注"
+    if re.search(r"（貼付）", d["g"]) or any(re.search(r"テープ|パップ|軟膏|貼付", b) for b in d["b"]): return "外"
+    return "内"
+CUR = []
+for d in drugs:
+    comps = [core(c) for c in re.sub(r"（[^）]*）", "", d["g"]).split("・")]
+    CUR.append((d["id"], comps, variant(d)))
+def pick(cands, k):
+    # 区分（内用・注射・外用）が同じ製剤を優先。内用・外用の薬を注射だけの辞書項目にはつながない
+    if not cands: return None
+    same = [c for c in cands if c[2] == k]
+    if same: return same[0][0]
+    if k in ("内", "外"):
+        other = [c for c in cands if c[2] != "注"]
+        return other[0][0] if other else None
+    return cands[0][0]
+def matchc(ic, dc):
+    return ic == dc or ic.startswith(dc) or (len(dc) >= 8 and dc in ic)
+MI, MIX, MB = [], {}, {}
+for line in open(os.path.join(HERE, "master.tsv"), encoding="utf-8"):
+    if line.startswith("#") or not line.strip(): continue
+    k, yj, ing, b = line.rstrip("\n").split("\t")
+    key = ing + "|" + k
+    if key not in MIX:
+        comps = [core(c) for c in ing.split("・")]
+        ids = []
+        # 配合剤は成分の並び順が違っても同じ薬とみなす
+        full = [c for c in CUR if len(c[1]) == len(comps) > 1 and all(any(matchc(a, bb) for bb in c[1]) for a in comps) and all(any(matchc(a, bb) for a in comps) for bb in c[1])]
+        if full:
+            ids = [x for x in [pick(full, k)] if x]
+        else:
+            for a in comps:
+                cs = [c for c in CUR if len(c[1]) == 1 and matchc(a, c[1][0])]
+                if cs:
+                    L = max(len(c[1][0]) for c in cs)
+                    i = pick([c for c in cs if len(c[1][0]) == L], k)
+                    if i and i not in ids: ids.append(i)
+        MIX[key] = len(MI)
+        MI.append([ing, yj, k, ids])
+        cr = core(ing)
+        if len(cr) >= 3: MB.setdefault(cr, set()).add(MIX[key])
+    if len(NF(b)) >= 3 or (len(b) >= 2 and re.fullmatch(r"[一-龥]+", b)):
+        MB.setdefault(NF(b), set()).add(MIX[key])
+# 4成分以上にまたがる呼び名（「ソリタ」「ハイ」など）は照合に使わない
+def narrow(b, v):
+    # 「テルミサルタン」のように単剤と配合剤の両方に出る呼び名は、単剤だけにつなぐ
+    if len(v) > 1:
+        single = [i for i in v if "・" not in MI[i][0] and core(MI[i][0]).startswith(core(b)[:max(3, len(core(b)) - 2)])]
+        if single: return set(single)
+    return v
+MBL = []
+for b, v in sorted(MB.items()):
+    v = narrow(b, v)
+    if len(set(MI[i][0] for i in v)) <= 3: MBL.append([b, sorted(v)])
+nmap = sum(1 for m in MI if m[3])
+print("master:", len(MI), "成分（区分別）,", len(MBL), "呼び名,", nmap, "成分が辞書の薬につながる")
+MASTER = {"i": MI, "b": MBL, "y": YK}
+
 src = open(os.path.join(ROOT, "iken", "index.html"), encoding="utf-8").read()
 blk = re.search(r"<!-- wc-sum:start.*?<!-- wc-clear:end -->", src, re.S).group(0)
 blk = blk.replace('var KEYS=["iken-nav-v2"];', 'var KEYS=["byomei-v1"];')
@@ -43,6 +117,8 @@ assert 'var KEYS=["byomei-v1"];' in blk
 tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
 data = json.dumps(drugs, ensure_ascii=False, separators=(",", ":"))
 assert "</script" not in data.lower()
-html = tpl.replace("__DATA__", data).replace("__VERSION__", VERSION).replace("__WCBLOCKS__", blk)
+mdata = json.dumps(MASTER, ensure_ascii=False, separators=(",", ":"))
+assert "</script" not in mdata.lower()
+html = tpl.replace("__MASTER__", mdata).replace("__DATA__", data).replace("__VERSION__", VERSION).replace("__WCBLOCKS__", blk)
 open(os.path.join(APP, "index.html"), "w", encoding="utf-8").write(html)
 print("byomei/index.html", len(html), "bytes,", len(drugs), "drugs, version", VERSION)
