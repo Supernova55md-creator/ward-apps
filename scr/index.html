@@ -288,7 +288,7 @@ textarea{width:100%;line-height:1.5;resize:vertical}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const MODE=(location.protocol==="file:")?"karte":"pwa";
-const VER="ver1_2026-11-29b";
+const VER="ver1_2026-11-29c";
 const KEY="scr-nav-v1";
 
 /* ---------- 開始前チェックの項目（併用時はキーでまとめる） ---------- */
@@ -640,15 +640,15 @@ function alerts(){
   /* HBV */
   if(M.hbv){const st=hbvState(),cl=hbvClass();
     const mon={a:"HBV-DNAを月1回、治療中と終了後少なくとも12ヵ月（リツキシマブ等：高リスク）",c:"開始後と治療内容の変更・中止後少なくとも6ヵ月は月1回、以後3ヵ月毎にHBV-DNA",b:"HBV-DNAを1〜3ヵ月毎を目安（治療内容で間隔と期間を調整）"}[cl||"b"];
-    if(st==="carrier")add("crit","HBs抗原陽性：開始前に肝臓専門医へ。HBe抗原・HBe抗体・HBV-DNAを測り、核酸アナログ（エンテカビル〈バラクルード〉、テノホビル アラフェナミド〈ベムリディ〉）を開始してから"+(hasAny(BDEP)?"。B細胞除去薬は特に危険（オファツムマブはHBs抗原陽性に使わない）":""),"#HBs抗原陽性：肝臓専門医へ紹介。核酸アナログを先行してから開始");
+    if(st==="carrier")add("crit","HBs抗原陽性：開始前に消化器内科（肝臓専門医）へ。HBe抗原・HBe抗体・HBV-DNAを測り、核酸アナログ（エンテカビル〈バラクルード〉、テノホビル アラフェナミド〈ベムリディ〉）を開始してから"+(hasAny(BDEP)?"。B細胞除去薬は特に危険（オファツムマブはHBs抗原陽性に使わない）":""),"#HBs抗原陽性：消化器内科へ紹介。核酸アナログを先行してから開始");
     else if(st==="past-nodna")add("warn","HBV既往感染（HBc抗体または HBs抗体陽性）：リアルタイムPCRでHBV-DNAを測定","#HBV既往感染：HBV-DNA定量を提出");
-    else if(st==="past-hi")add("crit","HBV-DNA 20 IU/mL（1.3 LogIU/mL）以上：直ちに核酸アナログを開始（肝臓専門医と相談）。免疫抑制薬はすぐに止めず方針を相談","#HBV-DNA 20 IU/mL以上：核酸アナログ開始（肝臓専門医と相談）");
+    else if(st==="past-hi")add("crit","HBV-DNA 20 IU/mL（1.3 LogIU/mL）以上：直ちに核酸アナログを開始（消化器内科と相談）。免疫抑制薬はすぐに止めず方針を相談","#HBV-DNA 20 IU/mL以上：核酸アナログ開始（消化器内科と相談）");
     else if(st==="past-lo")add("warn","HBV既往感染・HBV-DNA 20 IU/mL未満："+mon+"。20 IU/mL以上で直ちに核酸アナログ","#HBV既往感染（HBV-DNA 20 IU/mL未満）："+{a:"HBV-DNA 月1回（治療中・終了後12ヵ月以上）",c:"HBV-DNA 6ヵ月までは月1回、以後3ヵ月毎",b:"HBV-DNA 1〜3ヵ月毎"}[cl||"b"]+"。20 IU/mL以上で核酸アナログ");
     else if(st==="naive"&&R("hbsab")==="n")add("info","HBV未感染：HBワクチンを検討（効果は開始前のほうが出やすい）");
     else if(st==="naive")add("ok","HBV：通常の対応");
   }
   /* 結核 */
-  if(M.tb){const g=R("igra");if(g==="p")add("warn","IGRA陽性（潜在性結核）：LTBI治療（イソニアジド〈イスコチン〉6〜9ヵ月など）を先行。生物学的製剤はLTBI治療開始後3週を目安に開始。活動性結核は胸部X線・CTで除外","#IGRA陽性：活動性結核を除外し、LTBI治療を先行（開始はLTBI治療開始の3週後目安）");else if(g==="i")add("warn","IGRA判定保留：再検、または胸部画像・接触歴で判断（呼吸器内科と相談）","#IGRA判定保留：再検予定");}
+  if(M.tb){const g=R("igra");if(g==="p")add("warn","IGRA陽性（潜在性結核）：活動性結核を胸部X線・CTで除外し、LTBI治療（イソニアジド〈イスコチン〉6〜9ヵ月など）を先行。添付文書は「投与開始前に抗結核薬」とするのみで期間の規定はない（3週前からはRAのTNF阻害薬の手引きの目安）","#IGRA陽性：活動性結核を除外し、抗結核薬を先行してから開始（期間は呼吸器内科と相談）");else if(g==="i")add("warn","IGRA判定保留：再検、または胸部画像・接触歴で判断（呼吸器内科と相談）","#IGRA判定保留：再検予定");}
   /* 髄膜炎菌 */
   if(hasAny(CPL)){const mv=R("men"),md=pd(R("menD")),st=pd(S.start),imm=menImm(),why=R("menImm")?"":"（選んだ薬から判定）";
     if(!mv)add("crit","髄膜炎菌ワクチン未接種：メンクアッドフィを開始の少なくとも2週前までに"+(imm?"。免疫抑制状態"+why+"のため8週以上あけて2回":"")+(st?"（1回目 "+fmt(addD(st,-14))+" まで"+(imm?"、2回目 "+fmt(addD(st,42))+" 以降":"")+"）":""),"#髄膜炎菌ワクチン未接種：開始2週前までに1回目"+(imm?"、免疫抑制状態のため8週以上あけて2回目":""));
@@ -935,19 +935,26 @@ function outItem(it,multi){
 function consults(){
   const C=[],ds=sel();if(!ds.length)return C;
   const M=merged(),st=pd(S.start),stTxt=st?"（開始予定 "+fmt(st)+"）":"（開始予定 ［　］）";
-  const names=f=>ds.filter(f).map(d=>d.g.replace(/（.*）/,"")+"（"+d.b.split(/[・／]/)[0].replace(/(点滴静注|皮下注|静注用|髄注|カプセル|錠|内用液|散分包|シリンジ|ペン).*$/,"")+"）").join("、");
-  const all=names(()=>true);
-  const head=(dept)=>dept+"　御担当先生 御侍史\nいつもお世話になっております。\n［疾患名］に対して、"+all+"の導入を予定しています"+stTxt+"。\n";
+  const brand=d=>d.b.split(/[・／]/)[0].replace(/(点滴静注|皮下注|静注用|髄注|カプセル|錠|内用液|散分包|シリンジ|ペン).*$/,"");
+  const gname=d=>d.g.replace(/（.*）/,"");
+  const first=f=>ds.filter(f).map(d=>gname(d)+"（"+brand(d)+"）").join("、");  /* 初出は商品名を添える */
+  const later=f=>ds.filter(f).map(gname).join("、");                           /* 2回目以降は一般名だけ */
+  const all=first(()=>true);
+  const head=dept=>dept+"　御担当先生 御侍史\nいつもお世話になっております。\n［疾患名］に対して、"+all+"の投与開始を予定しています"+stTxt+"。\n";
   const tail="\nご多忙のところ恐縮ですが、よろしくお願いいたします。\n脳神経内科";
-  const hs=hbvState(),res=resLine().filter(x=>/HBs抗原|HBV/.test(x)).join("");
-  if(M.hbv&&hs==="carrier")C.push({dept:"肝臓内科（消化器内科）",why:"HBs抗原陽性",text:head("肝臓内科")+"開始前のスクリーニングでHBs抗原陽性が判明しました（"+res+"）。\n日本肝臓学会の「免疫抑制・化学療法により発症するB型肝炎対策ガイドライン」に沿って、HBe抗原・HBe抗体・HBV-DNAの評価と、核酸アナログの投与についてご高診をお願いいたします。\n核酸アナログを開始してから導入する予定です。開始時期についてもご指示いただけますと幸いです。"+tail});
-  if(M.hbv&&hs==="past-hi")C.push({dept:"肝臓内科（消化器内科）",why:"HBV-DNA 20 IU/mL以上",text:head("肝臓内科")+"開始前のスクリーニングでHBV既往感染を認め、HBV-DNAが20 IU/mL以上でした（"+res+"）。\n核酸アナログの開始についてご高診をお願いいたします。導入の時期についてもご指示いただけますと幸いです。"+tail});
-  if(M.tb&&(R("igra")==="p"||R("igra")==="i")){const tbd=names(d=>d.grp[0]!=="ster"&&(d.pre||[]).some(p=>p.replace("?","")==="tb"));
-    C.push({dept:"呼吸器内科",why:R("igra")==="p"?"IGRA陽性":"IGRA判定保留",text:head("呼吸器内科")+(R("igra")==="p"?"開始前のスクリーニングでIGRA陽性でした":"開始前のスクリーニングでIGRAが判定保留でした")+"（胸部X線：［所見］、結核の既往・接触歴：［あり／なし］）。\n活動性結核の除外と、潜在性結核感染症の治療の要否についてご高診をお願いいたします。\n"+(tbd?"潜在性結核感染症の治療を行う場合、"+tbd+"は治療開始後3週を目安に開始する予定です。":"")+tail});}
-  if(hasAny(["fty","sipo"])&&!isDone("eye")){const s=names(d=>d.id==="fty"||d.id==="sipo");
-    C.push({dept:"眼科",why:"黄斑浮腫の評価（S1P受容体調節薬）",text:head("眼科")+s+"は黄斑浮腫が起こることがあり、初期は自覚症状がないことが多いため、投与開始前と開始3〜4ヵ月後の眼科的検査（眼底・OCT）をお願いいたします。\n糖尿病：［あり／なし］、ぶどう膜炎の既往：［あり／なし］"+tail});}
-  if(has("vgb")&&!isDone("vf"))C.push({dept:"眼科",why:"視野検査（ビガバトリン）",text:head("眼科")+"ビガバトリンは不可逆的な視野狭窄が起こることがあるため、投与開始前の視野検査と、投与中の定期的な視野検査（3ヵ月毎を目安）をお願いいたします。視野検査が難しい場合は網膜電図など代わりの評価をご検討ください。"+tail});
-  if(has("fty"))C.push({dept:"循環器内科",why:"フィンゴリモド初回投与時の徐脈性不整脈",text:head("循環器内科")+"フィンゴリモドは初回投与時に心拍数低下・房室伝導の遅延が起こることがあり、循環器を専門とする医師と連携して投与を開始するよう求められています。\n初回投与は投与前と6時間後に12誘導心電図、6時間まで1時間ごとのバイタル、24時間の心電図モニターで行う予定です。\n投与前の心電図の評価と、初回投与時に異常があった場合の対応についてご相談させてください。\n心疾患・伝導障害の既往：［あり／なし］、併用薬（β遮断薬など）：［　］"+tail});
+  const hs=hbvState(),cl=hbvClass(),bdep=ds.filter(d=>BDEP.indexOf(d.id)>=0);
+  const risk=bdep.length?"\n"+later(d=>BDEP.indexOf(d.id)>=0)+"はB細胞を除去する薬剤で、HBV再活性化の高リスク群に当たります"+(bdep.some(d=>d.id!=="rtx")?"（日本肝臓学会ガイドラインのリツキシマブと同じ扱いとして対応）":"")+"。":"";
+  const ster=ds.filter(d=>d.grp[0]==="ster");
+  const sterNote=ster.length?"\nなお、"+later(d=>d.grp[0]==="ster")+"は原疾患の状況により先行して開始する可能性があります。":"";
+  const hb=[];if(R("hbc"))hb.push("HBc抗体"+PM[R("hbc")]);if(R("hbsab"))hb.push("HBs抗体"+PM[R("hbsab")]);
+  if(M.hbv&&hs==="carrier")C.push({dept:"消化器内科",why:"HBs抗原陽性",text:head("消化器内科")+"開始前のスクリーニングでHBs抗原陽性が判明しました"+(hb.length?"（"+hb.join("、")+"）":"")+"。"+risk+"\n日本肝臓学会の「免疫抑制・化学療法により発症するB型肝炎対策ガイドライン」に沿って、HBe抗原・HBe抗体・HBV-DNAの評価と、核酸アナログの投与についてご高診をお願いいたします。\n核酸アナログの開始後に投与を始める予定です。開始時期についてもご指示いただけますと幸いです。"+sterNote+tail});
+  if(M.hbv&&hs==="past-hi")C.push({dept:"消化器内科",why:"HBV-DNA 20 IU/mL以上",text:head("消化器内科")+"開始前のスクリーニングでHBV既往感染（HBs抗原(−)、"+hb.join("、")+"）を認め、HBV-DNAが20 IU/mL以上でした。"+risk+"\n核酸アナログの開始についてご高診をお願いいたします。投与を始める時期についてもご指示いただけますと幸いです。"+sterNote+tail});
+  if(M.tb&&(R("igra")==="p"||R("igra")==="i")){const bio=f=>d=>d.grp[0]!=="ster"&&(d.pre||[]).some(p=>p.replace("?","")==="tb")&&(!f||f(d));
+    C.push({dept:"呼吸器内科",why:R("igra")==="p"?"IGRA陽性":"IGRA判定保留",text:head("呼吸器内科")+"開始前のスクリーニングで"+(R("igra")==="p"?"IGRA陽性でした。":"IGRAが判定保留でした。")+"\n胸部X線：［所見］、結核の既往・接触歴：［あり／なし］\n活動性結核の除外と、潜在性結核感染症の治療の要否についてご高診をお願いいたします。"+(ds.some(bio())?"\n治療を行う場合、"+later(bio())+"は抗結核薬を先に始めてから投与を開始する予定です。開始までの期間についてもご指示ください。":"")+sterNote+tail});}
+  if(hasAny(["fty","sipo"])&&!isDone("eye")){const s=later(d=>d.id==="fty"||d.id==="sipo");
+    C.push({dept:"眼科",why:"黄斑浮腫の評価（S1P受容体調節薬）",text:head("眼科")+s+"は黄斑浮腫が起こることがあり、初期は自覚症状がないことが多いとされています。\nなお、糖尿病：［あり／なし］、ぶどう膜炎の既往：［あり／なし］です。\n投与開始前と開始3〜4ヵ月後の眼科的検査（眼底・OCT）をお願いいたします。"+tail});}
+  if(has("vgb")&&!isDone("vf"))C.push({dept:"眼科",why:"視野検査（ビガバトリン）",text:head("眼科")+"ビガバトリンは不可逆的な視野狭窄が起こることがあるため、投与開始前の視野検査と、投与中の定期的な視野検査（3ヵ月毎を目安）をお願いいたします。\n視野検査が難しい場合は、網膜電図など代わりの評価をご検討ください。"+tail});
+  if(has("fty"))C.push({dept:"循環器内科",why:"フィンゴリモド初回投与時の徐脈性不整脈",text:head("循環器内科")+"フィンゴリモドは初回投与時に心拍数低下・房室伝導の遅延が起こることがあり、循環器を専門とする医師と連携して投与を開始するよう求められています。\nなお、心疾患・伝導障害の既往：［あり／なし］、併用薬（β遮断薬など）：［　］です。\n初回投与は、投与前と6時間後に12誘導心電図、6時間まで1時間ごとのバイタル、24時間の心電図モニターで行う予定です。\n投与前の心電図の評価と、初回投与時に異常があった場合の対応についてご相談させてください。"+tail});
   return C;
 }
 const CON_EDIT={};
