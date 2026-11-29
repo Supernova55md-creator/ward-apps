@@ -108,6 +108,28 @@ for b, v in sorted(MB.items()):
 nmap = sum(1 for m in MI if m[3])
 print("master:", len(MI), "成分（区分別）,", len(MBL), "呼び名,", nmap, "成分が辞書の薬につながる")
 MASTER = {"i": MI, "b": MBL, "y": YK}
+# 辞書の薬に、区分（内/注/外）と薬価基準コード先頭4桁を付ける
+YJS = {}
+for m in MI:
+    for i in m[3]: YJS.setdefault(i, set()).add(m[1])
+VAR = {c[0]: c[2] for c in CUR}
+for d in drugs:
+    d["v"] = VAR[d["id"]]; d["y"] = sorted(YJS.get(d["id"], []))
+# ---- 処方の見直しルール（review.txt） ----
+REVIEW = []
+for ln, line in enumerate(open(os.path.join(HERE, "review.txt"), encoding="utf-8"), 1):
+    line = line.rstrip("\n")
+    if not line.strip() or line.startswith("#"): continue
+    f = line.split("|")
+    while len(f) < 6: f.append("")
+    typ, lvl, ttl, mem, msg, src = [x.strip() for x in f[:6]]
+    if typ == "pair":
+        a, b = mem.split(">>")
+        mem = [[t.strip() for t in a.split(",") if t.strip()], [t.strip() for t in b.split(",") if t.strip()]]
+    else:
+        mem = [[t.strip() for t in mem.split(",") if t.strip()]]
+    REVIEW.append({"t": typ, "l": lvl, "h": ttl, "m": mem, "s": msg, "r": src})
+print("review rules:", len(REVIEW))
 
 src = open(os.path.join(ROOT, "iken", "index.html"), encoding="utf-8").read()
 blk = re.search(r"<!-- wc-sum:start.*?<!-- wc-clear:end -->", src, re.S).group(0)
@@ -119,6 +141,8 @@ data = json.dumps(drugs, ensure_ascii=False, separators=(",", ":"))
 assert "</script" not in data.lower()
 mdata = json.dumps(MASTER, ensure_ascii=False, separators=(",", ":"))
 assert "</script" not in mdata.lower()
-html = tpl.replace("__MASTER__", mdata).replace("__DATA__", data).replace("__VERSION__", VERSION).replace("__WCBLOCKS__", blk)
+rdata = json.dumps(REVIEW, ensure_ascii=False, separators=(",", ":"))
+data = json.dumps(drugs, ensure_ascii=False, separators=(",", ":"))
+html = tpl.replace("__REVIEW__", rdata).replace("__MASTER__", mdata).replace("__DATA__", data).replace("__VERSION__", VERSION).replace("__WCBLOCKS__", blk)
 open(os.path.join(APP, "index.html"), "w", encoding="utf-8").write(html)
 print("byomei/index.html", len(html), "bytes,", len(drugs), "drugs, version", VERSION)
