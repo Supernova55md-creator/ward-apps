@@ -33,8 +33,8 @@ header.top{background:var(--accent);color:var(--accent-ink);padding:calc(10px + 
 header.top .brand{max-width:760px;margin:0 auto}
 header.top h1{font-size:19px;margin:0;line-height:1.3}
 header.top small{font-size:12px;opacity:.9}
-nav.tabs{max-width:760px;margin:8px auto 0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-nav.tabs button{font:inherit;font-size:13.5px;font-weight:700;border:0;border-radius:8px;padding:7px 1px;background:rgba(255,255,255,.18);color:inherit;min-height:38px;cursor:pointer;line-height:1.2}
+nav.tabs{max-width:760px;margin:8px auto 0;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+nav.tabs button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:8px;padding:7px 1px;background:rgba(255,255,255,.18);color:inherit;min-height:38px;cursor:pointer;line-height:1.2}
 nav.tabs button[aria-selected="true"]{background:var(--accent-ink);color:var(--accent)}
 @media (prefers-color-scheme: dark){nav.tabs button{background:rgba(0,0,0,.25)}}
 main{max-width:760px;margin:0 auto;padding:12px calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px}
@@ -127,6 +127,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
     <button type="button" role="tab" data-tab="u" aria-selected="false">排尿</button>
     <button type="button" role="tab" data-tab="o" aria-selected="false">起立</button>
     <button type="button" role="tab" data-tab="x" aria-selected="false">横断</button>
+    <button type="button" role="tab" data-tab="t" aria-selected="false">検査</button>
     <button type="button" role="tab" data-tab="src" aria-selected="false">出典</button>
   </nav>
 </header>
@@ -136,6 +137,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
 <div data-pane="qk">
 <section class="card">
   <h2>3つの症状は薬でつながっている</h2>
+  <p class="lead">検査の進め方・評価のしかたは「検査」タブ（自律神経機能検査 第5版を要約）。</p>
   <ul class="plain">
     <li><b>抗コリン薬</b>（過活動膀胱の抗コリン薬、トリヘキシフェニジル、三環系など）は、便秘・残尿・認知機能低下をまとめて悪くする。神経変性疾患と高齢者では、過活動膀胱には<b>β3作動薬</b>を先に使う。</li>
     <li><b>α1遮断薬</b>（排出障害の薬）と<b>降圧薬・ドパミン補充薬</b>は、起立性低血圧を悪くする。MSA・PD・DLBでは特に注意。</li>
@@ -301,6 +303,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
     <button type="button" class="chip" data-v="syn">失神・転倒</button>
     <button type="button" class="chip" data-v="post">食後に悪化</button>
     <button type="button" class="chip" data-v="late">3分以降にゆっくり低下</button>
+    <button type="button" class="chip" data-v="mic">排尿・排便のときに失神</button>
     <button type="button" class="chip red" data-v="card">心原性を疑う（労作時・臥位の失神、動悸、心疾患、心電図異常）</button>
     <button type="button" class="chip red" data-v="vol">脱水・出血・感染</button>
   </div></div>
@@ -336,6 +339,114 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
 </section>
 </div>
 
+<!-- ===================== 検査 ===================== -->
+<div data-pane="t" hidden>
+<section class="card">
+  <h2>まず問診：血圧が下がる4つの場面 <small>自律神経機能検査 第5版より要約</small></h2>
+  <ul class="plain">
+    <li>自律神経不全の血圧低下の引き金は<b>起立・食事・運動・排尿排便</b>の4つ。症状はどれも同じ（目の前が暗くなる、血の気が引く、しゃがみたくなる）なので、場面を聞き分ける。</li>
+    <li>起立性低血圧の程度：糖尿病性ニューロパチーは軽め（収縮期−30前後）、PD・DLB・PAF・MSAでは−100に及ぶこともある。<b>感覚障害を伴えば糖尿病性、残尿が目立てばMSAか糖尿病性</b>を考える。</li>
+    <li>悪化させる要因：早朝、食後（食べ過ぎ・炭水化物・アルコール）、運動、高温・入浴、長い臥床、体調不良、薬（降圧薬・抗うつ薬・抗PD薬）。<b>水を飲むと改善</b>する。</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>起立試験・ヘッドアップティルト</h2>
+  <ul class="plain">
+    <li><b>条件</b>：できれば午前、朝食を抜き、検査前1時間ほどは飲水しない（水は血圧を上げる）。血圧に作用する薬はできる範囲で止めるか、飲んだ時刻を記録。静かで室温の安定した部屋で、臥位15分ほど安静にしてから。</li>
+    <li><b>2つのやり方</b>：自分で立つ起立試験（筋ポンプが働く、立った直後の変化を見られる）と、ティルト台で60°以上に起こすヘッドアップティルト（受動的で負荷が強い）。どちらか一方でだけ下がる人がいるので、できれば両方。</li>
+    <li><b>測る時間</b>：判定は3分までの値だが、<b>10分まで測る</b>。3分以降に下がる遅延型はPDで多く、POTSの判定にも10分要る。</li>
+    <li><b>中止の目安</b>：気分不良・顔色不良・過呼吸、平均血圧60 mmHg前後（慢性の自律神経不全では脳血流の自動調節が低い側にずれていることも考慮）。2人で行う。</li>
+  </ul>
+  <div class="wrapx"><table class="tb">
+    <tr><th>型</th><th>時間</th><th>基準</th><th>主な原因</th></tr>
+    <tr><td>初期型</td><td>立って15秒以内</td><td>収縮期40以上 または 拡張期20以上の低下（能動起立でだけ見られ、連続血圧計が必要）</td><td>若い虚弱者、α遮断薬、頸動脈洞症候群</td></tr>
+    <tr><td>古典型</td><td>15秒〜3分</td><td>収縮期20以上 または 拡張期10以上の持続的な低下</td><td>自律神経不全、脱水、血管拡張薬・利尿薬</td></tr>
+    <tr><td>遅延型</td><td>3分以降</td><td>同上</td><td>軽度・早期の自律神経障害（PDで多い）</td></tr>
+  </table></div>
+  <p class="lead" style="margin-top:6px">臥位高血圧がある場合は収縮期30以上の低下を起立性低血圧とする（本書は臥位収縮期160以上で注記、Fanciulli 2018の臥位高血圧の定義は140/90以上）。</p>
+  <ul class="plain">
+    <li><b>POTS</b>：10分以内に脈拍が30/分以上（12〜19歳は40以上）持続して増え、通常は起立性低血圧を伴わない。脈拍は120/分以上になることが多い。</li>
+    <li><b>起立性高血圧</b>：確立した基準はないが、収縮期20以上の上昇が目安。高齢の本態性高血圧に見られる。</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>血漿ノルアドレナリン・バソプレシン <small>障害部位の推定</small></h2>
+  <ul class="plain">
+    <li>臥位のノルアドレナリン（NA）は節後線維の量を、起立時の増加（ΔNA）は交感神経の反応を表す。採血は起立直前と10分後（失神したらその時点）、すぐ氷冷。</li>
+    <li><b>節後障害</b>（PAF・PDなど）：臥位NAが低く、ΔNAも乏しい。<b>中枢・節前障害</b>（MSA・脊髄損傷など）：臥位NAは保たれ、ΔNAが乏しい。ただし病期で例外がある。</li>
+    <li>起立時のバソプレシン（AVP）上昇が保たれていれば障害は節後に限局、欠けていれば中枢を含む広い障害を疑う。</li>
+    <li>NAは採血条件（年齢・部位・ストレス）で変わりやすい。</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>食後低血圧</h2>
+  <ul class="plain">
+    <li>食事で腸に血流が移り末梢血管抵抗が下がるのを、交感神経・心拍出量の増加で補えないと起こる。<b>起立性低血圧がなく食後低血圧だけの例</b>もある。</li>
+    <li><b>負荷</b>：前夜から絶食。臥位で30分ほど安静にして血圧が落ち着いてから、75 gブドウ糖液（トレーランG75）を臥位のままストローで飲む。ブドウ糖は血圧が最も下がりやすい。</li>
+    <li><b>測定</b>：5分ごと（急に下がれば1〜2分ごと）に少なくとも1時間、できれば2時間。低下は30〜60分でピーク、2〜3時間続くこともある。</li>
+    <li><b>判定</b>：確立した基準はないが、日本では収縮期20 mmHg以上の低下を使う報告が多い。ほかに平均血圧20以上の低下、収縮期100以上の人が90以下になる、などの案がある。</li>
+    <li>MSAでは低下が続き、末梢性の自律神経障害では一過性で回復する傾向。</li>
+    <li>対策は起立タブの「食後低血圧」（少量頻回、炭水化物を控える、食後すぐ立たない、アルコールを避ける）。</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>排尿・排便時の失神</h2>
+  <ul class="plain">
+    <li><b>2つの型</b>：①基礎疾患のない人（中年男性の夜間・飲酒後に多い）。排尿後半〜終わりに血圧と脈拍が一緒に下がる（神経調節性失神に近い）。②MSA・DLBなど自律神経不全の人。血圧低下が長く続き、徐脈は目立たない。頻回で重く、入院のきっかけになる。</li>
+    <li>腹圧で排尿する人では、いきむたびに血圧が下がる。</li>
+    <li><b>対策</b>：節酒、座って排尿、腹圧排尿の原因（排出障害）の治療。</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>排尿機能の評価</h2>
+  <ul class="plain">
+    <li><b>症状の点数</b>：蓄尿はOABSS、排出はIPSS。<b>排尿日誌</b>は3日間（時刻・量・症状）。</li>
+    <li><b>残尿</b>：本書では正常は30 mL以下。尿流測定は排尿量・最大尿流率と波形（腹圧排尿・断続・遷延）を見る。</li>
+    <li><b>ウロダイナミクス</b>（膀胱内圧・外括約筋筋電図）：神経因性膀胱の部位診断に役立つ。尿路感染があるときは行わない。</li>
+    <li><b>外括約筋筋電図</b>：仙髄オヌフ核の障害（MSA）で神経原性変化。PDとの区別の助けになる。</li>
+  </ul>
+  <div class="wrapx"><table class="tb">
+    <tr><th>病変</th><th>排尿の型</th></tr>
+    <tr><td>前頭葉・基底核</td><td>過活動膀胱（頻尿・切迫性尿失禁）。PD・脳血管障害・前頭葉腫瘍</td></tr>
+    <tr><td>頸髄・胸髄</td><td>過活動膀胱＋残尿（協調不全）。MS・脊髄炎。<b>MSAもこの形に似る</b></td></tr>
+    <tr><td>仙髄より末梢</td><td>残尿・尿閉、尿意の低下。馬尾腫瘍・腰椎症・糖尿病性ニューロパチー</td></tr>
+  </table></div>
+  <p class="lead" style="margin-top:6px">過活動と残尿が同居する状態（DHIC：排尿筋過活動＋収縮力低下）は、抗コリン薬で尿閉を起こしやすいので注意。</p>
+</section>
+<section class="card">
+  <h2>排便機能の評価</h2>
+  <ul class="plain">
+    <li>神経疾患の便秘は<b>通過遅延型</b>（大腸を進まない）と<b>直腸肛門型</b>（出せない）に分かれ、両方が重なることが多い。</li>
+    <li><b>大腸通過時間</b>：X線不透過マーカー（Sitzmarks）を6日間毎朝飲み、7日目に腹部X線で数える（保険適用外）。</li>
+    <li><b>直腸肛門内圧（ビデオマノメトリー）</b>：直腸の感覚、直腸自体の収縮、いきみ時の括約筋の動きを見る。</li>
+    <li><b>PD</b>：腸管神経叢のレビー小体で通過が遅れ、直腸の自発収縮が弱く、いきむと括約筋が締まる（奇異性収縮・アニスムス）、腹圧も弱い。胃排出も遅れ、<b>内服薬（レボドパ）の吸収が落ちる</b>。便秘・イレウスは<b>悪性症候群の誘因</b>にもなる。</li>
+    <li><b>MSA</b>：オヌフ核の障害で外肛門括約筋がゆるみ、便失禁がときにある。</li>
+    <li>脳幹（MS）・脊髄・後根神経節・節後神経（糖尿病）の障害では偽性腸閉塞を起こしうる。</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>原因疾患を絞る検査</h2>
+  <ul class="plain">
+    <li><b>MIBG心筋シンチ</b>：PD・DLB・PAFで心臓への集積が低下。MSAでは通常低下しない。</li>
+    <li><b>心電図R-R間隔変動（CVR-R）</b>：副交感神経（迷走神経）の評価。MSA・糖尿病で低下。</li>
+    <li><b>抗gAChR抗体（抗自律神経節アセチルコリン受容体抗体）</b>：自己免疫性自律神経節障害（AAG）。急性〜年単位でゆっくり進む例まであり、ゆっくりの例はPAFとの区別が問題になる。免疫治療で症状・抗体価が改善した例がある。シェーグレン症候群や腫瘍（肺小細胞癌・胸腺腫）に伴う二次性も考える。<a href="#" data-xl="../lab/">提出先は外注・研究検査ナビ</a></li>
+    <li><b>発汗検査</b>（温熱発汗・QSART・交感神経皮膚反応）：節前か節後かの区別、小径線維ニューロパチー。</li>
+    <li>網羅的な客観評価にはCASS（Low 1993：心迷走・アドレナリン・発汗の3領域）、症状の質問票にはCOMPASS（Mayo Clinic）がある。</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>まぎらわしいもの <small>循環不全型のめまいと区別する</small></h2>
+  <ul class="plain">
+    <li><b>神経調節性失神</b>：血圧と脈拍が一緒に下がる。若い人に多く、起立時以外にも起こる。</li>
+    <li><b>心原性失神</b>：動悸・胸痛、心電図・ホルター・心エコーの異常。</li>
+    <li><b>てんかん</b>：常同的、数分程度。発作間欠期の脳波異常は3割程度。</li>
+    <li><b>良性発作性頭位めまい</b>：寝返り・頭位変換で起こる回転性めまい、頭位眼振。</li>
+    <li><b>脱水</b>：高齢者の急な意識障害・歩行障害。補液で数日で戻る。</li>
+    <li><b>DLBの変動</b>：上記を除いても、半日程度続く意識・認知・歩行の変動がある。</li>
+  </ul>
+</section>
+</div>
+
 <!-- ===================== 出典 ===================== -->
 <div data-pane="src" hidden>
 <section class="card">
@@ -347,7 +458,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
     <li>薬の用量の横の印：<span class="st v">添付文書照合</span>はPMDAの添付文書（または審査報告書）で確かめたもの、<span class="st">未照合</span>は成書・一般的な目安で、使う前に添付文書で確認してください。<span class="st off">適応外</span>は国内で保険適用のない使い方です。</li>
     <li>診療判断の補助です。最終判断は診察・検査と原典で行ってください。</li>
   </ul>
-  <p style="margin:12px 0 0;font-size:13.5px">アプリの版：<b>ver1_2026-12-03a</b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  <p style="margin:12px 0 0;font-size:13.5px">アプリの版：<b>ver1_2026-12-03b</b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
 </section>
 <section class="card">
   <h2>出典</h2>
@@ -369,7 +480,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
 <script>
 (function(){
 "use strict";
-var KEY="ans-v1", VER="ver1_2026-12-03a";
+var KEY="ans-v1", VER="ver1_2026-12-03b";
 var FILE=location.protocol==="file:";
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -386,6 +497,7 @@ var R={
   gibbons:{t:"Gibbons CH, et al. The recommendations of a consensus panel for the screening, diagnosis, and treatment of neurogenic orthostatic hypotension and associated supine hypertension. J Neurol. 2017;264:1567-1582（PMID 28050656）",u:"https://pubmed.ncbi.nlm.nih.gov/28050656/"},
   fanciulli:{t:"Fanciulli A, et al. Consensus statement on the definition of neurogenic supine hypertension in cardiovascular autonomic failure by the AAS and EFAS. Clin Auton Res. 2018;28:355-362（PMID 29766366）",u:"https://pubmed.ncbi.nlm.nih.gov/29766366/"},
   norcliffe:{t:"Norcliffe-Kaufmann L, et al. Orthostatic heart rate changes in patients with autonomic failure caused by neurodegenerative synucleinopathies. Ann Neurol. 2018;83:522-531（PMID 29405350）",u:"https://pubmed.ncbi.nlm.nih.gov/29405350/"},
+  book:{t:"日本自律神経学会 編. 自律神経機能検査 第5版. 文光堂, 2015（起立試験・食事負荷・排尿排便時血圧・膀胱・排便機能・抗gAChR抗体・質問票の各項を要約）",u:"https://ci.nii.ac.jp/ncid/BB19857237"},
   l_dops:{t:"添付文書：ドプスOD錠（ドロキシドパ）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/400093_1169006F1027_2_01"},
   l_metr:{t:"添付文書：メトリジン（ミドドリン塩酸塩）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/400059_2160002F2024_1_10"},
   l_minirin:{t:"添付文書：ミニリンメルトOD錠（デスモプレシン、男性における夜間多尿による夜間頻尿）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/670666_2419001F4022_1_07"},
@@ -397,7 +509,7 @@ var R={
 };
 
 /* ---------- 背景疾患 ---------- */
-var DZ=[["pd","パーキンソン病"],["dlb","レビー小体型認知症"],["msa","多系統萎縮症"],["str","脳卒中"],["scih","脊髄障害（T6より上）"],["scil","脊髄障害（T6以下）"],["ms","MS・NMOSD"],["pn","末梢神経障害（糖尿病・アミロイドなど）"],["cau","馬尾・円錐"],["dem","認知症（ADなど）"]];
+var DZ=[["pd","パーキンソン病"],["dlb","レビー小体型認知症"],["msa","多系統萎縮症"],["str","脳卒中"],["scih","脊髄障害（T6より上）"],["scil","脊髄障害（T6以下）"],["ms","MS・NMOSD"],["pn","末梢神経障害（糖尿病・アミロイドなど）"],["paf","純粋自律神経不全症（PAF）"],["aag","自己免疫性自律神経節障害（AAG）"],["cau","馬尾・円錐"],["dem","認知症（ADなど）"]];
 var DZN={};DZ.forEach(function(d){DZN[d[0]]=d[1];});
 
 /* ---------- 薬（横断） ---------- */
@@ -514,8 +626,9 @@ function rc(){
   if(has(c.sit,"bed"))h+=item("","臥床が多い",ul(["食後のトイレ誘導（胃結腸反射）、可能なら座位・前かがみで","腹部マッサージ・離床"]));
   /* 疾患 */
   var dn=[];
-  if(dz("pd")||dz("dlb"))dn.push("<b>PD・DLB</b>：便秘は運動症状より前からあり、ほぼ必発。トリヘキシフェニジル（アーテン）など抗コリン薬は中止を考える。胃排出・腸管運動の低下でレボドパの効きが不安定になることもあり、便通が整うとオフが減ることがある。");
-  if(dz("msa"))dn.push("<b>MSA</b>：便秘が強く、偽性腸閉塞を起こしうる。腹部膨満・嘔吐が出たら下剤の追加より画像で確認。");
+  if(dz("pd")||dz("dlb"))dn.push("<b>PD・DLB</b>：便秘は運動症状より前からあり、ほぼ必発。トリヘキシフェニジル（アーテン）など抗コリン薬は中止を考える。通過遅延（腸管神経叢のレビー小体）と直腸肛門型（直腸の収縮低下、いきむと括約筋が締まる、腹圧低下）が重なる。胃排出も遅れてレボドパの吸収が落ち、便通が整うとオフが減ることがある。<b>便秘・イレウスは悪性症候群の誘因</b>になるので、絶食・イレウス時は抗PD薬の中断に注意（PD薬剤調整ナビ）。");
+  if(dz("msa"))dn.push("<b>MSA</b>：便秘が強く、偽性腸閉塞を起こしうる。腹部膨満・嘔吐が出たら下剤の追加より画像で確認。オヌフ核の障害で外肛門括約筋がゆるみ、便失禁もある。");
+  if(dz("paf")||dz("aag"))dn.push("<b>PAF・AAG</b>：消化管運動の低下（AAGでは偽性腸閉塞も）。");
   if(dz("str"))dn.push("<b>脳卒中</b>：臥床・水分不足・嚥下障害・薬剤が重なる。排便でいきむ前に血圧を確認（急性期）。");
   if(dz("scih")||dz("scil"))dn.push("<b>脊髄障害</b>：腸管プログラム（毎日または隔日の決まった時間に、坐剤＋指による直腸刺激、必要なら摘便）。"+(dz("scih")?"<b>T6より上では便塞栓・摘便が自律神経過反射の引き金</b>になるので、摘便時はリドカインゼリーを使い、血圧を見る。":""));
   if(dz("ms"))dn.push("<b>MS・NMOSD</b>：脊髄病変による排便困難・便失禁。膀胱障害と一緒に評価する。");
@@ -533,7 +646,7 @@ function ru(){
   var u=S.u,p=prof(),h="",tone,pill,big,sub="";
   var male=p.sex==="m",female=p.sex==="f";
   var cogRisk=anyDz(["pd","dlb","dem","msa"])||p.age==="ge75"||has(S.x.p,"cog");
-  var ohRisk=anyDz(["msa","pd","dlb","pn","scih"])||ohState().oh;
+  var ohRisk=anyDz(["msa","pd","dlb","pn","scih","paf","aag"])||ohState().oh;
   $("uNpiQ").hidden=!(u.sym==="noc"||u.sym==="sto"||u.sym==="mix");
   var redItems="";
   if(has(u.red,"ad"))redItems+=item("crit","自律神経過反射の疑い（脊髄T6より上）",ul(["すぐ座位にし、締め付ける衣服・装具を緩める","膀胱充満を解除：導尿、留置カテーテルなら閉塞・屈曲を確認","便塞栓を確認（摘便はリドカインゼリーを使って）","収縮期150 mmHg前後以上が続けば短時間作用型の降圧薬を検討し、2時間は血圧を見る"])+'<span class="st">未照合（数値は脊損の診療指針で確認）</span>');
@@ -609,6 +722,8 @@ function ru(){
   if(dz("ms"))dn.push("<b>MS・NMOSD</b>：過活動＋協調不全が多い。残尿を測ってから薬を選ぶ。再発時に急な尿閉もある。");
   if(dz("pn"))dn.push("<b>末梢神経障害（糖尿病など）</b>：尿意が鈍く残尿が増える低活動膀胱。時間排尿・二段排尿、残尿が多ければ間欠導尿。");
   if(dz("cau"))dn.push("<b>馬尾・円錐</b>：低活動膀胱と尿意低下。急性発症は緊急MRI。");
+  if(dz("aag"))dn.push("<b>AAG</b>：低活動膀胱・尿閉が出ることがある。");
+  if(dz("pd")||dz("msa"))dn.push("<b>PDとMSAの区別</b>：PDで重い排出障害は少なく、<b>残尿100 mL以上ならMSAを疑う</b>。外括約筋（または外肛門括約筋）筋電図の神経原性変化、MIBGが正常ならMSA寄り（検査タブ）。");
   if(dz("dem"))dn.push("<b>認知症</b>：機能性尿失禁（トイレの場所・動作）が混ざる。ChE阻害薬で尿失禁が増え、抗コリン薬を足すと認知機能が落ちる（処方カスケード）。");
   if(dn.length)h+=item("info","背景疾患ごとの注意",ul(dn));
   $("uOut").innerHTML=h;
@@ -644,11 +759,14 @@ function ro(){
       tone="crit";pill=r.ratio!=null&&r.ratio<0.5?"nOH":"OH";big="起立性低血圧あり："+neu;
     }else if(r.border){tone="warn";pill="境界";big="通常の基準（20/10）は満たすが、臥位高血圧があるので収縮期30以上の低下が目安";}
     else{tone="ok";pill="基準外";big="3分の立位では起立性低血圧の基準を満たさない";
-      if(has(o.f,"late"))sub="3分以降にゆっくり下がる例（遅延性）がある。症状があれば10分まで測るか、ヘッドアップティルト試験。";}
+      if(r.dH!=null&&r.dH>=30){tone="warn";pill="POTS疑い";big="血圧は保たれ脈拍が30/分以上増加：体位性頻脈症候群（POTS）を疑う（10分間で判定）";}
+      else if(r.dS<=-20){tone="warn";pill="起立性高血圧";big="起立で収縮期が20以上上昇：起立性高血圧（基準は未確立）";}
+      sub="3分以降に下がる遅延型（PDに多い）があるので、症状があれば10分まで測るか、ヘッドアップティルト試験。";}
     if(r.sh)big+="／臥位高血圧（"+r.shg+"）";
     sub=(sub?sub+"<br>":"")+cl.join("　");
   }
   h=res(tone,pill,big,sub);
+  if(has(o.f,"mic"))h+=item("warn","排尿・排便時の失神",ul(["基礎疾患のない人（中年男性の夜間・飲酒後）では血圧と脈拍が一緒に下がる型。MSA・DLBなど自律神経不全では血圧低下が長く続く型で、重い","対策：節酒、座って排尿、腹圧排尿（排出障害）の治療。夜間トイレは手すり・照明","排尿タブで残尿を確認"]));
   if(has(o.f,"card"))h+=item("crit","心原性失神を先に除外",ul(["心電図・心エコー・ホルター、循環器内科へ","労作時・臥位での失神、前兆のない失神、突然死の家族歴は危険"]));
   if(has(o.f,"vol")||(r.ratio!=null&&r.ratio>=0.5&&r.oh))h+=item("warn","非神経原性の原因",ul(["脱水・出血・貧血・感染（敗血症）・副腎不全","薬剤（降圧薬・利尿薬・α1遮断薬・硝酸薬・SGLT2阻害薬・抗精神病薬など）","長期臥床によるデコンディショニング"]));
   if(r.ok&&(r.oh||r.border)||has(o.f,"syn")||has(o.f,"post")){
@@ -689,6 +807,8 @@ function ro(){
   if(dz("scih"))dn.push("<b>脊髄障害（T6より上）</b>：起立性低血圧が強い。一方で自律神経過反射による急な高血圧もある（排尿タブ）。");
   if(dz("pn"))dn.push("<b>末梢神経障害（糖尿病・アミロイドなど）</b>：神経原性。食後低血圧も多い。急性の自律神経障害（GBS・自己免疫性自律神経節障害）では血圧が大きく揺れる。");
   if(dz("ms"))dn.push("<b>MS</b>：脳幹・脊髄病変で起こることがある。");
+  if(dz("paf"))dn.push("<b>PAF</b>：節後線維の障害。起立性低血圧が強く、臥位NAが低い。MIBGは低下。経過中にPD・DLB・MSAへ移る例があるので運動・認知症状を追う。");
+  if(dz("aag"))dn.push("<b>AAG</b>：抗gAChR抗体。急性〜慢性。起立性低血圧・消化管運動障害・排尿障害・発汗低下・瞳孔異常。免疫治療で改善しうる。腫瘍・シェーグレン症候群の検索も（検査タブ）。");
   if(dn.length)h+=item("info","背景疾患ごとの注意",ul(dn));
   $("oOut").innerHTML=h;
 }
@@ -719,7 +839,7 @@ function rx(){
   }
   if(D("a1")){
     if(P("oh"))add("crit","α1遮断薬 × 起立性低血圧","起立性低血圧を悪くする。排出障害には間欠導尿を併用して減量・中止を考える。");
-    else if(anyDz(["msa","pd","dlb","pn","scih"]))add("warn","α1遮断薬 × 自律神経障害を起こす疾患","起立前後の血圧を測る（起立タブ）。");
+    else if(anyDz(["msa","pd","dlb","pn","scih","paf","aag"]))add("warn","α1遮断薬 × 自律神経障害を起こす疾患","起立前後の血圧を測る（起立タブ）。");
   }
   var ohDrugs=["ahtn","diu","nit","sglt","ap","pde5"].filter(D);
   if(ohDrugs.length&&P("oh"))add("warn","起立性低血圧を悪くする薬："+ohDrugs.map(function(k){return DRN[k];}).join("・"),"減らす・止める・夜に回す。高血圧治療中なら座位・立位の血圧で目標を考え直す（高血圧治療ナビ）。");
@@ -806,6 +926,7 @@ function copyStr(s){
 
 /* ---------- イベント ---------- */
 document.addEventListener("click",function(e){
+  var xl=e.target.closest("[data-xl]");if(xl){e.preventDefault();if(!FILE)location.href=xl.dataset.xl;else toast("カルテ端末版では外注・研究検査ナビは開けません");return;}
   var g=e.target.closest("[data-go]");if(g){e.preventDefault();setTab(g.dataset.go);return;}
   var t=e.target.closest("button");if(!t)return;
   if(t.dataset.tab&&t.closest("nav.tabs")){setTab(t.dataset.tab);return;}
