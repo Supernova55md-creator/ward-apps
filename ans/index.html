@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="自律神経ナビ">
+<title>自律神経症状ナビ</title>
+<style>
+:root{
+  /* 自律神経＝深いティール。便秘・排尿・起立性低血圧を1本で */
+  --accent:#0f766e; --accent-ink:#fff; --accent-soft:#e3f4f1;
+  --bg:#f4f7f7; --surface:#fff; --ink:#172322; --muted:#566664; --line:#d8e3e1;
+  --ok:#1f7a4d; --ok-soft:#e6f5ec; --info:#2b5b9a; --info-soft:#e7eef8; --warn:#9b5d00; --warn-soft:#fdf1dc; --crit:#b42318; --crit-soft:#fdecea;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --accent:#5eead4; --accent-ink:#06201d; --accent-soft:#123a35;
+  --bg:#0f1716; --surface:#172221; --ink:#e8f1ef; --muted:#9fb3b0; --line:#2b3a38;
+  --ok:#6fd39c; --ok-soft:#12301f; --info:#8db7f2; --info-soft:#18263a; --warn:#f2b85b; --warn-soft:#3a2a12; --crit:#ff8a80; --crit-soft:#3a1512;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header.top{background:var(--accent);color:var(--accent-ink);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left));position:sticky;top:0;z-index:10}
+header.top .brand{max-width:760px;margin:0 auto}
+header.top h1{font-size:19px;margin:0;line-height:1.3}
+header.top small{font-size:12px;opacity:.9}
+nav.tabs{max-width:760px;margin:8px auto 0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+nav.tabs button{font:inherit;font-size:13.5px;font-weight:700;border:0;border-radius:8px;padding:7px 1px;background:rgba(255,255,255,.18);color:inherit;min-height:38px;cursor:pointer;line-height:1.2}
+nav.tabs button[aria-selected="true"]{background:var(--accent-ink);color:var(--accent)}
+@media (prefers-color-scheme: dark){nav.tabs button{background:rgba(0,0,0,.25)}}
+main{max-width:760px;margin:0 auto;padding:12px calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px}
+[data-pane]{display:flex;flex-direction:column;gap:12px}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+h2{font-size:16px;margin:0 0 4px;line-height:1.4}
+h2 small{font-size:12px;color:var(--muted);font-weight:500}
+h3{font-size:14.5px;margin:12px 0 4px}
+.lead{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.q{margin-top:10px}
+.ql{font-size:13px;font-weight:700;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.chip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;line-height:1.25;text-align:left}
+.chip small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.85}
+.chip.red[aria-pressed="true"]{background:var(--crit);border-color:var(--crit);color:#fff}
+.chip .au{font-size:10.5px;font-weight:700;margin-left:4px;opacity:.85}
+.chip.none{border-style:dashed;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.fld{display:flex;flex-direction:column;gap:2px}
+.fld span{font-size:11.5px;color:var(--muted);font-weight:700}
+.fld input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:7px 9px;background:var(--bg);color:var(--ink)}
+.dzbox{padding:10px 14px}
+.dzd>summary{cursor:pointer;list-style:none;font-size:14px;line-height:1.5;padding:2px 0}
+.dzd>summary::-webkit-details-marker{display:none}
+.dzd>summary::after{content:" ▾";color:var(--accent);font-weight:700}
+.dzd[open]>summary::after{content:" ▴"}
+.dzs{color:var(--accent);font-weight:700}
+.rowlb{font-size:12.5px;font-weight:800;margin-top:8px}
+details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+details.more>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent);padding:4px 0;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"＋ "}
+details.more[open]>summary::before{content:"－ "}
+.res{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.res .pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--muted);color:#fff;margin-bottom:4px}
+.res .big{font-weight:800;font-size:15.5px;line-height:1.45}
+.res .sub{font-size:13px;line-height:1.55;margin-top:4px}
+.res.ok{border-color:var(--ok);background:var(--ok-soft)}.res.ok .pill{background:var(--ok)}
+.res.warn{border-color:var(--warn);background:var(--warn-soft)}.res.warn .pill{background:var(--warn)}
+.res.crit{border-color:var(--crit);background:var(--crit-soft)}.res.crit .pill{background:var(--crit)}
+.res.info{border-color:var(--info);background:var(--info-soft)}.res.info .pill{background:var(--info)}
+@media (prefers-color-scheme: dark){.res .pill{color:#111}}
+.it{border:1px solid var(--line);border-left:5px solid var(--info);border-radius:10px;padding:8px 10px;margin-top:7px;background:var(--bg)}
+.it.ok{border-left-color:var(--ok)}
+.it.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.it.crit{border-left-color:var(--crit);background:var(--crit-soft)}
+.it .h{font-weight:800;font-size:14.5px;line-height:1.4}
+.it.warn .h{color:var(--warn)}.it.crit .h{color:var(--crit)}.it.ok .h{color:var(--ok)}
+.it .m{font-size:13.5px;line-height:1.6;margin-top:3px}
+.it .m ul{margin:2px 0 0;padding-left:1.15em}
+.it .m li{margin:1px 0}
+.st{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 6px;margin-left:4px;border:1px solid var(--muted);color:var(--muted);vertical-align:1px;white-space:nowrap}
+.st.v{border-color:var(--ok);color:var(--ok)}
+.st.off{border-color:var(--warn);color:var(--warn)}
+.dg{display:block;margin-top:5px;font-size:13.5px;line-height:1.55}
+.dg b{font-weight:800}
+.dg .d{display:block;font-size:12.5px;color:var(--muted)}
+.btn{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:9px;padding:8px 14px;min-height:42px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.note{background:var(--info-soft);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+.caution{background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
+.note ul,.caution ul,.plain{margin:4px 0 0;padding-left:1.2em}
+.plain li{font-size:13.5px;line-height:1.6;margin:2px 0}
+table.tb{width:100%;border-collapse:collapse;font-size:13px;line-height:1.45}
+table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:left;vertical-align:top}
+table.tb th{font-size:12px;color:var(--muted)}
+table.tb td:first-child{font-weight:700;white-space:nowrap}
+.wrapx{overflow-x:auto}
+.src{font-size:12.5px;line-height:1.6;padding-left:1.3em;margin:0}
+.src li{margin:3px 0}
+.src a{color:var(--info);word-break:break-all}
+.xl{display:inline-block;font-size:12.5px;margin:6px 10px 0 0;color:var(--info);font-weight:700}
+.calc{font-size:13px;margin-top:6px;color:var(--muted)}
+.calc b{color:var(--ink)}
+[hidden]{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50;max-width:90vw}
+#toast.on{opacity:.95}
+@media print{header.top nav,.bar,#toast{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>自律神経症状ナビ</h1><small>便秘・排尿・起立性低血圧</small></div>
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="qk" aria-selected="true">早見</button>
+    <button type="button" role="tab" data-tab="c" aria-selected="false">便秘</button>
+    <button type="button" role="tab" data-tab="u" aria-selected="false">排尿</button>
+    <button type="button" role="tab" data-tab="o" aria-selected="false">起立</button>
+    <button type="button" role="tab" data-tab="x" aria-selected="false">横断</button>
+    <button type="button" role="tab" data-tab="src" aria-selected="false">出典</button>
+  </nav>
+</header>
+<main>
+
+<!-- ===================== 早見 ===================== -->
+<div data-pane="qk">
+<section class="card">
+  <h2>3つの症状は薬でつながっている</h2>
+  <ul class="plain">
+    <li><b>抗コリン薬</b>（過活動膀胱の抗コリン薬、トリヘキシフェニジル、三環系など）は、便秘・残尿・認知機能低下をまとめて悪くする。神経変性疾患と高齢者では、過活動膀胱には<b>β3作動薬</b>を先に使う。</li>
+    <li><b>α1遮断薬</b>（排出障害の薬）と<b>降圧薬・ドパミン補充薬</b>は、起立性低血圧を悪くする。MSA・PD・DLBでは特に注意。</li>
+    <li><b>昇圧薬</b>（ミドドリン・ドロキシドパ）は<b>臥位高血圧</b>を起こす。臥位高血圧は夜間多尿を増やし、朝の起立性低血圧を悪くする。</li>
+    <li>ミドドリン（α1刺激）は<b>尿閉</b>を悪くすることがある。残尿の多い人では残尿を見ながら使う。</li>
+    <li>排尿の薬を始める前に<b>残尿を測る</b>。神経疾患では蓄尿障害と排出障害が重なっていることが多い。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>便秘の段階 <small>便通異常症診療GL 2023の流れを要約</small></h2>
+  <div class="wrapx"><table class="tb">
+    <tr><th>段階</th><th>内容</th></tr>
+    <tr><td>0 まず</td><td>警告症状（体重減少・血便・50歳以上の新規発症・貧血など）と腸閉塞を除外。原因薬（抗コリン・オピオイド・Ca拮抗薬・鉄剤など）を見直す。水分・食物繊維・運動・朝の排便習慣。</td></tr>
+    <tr><td>1 浸透圧性</td><td>酸化Mg（マグミット）またはPEG（モビコール）、ラクツロース（ラグノスNF）。腎機能低下・高齢ではMgよりPEG。</td></tr>
+    <tr><td>2 追加・切替</td><td>上皮機能変容薬：ルビプロストン（アミティーザ）・リナクロチド（リンゼス）。胆汁酸トランスポーター阻害薬：エロビキシバット（グーフィス）。</td></tr>
+    <tr><td>頓用</td><td>刺激性下剤：センノシド（プルゼニド）・ピコスルファート（ラキソベロン）は頓用・短期。</td></tr>
+    <tr><td>出せない型</td><td>直腸に便がたまっている → 坐剤（新レシカルボン坐剤・テレミンソフト）・浣腸・摘便。骨盤底の協調障害を疑う。</td></tr>
+    <tr><td>オピオイド</td><td>ナルデメジン（スインプロイク）を併用。</td></tr>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>排尿障害の初手 <small>残尿×症状</small></h2>
+  <div class="wrapx"><table class="tb">
+    <tr><th>残尿</th><th>初手</th></tr>
+    <tr><td>未測定</td><td>排尿直後に残尿を測る（エコー：長径×短径×前後径×½）。測るまで抗コリン薬を始めない。</td></tr>
+    <tr><td>50 mL未満</td><td>蓄尿障害（過活動膀胱）として行動療法＋β3作動薬：ビベグロン（ベオーバ）・ミラベグロン（ベタニス）。男性で前立腺肥大があればα1遮断薬が先。</td></tr>
+    <tr><td>50〜99</td><td>抗コリン薬は避ける。β3作動薬なら残尿を再測定。排出障害の評価。</td></tr>
+    <tr><td>100以上</td><td>排出障害：α1遮断薬（男性 タムスロシン〈ハルナール〉・シロドシン〈ユリーフ〉・ナフトピジル〈フリバス〉、女性も可 ウラピジル〈エブランチル〉）。間欠導尿を検討し泌尿器科へ。</td></tr>
+    <tr><td>200以上・尿閉</td><td>まず導尿（間欠導尿が基本）。原因薬の中止。泌尿器科へ。</td></tr>
+    <tr><td>夜間頻尿</td><td>排尿日誌で夜間多尿（夜間尿量÷24時間尿量 33%超）を確認。夜間多尿なら水分・塩分・臥位高血圧の調整、男性はデスモプレシン（ミニリンメルト）も。</td></tr>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>起立性低血圧 <small>臥位5分→立位3分</small></h2>
+  <ul class="plain">
+    <li><b>判定</b>：収縮期20 mmHg以上 または 拡張期10 mmHg以上の低下（臥位高血圧がある人は収縮期30以上が目安）。</li>
+    <li><b>神経原性か</b>：ΔHR／ΔSBP が0.5未満なら神経原性（洞調律でβ遮断薬なしのとき）。脈が上がるなら脱水・出血・薬剤を先に考える。</li>
+    <li><b>臥位高血圧</b>：臥位5分で収縮期140以上 または 拡張期90以上。</li>
+    <li><b>治療の順</b>：原因薬の見直し → 水分・塩分、弾性ストッキング・腹帯、ゆっくり起立、頭部挙上就寝、食後低血圧対策 → ミドドリン（メトリジン）・ドロキシドパ（ドプス）。昇圧薬は就寝前に飲まない。</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>疾患ごとの特徴</h2>
+  <div class="wrapx"><table class="tb">
+    <tr><th>疾患</th><th>便秘</th><th>排尿</th><th>起立性低血圧</th></tr>
+    <tr><td>PD・DLB</td><td>ほぼ必発。運動症状より前から。排便困難型も多い</td><td>蓄尿障害（過活動）が主。抗コリン薬は認知機能・便秘を悪くする</td><td>神経原性。ドパミン補充薬で悪化。DLBで特に多い</td></tr>
+    <tr><td>MSA</td><td>強い。偽性腸閉塞に注意</td><td>残尿が多いのが特徴（排出障害＋蓄尿障害）。間欠導尿・留置が要ることが多い</td><td>早期から強い。臥位高血圧を伴いやすい</td></tr>
+    <tr><td>脳卒中</td><td>臥床・水分不足・薬剤</td><td>急性期は尿閉もある。回復期は過活動膀胱（切迫性尿失禁）。留置カテーテルは早く抜く</td><td>離床時に確認。BADなどでは低灌流に注意</td></tr>
+    <tr><td>脊髄（T6より上）</td><td>腸管プログラム（決まった時間に坐剤・指刺激）</td><td>排尿筋括約筋協調不全で上部尿路障害のリスク。間欠導尿が基本</td><td>強い。<b>自律神経過反射</b>（膀胱充満・便塞栓で急な高血圧）に注意</td></tr>
+    <tr><td>脊髄（T6以下）・MS</td><td>同上</td><td>過活動＋協調不全。残尿を見る</td><td>MSでは時に</td></tr>
+    <tr><td>末梢神経（糖尿病・アミロイドなど）</td><td>便秘と下痢を繰り返すことも</td><td>低活動膀胱（尿意低下・残尿）。時間排尿・間欠導尿</td><td>神経原性。食後低血圧も</td></tr>
+    <tr><td>馬尾・円錐</td><td>肛門括約筋の低下・便失禁</td><td>低活動膀胱。急な尿閉＋サドル領域の感覚低下は緊急MRI</td><td>まれ</td></tr>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>神経疾患で注意する薬</h2>
+  <div class="wrapx"><table class="tb">
+    <tr><th>薬</th><th>悪くするもの</th></tr>
+    <tr><td>抗コリン薬</td><td>便秘・残尿・認知機能（OAB薬：ソリフェナシン〈ベシケア〉・イミダフェナシン〈ウリトス〉・フェソテロジン〈トビエース〉・オキシブチニン〈ネオキシテープ〉、トリヘキシフェニジル〈アーテン〉、三環系）</td></tr>
+    <tr><td>α1遮断薬</td><td>起立性低血圧（タムスロシン〈ハルナール〉・シロドシン〈ユリーフ〉・ナフトピジル〈フリバス〉・ウラピジル〈エブランチル〉）</td></tr>
+    <tr><td>降圧薬・利尿薬・硝酸薬・SGLT2阻害薬</td><td>起立性低血圧（利尿薬は夜間頻尿も）</td></tr>
+    <tr><td>ドパミン補充・作動薬</td><td>起立性低血圧（レボドパ〈メネシット〉・プラミペキソール〈ミラペックス〉・ロピニロール〈レキップ〉）</td></tr>
+    <tr><td>オピオイド</td><td>便秘・尿閉</td></tr>
+    <tr><td>酸化マグネシウム</td><td>腎機能低下・高齢で高Mg血症。キノロン・テトラサイクリン・ビスホスホネートなどと同時に飲むと吸収低下</td></tr>
+    <tr><td>ジスチグミン（ウブレチド）</td><td>コリン作動性クリーゼ（警告）。1日5mgまで（排尿困難）。開始2週間以内に多い</td></tr>
+    <tr><td>昇圧薬</td><td>臥位高血圧。ミドドリンは尿閉も</td></tr>
+  </table></div>
+</section>
+</div>
+
+<!-- ===================== 便秘 ===================== -->
+<div data-pane="c" hidden>
+<section class="card dzbox"></section>
+<section class="card">
+  <h2>1 便秘の評価</h2>
+  <div class="q"><div class="ql">型</div><div class="chips" data-one="c.type">
+    <button type="button" class="chip" data-v="freq">回数が少ない・硬い<small>排便回数減少型</small></button>
+    <button type="button" class="chip" data-v="evac">出しにくい・残便感<small>排便困難型</small></button>
+    <button type="button" class="chip" data-v="both">両方</button>
+  </div></div>
+  <div class="q"><div class="ql">いまの治療</div><div class="chips" data-one="c.step">
+    <button type="button" class="chip" data-v="none">下剤なし・刺激性の頓用だけ</button>
+    <button type="button" class="chip" data-v="osm">浸透圧性下剤で不十分</button>
+    <button type="button" class="chip" data-v="two">2剤以上で不十分</button>
+  </div></div>
+  <div class="q"><div class="ql">警告症状・急な変化 <small style="font-weight:500">（あるものだけ押す）</small></div><div class="chips" data-multi="c.red">
+    <button type="button" class="chip red" data-v="ileus">嘔吐・強い腹部膨満・排ガス停止</button>
+    <button type="button" class="chip red" data-v="alarm">体重減少・血便・貧血・50歳以上の新規発症</button>
+  </div></div>
+  <div class="q"><div class="ql">状況 <small style="font-weight:500">（あるものだけ）</small></div><div class="chips" data-multi="c.sit">
+    <button type="button" class="chip" data-v="opi">オピオイド使用中</button>
+    <button type="button" class="chip" data-v="tube">経管栄養</button>
+    <button type="button" class="chip" data-v="dys">錠剤が飲みにくい</button>
+    <button type="button" class="chip" data-v="bed">臥床が多い</button>
+  </div></div>
+  <p class="calc" id="cProf"></p>
+</section>
+<div id="cOut"></div>
+</div>
+
+<!-- ===================== 排尿 ===================== -->
+<div data-pane="u" hidden>
+<section class="card dzbox"></section>
+<section class="card">
+  <h2>1 排尿の評価</h2>
+  <div class="q"><div class="ql">主な症状</div><div class="chips" data-one="u.sym">
+    <button type="button" class="chip" data-v="sto">頻尿・尿意切迫・切迫性失禁<small>蓄尿症状</small></button>
+    <button type="button" class="chip" data-v="vo">出にくい・残尿感・尿閉<small>排出症状</small></button>
+    <button type="button" class="chip" data-v="mix">両方</button>
+    <button type="button" class="chip" data-v="noc">夜間頻尿が主</button>
+  </div></div>
+  <div class="q"><div class="ql">残尿（排尿直後のエコー・導尿）</div><div class="chips" data-one="u.pvr">
+    <button type="button" class="chip" data-v="na">未測定</button>
+    <button type="button" class="chip" data-v="lt50">50 mL未満</button>
+    <button type="button" class="chip" data-v="50">50〜99</button>
+    <button type="button" class="chip" data-v="100">100〜199</button>
+    <button type="button" class="chip" data-v="200">200以上・尿閉</button>
+  </div></div>
+  <div class="q" id="uNpiQ"><div class="ql">夜間多尿（排尿日誌：夜間尿量÷24時間尿量 33%超）</div><div class="chips" data-one="u.npi">
+    <button type="button" class="chip" data-v="y">あり</button>
+    <button type="button" class="chip" data-v="n">なし</button>
+    <button type="button" class="chip" data-v="u">日誌なし</button>
+  </div></div>
+  <div class="q"><div class="ql">緊急の手がかり <small style="font-weight:500">（あるものだけ）</small></div><div class="chips" data-multi="u.red">
+    <button type="button" class="chip red" data-v="fever">発熱・腎盂腎炎の疑い</button>
+    <button type="button" class="chip red" data-v="hydro">水腎症・腎機能の悪化</button>
+    <button type="button" class="chip red" data-v="hem">肉眼的血尿</button>
+    <button type="button" class="chip red" data-v="cauda">急な尿閉＋会陰の感覚低下・下肢筋力低下</button>
+    <button type="button" class="chip red" data-v="ad">急な高血圧・頭痛・顔面紅潮（脊髄T6より上）</button>
+  </div></div>
+  <p class="calc" id="uProf"></p>
+</section>
+<div id="uOut"></div>
+</div>
+
+<!-- ===================== 起立 ===================== -->
+<div data-pane="o" hidden>
+<section class="card dzbox"></section>
+<section class="card">
+  <h2>1 臥位5分 → 立位3分 <small>（数値は判定に使う）</small></h2>
+  <div class="rowlb">臥位（5分安静）</div>
+  <div class="grid">
+    <label class="fld"><span>収縮期</span><input type="number" inputmode="numeric" data-num="o.s1" placeholder="mmHg"></label>
+    <label class="fld"><span>拡張期</span><input type="number" inputmode="numeric" data-num="o.d1" placeholder="mmHg"></label>
+    <label class="fld"><span>脈拍</span><input type="number" inputmode="numeric" data-num="o.h1" placeholder="/分"></label>
+  </div>
+  <div class="rowlb">立位3分（最も低い値）</div>
+  <div class="grid">
+    <label class="fld"><span>収縮期</span><input type="number" inputmode="numeric" data-num="o.s2" placeholder="mmHg"></label>
+    <label class="fld"><span>拡張期</span><input type="number" inputmode="numeric" data-num="o.d2" placeholder="mmHg"></label>
+    <label class="fld"><span>脈拍</span><input type="number" inputmode="numeric" data-num="o.h2" placeholder="/分"></label>
+  </div>
+  <div class="q"><div class="ql">脈の評価に使えるか</div><div class="chips" data-one="o.rh">
+    <button type="button" class="chip" data-v="ok">洞調律・β遮断薬なし</button>
+    <button type="button" class="chip" data-v="ng">心房細動・ペースメーカー・β遮断薬</button>
+  </div></div>
+  <div class="q"><div class="ql">あるものだけ</div><div class="chips" data-multi="o.f">
+    <button type="button" class="chip" data-v="syn">失神・転倒</button>
+    <button type="button" class="chip" data-v="post">食後に悪化</button>
+    <button type="button" class="chip" data-v="late">3分以降にゆっくり低下</button>
+    <button type="button" class="chip red" data-v="card">心原性を疑う（労作時・臥位の失神、動悸、心疾患、心電図異常）</button>
+    <button type="button" class="chip red" data-v="vol">脱水・出血・感染</button>
+  </div></div>
+  <div class="bar"><button type="button" class="btn" id="oClr">数値を消す</button></div>
+</section>
+<div id="oOut"></div>
+</div>
+
+<!-- ===================== 横断 ===================== -->
+<div data-pane="x" hidden>
+<section class="card dzbox"></section>
+<section class="card">
+  <h2>1 いま問題になっていること <small>（他のタブの入力から自動で入る）</small></h2>
+  <div class="chips" data-multi="x.p" id="xProb">
+    <button type="button" class="chip" data-v="con">便秘</button>
+    <button type="button" class="chip" data-v="sto">蓄尿症状・失禁</button>
+    <button type="button" class="chip" data-v="vo">残尿・尿閉</button>
+    <button type="button" class="chip" data-v="oh">起立性低血圧</button>
+    <button type="button" class="chip" data-v="sh">臥位高血圧</button>
+    <button type="button" class="chip" data-v="cog">認知機能低下・せん妄</button>
+  </div>
+</section>
+<section class="card">
+  <h2>2 飲んでいる薬 <small>（あるものだけ押す）</small></h2>
+  <div class="chips" data-multi="x.d" id="xDrug"></div>
+  <div class="bar"><button type="button" class="chip none" id="xNone">薬の選択をすべて外す</button></div>
+</section>
+<div id="xOut"></div>
+<section class="card">
+  <h2>カルテ用のまとめ</h2>
+  <p class="lead">便秘・排尿・起立・横断の結果を1つの文にしてコピーします。患者を特定する情報は入りません。</p>
+  <div class="bar"><button type="button" class="btn pri" id="copyAll">カルテ用にコピー</button></div>
+</section>
+</div>
+
+<!-- ===================== 出典 ===================== -->
+<div data-pane="src" hidden>
+<section class="card">
+  <h2>このアプリについて</h2>
+  <ul class="plain">
+    <li>便秘・排尿障害・起立性低血圧を、神経疾患（PD・DLB・MSA・脳卒中・脊髄障害・MS・末梢神経障害・馬尾障害）を背景に横断して見るための補助です。</li>
+    <li>年齢・性別・腎機能・肝機能は、ヘッダーの患者プロファイルから取ります（このアプリ内では聞き直しません）。</li>
+    <li>入力はこの端末にだけ保存されます。氏名・IDは入れないでください。</li>
+    <li>薬の用量の横の印：<span class="st v">添付文書照合</span>はPMDAの添付文書（または審査報告書）で確かめたもの、<span class="st">未照合</span>は成書・一般的な目安で、使う前に添付文書で確認してください。<span class="st off">適応外</span>は国内で保険適用のない使い方です。</li>
+    <li>診療判断の補助です。最終判断は診察・検査と原典で行ってください。</li>
+  </ul>
+  <p style="margin:12px 0 0;font-size:13.5px">アプリの版：<b>ver1_2026-12-03a</b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+</section>
+<section class="card">
+  <h2>出典</h2>
+  <ol class="src" id="refList"></ol>
+</section>
+<section class="card" id="links">
+  <h2>関連する病棟アプリ</h2>
+  <a class="xl" href="../pd/">PD薬剤調整ナビ</a>
+  <a class="xl" href="../htn/">高血圧治療ナビ</a>
+  <a class="xl" href="../byomei/">処方アシスト（見直し）</a>
+  <a class="xl" href="../kampo/">漢方ナビ</a>
+  <a class="xl" href="../setsumei/">神経疾患 説明用紙</a>
+  <a class="xl" href="../ren/">腎機能・用量調整ナビ</a>
+</section>
+</div>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="ans-v1", VER="ver1_2026-12-03a";
+var FILE=location.protocol==="file:";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},2200);}
+
+/* ---------- 出典 ---------- */
+var R={
+  gl_c:{t:"日本消化管学会 編. 便通異常症診療ガイドライン2023―慢性便秘症. 南江堂, 2023（Minds）",u:"https://minds.jcqhc.or.jp/summary/c00812/"},
+  gl_oab:{t:"日本排尿機能学会・日本泌尿器科学会 編. 過活動膀胱診療ガイドライン 第3版. 2022（Minds）",u:"https://minds.jcqhc.or.jp/summary/c00740/"},
+  gl_pd:{t:"日本排尿機能学会 編. パーキンソン病における下部尿路機能障害診療ガイドライン. 中外医学社, 2017",u:"https://doi.org/10.18886/9784498064287"},
+  gl_sci:{t:"日本排尿機能学会・日本脊髄障害医学会・日本泌尿器科学会 編. 脊髄損傷における下部尿路機能障害の診療ガイドライン［2019年版］（はじめに）",u:"https://www.chugaiigaku.jp/upfile/browse/browse2964.pdf"},
+  mhlw_ret:{t:"厚生労働省. 重篤副作用疾患別対応マニュアル（尿閉・排尿困難）",u:"https://www.mhlw.go.jp/topics/2006/11/dl/tp1122-1n03-r03.pdf"},
+  freeman:{t:"Freeman R, et al. Consensus statement on the definition of orthostatic hypotension, neurally mediated syncope and the postural tachycardia syndrome. Clin Auton Res. 2011;21:69-72（PMID 21431947）",u:"https://pubmed.ncbi.nlm.nih.gov/21431947/"},
+  gibbons:{t:"Gibbons CH, et al. The recommendations of a consensus panel for the screening, diagnosis, and treatment of neurogenic orthostatic hypotension and associated supine hypertension. J Neurol. 2017;264:1567-1582（PMID 28050656）",u:"https://pubmed.ncbi.nlm.nih.gov/28050656/"},
+  fanciulli:{t:"Fanciulli A, et al. Consensus statement on the definition of neurogenic supine hypertension in cardiovascular autonomic failure by the AAS and EFAS. Clin Auton Res. 2018;28:355-362（PMID 29766366）",u:"https://pubmed.ncbi.nlm.nih.gov/29766366/"},
+  norcliffe:{t:"Norcliffe-Kaufmann L, et al. Orthostatic heart rate changes in patients with autonomic failure caused by neurodegenerative synucleinopathies. Ann Neurol. 2018;83:522-531（PMID 29405350）",u:"https://pubmed.ncbi.nlm.nih.gov/29405350/"},
+  l_dops:{t:"添付文書：ドプスOD錠（ドロキシドパ）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/400093_1169006F1027_2_01"},
+  l_metr:{t:"添付文書：メトリジン（ミドドリン塩酸塩）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/400059_2160002F2024_1_10"},
+  l_minirin:{t:"添付文書：ミニリンメルトOD錠（デスモプレシン、男性における夜間多尿による夜間頻尿）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/670666_2419001F4022_1_07"},
+  l_ebr:{t:"添付文書：エブランチルカプセル（ウラピジル）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/200022_2149020N1031_1_06"},
+  l_ubr:{t:"添付文書：ウブレチド錠5mg（ジスチグミン臭化物）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/480306_1231014F1054_1_12"},
+  l_goof:{t:"添付文書：グーフィス錠5mg（エロビキシバット）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/111890_2359008F1025_2_06"},
+  l_linz:{t:"審査報告書：リンゼス錠0.25mg（リナクロチド、慢性便秘症の効能追加、2018）",u:"https://www.pmda.go.jp/drugs/2018/P20180808001/800126000_22800AMX00726_A100_1.pdf"},
+  l_mira:{t:"PMDA：ミラベグロンの「使用上の注意」の改訂について（高血圧、2016）",u:"https://www.pmda.go.jp/files/000210855.pdf"}
+};
+
+/* ---------- 背景疾患 ---------- */
+var DZ=[["pd","パーキンソン病"],["dlb","レビー小体型認知症"],["msa","多系統萎縮症"],["str","脳卒中"],["scih","脊髄障害（T6より上）"],["scil","脊髄障害（T6以下）"],["ms","MS・NMOSD"],["pn","末梢神経障害（糖尿病・アミロイドなど）"],["cau","馬尾・円錐"],["dem","認知症（ADなど）"]];
+var DZN={};DZ.forEach(function(d){DZN[d[0]]=d[1];});
+
+/* ---------- 薬（横断） ---------- */
+var DRUG=[
+  ["ach","抗コリン作用の強い薬","OAB抗コリン薬・トリヘキシフェニジル・三環系・第一世代抗ヒスタミン"],
+  ["a1","α1遮断薬","タムスロシン・シロドシン・ナフトピジル・ウラピジル"],
+  ["ahtn","降圧薬",""],
+  ["diu","利尿薬",""],
+  ["sglt","SGLT2阻害薬",""],
+  ["nit","硝酸薬",""],
+  ["pde5","PDE5阻害薬","タダラフィル（ザルティア）"],
+  ["da","ドパミン補充・作動薬","レボドパ・アゴニスト・MAO-B阻害薬"],
+  ["ap","抗精神病薬・トラゾドン",""],
+  ["opi","オピオイド",""],
+  ["ccb","Ca拮抗薬","特にベラパミル"],
+  ["fe","鉄剤・アルミ含有制酸剤",""],
+  ["mg","酸化マグネシウム",""],
+  ["mgx","キノロン・テトラサイクリン・ビスホスホネート・甲状腺ホルモン","酸化Mgと同時に飲むと吸収低下"],
+  ["chei","コリンエステラーゼ阻害薬","ドネペジル・ガランタミン・リバスチグミン"],
+  ["chol","コリン作動薬","ジスチグミン（ウブレチド）・ベタネコール（ベサコリン）"],
+  ["b3","β3作動薬","ミラベグロン・ビベグロン"],
+  ["pres","昇圧薬","ミドドリン・ドロキシドパ・フルドロコルチゾン"],
+  ["ddavp","デスモプレシン","ミニリンメルト"]
+];
+var DRN={};DRUG.forEach(function(d){DRN[d[0]]=d[1];});
+
+/* ---------- 状態 ---------- */
+var S={tab:"qk",dz:[],c:{type:null,step:null,red:[],sit:[]},u:{sym:null,pvr:null,npi:null,red:[]},o:{s1:"",d1:"",h1:"",s2:"",d2:"",h2:"",rh:null,f:[]},x:{p:[],d:[]}};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"){
+  ["tab","dz"].forEach(function(k){if(o[k]!=null)S[k]=o[k];});
+  ["c","u","o","x"].forEach(function(k){if(o[k])for(var j in o[k])if(j in S[k])S[k][j]=o[k][j];});
+}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function get(path){var p=path.split("."),o=S;for(var i=0;i<p.length;i++){if(o==null)return null;o=o[p[i]];}return o;}
+function setp(path,v){var p=path.split("."),o=S;for(var i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=v;}
+function has(arr,v){return arr&&arr.indexOf(v)>=0;}
+function dz(k){return has(S.dz,k);}
+function anyDz(a){return a.some(dz);}
+function prof(){var p={};try{if(window.WardProfile)p=WardProfile.get()||{};}catch(e){}return p;}
+
+/* ---------- 共通の部品 ---------- */
+function item(tone,h,m){return '<div class="it '+(tone||"")+'"><div class="h">'+h+'</div>'+(m?'<div class="m">'+m+'</div>':"")+'</div>';}
+function ul(a){a=a.filter(Boolean);return a.length?"<ul>"+a.map(function(x){return"<li>"+x+"</li>";}).join("")+"</ul>":"";}
+var V='<span class="st v">添付文書照合</span>',U='<span class="st">未照合</span>',OFF='<span class="st off">適応外</span>';
+function dg(name,dose,mark,note){return '<span class="dg"><b>'+name+'</b>　'+dose+(mark||"")+(note?'<span class="d">'+note+'</span>':"")+'</span>';}
+function res(tone,pill,big,sub){return '<div class="res '+tone+'"><span class="pill">'+esc(pill)+'</span><div class="big">'+big+'</div>'+(sub?'<div class="sub">'+sub+'</div>':"")+'</div>';}
+function profLine(){var p=prof(),a=[];
+  var AG={lt65:"65未満","65-74":"65〜74",ge75:"75以上"},RN={ge60:"eGFR 60以上","30-59":"eGFR 30〜59","15-29":"eGFR 15〜29",lt15:"eGFR 15未満・透析"},SX={m:"男性",f:"女性"};
+  a.push("年齢 "+(AG[p.age]||"未設定"));a.push("性別 "+(SX[p.sex]||"未設定"));a.push("腎機能 "+(RN[p.renal]||"未設定"));
+  return "患者プロファイル：<b>"+a.join("・")+"</b>（ヘッダーの帯で変更）";}
+
+/* ---------- 便秘 ---------- */
+function rc(){
+  var c=S.c,p=prof(),out=[],big,tone,pill,sub="";
+  var renal=p.renal,old=p.age==="ge75";
+  var mgBad=renal==="15-29"||renal==="lt15",mgCare=renal==="30-59"||old;
+  if(has(c.red,"ileus")){
+    tone="crit";pill="先に除外";big="腸閉塞・偽性腸閉塞・宿便の除外が先（下剤の追加はいったん保留）";
+    sub="腹部X線・CT、直腸診。MSA・PD・脊髄障害では偽性腸閉塞もある。刺激性下剤・浣腸を急がない。";
+  }else if(has(c.red,"alarm")){
+    tone="crit";pill="精査";big="警告症状あり：大腸癌など器質的疾患の検索（大腸内視鏡など）を先に";
+    sub="精査を進めながら、症状に応じて浸透圧性下剤を使ってよい。";
+  }else if(!c.type){
+    tone="info";pill="入力";big="型（回数が少ない／出しにくい）を選ぶと、次の一手を出します";
+  }else{
+    var ev=c.type==="evac",bo=c.type==="both";
+    if(!c.step||c.step==="none"){
+      tone="ok";pill="第1段階";
+      big=mgBad?"浸透圧性下剤から：PEG（モビコール）。腎機能が低いのでMgは避ける":
+          (mgCare?"浸透圧性下剤から：PEG（モビコール）を優先、酸化Mg（マグミット）なら血清Mgを測る":"浸透圧性下剤から：酸化Mg（マグミット）またはPEG（モビコール）");
+    }else if(c.step==="osm"){
+      tone="warn";pill="第2段階";big="作用の違う薬を追加・切替：エロビキシバット（グーフィス）・リナクロチド（リンゼス）・ルビプロストン（アミティーザ）";
+    }else{
+      tone="warn";pill="難治";big="難治：原因薬・排便困難型を見直し、作用の違う薬の組み合わせ。消化器内科へ相談";
+    }
+    if(ev||bo)sub="出しにくい型：直腸に便があるか（直腸診・エコー）を確かめ、坐剤・浣腸・摘便を組み合わせる。";
+  }
+  var h=res(tone,pill,big,sub);
+  /* 薬 */
+  var osm=[
+    mgBad?null:dg("酸化マグネシウム（マグミット錠250/330/500mg）","添付文書上は1日2g（3回分割または就寝前1回）。実際は1日0.5〜1.5gで始めることが多い",U,"腎機能低下・高齢では高Mg血症（脱力・徐脈・意識障害）。定期的に血清Mg。胃酸で効くので PPI・H2遮断薬で効きにくい"),
+    dg("ポリエチレングリコール（モビコール配合内用剤LD・HD）","成人はLD 2包（HD 1包）1日1回から、最大 LD 6包（HD 3包）／日。1包を水約60mLに溶かす",U,"高Mg血症の心配がなく高齢・腎機能低下でも使いやすい。効果発現まで数日。経管からも入れやすい"),
+    dg("ラクツロース（ラグノスNF経口ゼリー分包12g）","1回2包（24g）1日2回から",U,"ゼリーで錠剤が飲めない人に。腹部膨満")
+  ];
+  var sec=[
+    dg("エロビキシバット（グーフィス錠5mg）","10mg 1日1回 食前、最高15mg／日",V,"胆汁酸トランスポーター阻害。食前に飲まないと効きにくい。腹痛・下痢"),
+    dg("リナクロチド（リンゼス錠0.25mg）","0.5mg 1日1回 食前、0.25mgに減量可",V,"グアニル酸シクラーゼC受容体作動。下痢"),
+    dg("ルビプロストン（アミティーザカプセル12/24μg）","24μg 1日2回 朝夕食後。悪心が出たら12μgへ",U,"悪心（若い女性に多い）。中等度以上の腎・肝障害では減量して開始")
+  ];
+  var stim=[
+    dg("センノシド（プルゼニド錠12mg）","12〜24mg 就寝前、頓用",U,"連用で効きにくくなる。腹痛"),
+    dg("ピコスルファート（ラキソベロン内用液）","10〜15滴、頓用",U,"液剤で量を細かく調整できる")
+  ];
+  var evd=[
+    dg("炭酸水素Na・無水リン酸二水素Na（新レシカルボン坐剤）","1回1個",U,"直腸を刺激して排便反射を起こす。脊髄障害の腸管プログラムにも"),
+    dg("ビサコジル（テレミンソフト坐薬10mg）","1回10mg",U,""),
+    dg("グリセリン浣腸","",U,"立位で行わない（直腸穿孔）。ショックに注意")
+  ];
+  if(c.type&&!has(c.red,"ileus")){
+    var stepOrder=(!c.step||c.step==="none")?[["1 浸透圧性下剤（まずここ）",osm],["2 効かなければ追加・切替",sec]]:[["2 追加・切替（作用の違うもの）",sec],["1 浸透圧性下剤（未使用なら）",osm]];
+    stepOrder.forEach(function(s,i){h+=item(i===0?"ok":"",s[0],s[1].filter(Boolean).join(""));});
+    h+=item("","頓用：刺激性下剤",stim.join("")+'<span class="dg d" style="font-size:12.5px;color:var(--muted)">毎日の常用ではなく、浸透圧性下剤などで足りない日に使う。</span>');
+    if(c.type==="evac"||c.type==="both")h+=item("warn","出しにくい型（排便困難型）",ul([
+      "直腸診・エコーで直腸の便を確認。硬い便塊は摘便・浣腸で先に出す",
+      "便の硬さを整える（浸透圧性下剤）＋坐剤で決まった時間に出す",
+      dz("pd")||dz("dlb")||dz("msa")?"PD・MSAでは骨盤底筋・肛門括約筋の協調障害（いきむと締まる）がある。オフ時に悪化するなら運動症状の調整も":null,
+      "改善しなければ消化器内科（直腸肛門機能検査・バイオフィードバック）"
+    ])+evd.join(""));
+  }
+  /* 状況 */
+  if(has(c.sit,"opi"))h+=item("warn","オピオイド誘発性便秘",dg("ナルデメジン（スインプロイク錠0.2mg）","0.2mg 1日1回",U,"末梢性μオピオイド受容体拮抗。下痢・腹痛。脳腫瘍などで血液脳関門が壊れている人では注意"));
+  if(has(c.sit,"tube"))h+=item("","経管栄養",ul(["水分量（追加水）を見直す。食物繊維入りの栄養剤への変更","PEG（モビコール）は溶かして注入しやすい。錠剤は簡易懸濁できるか確認","下痢と便秘を繰り返すときは注入速度・浸透圧も見る"]));
+  if(has(c.sit,"dys"))h+=item("","錠剤が飲みにくい",ul(["PEG（モビコール）を水・ジュース・汁物に溶かす","ラクツロースゼリー（ラグノスNF）","坐剤で出す日を決める"]));
+  if(has(c.sit,"bed"))h+=item("","臥床が多い",ul(["食後のトイレ誘導（胃結腸反射）、可能なら座位・前かがみで","腹部マッサージ・離床"]));
+  /* 疾患 */
+  var dn=[];
+  if(dz("pd")||dz("dlb"))dn.push("<b>PD・DLB</b>：便秘は運動症状より前からあり、ほぼ必発。トリヘキシフェニジル（アーテン）など抗コリン薬は中止を考える。胃排出・腸管運動の低下でレボドパの効きが不安定になることもあり、便通が整うとオフが減ることがある。");
+  if(dz("msa"))dn.push("<b>MSA</b>：便秘が強く、偽性腸閉塞を起こしうる。腹部膨満・嘔吐が出たら下剤の追加より画像で確認。");
+  if(dz("str"))dn.push("<b>脳卒中</b>：臥床・水分不足・嚥下障害・薬剤が重なる。排便でいきむ前に血圧を確認（急性期）。");
+  if(dz("scih")||dz("scil"))dn.push("<b>脊髄障害</b>：腸管プログラム（毎日または隔日の決まった時間に、坐剤＋指による直腸刺激、必要なら摘便）。"+(dz("scih")?"<b>T6より上では便塞栓・摘便が自律神経過反射の引き金</b>になるので、摘便時はリドカインゼリーを使い、血圧を見る。":""));
+  if(dz("ms"))dn.push("<b>MS・NMOSD</b>：脊髄病変による排便困難・便失禁。膀胱障害と一緒に評価する。");
+  if(dz("pn"))dn.push("<b>末梢神経障害（糖尿病など）</b>：便秘と下痢を繰り返すことがある。血糖管理と、下痢時の細菌増殖も考える。");
+  if(dz("cau"))dn.push("<b>馬尾・円錐</b>：肛門括約筋の低下で便失禁と便秘が混在。坐剤・浣腸で計画的に出す。");
+  if(dz("dem"))dn.push("<b>認知症</b>：訴えが乏しく、せん妄・食欲低下で見つかることがある。排便記録を。");
+  if(dn.length)h+=item("info","背景疾患ごとの注意",ul(dn));
+  h+=item("","原因薬の見直し",'抗コリン薬・オピオイド・Ca拮抗薬（特にベラパミル）・鉄剤・アルミ含有制酸剤など。<a href="#" data-go="x">横断タブ</a>で飲んでいる薬を押すとまとめて確認できます。');
+  $("cOut").innerHTML=h;
+  $("cProf").innerHTML=profLine();
+}
+
+/* ---------- 排尿 ---------- */
+function ru(){
+  var u=S.u,p=prof(),h="",tone,pill,big,sub="";
+  var male=p.sex==="m",female=p.sex==="f";
+  var cogRisk=anyDz(["pd","dlb","dem","msa"])||p.age==="ge75"||has(S.x.p,"cog");
+  var ohRisk=anyDz(["msa","pd","dlb","pn","scih"])||ohState().oh;
+  $("uNpiQ").hidden=!(u.sym==="noc"||u.sym==="sto"||u.sym==="mix");
+  var redItems="";
+  if(has(u.red,"ad"))redItems+=item("crit","自律神経過反射の疑い（脊髄T6より上）",ul(["すぐ座位にし、締め付ける衣服・装具を緩める","膀胱充満を解除：導尿、留置カテーテルなら閉塞・屈曲を確認","便塞栓を確認（摘便はリドカインゼリーを使って）","収縮期150 mmHg前後以上が続けば短時間作用型の降圧薬を検討し、2時間は血圧を見る"])+'<span class="st">未照合（数値は脊損の診療指針で確認）</span>');
+  if(has(u.red,"cauda"))redItems+=item("crit","馬尾症候群の疑い",ul(["緊急で腰仙部MRI、脊椎外科へ","導尿で残尿を確認"]));
+  if(has(u.red,"fever"))redItems+=item("crit","発熱性尿路感染",ul(["尿培養・血液培養のうえ抗菌薬","残尿・水腎症を確認。尿路閉塞を伴う感染はドレナージ（導尿・留置・腎瘻）が先","神経因性膀胱の再発性尿路感染は泌尿器科へ"]));
+  if(has(u.red,"hydro"))redItems+=item("crit","上部尿路障害",ul(["導尿・留置で膀胱内圧を下げる","泌尿器科へ（尿流動態検査、排尿管理の見直し）"]));
+  if(has(u.red,"hem"))redItems+=item("warn","肉眼的血尿",ul(["尿路上皮癌・結石・感染の検索（泌尿器科）","抗血栓薬中でも精査は必要"]));
+  var pv=u.pvr,sym=u.sym;
+  if(!sym&&!pv){tone="info";pill="入力";big="主な症状と残尿を選ぶと、次の一手を出します";}
+  else if(!pv||pv==="na"){tone="info";pill="残尿を測る";big="まず残尿を測る（排尿直後のエコー：長径×短径×前後径×½）。測るまで抗コリン薬は始めない";
+    sub="神経疾患では、蓄尿症状の陰に排出障害が隠れていることが多い。";}
+  else if(pv==="200"){tone="crit";pill="排出障害";big="残尿200 mL以上・尿閉：まず導尿（間欠導尿が基本）。原因薬を止め、泌尿器科へ";}
+  else if(pv==="100"){tone="warn";pill="排出障害";big="残尿100〜199 mL：排出障害あり。α1遮断薬＋間欠導尿を検討し、泌尿器科へ";
+    if(sym==="sto"||sym==="mix")sub="蓄尿症状があっても抗コリン薬は使わない。";}
+  else if(pv==="50"){tone="warn";pill="残尿あり";big="残尿50〜99 mL：抗コリン薬は避ける。蓄尿症状にはβ3作動薬で残尿を再測定";}
+  else{
+    if(sym==="vo"){tone="info";pill="残尿少";big="残尿は少ない：排出症状の原因（前立腺肥大・尿道狭窄・括約筋）を評価。α1遮断薬は起立性低血圧に注意";}
+    else if(sym==="noc"){tone="ok";pill="夜間頻尿";big="夜間頻尿：排尿日誌で夜間多尿か、膀胱容量の低下（過活動）かを分ける";}
+    else{tone="ok";pill="過活動膀胱";big="蓄尿障害（過活動膀胱）：行動療法＋β3作動薬から"+(male?"。前立腺肥大があればα1遮断薬が先":"");}
+  }
+  h=res(tone,pill,big,sub)+redItems;
+  var b3=[dg("ビベグロン（ベオーバ錠50mg）","50mg 1日1回 食後",U,"相互作用が少なく、高齢・神経疾患で使いやすい"),
+          dg("ミラベグロン（ベタニス錠25/50mg）","50mg 1日1回 食後（中等度の腎・肝障害では25mg）",U,"血圧上昇（重大な副作用に高血圧"+'<span class="st v">PMDA</span>'+"）。CYP2D6阻害で併用薬に注意")];
+  var ach=[dg("ソリフェナシン（ベシケア）・イミダフェナシン（ウリトス）・フェソテロジン（トビエース）・オキシブチニン経皮（ネオキシテープ）","",U,"便秘・口渇・残尿・認知機能低下。PD・DLB・認知症・高齢者では原則避け、使うなら残尿を測りながら")];
+  var a1m=[dg("タムスロシン（ハルナールD錠0.2mg）","0.2mg 1日1回 食後",U,"男性の前立腺肥大症に伴う排尿障害"),
+           dg("シロドシン（ユリーフ錠4mg）","4mg 1日2回",U,"射精障害"),
+           dg("ナフトピジル（フリバス錠25/50/75mg）","25mgから、1日50〜75mg",U,"")];
+  var urap=dg("ウラピジル（エブランチルカプセル15mg）","神経因性膀胱に伴う排尿困難：1回15mg 1日2回から、1〜2週間あけて1日60mg、最高90mg",V,"女性にも使える（神経因性膀胱の効能あり）。起立性低血圧に注意（添付文書で立位・坐位の血圧測定を指示）");
+  var chol=[dg("ジスチグミン（ウブレチド錠5mg）","排尿困難には1日5mgまで",V,"<b>警告：コリン作動性クリーゼ</b>（開始2週間以内に多い。悪心・下痢・唾液・発汗・徐脈・縮瞳）。高齢・腎機能低下で注意。ChE阻害薬との併用は避ける"),
+            dg("ベタネコール（ベサコリン散）","1日30〜50mg 分3〜4",U,"効果は限られる。気管支喘息・消化性潰瘍に注意")];
+  var showSto=(sym==="sto"||sym==="mix"||sym==="noc")&&pv&&pv!=="na";
+  var showVo=sym==="vo"||sym==="mix"||pv==="100"||pv==="200"||pv==="50";
+  if(sym||pv){
+    if(showSto&&(pv==="lt50"||pv==="50")){
+      h+=item("ok","蓄尿症状：行動療法",ul(["時間排尿・膀胱訓練（尿意を少し我慢して間隔を延ばす）、骨盤底筋訓練","カフェイン・アルコール・夕方以降の水分を減らす","便秘を治す（便秘で蓄尿症状が悪化）"]));
+      h+=item("ok","蓄尿症状：薬（第一選択はβ3作動薬）",b3.join(""));
+      h+=item(cogRisk||pv==="50"?"crit":"warn","抗コリン薬"+(cogRisk?"：この患者では避ける":"：使うなら残尿を見ながら"),ach.join(""));
+      if(male)h+=item("","男性で前立腺肥大を伴うとき",a1m.join("")+dg("タダラフィル（ザルティア錠5mg）","5mg 1日1回",U,"硝酸薬と併用禁忌。起立性低血圧に注意"));
+      h+=item("","効かないとき（泌尿器科）",ul(["ボツリヌス毒素の膀胱壁内注入（難治性過活動膀胱・神経因性排尿筋過活動）。術後に間欠導尿が要ることがある","仙骨神経刺激療法"]));
+    }
+    if(showVo){
+      h+=item(pv==="200"||pv==="100"?"warn":"","排出障害：まずやること",ul([
+        "原因薬を止める：抗コリン薬・三環系・オピオイド・ミドドリン（α1刺激）・第一世代抗ヒスタミン・抗精神病薬",
+        "便秘を治す",
+        "間欠導尿（清潔間欠導尿）：1回の導尿量が400 mL前後を超えない回数で（1日4〜6回が目安）"+U,
+        "留置カテーテルは最短に（尿路感染・尿道損傷）。自己導尿ができない・介護上難しい場合に",
+        "残尿100 mL以上・尿閉は泌尿器科へ（重篤副作用対応マニュアル）"
+      ]));
+      h+=item(ohRisk?"warn":"","排出障害：薬"+(ohRisk?"（起立性低血圧に注意）":""),
+        (male||!female?'<div class="rowlb">男性（前立腺肥大症を伴う排尿障害の効能）</div>'+a1m.join(""):"")+
+        '<div class="rowlb">男女とも（神経因性膀胱の効能）</div>'+urap+
+        '<div class="rowlb">コリン作動薬（効果は限られ、副作用に注意）</div>'+chol.join(""));
+    }
+    if(sym==="noc"||u.npi){
+      var noc=[];
+      if(u.npi==="y"){
+        noc.push("夕方以降の水分・塩分を減らす。夕方に下肢挙上・弾性ストッキングで日中にたまった水分を戻す");
+        if(ohState().sh||has(S.x.p,"sh")||anyDz(["msa","pd","dlb","pn"]))noc.push("<b>自律神経不全では臥位高血圧が夜間多尿の原因</b>になる。頭部挙上就寝（約10°）、就寝前の昇圧薬を避ける（起立タブ）");
+        noc.push("利尿薬は朝に。心不全・腎機能・高血糖・睡眠時無呼吸も確認");
+      }else if(u.npi==="u"){noc.push("2〜3日の排尿日誌（時刻と量）で、夜間多尿か膀胱容量の低下かを分ける");}
+      else if(u.npi==="n"){noc.push("夜間多尿でなければ、膀胱容量の低下（過活動・残尿）と睡眠障害を考える");}
+      var dd="";
+      if(u.npi==="y")dd=(female?'<div class="caution" style="margin-top:6px">デスモプレシン（ミニリンメルト）の夜間頻尿の効能は男性のみ。</div>':"")+
+        (female?"":dg("デスモプレシン（ミニリンメルトOD錠25/50μg）","男性：50μg 1日1回 就寝前、水なしで",V,"夜間多尿指数33%以上かつ夜間排尿2回以上で、前立腺肥大・過活動膀胱の治療後も残る場合。<b>警告：低ナトリウム血症</b>。開始前と開始後に血清Na、就寝2〜3時間前から水分を最小限。低Na・心不全・多飲症は禁忌。8〜12週で効果がなければ中止を考える"));
+      h+=item("","夜間頻尿",ul(noc)+dd);
+    }
+  }
+  var dn=[];
+  if(dz("pd")||dz("dlb"))dn.push("<b>PD・DLB</b>：過活動膀胱が主。抗コリン薬は認知機能・便秘・幻覚を悪くするのでβ3作動薬を先に。残尿が多ければMSAなど他の疾患も考える。夜間頻尿はオフ時の排尿困難・睡眠障害も関係する。");
+  if(dz("msa"))dn.push("<b>MSA</b>：残尿が多いのが特徴（排尿筋低活動＋括約筋障害）。早めに間欠導尿・留置を検討。α1遮断薬は起立性低血圧と綱引きになる。");
+  if(dz("str"))dn.push("<b>脳卒中</b>：急性期は尿閉もある（留置後は早めに抜去し残尿を測る）。回復期は排尿筋過活動による切迫性尿失禁が多い。トイレまでの移動能力・認知機能も評価。");
+  if(dz("scih")||dz("scil"))dn.push("<b>脊髄障害</b>：排尿筋過活動＋排尿筋括約筋協調不全で膀胱内圧が上がり、上部尿路が傷む。間欠導尿＋膀胱の過活動を抑える薬（抗コリン薬・β3作動薬）、尿流動態検査を泌尿器科で。"+(dz("scih")?"<b>T6より上は自律神経過反射</b>（膀胱充満が最多の誘因）。":""));
+  if(dz("ms"))dn.push("<b>MS・NMOSD</b>：過活動＋協調不全が多い。残尿を測ってから薬を選ぶ。再発時に急な尿閉もある。");
+  if(dz("pn"))dn.push("<b>末梢神経障害（糖尿病など）</b>：尿意が鈍く残尿が増える低活動膀胱。時間排尿・二段排尿、残尿が多ければ間欠導尿。");
+  if(dz("cau"))dn.push("<b>馬尾・円錐</b>：低活動膀胱と尿意低下。急性発症は緊急MRI。");
+  if(dz("dem"))dn.push("<b>認知症</b>：機能性尿失禁（トイレの場所・動作）が混ざる。ChE阻害薬で尿失禁が増え、抗コリン薬を足すと認知機能が落ちる（処方カスケード）。");
+  if(dn.length)h+=item("info","背景疾患ごとの注意",ul(dn));
+  $("uOut").innerHTML=h;
+  $("uProf").innerHTML=profLine()+(p.sex?"":"　<b>性別を入れると薬の候補が絞れます</b>");
+}
+
+/* ---------- 起立 ---------- */
+function num(v){var n=parseFloat(v);return isFinite(n)?n:null;}
+function ohState(){
+  var o=S.o,s1=num(o.s1),d1=num(o.d1),h1=num(o.h1),s2=num(o.s2),d2=num(o.d2),h2=num(o.h2);
+  var r={ok:false};
+  if(s1==null||s2==null)return r;
+  r.ok=true;r.dS=s1-s2;r.dD=(d1!=null&&d2!=null)?d1-d2:null;r.dH=(h1!=null&&h2!=null)?h2-h1:null;
+  r.sh=s1>=140||(d1!=null&&d1>=90);
+  r.std=r.dS>=20||(r.dD!=null&&r.dD>=10);
+  r.oh=r.sh?r.dS>=30:r.std;
+  r.border=r.sh&&r.std&&!r.oh;
+  if(r.dH!=null&&r.dS>0&&o.rh!=="ng")r.ratio=r.dH/r.dS;
+  if(r.sh){r.shg=(s1>=180||(d1!=null&&d1>=110))?"重度":(s1>=160||(d1!=null&&d1>=100))?"中等度":"軽度";}
+  return r;
+}
+function ro(){
+  var o=S.o,r=ohState(),h="",tone,pill,big,sub="";
+  if(!r.ok){tone="info";pill="入力";big="臥位5分・立位3分の収縮期血圧（できれば拡張期・脈拍も）を入れると判定します";}
+  else{
+    var parts=[],cl=[];
+    cl.push("ΔSBP "+(r.dS>0?"−":"+")+Math.abs(r.dS));
+    if(r.dD!=null)cl.push("ΔDBP "+(r.dD>0?"−":"+")+Math.abs(r.dD));
+    if(r.dH!=null)cl.push("ΔHR "+(r.dH>=0?"+":"−")+Math.abs(r.dH));
+    if(r.ratio!=null)cl.push("ΔHR/ΔSBP "+r.ratio.toFixed(2));
+    if(r.oh){
+      var neu=r.ratio!=null?(r.ratio<0.5?"神経原性の可能性が高い":"脈が十分上がる（非神経原性を先に考える）"):(o.rh==="ng"?"脈での区別はできない":"脈拍を入れると神経原性か区別");
+      tone="crit";pill=r.ratio!=null&&r.ratio<0.5?"nOH":"OH";big="起立性低血圧あり："+neu;
+    }else if(r.border){tone="warn";pill="境界";big="通常の基準（20/10）は満たすが、臥位高血圧があるので収縮期30以上の低下が目安";}
+    else{tone="ok";pill="基準外";big="3分の立位では起立性低血圧の基準を満たさない";
+      if(has(o.f,"late"))sub="3分以降にゆっくり下がる例（遅延性）がある。症状があれば10分まで測るか、ヘッドアップティルト試験。";}
+    if(r.sh)big+="／臥位高血圧（"+r.shg+"）";
+    sub=(sub?sub+"<br>":"")+cl.join("　");
+  }
+  h=res(tone,pill,big,sub);
+  if(has(o.f,"card"))h+=item("crit","心原性失神を先に除外",ul(["心電図・心エコー・ホルター、循環器内科へ","労作時・臥位での失神、前兆のない失神、突然死の家族歴は危険"]));
+  if(has(o.f,"vol")||(r.ratio!=null&&r.ratio>=0.5&&r.oh))h+=item("warn","非神経原性の原因",ul(["脱水・出血・貧血・感染（敗血症）・副腎不全","薬剤（降圧薬・利尿薬・α1遮断薬・硝酸薬・SGLT2阻害薬・抗精神病薬など）","長期臥床によるデコンディショニング"]));
+  if(r.ok&&(r.oh||r.border)||has(o.f,"syn")||has(o.f,"post")){
+    h+=item("","1 原因薬の見直し",ul(["α1遮断薬・降圧薬・利尿薬・硝酸薬・SGLT2阻害薬・三環系・トラゾドン・抗精神病薬・PDE5阻害薬を減らす・止める・夜に回す","レボドパ・ドパミンアゴニスト・MAO-B阻害薬も悪化させる。止めにくいので量・タイミングを調整（PD薬剤調整ナビ）","高血圧治療中の人は、座位・立位の血圧で降圧目標を考え直す"])+'<a href="#" data-go="x">横断タブで薬をまとめて確認</a>');
+    h+=item("ok","2 薬を使わない対策（全員）",ul([
+      "水分 1日1.5〜2L程度（心不全・低Naがなければ）、塩分を増やす"+U,
+      "急ぎのとき：水500 mLを5分以内に飲むと、約15〜30分後から血圧が上がる（起立前・食前）"+U,
+      "ゆっくり起き上がる（臥位→座位で1〜2分→立位）。足を交差して力を入れる・しゃがむ（カウンターマニューバー）",
+      "腹帯・腹部まで覆う弾性ストッキング",
+      "頭部挙上就寝（ベッド頭側を約10°上げる）：夜間多尿と朝の起立性低血圧を減らす",
+      has(o.f,"post")?"<b>食後低血圧</b>：少量頻回の食事、炭水化物を控える、食後すぐ立たない、アルコールを避ける":"食後低血圧があれば：少量頻回・炭水化物を控える",
+      "暑さ・入浴（特に長湯）・排尿や排便のいきみで悪化する"
+    ]));
+    var pd=dz("pd")||dz("dlb");
+    h+=item("","3 薬",
+      dg("ミドドリン（メトリジン錠2mg・D錠2mg）","1日4mg 分2から、重症は1日8mgまで",V,"本態性・起立性低血圧の効能。臥位高血圧に注意（減量・頭部挙上で調節、続けば中止と添付文書に記載）。最終投与は就寝の数時間前まで"+U+"。α1刺激なので<b>尿閉・残尿を悪くする</b>ことがある")+
+      dg("ドロキシドパ（ドプスOD錠100/200mg）",
+         (pd?"PD（Yahr Ⅲ）のすくみ足・たちくらみ：1日100mg 1回から、隔日に100mgずつ増量、標準1日600mg 分3、最大900mg":"シャイ・ドレーガー症候群（MSA）・FAPの起立性低血圧：1日200〜300mg 分2〜3から、数日〜1週ごとに100mgずつ増量、標準1日300〜600mg 分3、最大900mg")+
+         '<span class="d">'+(pd?"（MSA・FAPでは1日200〜300mg 分2〜3から、標準300〜600mg）":"（PD〈Yahr Ⅲ〉では1日100mgから隔日に100mgずつ、標準600mg）")+'</span>',V,
+         "効能はPD（Yahr Ⅲ）、シャイ・ドレーガー症候群・家族性アミロイドポリニューロパチー、透析低血圧に限られる。禁忌：閉塞隅角緑内障・妊婦・カテコールアミン製剤併用など。臥位高血圧に注意")+
+      dg("フルドロコルチゾン（フロリネフ錠0.1mg）","0.05〜0.1mg 1日1回",U+OFF,"循環血漿量を増やす。低K血症・浮腫・心不全・臥位高血圧。カリウムを定期的に")+
+      dg("ピリドスチグミン（メスチノン錠60mg）","",OFF,"臥位高血圧を起こしにくいが、効果は小さい。腹痛・下痢・流涎")+
+      '<div class="caution" style="margin-top:6px">昇圧薬は「立って活動する時間」に合わせて朝・昼に。就寝前には飲まない。</div>');
+  }
+  if(r.sh||has(S.x.p,"sh")){
+    h+=item("warn","臥位高血圧"+(r.shg?"（"+r.shg+"）":""),ul([
+      "日中は横にならず、休むときも座位かリクライニングで",
+      "頭部挙上就寝（約10°）。就寝前の昇圧薬・水分大量摂取を避ける",
+      "重度・持続する場合は就寝前に短時間作用型の降圧薬（例：ロサルタン〈ニューロタン〉、ニトログリセリン貼付〈ミリステープ〉）を検討"+U+"。夜間トイレで立つときの転倒に注意",
+      "基準：臥位5分で収縮期140以上または拡張期90以上。軽度140〜159/90〜99、中等度160〜179/100〜109、重度180以上/110以上（中等度・重度の数値は原典で再確認を）"
+    ]));
+  }
+  var dn=[];
+  if(dz("pd"))dn.push("<b>PD</b>：神経原性起立性低血圧は進行とともに増える。レボドパ服用後1時間前後に下がりやすい。ドロキシドパはPD（Yahr Ⅲ）のたちくらみに効能あり。");
+  if(dz("dlb"))dn.push("<b>DLB</b>：起立性低血圧・失神が多く、転倒・一過性の意識障害の原因になる。");
+  if(dz("msa"))dn.push("<b>MSA</b>：早期から強く、臥位高血圧を伴いやすい。α1遮断薬（排尿）との綱引きに注意。");
+  if(dz("str"))dn.push("<b>脳卒中</b>：離床開始時に起立前後の血圧を測る。主幹動脈狭窄・BADでは低灌流で症状が悪化しうる。降圧薬の再開時期にも注意。");
+  if(dz("scih"))dn.push("<b>脊髄障害（T6より上）</b>：起立性低血圧が強い。一方で自律神経過反射による急な高血圧もある（排尿タブ）。");
+  if(dz("pn"))dn.push("<b>末梢神経障害（糖尿病・アミロイドなど）</b>：神経原性。食後低血圧も多い。急性の自律神経障害（GBS・自己免疫性自律神経節障害）では血圧が大きく揺れる。");
+  if(dz("ms"))dn.push("<b>MS</b>：脳幹・脊髄病変で起こることがある。");
+  if(dn.length)h+=item("info","背景疾患ごとの注意",ul(dn));
+  $("oOut").innerHTML=h;
+}
+
+/* ---------- 横断 ---------- */
+function derived(){
+  var d=[];
+  if(S.c.type)d.push("con");
+  if(S.u.sym==="sto"||S.u.sym==="mix"||S.u.sym==="noc")d.push("sto");
+  if(S.u.pvr==="50"||S.u.pvr==="100"||S.u.pvr==="200"||S.u.sym==="vo")d.push("vo");
+  var r=ohState();if(r.oh||r.border)d.push("oh");if(r.sh)d.push("sh");
+  return d;
+}
+function rx(){
+  var dd=derived(),P=function(k){return has(S.x.p,k)||has(dd,k);},D=function(k){return has(S.x.d,k);};
+  document.querySelectorAll("#xProb .chip").forEach(function(b){var a=has(dd,b.dataset.v),u=has(S.x.p,b.dataset.v);
+    b.setAttribute("aria-pressed",(a||u)?"true":"false");var s=b.querySelector(".au");if(a&&!s){s=document.createElement("span");s.className="au";s.textContent="自動";b.appendChild(s);}else if(!a&&s)s.remove();});
+  var p=prof(),old=p.age==="ge75",cogDz=anyDz(["pd","dlb","dem"]);
+  var L=[];
+  function add(t,h,m){L.push([t,h,m]);}
+  if(dz("scih"))add("crit","脊髄障害（T6より上）：自律神経過反射","膀胱充満・便塞栓・褥瘡・爪の刺激で急な高血圧（頭痛・顔面紅潮・発汗・徐脈）。座位にし、導尿・摘便で原因を除く。普段は起立性低血圧との両方を見る。");
+  if(D("ach")){
+    if(P("cog")||cogDz||old)add("crit","抗コリン薬 × "+(cogDz?["pd","dlb","dem"].filter(dz).map(function(k){return {pd:"PD",dlb:"DLB",dem:"認知症"}[k];}).join("・"):P("cog")?"認知機能低下":"75歳以上")+"：認知機能低下・せん妄・幻覚","過活動膀胱ならβ3作動薬（ベオーバ・ベタニス）へ。PDのトリヘキシフェニジル（アーテン）は中止を考える。三環系・第一世代抗ヒスタミンも見直す。");
+    if(P("vo"))add("crit","抗コリン薬 × 残尿・尿閉","尿閉を起こす。中止し、残尿を測る。");
+    if(P("con"))add("warn","抗コリン薬 × 便秘","便秘を悪くする。");
+    if(D("chei"))add("warn","抗コリン薬 × ChE阻害薬：薬理作用が打ち消し合う","ChE阻害薬で尿失禁が増え、抗コリン薬を足す処方カスケードに注意。");
+    if(!P("cog")&&!cogDz&&!old&&!P("vo")&&!P("con"))add("info","抗コリン薬","残尿・便秘・認知機能を定期的に確認。");
+  }
+  if(D("a1")){
+    if(P("oh"))add("crit","α1遮断薬 × 起立性低血圧","起立性低血圧を悪くする。排出障害には間欠導尿を併用して減量・中止を考える。");
+    else if(anyDz(["msa","pd","dlb","pn","scih"]))add("warn","α1遮断薬 × 自律神経障害を起こす疾患","起立前後の血圧を測る（起立タブ）。");
+  }
+  var ohDrugs=["ahtn","diu","nit","sglt","ap","pde5"].filter(D);
+  if(ohDrugs.length&&P("oh"))add("warn","起立性低血圧を悪くする薬："+ohDrugs.map(function(k){return DRN[k];}).join("・"),"減らす・止める・夜に回す。高血圧治療中なら座位・立位の血圧で目標を考え直す（高血圧治療ナビ）。");
+  if(D("da")&&P("oh"))add("info","ドパミン補充・作動薬 × 起立性低血圧","止めにくいので、服用後の血圧低下の時間帯を把握し、量・タイミング・アゴニストの減量を考える（PD薬剤調整ナビ）。");
+  if(D("pde5")&&D("nit"))add("crit","PDE5阻害薬 × 硝酸薬：併用禁忌","急な血圧低下。");
+  if(D("opi")){if(P("con"))add("warn","オピオイド × 便秘","ナルデメジン（スインプロイク）を併用。");if(P("vo"))add("warn","オピオイド × 残尿","尿閉を起こしうる。");}
+  if(D("ccb")&&P("con"))add("info","Ca拮抗薬 × 便秘","特にベラパミル。別の系統への変更を考える。");
+  if(D("fe")&&P("con"))add("info","鉄剤・アルミ含有制酸剤 × 便秘","必要性・剤形を見直す。");
+  if(D("mg")){
+    if(p.renal==="15-29"||p.renal==="lt15")add("crit","酸化Mg × 腎機能低下（eGFR 30未満）：高Mg血症","PEG（モビコール）などへ切替。血清Mgを測る。");
+    else if(p.renal==="30-59"||old)add("warn","酸化Mg × "+[p.renal==="30-59"?"腎機能低下（eGFR 30〜59）":null,old?"75歳以上":null].filter(Boolean).join("・"),"血清Mgを定期的に。脱力・徐脈・傾眠に注意。");
+    if(D("mgx"))add("warn","酸化Mg × キノロン・テトラサイクリン・ビスホスホネート・甲状腺ホルモン","同時に飲むと吸収が落ちる。服用時間をずらす（間隔は各薬の添付文書で）。");
+  }
+  if(D("chol")){
+    add("warn","コリン作動薬：コリン作動性クリーゼ","ジスチグミン（ウブレチド）は排尿困難には1日5mgまで。開始2週間は特に注意（悪心・下痢・唾液・発汗・徐脈）。");
+    if(D("chei"))add("crit","コリン作動薬 × ChE阻害薬（ドネペジルなど）","コリン作動性の副作用が重なる。併用は避ける。");
+    if(D("ach"))add("warn","コリン作動薬 × 抗コリン薬","作用が打ち消し合う。目的を整理する。");
+  }
+  if(D("b3")&&P("sh"))add("warn","β3作動薬 × 臥位高血圧","ミラベグロンは血圧上昇（重大な副作用に高血圧）。ビベグロンを選ぶか、血圧を見る。");
+  if(D("pres")){
+    if(P("sh"))add("crit","昇圧薬 × 臥位高血圧","就寝前に飲まない。頭部挙上就寝。重度なら減量や就寝前の短時間作用型降圧薬。");
+    else add("info","昇圧薬","臥位血圧を定期的に測る（臥位高血圧が出やすい）。");
+    if(P("vo"))add("warn","昇圧薬（ミドドリン）× 残尿・尿閉","α1刺激で排出障害を悪くすることがある。残尿を測る。");
+  }
+  if(D("ddavp")){
+    add("warn","デスモプレシン：低ナトリウム血症","開始前・開始後に血清Na。就寝2〜3時間前から水分を最小限。"+(D("diu")?"利尿薬併用中はさらに注意。":"")+(old?"75歳以上はリスクが高い。":""));
+  }
+  if(D("diu")&&P("sto"))add("info","利尿薬 × 頻尿","朝に飲む。夜間頻尿なら服用時間を見直す。");
+  if(P("oh")&&P("sh"))add("warn","起立性低血圧 × 臥位高血圧（綱引き）","昼は立位の血圧を、夜は臥位の血圧を優先して管理する。昇圧薬は日中に、就寝時は頭部挙上。");
+  if(P("sto")&&P("vo"))add("warn","蓄尿症状 × 残尿","抗コリン薬単独は避ける。間欠導尿＋膀胱の過活動を抑える薬（β3作動薬など）。");
+  if(dz("msa")&&P("vo")&&!L.some(function(x){return /MSA/.test(x[1]);}))add("info","MSA × 残尿","残尿の多さが特徴。間欠導尿・留置を早めに。");
+  if(P("con")&&(P("sto")||P("vo")))add("info","便秘 × 排尿障害","便秘を治すと蓄尿症状・残尿が改善することがある。");
+  var order={crit:0,warn:1,info:2,ok:3};L.sort(function(a,b){return order[a[0]]-order[b[0]];});
+  var tone,pill,big;
+  var nc=L.filter(function(x){return x[0]==="crit";}).length,nw=L.filter(function(x){return x[0]==="warn";}).length;
+  if(!S.x.d.length&&!S.dz.length){tone="info";pill="入力";big="背景疾患と飲んでいる薬を押すと、症状どうし・薬どうしの影響をまとめて出します";}
+  else if(nc){tone="crit";pill="要対応 "+nc;big=L[0][1];}
+  else if(nw){tone="warn";pill="注意 "+nw;big=L[0][1];}
+  else{tone="ok";pill="大きな問題なし";big="選んだ薬と症状の組み合わせで、大きな注意点は見つかりません";}
+  var h=res(tone,pill,esc(big));
+  L.forEach(function(x){h+=item(x[0],esc(x[1]),esc(x[2]));});
+  $("xOut").innerHTML=h;
+  rx.list=L;
+}
+
+/* ---------- 背景疾患の部品 ---------- */
+function drawDz(){
+  var html='<details class="dzd"><summary><b>背景疾患</b>：<span class="dzs"></span></summary><div class="chips" data-multi="dz">'+DZ.map(function(d){return '<button type="button" class="chip" data-v="'+d[0]+'">'+d[1]+'</button>';}).join("")+'</div><p class="lead" style="margin-top:6px">複数選べます。4つのタブで共通です。</p></details>';
+  document.querySelectorAll(".dzbox").forEach(function(b){b.innerHTML=html;});
+  $("xDrug").innerHTML=DRUG.map(function(d){return '<button type="button" class="chip" data-v="'+d[0]+'">'+d[1]+(d[2]?'<small>'+d[2]+'</small>':"")+'</button>';}).join("");
+}
+function syncChips(){
+  document.querySelectorAll("[data-one]").forEach(function(g){var v=get(g.dataset.one);g.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===v?"true":"false");});});
+  document.querySelectorAll("[data-multi]").forEach(function(g){if(g.id==="xProb")return;var a=g.dataset.multi==="dz"?S.dz:get(g.dataset.multi)||[];g.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",has(a,b.dataset.v)?"true":"false");});});
+  var dzt=S.dz.length?S.dz.map(function(k){return DZN[k];}).join("・"):"未選択（押して選ぶ）";
+  document.querySelectorAll(".dzs").forEach(function(e){e.textContent=dzt;});
+  document.querySelectorAll("[data-num]").forEach(function(i){if(document.activeElement!==i)i.value=get(i.dataset.num)||"";});
+}
+function render(){syncChips();try{rc();}catch(e){console.error(e);}try{ru();}catch(e){console.error(e);}try{ro();}catch(e){console.error(e);}try{rx();}catch(e){console.error(e);}save();}
+function setTab(t){S.tab=t;save();
+  document.querySelectorAll("nav.tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false");});
+  document.querySelectorAll("[data-pane]").forEach(function(p){p.hidden=p.dataset.pane!==t;});
+  window.scrollTo(0,0);}
+
+/* ---------- カルテ用 ---------- */
+function plain(el){return el?el.textContent.replace(/\s+/g," ").trim():"";}
+function copyText(){
+  var L=["【自律神経症状の評価】"];
+  if(S.dz.length)L.push("背景："+S.dz.map(function(k){return DZN[k];}).join("・"));
+  function sec(lb,id){var b=document.querySelector("#"+id+" .res .big");var t=plain(b);if(t&&!/を選ぶと|を入れると|を押すと/.test(t))L.push(lb+"："+t);}
+  sec("便秘","cOut");sec("排尿","uOut");
+  var r=ohState();if(r.ok){var o=S.o;L.push("起立試験：臥位 "+o.s1+(o.d1?"/"+o.d1:"")+(o.h1?" HR"+o.h1:"")+" → 立位3分 "+o.s2+(o.d2?"/"+o.d2:"")+(o.h2?" HR"+o.h2:"")+(r.ratio!=null?"（ΔHR/ΔSBP "+r.ratio.toFixed(2)+"）":""));sec("判定","oOut");}
+  if(S.x.d.length)L.push("内服（分類）："+S.x.d.map(function(k){return DRN[k];}).join("・"));
+  (rx.list||[]).filter(function(x){return x[0]==="crit"||x[0]==="warn";}).forEach(function(x){L.push("・"+x[1]);});
+  L.push("（自律神経症状ナビ "+VER+" による補助判定）");
+  return L.join("\n");
+}
+function copyStr(s){
+  function ok(){toast("コピーしました");}
+  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(s).then(ok,fb);return;}}catch(e){}
+  fb();
+  function fb(){var t=document.createElement("textarea");t.value=s;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");ok();}catch(e){toast("コピーできませんでした");}t.remove();}
+}
+
+/* ---------- イベント ---------- */
+document.addEventListener("click",function(e){
+  var g=e.target.closest("[data-go]");if(g){e.preventDefault();setTab(g.dataset.go);return;}
+  var t=e.target.closest("button");if(!t)return;
+  if(t.dataset.tab&&t.closest("nav.tabs")){setTab(t.dataset.tab);return;}
+  var one=t.closest("[data-one]");
+  if(one&&t.classList.contains("chip")){var k=one.dataset.one;setp(k,get(k)===t.dataset.v?null:t.dataset.v);render();return;}
+  var mu=t.closest("[data-multi]");
+  if(mu&&t.classList.contains("chip")){var key=mu.dataset.multi,arr=(key==="dz"?S.dz:get(key))||[],v=t.dataset.v;
+    if(mu.id==="xProb"&&has(derived(),v)){toast("他のタブの入力から自動で入っています");return;}
+    var i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);
+    if(key==="dz")S.dz=arr;else setp(key,arr);render();return;}
+  if(t.id==="xNone"){S.x.d=[];render();return;}
+  if(t.id==="oClr"){["s1","d1","h1","s2","d2","h2"].forEach(function(k){S.o[k]="";});render();return;}
+  if(t.id==="copyAll"){copyStr(copyText());return;}
+  if(t.id==="forceUpdate"){toast("最新版を確認しています…");
+    (function(){var p=Promise.resolve();try{if("serviceWorker" in navigator)p=navigator.serviceWorker.getRegistration("../").then(function(r){if(r)return r.update();}).catch(function(){});}catch(x){}
+      p.then(function(){return fetch(location.href,{cache:"reload"});}).then(function(){setTimeout(function(){location.reload();},800);},function(){toast("通信できないため更新を確認できません");});})();return;}
+});
+document.addEventListener("input",function(e){var i=e.target;if(i.dataset&&i.dataset.num){setp(i.dataset.num,i.value);render();}});
+
+/* ---------- 起動 ---------- */
+$("refList").innerHTML=Object.keys(R).map(function(k){var x=R[k];return '<li>'+esc(x.t)+'：<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.u)+'</a></li>';}).join("");
+if(FILE){document.querySelectorAll('a.xl').forEach(function(a){if(/^\.\.\//.test(a.getAttribute("href")))a.hidden=true;});$("links").hidden=true;}
+drawDz();load();if(!S.dz.length)document.querySelectorAll(".dzd").forEach(function(d){d.open=true;});setTab(S.tab||"qk");render();
+window.addEventListener("load",function(){try{if(window.WardProfile)WardProfile.onChange(function(){render();});}catch(e){}render();});
+(function(){try{
+  var h=location.hostname,secure=location.protocol==='https:'||h==='localhost'||h==='127.0.0.1';
+  var onClaude=/(^|\.)claude\.ai$/.test(h)||/claudeusercontent|claude\.site/.test(h)||!!window.claude;
+  if(!('serviceWorker' in navigator)||!secure||onClaude)return;
+  navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
+    reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;
+      w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)toast('新しい版を取り込みました。次に開いたときに反映されます');});});
+  }).catch(function(){});
+}catch(e){}})();
+window.__ans={state:S,render:render,oh:ohState,copy:copyText,cross:function(){return rx.list;}};
+})();
+</script>
+<!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->
+<style>
+#wcClrBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);z-index:2147483000;display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:8px 11px;min-height:34px;border-radius:999px;border:1.5px solid #D9534F;background:#FFFFFF;color:#B42318;box-shadow:0 1px 5px rgba(0,0,0,.18);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wcClrBtn svg{width:14px;height:14px}
+#wcClrDlg{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:24px}
+#wcClrDlg.on{display:flex}
+#wcClrDlg .bx{background:#FFFFFF;color:#1B2428;border-radius:14px;max-width:340px;width:100%;padding:18px 16px 14px;font:15px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#wcClrDlg .bx b{display:block;font-size:16px;margin-bottom:4px}
+#wcClrDlg .bx p{margin:0 0 14px;font-size:13.5px;color:#5B666B}
+#wcClrDlg .rw{display:flex;gap:8px;justify-content:flex-end}
+#wcClrDlg button{font:inherit;font-size:15px;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #D0D7DA;background:#FFFFFF;color:#1B2428}
+#wcClrDlg button.dg{background:#B42318;border-color:#B42318;color:#FFFFFF;font-weight:700}
+@media (prefers-color-scheme: dark){
+  #wcClrBtn{background:#1F2427;color:#FF8A80;border-color:#FF8A80}
+  #wcClrDlg .bx{background:#1F2427;color:#ECEFF0}
+  #wcClrDlg .bx p{color:#A9B3B6}
+  #wcClrDlg button{background:#2A3034;color:#ECEFF0;border-color:#3A4246}
+  #wcClrDlg button.dg{background:#D9534F;border-color:#D9534F;color:#fff}
+}
+[data-wc-pad]{padding-right:calc(108px + env(safe-area-inset-right))!important;box-sizing:border-box}
+@media (max-width:430px){[data-wc-hs] small{display:none!important}[data-wc-hs] h1{white-space:normal!important;line-height:1.3}}
+@media print{#wcClrBtn,#wcClrDlg{display:none!important}}
+</style>
+<button type="button" id="wcClrBtn" aria-label="入力をすべてクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>入力クリア</button>
+<div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
+<script>
+(function(){
+  var KEYS=["ans-v1"];
+  try{document.querySelectorAll("header.top .brand").forEach(function(e){e.setAttribute("data-wc-pad","");if(false)e.setAttribute("data-wc-hs","");});}catch(e){}
+  var btn=document.getElementById("wcClrBtn"),dlg=document.getElementById("wcClrDlg");
+  function close(){dlg.classList.remove("on");}
+  btn.addEventListener("click",function(){dlg.classList.add("on");document.getElementById("wcClrNo").focus();});
+  document.getElementById("wcClrNo").addEventListener("click",close);
+  dlg.addEventListener("click",function(e){if(e.target===dlg)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  document.getElementById("wcClrYes").addEventListener("click",function(){
+    try{
+      var ls=window.localStorage,orig=ls.setItem.bind(ls);
+      var names=[];
+      KEYS.forEach(function(k){try{
+        if(typeof k==="string"){ls.removeItem(k);names.push(k);return;}
+        /* 保存した記録・ケースなど keep に挙げた項目は残し、入力だけ消す */
+        var o=null;try{o=JSON.parse(ls.getItem(k.k)||"null");}catch(e){}
+        var n={};if(o&&k.keep)k.keep.forEach(function(f){if(f in o)n[f]=o[f];});
+        if(Object.keys(n).length)orig(k.k,JSON.stringify(n));else ls.removeItem(k.k);
+        names.push(k.k);
+      }catch(e){}});
+      /* 再読み込み前の自動保存で書き戻されないように止める */
+      Storage.prototype.setItem=function(k,v){if(this===ls&&names.indexOf(k)>=0)return;return orig(k,v);};
+    }catch(e){}
+    try{Array.prototype.forEach.call(document.querySelectorAll("input,select,textarea"),function(el){
+      if(el.closest&&el.closest("#wcClrDlg"))return;
+      if(el.type==="checkbox"||el.type==="radio")el.checked=el.defaultChecked;
+      else if(el.tagName==="SELECT")el.selectedIndex=Math.max(0,Array.prototype.findIndex.call(el.options,function(o){return o.defaultSelected;}));
+      else if(el.type!=="button"&&el.type!=="submit"&&el.type!=="hidden"&&el.type!=="file")el.value=el.defaultValue;
+    });}catch(e){}
+    try{window.scrollTo(0,0);}catch(e){}
+    location.reload();
+  });
+})();
+</script>
+<!-- wc-clear:end -->
+
+<!-- wc-sum:start（病棟アプリ共通の結果の固定表示。編集時はこのブロックごと差し替える。書き換えるのは SRC と HOST だけ） -->
+<style>
+#wcSum{display:none;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 10px;min-height:34px;border:0;border-left:5px solid #6B7A86;border-radius:8px;background:#FFFFFF;color:#1B2428;font:700 13.5px/1.35 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#wcSum.on{display:flex}
+#wcSum .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wcSum .p{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#6B7A86;color:#fff}
+#wcSum .g{flex:none;font-size:12px;color:#6B7A86;font-weight:500}
+#wcSum.ok{border-left-color:#1F7A4D;background:#E9F6EF}#wcSum.ok .p{background:#1F7A4D}
+#wcSum.warn{border-left-color:#B7791F;background:#FFF5E0}#wcSum.warn .p{background:#B7791F}
+#wcSum.crit{border-left-color:#B42318;background:#FDECEA}#wcSum.crit .p{background:#B42318}
+#wcSum.info{border-left-color:#1E5FA8;background:#EAF2FB}#wcSum.info .p{background:#1E5FA8}
+@media (prefers-color-scheme: dark){
+  #wcSum{background:#1F2427;color:#ECEFF0}#wcSum .g{color:#A9B3B6}
+  #wcSum.ok{background:#12301F}#wcSum.warn{background:#3A2C0C}#wcSum.crit{background:#3A1512}#wcSum.info{background:#122A45}
+}
+@media print{#wcSum{display:none!important}}
+</style>
+<script>
+(function(){
+  /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
+  var SRC=[".res"];
+  /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
+  var HOST="header.top";
+  var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");
+  if(!h||document.getElementById("wcSum"))return;
+  var b=document.createElement("button");b.type="button";b.id="wcSum";b.setAttribute("aria-live","polite");
+  b.innerHTML='<span class="p"></span><span class="t"></span><span class="g">▼</span>';
+  h.appendChild(b);
+  var manual=null,cur=null,last="";
+  function vis(e){return !!(e&&e.getClientRects().length)&&!e.closest("[hidden]");}
+  function tone(e){var c=" "+(e.className||"")+" ";
+    if(/ (crit|red|danger|ng|bad) /.test(c))return"crit";if(/ (warn|caution|yellow|amber) /.test(c))return"warn";
+    if(/ (ok|green|safe|good) /.test(c))return"ok";if(/ (info|blue) /.test(c))return"info";return"";}
+  function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),a=[],x;while((x=w.nextNode()))a.push(x.nodeValue);return a.join(" ");}
+  function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+  function pick(){
+    for(var i=0;i<SRC.length;i++){var l=document.querySelectorAll(SRC[i]);
+      for(var j=0;j<l.length;j++)if(vis(l[j])&&!b.contains(l[j]))return l[j];}
+    return null;
+  }
+  function draw(){
+    var t="",p="",tn="",e=null;
+    if(manual){t=manual.text;p=manual.pill||"";tn=manual.tone||"";}
+    else{e=pick();if(e){var bg=e.querySelector(".big"),pl=e.querySelector(".pill");
+      t=clean(txt(bg||e));if(t.length>120)t=t.slice(0,118)+"…";p=clean(pl?pl.textContent:"");tn=tone(e);}}
+    cur=e;var key=t+"|"+p+"|"+tn;if(key===last)return;last=key;
+    if(!t){b.className="";return;}
+    b.className="on "+tn;b.querySelector(".t").textContent=t;
+    var pe=b.querySelector(".p");pe.textContent=p;pe.style.display=p?"":"none";
+    b.querySelector(".g").style.display=e?"":"none";
+  }
+  var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;draw();});}
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(!b.contains(ms[i].target)){sched();return;}}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","aria-selected"]});}catch(e){}
+  document.addEventListener("input",sched,true);document.addEventListener("change",sched,true);document.addEventListener("click",function(){setTimeout(sched,0);},true);
+  b.addEventListener("click",function(){if(!cur)return;try{cur.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){cur.scrollIntoView();}});
+  /* アプリ側から直接指定するとき：wcSum.set("文", {tone:"crit", pill:"レッド"})、自動に戻す：wcSum.set(null) */
+  window.wcSum={set:function(t,o){manual=t?{text:String(t),tone:o&&o.tone,pill:o&&o.pill}:null;last="";draw();},refresh:function(){last="";draw();}};
+  draw();
+})();
+</script>
+<!-- wc-sum:end -->
+
+<script src="../profile.js" defer></script>
+<script src="../share.js" defer></script>
+</body>
+</html>
