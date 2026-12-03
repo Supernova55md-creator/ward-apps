@@ -77,6 +77,18 @@
       ]
     },
     {
+      "name": "脳卒中二次予防ナビ",
+      "short_name": "二次予防ナビ",
+      "url": "ssp/",
+      "icons": [
+        {
+          "src": "ssp/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "脳卒中トレーニング",
       "short_name": "脳卒中トレ",
       "url": "str/",

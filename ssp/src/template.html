@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#4338ca">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="二次予防ナビ">
+<title>脳卒中二次予防ナビ</title>
+<style>
+:root{
+  --accent:#4338ca; --accent-ink:#fff; --accent-soft:#eceafd;
+  --bg:#f5f5fa; --surface:#fff; --ink:#1b1c2b; --muted:#5d6075; --line:#dcdcea;
+  --ok:#1f7a4d; --ok-soft:#e6f5ec; --info:#2b5b9a; --info-soft:#e7eef8; --warn:#9b5d00; --warn-soft:#fdf1dc; --crit:#b42318; --crit-soft:#fdecea;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --accent:#a5b4fc; --accent-ink:#14163a; --accent-soft:#23264d;
+  --bg:#111220; --surface:#1a1b2c; --ink:#eceef8; --muted:#a6a9c0; --line:#30324a;
+  --ok:#6fd39c; --ok-soft:#12301f; --info:#8db7f2; --info-soft:#18263a; --warn:#f2b85b; --warn-soft:#3a2a12; --crit:#ff8a80; --crit-soft:#3a1512;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header.top{background:var(--accent);color:var(--accent-ink);padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left));position:sticky;top:0;z-index:10}
+header.top .brand{max-width:760px;margin:0 auto}
+header.top h1{font-size:19px;margin:0;line-height:1.3}
+header.top small{font-size:12px;opacity:.9}
+nav.tabs{max-width:760px;margin:8px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav.tabs button{font:inherit;font-size:13.5px;font-weight:700;border:0;border-radius:8px;padding:7px 2px;background:rgba(255,255,255,.18);color:inherit;min-height:38px;cursor:pointer;line-height:1.2}
+nav.tabs button[aria-selected="true"]{background:var(--accent-ink);color:var(--accent)}
+@media (prefers-color-scheme: dark){nav.tabs button{background:rgba(0,0,0,.25)}}
+main{max-width:760px;margin:0 auto;padding:12px calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+h2{font-size:16px;margin:0 0 4px;line-height:1.4}
+h2 small{font-size:12px;color:var(--muted);font-weight:500}
+h3{font-size:14.5px;margin:12px 0 4px}
+.lead{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.q{margin-top:10px}
+.q:first-of-type{margin-top:4px}
+.ql{font-size:13px;font-weight:700;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.chip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;line-height:1.25}
+.chip small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.85}
+.chip .au{font-size:10.5px;font-weight:700;margin-left:4px;opacity:.85}
+input[type=search],input[type=text],input[type=number],input[type=tel],textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);color:var(--ink)}
+textarea{min-height:130px;font-size:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:6px}
+.fld{display:flex;flex-direction:column;gap:2px}
+.fld span{font-size:11.5px;color:var(--muted);font-weight:700}
+.fld input{padding:7px 9px;font-size:16px}
+.fld.au input{border-color:var(--accent)}
+.medl{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.med{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);font-size:14px;line-height:1.35}
+.med .n{flex:1;min-width:0}
+.med .n b{font-weight:700}
+.med .n span{display:block;font-size:11.5px;color:var(--muted)}
+.med .x{flex:none;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;min-width:38px;min-height:34px;cursor:pointer}
+.cl{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px;margin:2px 3px 0 0;background:var(--accent-soft);color:var(--accent)}
+.sug{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.sug button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 10px;min-height:40px;cursor:pointer;font-size:14px;line-height:1.35}
+.sug button span{display:block;font-size:11.5px;color:var(--muted)}
+details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+details.more>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--accent);padding:4px 0;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"＋ "}
+details.more[open]>summary::before{content:"－ "}
+.res{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.res .pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--muted);color:#fff;margin-bottom:4px}
+.res .big{font-weight:800;font-size:15.5px;line-height:1.45}
+.res.ok{border-color:var(--ok);background:var(--ok-soft)}.res.ok .pill{background:var(--ok)}
+.res.warn{border-color:var(--warn);background:var(--warn-soft)}.res.warn .pill{background:var(--warn)}
+.res.crit{border-color:var(--crit);background:var(--crit-soft)}.res.crit .pill{background:var(--crit)}
+.res.info{border-color:var(--info);background:var(--info-soft)}.res.info .pill{background:var(--info)}
+@media (prefers-color-scheme: dark){.res .pill{color:#111}}
+.dash{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.dr{display:grid;grid-template-columns:5.2em 1fr auto;gap:2px 8px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:10px;padding:7px 9px;background:var(--surface);cursor:pointer}
+.dr .k{font-weight:800;font-size:13.5px;line-height:1.3}
+.dr .v{font-size:13px;line-height:1.4;min-width:0}
+.dr .v b{font-size:14px}
+.dr .v small{display:block;color:var(--muted);font-size:11.5px}
+.dr .p{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;color:#fff;background:var(--muted);white-space:nowrap}
+.dr.ok{border-left-color:var(--ok)}.dr.ok .p{background:var(--ok)}
+.dr.warn{border-left-color:var(--warn)}.dr.warn .p{background:var(--warn)}
+.dr.crit{border-left-color:var(--crit)}.dr.crit .p{background:var(--crit)}
+.dr.info{border-left-color:var(--info)}.dr.info .p{background:var(--info)}
+@media (prefers-color-scheme: dark){.dr .p{color:#111}}
+.it{border:1px solid var(--line);border-left:5px solid var(--info);border-radius:10px;padding:8px 10px;margin-top:7px;background:var(--bg)}
+.it.ok{border-left-color:var(--ok)}
+.it.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.it.crit{border-left-color:var(--crit);background:var(--crit-soft)}
+.it .h{font-weight:800;font-size:14.5px;line-height:1.4}
+.it.warn .h{color:var(--warn)}.it.crit .h{color:var(--crit)}.it.ok .h{color:var(--ok)}
+.it .m{font-size:13.5px;line-height:1.55;margin-top:3px}
+.it .r{font-size:11.5px;color:var(--muted);margin-top:3px}
+.it .r a{color:var(--info)}
+.st{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 6px;margin-right:4px;border:1px solid var(--muted);color:var(--muted)}
+.dom h2{display:flex;align-items:center;gap:8px}
+.dom h2 .p{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;color:#fff;background:var(--muted)}
+.dom.ok h2 .p{background:var(--ok)}.dom.warn h2 .p{background:var(--warn)}.dom.crit h2 .p{background:var(--crit)}.dom.info h2 .p{background:var(--info)}
+@media (prefers-color-scheme: dark){.dom h2 .p{color:#111}}
+.kv{font-size:13.5px;line-height:1.55;margin:2px 0 0}
+.kv b{font-weight:800}
+.xl{display:inline-block;font-size:12.5px;margin:8px 8px 0 0;color:var(--info);font-weight:700}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:9px;padding:8px 14px;min-height:42px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.note{background:var(--info-soft);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+.note ul,.caution ul{margin:4px 0 0;padding-left:1.2em}
+.caution{background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
+.hit{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin-top:5px;background:var(--bg)}
+.hit input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px}
+.hit .t{flex:1;font-size:14px;line-height:1.4;min-width:0}
+.hit .t span{display:block;font-size:11.5px;color:var(--muted);word-break:break-all}
+.hit .t input{width:6.5em;padding:4px 6px;font-size:15px;margin-left:4px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:4px;background:var(--warn-soft);color:var(--warn)}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+table.tb{width:100%;border-collapse:collapse;font-size:13px;line-height:1.45}
+table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:left;vertical-align:top}
+table.tb th{font-size:12px;color:var(--muted)}
+.wrapx{overflow-x:auto}
+.src{font-size:12.5px;line-height:1.6;padding-left:1.3em;margin:0}
+.src a{color:var(--info);word-break:break-all}
+.empty{font-size:13.5px;color:var(--muted);padding:4px 0}
+[hidden]{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50;max-width:90vw}
+#toast.on{opacity:.95}
+@media print{header.top nav,.bar,#toast{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>脳卒中二次予防ナビ</h1><small>抗血栓・血圧・脂質・糖尿病</small></div>
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="ev" aria-selected="true">評価</button>
+    <button type="button" role="tab" data-tab="in" aria-selected="false">取り込み</button>
+    <button type="button" role="tab" data-tab="qk" aria-selected="false">早見</button>
+    <button type="button" role="tab" data-tab="src" aria-selected="false">出典</button>
+  </nav>
+</header>
+<main>
+<!-- ===================== 評価 ===================== -->
+<div data-pane="ev">
+<section class="card">
+  <h2>1 病型と時期</h2>
+  <div class="q"><div class="ql">場面</div><div class="chips" data-one="scene">
+    <button type="button" class="chip" data-v="in">入院中</button>
+    <button type="button" class="chip" data-v="dc">退院時</button>
+    <button type="button" class="chip" data-v="op">外来</button>
+  </div></div>
+  <div class="q"><div class="ql">病型</div><div class="chips" data-one="type">
+    <button type="button" class="chip" data-v="la">アテローム血栓性</button>
+    <button type="button" class="chip" data-v="sv">ラクナ・BAD</button>
+    <button type="button" class="chip" data-v="ce">心原性（AF）</button>
+    <button type="button" class="chip" data-v="esus">ESUS・その他</button>
+    <button type="button" class="chip" data-v="tia">TIA</button>
+    <button type="button" class="chip" data-v="ich">脳出血</button>
+  </div></div>
+  <div class="q"><div class="ql">発症から</div><div class="chips" data-one="period">
+    <button type="button" class="chip" data-v="p3">3日以内</button>
+    <button type="button" class="chip" data-v="p21">4〜21日</button>
+    <button type="button" class="chip" data-v="p90">22〜90日</button>
+    <button type="button" class="chip" data-v="late">91日以降</button>
+  </div></div>
+</section>
+
+<section class="card">
+  <h2>2 処方・検査・血圧</h2>
+  <p class="lead">カルテの処方・検査結果をコピーして、この画面のどこかで貼り付ける（Ctrl+V・長押し→ペースト）と「取り込み」に入ります。手で直すこともできます。</p>
+  <div class="bar"><button type="button" class="btn pri" data-go="in">カルテから取り込む</button></div>
+  <h3>処方 <small id="nMed" style="font-weight:500;color:var(--muted)"></small></h3>
+  <div class="medl" id="medList"></div>
+  <input type="search" id="mq" placeholder="薬を足す（例：プラビックス、アムロジピン、りぴとーる）" autocomplete="off" style="margin-top:8px">
+  <div class="sug" id="msug"></div>
+  <h3>血圧・検査値</h3>
+  <div class="grid">
+    <label class="fld" id="f_bp" style="grid-column:span 2"><span>血圧（mmHg）</span><input type="text" inputmode="numeric" id="bp" placeholder="例 138/82" autocomplete="off"></label>
+    <label class="fld" id="f_ldl"><span>LDL-C</span><input type="number" inputmode="decimal" data-lab="ldl"></label>
+    <label class="fld" id="f_hdl"><span>HDL-C</span><input type="number" inputmode="decimal" data-lab="hdl"></label>
+    <label class="fld" id="f_tg"><span>TG</span><input type="number" inputmode="decimal" data-lab="tg"></label>
+    <label class="fld" id="f_tc"><span>総コレステロール</span><input type="number" inputmode="decimal" data-lab="tc"></label>
+    <label class="fld" id="f_a1c"><span>HbA1c（%）</span><input type="number" inputmode="decimal" step="0.1" data-lab="a1c"></label>
+    <label class="fld" id="f_cr"><span>Cr（mg/dL）</span><input type="number" inputmode="decimal" step="0.01" data-lab="cr"></label>
+    <label class="fld" id="f_egfr"><span>eGFR</span><input type="number" inputmode="decimal" data-lab="egfr"></label>
+    <label class="fld" id="f_k"><span>K</span><input type="number" inputmode="decimal" step="0.1" data-lab="k"></label>
+    <label class="fld" id="f_alt"><span>ALT</span><input type="number" inputmode="decimal" data-lab="alt"></label>
+    <label class="fld" id="f_ck"><span>CK</span><input type="number" inputmode="decimal" data-lab="ck"></label>
+  </div>
+  <p class="lead" style="margin:6px 0 0">青枠はカルテから取り込んだ値。LDL-Cがなければ、総コレステロール・HDL-C・TG（空腹時、TG 400未満）からFriedewald式で計算します。</p>
+</section>
+
+<section class="card">
+  <h2>3 併存・背景 <small>当てはまるものだけ押す</small></h2>
+  <div class="chips" id="coChips">
+    <button type="button" class="chip" data-co="dm">糖尿病</button>
+    <button type="button" class="chip" data-co="sten">主幹動脈50%以上の狭窄<small>大動脈弓粥腫4mm以上も</small></button>
+    <button type="button" class="chip" data-co="ic70">症候性 頭蓋内狭窄70〜99%</button>
+    <button type="button" class="chip" data-co="ec70">症候性 頸動脈狭窄70%以上</button>
+    <button type="button" class="chip" data-co="af">心房細動</button>
+    <button type="button" class="chip" data-co="cad">冠動脈疾患</button>
+    <button type="button" class="chip" data-co="hb">出血リスク高<small>脳出血既往・微小出血多発・消化管出血</small></button>
+    <button type="button" class="chip" data-co="smoke">喫煙</button>
+  </div>
+  <details class="more" id="detMore"><summary>詳しく（年齢・高齢者の状態）</summary>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
+      <label class="fld"><span>年齢（数値・任意）</span><input type="number" inputmode="numeric" id="age" placeholder="DOAC・CCrに使う"></label>
+    </div>
+    <p class="lead" style="margin:6px 0 0">体重・性別・腎機能は上の患者プロファイルの帯から使います。年齢の数値はDOACの用量（80歳以上）とCCr（Cockcroft-Gault）の計算にだけ使います。</p>
+    <div class="q" id="ecatQ"><div class="ql">高齢者の健康状態（糖尿病の目標に使う）</div><div class="chips" data-one="ecat">
+      <button type="button" class="chip" data-v="1">カテゴリーI<small>認知機能正常・ADL自立</small></button>
+      <button type="button" class="chip" data-v="2">カテゴリーII<small>軽度認知障害〜軽度認知症／手段的ADL低下</small></button>
+      <button type="button" class="chip" data-v="3">カテゴリーIII<small>中等度以上の認知症／基本的ADL低下／多くの併存疾患</small></button>
+    </div></div>
+  </details>
+</section>
+
+<section class="card" id="resCard">
+  <div class="res" id="sumBox"><div class="big">病型を選ぶと、4つの領域（抗血栓・血圧・LDL-C・糖代謝）の目標と達成度がここに出ます</div></div>
+  <div class="dash" id="dash"></div>
+  <div class="bar" style="margin-top:10px" id="copyBar" hidden><button type="button" class="btn pri" id="copyBtn">カルテ用にコピー</button><button type="button" class="btn" id="copyShort">短く（1行ずつ）</button></div>
+</section>
+<div id="doms"></div>
+<section class="card" id="quickEv">
+  <h2>二次予防の目標（早見）</h2>
+  <div class="wrapx"><table class="tb">
+    <tr><th>領域</th><th>目標・方針</th></tr>
+    <tr><td>抗血栓</td><td>非心原性：抗血小板薬 単剤（軽症・高リスクTIAは急性期DAPT 21日、症候性頭蓋内狭窄70〜99%は90日）。心原性：DOAC（適正用量）、抗血小板薬は上乗せしない</td></tr>
+    <tr><td>血圧</td><td>130/80 mmHg未満（家庭 125/75未満）。主幹動脈の高度狭窄・閉塞では段階的に</td></tr>
+    <tr><td>LDL-C</td><td>アテローム血栓性・明らかなアテローム：100未満（糖尿病・冠動脈疾患の合併は70未満、TSTは70未満で有効）。それ以外は一次予防の区分</td></tr>
+    <tr><td>HbA1c</td><td>7.0%未満（高齢者はカテゴリーと低血糖リスクのある薬で7.0〜8.5%未満）。GLP-1受容体作動薬・SGLT2阻害薬・ピオグリタゾンを考える</td></tr>
+  </table></div>
+  <p class="lead" style="margin:8px 0 0">詳しい根拠・表は「早見」「出典」タブ。</p>
+</section>
+</div>
+
+<!-- ===================== 取り込み ===================== -->
+<div data-pane="in" hidden>
+<section class="card">
+  <h2>カルテの文字を貼り付ける</h2>
+  <p class="lead">処方・検査結果・バイタル（血圧）の画面の文字をまとめてコピーして貼ります。何度かに分けて貼っても足されます。<b>氏名・ID・生年月日らしい行は読む前に捨てます。</b>貼った文字はこの端末にも保存しません。</p>
+  <textarea id="txt" placeholder="ここに貼り付け（この画面のどこで貼っても入ります）"></textarea>
+  <div class="bar" style="margin-top:8px"><button type="button" class="btn pri" id="parseBtn">読み取る</button><button type="button" class="btn" id="txtClr">消す</button></div>
+</section>
+<section class="card" id="ocrCard">
+  <h2>画像から読み取る</h2>
+  <p class="lead">処方・検査結果のスクショや写真を、この端末の中で文字認識します（処方アシストと同じ部品。初回だけ準備に約10MB）。<b>数値は読み違えることがあるので、必ず下の確認画面で見直してください。</b></p>
+  <div class="bar">
+    <label class="btn pri" for="img">画像を選ぶ</label>
+    <input type="file" id="img" accept="image/*" hidden>
+    <button type="button" class="btn" id="prepOcr">読み取りの準備</button>
+  </div>
+  <div id="ocrStat" class="lead" style="margin:8px 0 0"></div>
+  <div class="prog" id="ocrProg" hidden><i></i></div>
+</section>
+<section class="card" id="ocrNo" hidden>
+  <h2>画像の読み取り</h2>
+  <p class="lead">この版（カルテ端末用の単体ファイル）では画像の読み取りは使えません。電子カルテの画面の文字を選んでコピーし、上に貼り付けてください。</p>
+</section>
+<section class="card" id="hitCard" hidden>
+  <h2>読み取った内容を確認</h2>
+  <p class="lead" id="dropNote"></p>
+  <h3>薬 <small id="hitN" style="font-weight:500;color:var(--muted)"></small></h3>
+  <div id="hitMeds"></div>
+  <h3>検査値・血圧</h3>
+  <p class="lead" style="margin:0">同じ項目に値が複数ある（日付ごとの列など）ときは最初の値を入れています。違えば直してください。</p>
+  <div id="hitLabs"></div>
+  <div id="missBox"></div>
+  <div class="q">
+    <label class="ck" style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" id="repMeds" checked style="width:20px;height:20px">処方を入れ替える（外すと今の処方に足す）</label>
+    <label class="ck" style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:4px"><input type="checkbox" id="toProf" checked style="width:20px;height:20px">患者プロファイルにも反映（腎機能の区分・抗血栓薬）</label>
+  </div>
+  <div class="bar" style="margin-top:10px"><button type="button" class="btn pri" id="applyBtn">評価に入れる</button></div>
+</section>
+</div>
+
+<!-- ===================== 早見 ===================== -->
+<div data-pane="qk" hidden>
+<section class="card">
+  <h2>病型別の目標</h2>
+  <div class="wrapx"><table class="tb">
+    <tr><th>病型</th><th>抗血栓</th><th>LDL-C</th></tr>
+    <tr><td>アテローム血栓性</td><td>抗血小板薬 単剤（高リスクはシロスタゾール併用：CSPS.com）</td><td>100未満（糖尿病・冠動脈疾患の合併は70未満）</td></tr>
+    <tr><td>ラクナ・BAD</td><td>抗血小板薬 単剤（シロスタゾールも選択肢）</td><td>一次予防の区分（糖尿病・CKDは120未満）</td></tr>
+    <tr><td>心原性（AF）</td><td>DOAC。機械弁・中等度以上の僧帽弁狭窄はワルファリン</td><td>アテロームがあれば二次予防の目標</td></tr>
+    <tr><td>ESUS</td><td>抗血小板薬（抗凝固薬は上回らなかった）。AFを探す</td><td>アテロームがあれば二次予防の目標</td></tr>
+    <tr><td>脳出血</td><td>原則なし。抗血小板薬の再開は個別に（RESTART）。AFは抗凝固再開か左心耳閉鎖を専門医と</td><td>個別（SPARCL・TSTで脳出血がやや多い）</td></tr>
+  </table></div>
+  <p class="lead" style="margin:8px 0 0">血圧は全病型で130/80未満、HbA1cは7.0%未満（高齢者は個別）。LDL-Cの区分は日本動脈硬化学会2022に準拠。</p>
+</section>
+<section class="card">
+  <h2>抗血小板薬2剤併用（DAPT）の期間</h2>
+  <div class="wrapx"><table class="tb">
+    <tr><th>対象</th><th>期間</th><th>根拠</th></tr>
+    <tr><td>軽症（NIHSS 3以下）・高リスクTIA、24時間以内</td><td>21日→単剤</td><td>CHANCE・POINT</td></tr>
+    <tr><td>NIHSS 5以下・アテローム性推定、72時間以内</td><td>21日→単剤</td><td>INSPIRES</td></tr>
+    <tr><td>症候性頭蓋内狭窄70〜99%</td><td>90日→単剤</td><td>SAMMPRIS</td></tr>
+    <tr><td>慢性期の高リスク例（主幹動脈狭窄・危険因子2つ以上）</td><td>シロスタゾール併用を長期に</td><td>CSPS.com</td></tr>
+  </table></div>
+  <p class="lead" style="margin:8px 0 0">アスピリン＋クロピドグレルを長く続けると再発は減らず出血が増える（MATCH・SPS3）。開始の判断（重症度・時間）は抗血栓薬ナビへ。</p>
+  <a class="xl" href="../atn/">抗血栓薬ナビ（DAPT・DOAC開始日）</a>
+</section>
+<section class="card">
+  <h2>DOACの用量（心房細動）</h2>
+  <div class="wrapx"><table class="tb">
+    <tr><th>薬</th><th>通常</th><th>減量</th></tr>
+    <tr><td>アピキサバン（エリキュース）</td><td>5mg 1日2回</td><td>80歳以上・体重60kg以下・Cr 1.5以上のうち2つ以上で2.5mg 1日2回。CCr 15未満は禁忌</td></tr>
+    <tr><td>エドキサバン（リクシアナ）</td><td>60mg 1日1回</td><td>体重60kg以下・CCr 15〜50・P糖蛋白阻害薬の一部で30mg。80歳前後で出血素因があれば15mgも。CCr 15未満は禁忌</td></tr>
+    <tr><td>リバーロキサバン（イグザレルト）</td><td>15mg 1日1回</td><td>CCr 15〜49で10mg。CCr 15未満は禁忌</td></tr>
+    <tr><td>ダビガトラン（プラザキサ）</td><td>150mg 1日2回</td><td>CCr 30〜50・70歳以上・消化管出血の既往・P糖蛋白阻害薬で110mg 1日2回を考慮。CCr 30未満は禁忌</td></tr>
+  </table></div>
+  <p class="lead" style="margin:8px 0 0">腎機能・用量調整ナビの電子添文照合済みの記載から。不適切な減量は再発を増やすので、基準どおりの用量にする。</p>
+  <a class="xl" href="../ren/">腎機能・用量調整ナビ</a>
+</section>
+<section class="card">
+  <h2>詳しく調べるとき</h2>
+  <p class="lead">このアプリは4領域をまとめて見るための入口です。各領域の詳しい判定は次のナビで。</p>
+  <a class="xl" href="../atn/">抗血栓薬ナビ</a><a class="xl" href="../htn/">高血圧治療ナビ</a><a class="xl" href="../lipid/">脂質異常症治療ナビ</a><a class="xl" href="../dm/">糖尿病治療ナビ</a><a class="xl" href="../byomei/">処方アシスト（見直し）</a><a class="xl" href="../shokai/">紹介状アシスト</a>
+</section>
+</div>
+
+<!-- ===================== 出典 ===================== -->
+<div data-pane="src" hidden>
+<section class="card">
+  <h2>使い方と注意</h2>
+  <div class="note"><ul>
+    <li>病型・時期・処方・検査値から、抗血栓・血圧・LDL-C・糖代謝の4領域の目標と達成度、次の一手を出します。<b>診療判断の補助です。</b>最終判断は診察・原典・添付文書で行ってください。</li>
+    <li>判定ロジックは、このプロジェクトの抗血栓薬ナビ・高血圧治療ナビ・脂質異常症治療ナビ・糖尿病治療ナビ（各ナビで原典・添付文書と照合した記載）を二次予防向けにまとめたものです。</li>
+    <li>根拠の印：<span class="st">原本</span>PubMed抄録・添付文書・学会GL原本で確認、<span class="st">二次</span>解説・総説・他のナビの記載による、<span class="st">まとめ</span>作成者のまとめ（原典に明記なし）。</li>
+    <li>DAPTを始めるか（重症度・発症からの時間）、DOACを始める日は、抗血栓薬ナビで判断してください。このアプリは「今の処方が病型・時期に合っているか」を見ます。</li>
+  </ul></div>
+  <h3>データの扱い</h3>
+  <p class="lead" style="margin:0">病型・処方（薬名と規格）・検査値・血圧だけをこの端末のブラウザに保存します（入力クリアで消えます）。貼り付けた文字・画像は保存しません。氏名・ID・生年月日らしい行は読む前に捨てます。画像の文字認識は端末内で行い、送信しません。</p>
+</section>
+<section class="card">
+  <h2>出典</h2>
+  <ol class="src" id="refList"></ol>
+  <p style="margin:12px 0 0;font-size:13.5px">アプリの版：<b>__VERSION__</b>（薬の辞書 <span id="nDict"></span> 件、厚労省 薬価基準収載品目リスト 令和8年11月13日適用から）　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+</section>
+</div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+var DICT=__DICT__;
+</script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var KEY="ssp-v1";
+var FILE=location.protocol==="file:";
+var S={tab:"ev",scene:"",type:"",period:"",co:{},ecat:"",age:"",bp:"",labs:{},labAuto:{},meds:[]};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){for(var k in o)S[k]=o[k];}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},2200);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+/* ===================== 文献 ===================== */
+var PM=function(id){return "https://pubmed.ncbi.nlm.nih.gov/"+id+"/";};
+var R={
+ JSS25:{s:"脳卒中治療GL 改訂2025",t:"日本脳卒中学会 脳卒中ガイドライン委員会 編. 脳卒中治療ガイドライン2021〔改訂2025〕（2025年）",u:"https://www.jsts.gr.jp/img/guideline2021_kaitei2025_kaiteikoumoku.pdf"},
+ AHA21:{s:"AHA/ASA 2021 二次予防",t:"Kleindorfer DO, et al. 2021 Guideline for the Prevention of Stroke in Patients With Stroke and Transient Ischemic Attack. Stroke 2021;52:e364-e467",u:PM(34024117)},
+ AHA26:{s:"AHA/ASA 2026 急性期",t:"Prabhakaran S, et al. 2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke. Stroke 2026;57:e316-e436",u:PM(41582814)},
+ CHANCE:{s:"CHANCE",t:"Wang Y, et al. N Engl J Med 2013;369:11-19",u:PM(23803136)},
+ POINT:{s:"POINT",t:"Johnston SC, et al. N Engl J Med 2018;379:215-225",u:PM(29766750)},
+ INSPIRES:{s:"INSPIRES",t:"Gao Y, et al. N Engl J Med 2023;389:2413-2424",u:PM(38157499)},
+ SAMMPRIS:{s:"SAMMPRIS",t:"Chimowitz MI, et al. N Engl J Med 2011;365:993-1003",u:PM(21899409)},
+ CSPS:{s:"CSPS.com",t:"Toyoda K, et al. Lancet Neurol 2019;18:539-548",u:PM(31122494)},
+ MATCH:{s:"MATCH",t:"Diener HC, et al. Lancet 2004;364:331-337",u:PM(15276392)},
+ SPS3:{s:"SPS3",t:"SPS3 Investigators. N Engl J Med 2012;367:817-825",u:PM(22931315)},
+ RESTART:{s:"RESTART",t:"RESTART Collaboration. Lancet 2019;393:2613-2623",u:PM(31128924)},
+ AHA22ICH:{s:"AHA/ASA 2022 脳出血",t:"Greenberg SM, et al. 2022 Guideline for the Management of Patients With Spontaneous Intracerebral Hemorrhage. Stroke 2022;53:e282-e361",u:PM(35579034)},
+ ELAN:{s:"ELAN",t:"Fischer U, et al. N Engl J Med 2023;388:2411-2421",u:PM(37222476)},
+ L_api:{s:"エリキュース電子添文",t:"エリキュース錠 電子添文（2026年3月改訂 第9版）",u:"https://www.kegg.jp/medicus-bin/japic_med?japic_code=00061145"},
+ L_edo:{s:"リクシアナ電子添文",t:"リクシアナ錠・OD錠 電子添文",u:"https://www.pmda.go.jp/PmdaSearch/iyakuSearch/"},
+ L_riv:{s:"イグザレルト電子添文",t:"イグザレルト錠 電子添文（2026年3月改訂 第10版）",u:"https://www.kegg.jp/medicus-bin/japic_med?japic_code=00060251"},
+ L_dab:{s:"プラザキサ電子添文",t:"プラザキサカプセル 電子添文（2025年11月改訂 第5版）",u:"https://www.kegg.jp/medicus-bin/japic_med?japic_code=00059342"},
+ L_pra:{s:"エフィエント添付文書",t:"エフィエント錠 2026年2月改訂 第4版",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/430574_3399009F1020_1_22"},
+ JSH2025:{s:"JSH2025",t:"日本高血圧学会. 高血圧管理・治療ガイドライン2025. Ohya Y, et al. Hypertens Res 2026;49:9-235",u:PM(41476123)},
+ RESPECT:{s:"RESPECT",t:"Kitagawa K, et al. Effect of Standard vs Intensive Blood Pressure Control on the Risk of Recurrent Stroke. JAMA Neurol 2019;76:1309-1318",u:PM(31355878)},
+ JAS22:{s:"JAS2022",t:"Okamura T, et al. JAS Guidelines for Prevention of Atherosclerotic Cardiovascular Diseases 2022. J Atheroscler Thromb 2024;31:641-853",u:"https://doi.org/10.5551/jat.GL2022"},
+ TST:{s:"TST",t:"Amarenco P, et al. A Comparison of Two LDL Cholesterol Targets after Ischemic Stroke. N Engl J Med 2020;382:9-19",u:PM(31738483)},
+ SPARCL:{s:"SPARCL",t:"Amarenco P, et al. High-dose atorvastatin after stroke or transient ischemic attack. N Engl J Med 2006;355:549-559",u:PM(16899775)},
+ JSTARS:{s:"J-STARS",t:"Hosomi N, et al. Desirable LDL Cholesterol Levels for Preventing Stroke Recurrence. Stroke 2018;49:865-871",u:PM(29511130)},
+ IMPROVE:{s:"IMPROVE-IT",t:"Cannon CP, et al. N Engl J Med 2015;372:2387-2397",u:PM(26039521)},
+ FOURIER:{s:"FOURIER",t:"Sabatine MS, et al. N Engl J Med 2017;376:1713-1722",u:PM(28304224)},
+ REDUCEIT:{s:"REDUCE-IT",t:"Bhatt DL, et al. N Engl J Med 2019;380:11-22",u:PM(30415628)},
+ JDSalg:{s:"JDS 薬物療法アルゴリズム第2版",t:"Bouchi R, et al. A consensus statement from the JDS: a proposed algorithm for pharmacotherapy in people with type 2 diabetes—2nd Edition. Diabetol Int 2024;15:327-345",u:PM(39101173)},
+ JDSgl:{s:"糖尿病診療GL2024",t:"日本糖尿病学会. 糖尿病診療ガイドライン2024",u:"https://minds.jcqhc.or.jp/summary/c00864/"},
+ Elderly:{s:"高齢者糖尿病診療GL2023",t:"日本老年医学会・日本糖尿病学会. 高齢者糖尿病診療ガイドライン2023",u:"https://minds.jcqhc.or.jp/?p=9983"},
+ Met:{s:"メトホルミン適正使用Rec",t:"日本糖尿病学会. メトホルミンの適正使用に関するRecommendation（2020年3月18日改訂）",u:"https://www.nittokyo.or.jp/uploads/files/recommendation_metformin_200318.pdf"},
+ SGLT2:{s:"SGLT2阻害薬適正使用Rec",t:"日本糖尿病学会. SGLT2阻害薬の適正使用に関するRecommendation（2022年7月26日改訂）",u:"http://www.jds.or.jp/modules/important/index.php?page=article&storyid=48"},
+ SUSTAIN6:{s:"SUSTAIN-6",t:"Marso SP, et al. Semaglutide and Cardiovascular Outcomes in Patients with Type 2 Diabetes. N Engl J Med 2016;375:1834-1844",u:PM(27633186)},
+ REWIND:{s:"REWIND",t:"Gerstein HC, et al. Dulaglutide and cardiovascular outcomes in type 2 diabetes (REWIND). Lancet 2019;394:121-130",u:PM(31189511)},
+ IRIS:{s:"IRIS",t:"Kernan WN, et al. Pioglitazone after Ischemic Stroke or Transient Ischemic Attack. N Engl J Med 2016;374:1321-1331",u:PM(26886418)},
+ ADA16:{s:"ADA SOC 2026 §16",t:"American Diabetes Association. 16. Diabetes Care in the Hospital: Standards of Care in Diabetes—2026. Diabetes Care 2026;49(Suppl 1)",u:"https://doi.org/10.2337/dc26-S016"},
+ MHLWpra:{s:"保医発（プラスグレル）",t:"厚生労働省 プラスグレル塩酸塩製剤の保険適用上の留意事項（脳梗塞に使う場合の要件）",u:"https://www.mhlw.go.jp/hourei/doc/tsuchi/T260806S0050.pdf"}
+};
+var STL={ok:"原本",sec:"二次",pr:"まとめ"};
+function refs(keys,st){var a=(keys||[]).filter(function(k){return R[k];}).map(function(k){return FILE&&!/^https?:/.test(R[k].u)?esc(R[k].s):'<a href="'+esc(R[k].u)+'" target="_blank" rel="noopener" title="'+esc(R[k].t)+'">'+esc(R[k].s)+'</a>';});
+  if(!a.length&&!st)return"";return '<div class="r">'+(st?'<span class="st">'+STL[st]+'</span>':'')+a.join("・")+'</div>';}
+function item(tone,h,m,keys,st){return {tone:tone,h:h,m:m||"",keys:keys||[],st:st||""};}
+function itemHTML(x){return '<div class="it '+x.tone+'"><div class="h">'+x.h+'</div>'+(x.m?'<div class="m">'+x.m+'</div>':'')+refs(x.keys,x.st)+'</div>';}
+
+/* ===================== 薬の辞書 ===================== */
+var CLS={
+ ap_asa:["アスピリン","AP"],ap_clo:["クロピドグレル","AP"],ap_pra:["プラスグレル","AP"],ap_cil:["シロスタゾール","AP"],ap_tic:["チクロピジン","AP"],ap_tica:["チカグレロル","AP"],ap_sar:["サルポグレラート","AP"],
+ ac_vka:["ワルファリン","AC"],ac_dab:["ダビガトラン","AC"],ac_riv:["リバーロキサバン","AC"],ac_api:["アピキサバン","AC"],ac_edo:["エドキサバン","AC"],
+ ccb:["Ca拮抗薬","BP"],ccbn:["非ジヒドロピリジン系Ca拮抗薬","BP"],ccbiv:["Ca拮抗薬（静注）","BP"],arb:["ARB","BP"],arni:["ARNI","BP"],acei:["ACE阻害薬","BP"],thz:["サイアザイド系利尿薬","BP"],mra:["MR拮抗薬","BP"],bb:["β遮断薬","BP"],alpha:["α遮断薬","BP"],loop:["ループ利尿薬","BP"],bpo:["その他の降圧薬","BP"],
+ st_hi:["ストロングスタチン","LIP"],st_std:["スタンダードスタチン","LIP"],eze:["エゼチミブ","LIP"],pcsk9:["PCSK9抗体","LIP"],inc:["インクリシラン","LIP"],bemp:["ベムペド酸","LIP"],fib:["フィブラート系","LIP"],epa:["EPA・オメガ3","LIP"],
+ dm_met:["メトホルミン","DM"],dm_dpp4:["DPP-4阻害薬","DM"],dm_sglt2:["SGLT2阻害薬","DM"],dm_glp1:["GLP-1受容体作動薬","DM"],dm_tzd:["ピオグリタゾン","DM"],dm_su:["SU薬","DM"],dm_gl:["グリニド薬","DM"],dm_agi:["α-グルコシダーゼ阻害薬","DM"],dm_imeg:["イメグリミン","DM"],dm_ins:["インスリン","DM"],
+ ppi:["PPI・P-CAB","GI"],nsaid:["NSAIDs","NS"],pgp:["P糖蛋白阻害薬など（DOACと相互作用）","PG"]
+};
+function norm(s){
+  s=String(s||"");
+  try{s=s.normalize("NFKC");}catch(e){}
+  s=s.replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+0x60);});
+  s=s.replace(/([ァ-ヺ])[一\-‐－―—ｰ]/g,"$1ー").replace(/([ァ-ヺ])[一\-‐－―—ｰ]/g,"$1ー");
+  s=s.replace(/[\s・･·,，、]/g,"").toUpperCase();
+  s=s.replace(/[ァィゥェォッャュョヮ]/g,function(c){return "アイウエオツヤユヨワ"["ァィゥェォッャュョヮ".indexOf(c)];});
+  return s;
+}
+DICT.forEach(function(d){d.k=norm(d[0]);});
+function medName(m){return m.n+(m.g.join("・")!==m.n?"（"+m.g.join("・")+"）":"");}
+function clsTags(c){return c.filter(Boolean).map(function(x){return '<span class="cl">'+esc(CLS[x]?CLS[x][0]:x)+'</span>';}).join("");}
+
+/* ===================== 貼り付けの読み取り ===================== */
+var PERSONAL=/氏名|患者名|患者ID|患者番号|カルテ番号|ID[:：]|生年月日|住所|電話|TEL|保険者|被保険者|カナ氏名|フリガナ/i;
+var LOOKS=/錠|カプセル|CP|散|顆粒|細粒|内用液|シロップ|注|ペン|シリンジ|配合|MG|ΜG|単位/;
+var LABS=[
+ ["ldl","LDL-C",/LDL(?:[-‐]?C|コレステロール|-CHO)?/,20,400],
+ ["hdl","HDL-C",/HDL(?:[-‐]?C|コレステロール|-CHO)?/,10,150],
+ ["tg","TG",/(?:^|[^A-Z])TG(?![A-Z])|中性脂肪|トリグリセ[リラ]イ?ド/,15,3000],
+ ["tc","総コレステロール",/T[-‐]?CHO|総コレステロール|TCHO/,60,500],
+ ["a1c","HbA1c",/HBA1C|ヘモグロビンA1C|A1C/,3,20],
+ ["egfr","eGFR",/EGFR(?!CYS)/,2,200],
+ ["cr","Cr",/クレアチニン(?!キナーゼ)|(?:^|[^A-Z])CRE?(?![A-Z])/,0.2,20],
+ ["k","K",/(?:^|[^A-Z])K(?![A-Z])|カリウム/,1.5,9],
+ ["alt","ALT",/ALT|GPT/,1,3000],
+ ["ck","CK",/(?:^|[^A-Z])CP?K(?![A-Z])/,5,100000]
+];
+function approx(pat,txt,k){
+  var m=pat.length,n=txt.length,prev=new Array(m+1),cur=new Array(m+1),best=null,i,j;
+  for(i=0;i<=m;i++)prev[i]=i;
+  for(j=1;j<=n;j++){cur[0]=0;
+    for(i=1;i<=m;i++){var c=pat.charCodeAt(i-1)===txt.charCodeAt(j-1)?0:1;cur[i]=Math.min(prev[i-1]+c,prev[i]+1,cur[i-1]+1);}
+    if(cur[m]<=k&&(!best||cur[m]<best.d))best={d:cur[m],end:j};
+    var t=prev;prev=cur;cur=t;}
+  return best;
+}
+function doseOf(L,from){var s=L.slice(from),m=s.match(/(\d+(?:\.\d+)?)(?:MG|ΜG)/);return m?parseFloat(m[1]):null;}
+function parseText(text){
+  var lines=String(text||"").split(/\r?\n/),meds=[],seen={},labs={},bp=null,dropped=0,miss=[];
+  lines.forEach(function(raw){
+    if(!raw.trim())return;
+    if(PERSONAL.test(raw)||/^\s*\d{6,}\s*$/.test(raw)){dropped++;return;}
+    var L=norm(raw);if(L.length<2)return;
+    var inj=/注|ペン|シリンジ|キット/.test(L);
+    /* 薬：長い呼び名から当て、重なる短い一致は捨てる */
+    var found=[];
+    DICT.forEach(function(d){if(d.k.length<3&&!/^[一-龥]+$/.test(d.k))return;var p=L.indexOf(d.k);if(p>=0)found.push({d:d,s:p,e:p+d.k.length});});
+    found.sort(function(a,b){return (b.e-b.s)-(a.e-a.s)||a.s-b.s;});
+    var keep=[];
+    found.forEach(function(f){if(keep.some(function(k){return f.s<k.e&&f.e>k.s&&!(f.s===k.s&&f.e===k.e);}))return;
+      var same=keep.filter(function(k){return k.s===f.s&&k.e===f.e;});
+      if(same.length){var o=same[0];if((o.d[3]==="注")!==inj&&(f.d[3]==="注")===inj){o.d=f.d;}return;}
+      keep.push(f);});
+    var fz=false;
+    if(!keep.length&&LOOKS.test(L)&&L.length>=4){
+      var bestF=null;
+      DICT.forEach(function(d){if(d.k.length<5||!/[ァ-ヺ]/.test(d.k))return;var k=d.k.length>=9?2:1,r=approx(d.k,L,k);
+        if(r&&(!bestF||r.d<bestF.r.d||(r.d===bestF.r.d&&d.k.length>bestF.d.k.length)))bestF={d:d,r:r};});
+      if(bestF){keep.push({d:bestF.d,s:Math.max(0,bestF.r.end-bestF.d.k.length),e:bestF.r.end});fz=true;}
+    }
+    if(keep.length){
+      keep.forEach(function(k){var d=k.d,key=d[1].join("・")+"|"+d[2].join(",");
+        var m={n:d[0],g:d[1],c:d[2],k:d[3],dose:d[1].length===1?doseOf(L,k.e):null,fz:fz,line:raw.trim()};
+        if(seen[key]){if(seen[key].dose==null&&m.dose!=null)seen[key].dose=m.dose;return;}
+        seen[key]=m;meds.push(m);});
+      return;
+    }
+    /* 血圧 */
+    if(/血圧|BP|MMHG|SBP/.test(L)){var b=L.match(/(\d{2,3})\/(\d{2,3})/);if(b&&!bp){var sb=+b[1],db=+b[2];if(sb>=70&&sb<=260&&db>=30&&db<=160)bp=sb+"/"+db;}}
+    /* 検査値 */
+    var hit=false;
+    LABS.forEach(function(x){
+      var m=L.match(x[2]);if(!m)return;
+      if(x[0]==="cr"&&/CRP|CRE[-‐]?U|尿/.test(L))return;
+      if(x[0]==="k"&&/錠|MG|KCL/.test(L))return;
+      if(x[0]==="a1c"&&labs.a1c)return;
+      var rest=L.slice(m.index+m[0].length).replace(/\d{4}\/\d{1,2}\/\d{1,2}|\d{1,2}\/\d{1,2}/g," ");
+      var nums=(rest.match(/\d+(?:\.\d+)?/g)||[]).map(parseFloat).filter(function(v){return v>=x[3]&&v<=x[4];});
+      if(x[0]==="ldl"&&/HDL/.test(L.slice(0,m.index)))return;
+      if(!nums.length)return;
+      if(!labs[x[0]])labs[x[0]]={v:nums[0],all:nums.slice(0,6)};
+      hit=true;
+    });
+    if(!hit&&LOOKS.test(L)&&/\d/.test(L))miss.push(raw.trim());
+  });
+  return {meds:meds,labs:labs,bp:bp,dropped:dropped,miss:miss};
+}
+
+/* ===================== 状態から使う値 ===================== */
+function prof(){try{return (window.WardProfile&&WardProfile.get())||{};}catch(e){return {};}}
+function lab(k){var v=S.labs[k];return (v===""||v==null||isNaN(+v))?null:+v;}
+function has(c){return S.meds.some(function(m){return m.c.indexOf(c)>=0;});}
+function hasG(g){return S.meds.some(function(m){return m.c.some(function(c){return c&&CLS[c]&&CLS[c][1]===g;});});}
+function medsOf(pre){var r=[];S.meds.forEach(function(m){m.c.forEach(function(c,i){if(c&&c.indexOf(pre)===0)r.push({m:m,c:c,g:m.g[i]});});});return r;}
+function apList(){var u={},r=[];medsOf("ap_").forEach(function(x){if(!u[x.c]){u[x.c]=1;r.push(x);}});return r;}
+function acList(){var u={},r=[];medsOf("ac_").forEach(function(x){if(!u[x.c]){u[x.c]=1;r.push(x);}});return r;}
+function autoCo(){
+  var a={};
+  if(S.type==="ce")a.af=true;
+  if(S.type==="la")a.sten=true;
+  var a1=lab("a1c");
+  if(hasG("DM")||(a1!=null&&a1>=6.5))a.dm=true;
+  return a;
+}
+function co(k){if(S.co[k]===true||S.co[k]===false)return S.co[k];return !!autoCo()[k];}
+function ageNum(){var v=parseFloat(S.age);return isNaN(v)?null:v;}
+function ldlCalc(){
+  var l=lab("ldl");if(l!=null)return {v:l,src:"直接法"};
+  var tc=lab("tc"),h=lab("hdl"),tg=lab("tg");
+  if(tc!=null&&h!=null&&tg!=null&&tg<400)return {v:Math.round(tc-h-tg/5),src:"Friedewald式（空腹時を前提）"};
+  return null;
+}
+function ccr(){
+  var p=prof(),a=ageNum(),w=p.weight?parseFloat(p.weight):null,cr=lab("cr");
+  if(a==null||!w||cr==null||!p.sex)return null;
+  var v=(140-a)*w/(72*cr);if(p.sex==="f")v*=0.85;return Math.round(v);
+}
+function renalCat(){
+  var e=lab("egfr");if(e!=null)return e<15?"lt15":e<30?"15-29":e<60?"30-59":"ge60";
+  var p=prof();return p.renal||null;
+}
+var RTX={ge60:"60以上","30-59":"30〜59","15-29":"15〜29",lt15:"15未満・透析"};
+function parseBP(){var m=String(S.bp||"").replace(/[^\d\/]/g," ").match(/(\d{2,3})\s*\/\s*(\d{2,3})/);return m?{s:+m[1],d:+m[2]}:null;}
+
+/* ===================== 判定 ===================== */
+var TYPE={la:"アテローム血栓性脳梗塞",sv:"ラクナ梗塞・BAD",ce:"心原性脳塞栓症",esus:"ESUS・その他の脳梗塞",tia:"TIA",ich:"脳出血"};
+var PER={p3:"発症3日以内",p21:"発症4〜21日",p90:"発症22〜90日",late:"発症91日以降"};
+var SCN={in:"入院中",dc:"退院時",op:"外来"};
+function isch(){return S.type&&S.type!=="ich";}
+function acute(){return S.scene==="in"&&(S.period==="p3");}
+
+function doacCheck(x){
+  var c=x.c,m=x.m,d=m.dose,a=ageNum(),p=prof(),w=p.weight?parseFloat(p.weight):null,cr=lab("cr"),cc=ccr(),rc=renalCat();
+  var a80=a!=null?a>=80:(S.co.age80===true?true:null);
+  var out={tone:"ok",h:"",m:"",keys:[],st:"sec"};
+  var pg=has("pgp");
+  var unk=[];
+  function ccrTxt(){return cc!=null?"CCr "+cc+" mL/分":"CCrは未計算（年齢の数値・体重・性別・Crが要る）";}
+  if(c==="ac_api"){
+    out.keys=["L_api"];
+    var n=0,known=0,crit=[];
+    if(a80!=null){known++;if(a80){n++;crit.push("80歳以上");}}else unk.push("年齢");
+    if(w){known++;if(w<=60){n++;crit.push("体重60kg以下");}}else unk.push("体重");
+    if(cr!=null){known++;if(cr>=1.5){n++;crit.push("Cr 1.5以上");}}else unk.push("Cr");
+    var should=n>=2?2.5:(known===3?5:null);
+    if((cc!=null&&cc<15)||rc==="lt15"){out.tone="crit";out.h="アピキサバン：CCr 15未満は禁忌";out.m="ワルファリンなどに切り替える。";return out;}
+    if(d==null){out.tone="info";out.h="アピキサバン：規格を確認";out.m="減量基準（80歳以上・体重60kg以下・Cr 1.5以上のうち2つ以上で2.5mg 1日2回）に当てはまる数："+n+"つ"+(unk.length?"（不明："+unk.join("・")+"）":"")+"。";return out;}
+    if(d>=5&&n>=2){out.tone="warn";out.h="アピキサバン5mg：減量基準に当たる（"+crit.join("・")+"）";out.m="2.5mg 1日2回に減らす。";}
+    else if(d<5&&should===5){out.tone="warn";out.h="アピキサバン2.5mg：減量基準（2つ以上）に当たらない";out.m="当てはまるのは"+n+"つ（"+(crit.join("・")||"なし")+"）。不適切な減量は脳梗塞の再発を増やすので、5mg 1日2回を考える。";}
+    else if(d<5&&should==null){out.tone="info";out.h="アピキサバン2.5mg：基準を確かめきれない";out.m="当てはまるのは"+n+"つ、不明："+unk.join("・")+"。";}
+    else if(d>=5&&unk.length&&n+unk.length>=2){out.tone="info";out.h="アピキサバン5mg：減量基準を確かめきれない";out.m="当てはまるのは"+n+"つ（"+(crit.join("・")||"なし")+"）、不明："+unk.join("・")+"。2つ以上なら2.5mg 1日2回。年齢（数値）は「3 併存・背景」の「詳しく」、体重はプロファイルの帯で。";}
+    else {out.h="アピキサバン"+d+"mg：用量は基準どおり";out.m="減量基準に当てはまる数："+n+"つ"+(unk.length?"（不明："+unk.join("・")+"）":"")+"。";}
+    return out;
+  }
+  if(c==="ac_edo"){
+    out.keys=["L_edo"];
+    var r30=[];if(w&&w<=60)r30.push("体重60kg以下");if(cc!=null&&cc<=50&&cc>=15)r30.push("CCr 15〜50");if(pg)r30.push("P糖蛋白阻害薬の併用（一部）");
+    if((cc!=null&&cc<15)||rc==="lt15"){out.tone="crit";out.h="エドキサバン：CCr 15未満は禁忌";return out;}
+    if(d==null){out.tone="info";out.h="エドキサバン：規格を確認";out.m="体重60kg以下・CCr 15〜50・P糖蛋白阻害薬の一部で30mg、それ以外は60mg 1日1回。"+ccrTxt()+"。";return out;}
+    if(d>=60&&r30.length){out.tone="warn";out.h="エドキサバン60mg：30mgに減らす基準に当たる";out.m=r30.join("・")+"。";}
+    else if(d===30&&!r30.length&&w&&cc!=null){out.tone="warn";out.h="エドキサバン30mg：減量基準に当たらない";out.m="体重"+w+"kg、"+ccrTxt()+"。不適切な減量は再発を増やす。15mgの適応（80歳前後で出血素因）でもなければ60mgを考える。";}
+    else if(d===15){out.tone="info";out.h="エドキサバン15mg：80歳前後で出血素因がある人の用量";out.m="重要臓器の出血既往・体重45kg以下・CCr 15〜30・NSAIDsの常用などの出血素因があるか確認。";}
+    else if(d>=60&&(!w||cc==null)){out.tone="info";out.h="エドキサバン60mg：減量基準を確かめきれない";out.m="体重"+(w?w+"kg":"不明")+"、"+ccrTxt()+"。体重60kg以下かCCr 15〜50なら30mg。";}
+    else {out.h="エドキサバン"+d+"mg：用量は基準どおり";out.m="体重"+(w?w+"kg":"不明")+"、"+ccrTxt()+"。";}
+    return out;
+  }
+  if(c==="ac_riv"){
+    out.keys=["L_riv"];
+    if((cc!=null&&cc<15)||rc==="lt15"){out.tone="crit";out.h="リバーロキサバン：CCr 15未満は禁忌";return out;}
+    if(cc==null){out.tone="info";out.h="リバーロキサバン"+(d?d+"mg":"")+"：CCrで用量が決まる";out.m="CCr 50以上は15mg、15〜49は10mg 1日1回。"+ccrTxt()+"。";return out;}
+    var sh=cc>=50?15:10;
+    if(d!=null&&d!==sh){out.tone="warn";out.h="リバーロキサバン"+d+"mg：CCr "+cc+"では"+sh+"mg";out.m=(d<sh?"不適切な減量は再発を増やす。":"出血が増える。");}
+    else {out.h="リバーロキサバン"+(d||sh)+"mg：用量は基準どおり";out.m="CCr "+cc+" mL/分。";}
+    return out;
+  }
+  if(c==="ac_dab"){
+    out.keys=["L_dab"];
+    if((cc!=null&&cc<30)||rc==="lt15"||rc==="15-29"){out.tone="crit";out.h="ダビガトラン：CCr 30未満は禁忌";out.m="Xa阻害薬（基準内なら）やワルファリンへ。";return out;}
+    var r110=[];if(cc!=null&&cc<=50)r110.push("CCr 30〜50");if(a!=null&&a>=70)r110.push("70歳以上");if(co("hb"))r110.push("出血リスク");if(pg)r110.push("P糖蛋白阻害薬");
+    out.tone="info";out.h="ダビガトラン：1回量を確認（規格"+(d?d+"mg":"不明")+"）";
+    out.m="通常150mg 1日2回。"+(r110.length?"110mg 1日2回を考える理由："+r110.join("・")+"。":"110mgに減らす理由（CCr 30〜50・70歳以上・消化管出血の既往・P糖蛋白阻害薬）は今のところ見当たらない。")+" "+ccrTxt()+"。";
+    return out;
+  }
+  if(c==="ac_vka"){
+    out.tone="info";out.h="ワルファリン";out.m="機械弁・中等度以上の僧帽弁狭窄でなければ、DOACへの切り替えを考える（頭蓋内出血が少ない）。PT-INRの目標は年齢で異なる（JCS 2020）。";out.keys=["AHA21"];
+    if(rc==="lt15"){out.m="腎機能15未満・透析ではDOACは使えないため、ワルファリンが選択肢。";}
+    return out;
+  }
+  return null;
+}
+
+function evalAT(){
+  var D={k:"抗血栓",tone:"info",cur:"",tgt:"",pill:"",items:[],links:[["../atn/","抗血栓薬ナビ"]]};
+  var ap=apList(),ac=acList(),af=co("af"),ppi=has("ppi"),ns=has("nsaid"),hb=co("hb");
+  D.cur=(ap.concat(ac).map(function(x){return x.g;}).join("＋"))||"なし";
+  if(S.type==="ich"){
+    D.tgt="原則なし（再開は個別に）";
+    if(ac.length){D.tone="warn";D.pill="要判断";D.items.push(item("warn","脳出血後の抗凝固薬","AFのある脳出血後の抗凝固の再開は、出血の部位・原因（脳アミロイドアンギオパチー疑い・微小出血の分布など）と血栓塞栓リスクで判断する。左心耳閉鎖術も選択肢。循環器内科・脳神経外科と相談。",["AHA22ICH"],"sec"));}
+    if(ap.length){D.tone=ac.length?"warn":"info";D.pill=D.pill||"再開中";D.items.push(item("info","抗血小板薬の再開","RESTART（脳出血後、中央値76日で再開）では、抗血小板薬の再開で脳出血の再発は増えなかった。閉塞性血管疾患の既往があれば再開を考える。",["RESTART","AHA22ICH"],"ok"));}
+    if(!ap.length&&!ac.length){D.tone="ok";D.pill="なし";D.items.push(item("ok","抗血栓薬なし","閉塞性血管疾患（脳梗塞・冠動脈疾患など）の既往があれば、抗血小板薬の再開を検討（RESTART）。",["RESTART"],"ok"));
+      if(af)D.items.push(item("info","心房細動あり","抗凝固の再開か左心耳閉鎖術を、出血の原因と血栓塞栓リスクで判断する。",["AHA22ICH"],"sec"));}
+    if(ns)D.items.push(item("warn","NSAIDsを内服中","脳出血後・抗血栓薬との併用で出血が増える。アセトアミノフェンなどへ。",[],"pr"));
+    return D;
+  }
+  /* 心原性・AF */
+  if(af){
+    D.tgt="DOAC（適正用量）、抗血小板薬は上乗せしない";
+    if(!ac.length){
+      if(S.scene==="in"&&(S.period==="p3"||S.period==="p21")){D.tone="info";D.pill="開始日";D.items.push(item("info","抗凝固薬（DOAC）を始める日を決める","重症度と梗塞の大きさで開始日が変わる（ELANなど、発症早期の開始は安全で有効）。抗血栓薬ナビの「DOAC開始」で開始日を出す。",["ELAN","JSS25"],"sec"));}
+      else {D.tone="crit";D.pill="未処方";D.items.push(item("crit","抗凝固薬が処方されていない","心房細動を伴う脳梗塞・TIAは、禁忌がなければDOAC：アピキサバン（エリキュース）、エドキサバン（リクシアナ）、リバーロキサバン（イグザレルト）、ダビガトラン（プラザキサ）。機械弁・中等度以上の僧帽弁狭窄はワルファリン（ワーファリン）。",["AHA21","JSS25"],"sec"));}
+    } else {
+      D.tone="ok";D.pill="処方あり";
+      if(ac.length>1){D.tone="crit";D.pill="重複";D.items.push(item("crit","抗凝固薬が2剤","切り替え途中でなければ1剤にする。",[],"pr"));}
+      ac.forEach(function(x){var r=doacCheck(x);if(r){D.items.push(r);if(r.tone==="crit")D.tone="crit",D.pill="用量";else if(r.tone==="warn"&&D.tone!=="crit"){D.tone="warn";D.pill="用量";}}});
+    }
+    if(ac.length&&ap.length){
+      var why=co("cad");
+      D.items.push(item(why?"info":"warn","抗凝固薬に抗血小板薬が上乗せされている（"+ap.map(function(x){return x.g;}).join("・")+"）",why?"冠動脈疾患：ステント留置後などの併用は期間を区切る。期間・やめる時期は循環器内科と相談。":"最近の冠動脈ステント・活動性の冠動脈疾患などの理由がなければ、抗血小板薬はやめて抗凝固薬単独にする（出血が増えるだけで、再発は減らない）。",["AHA26","AHA21"],"sec"));
+      if(!why&&D.tone!=="crit"){D.tone="warn";D.pill="上乗せ";}
+    }
+    if(S.type!=="ce"&&isch()){D.items.push(item("info","非心原性の病型だが心房細動がある","病型が"+TYPE[S.type]+"でも、心房細動があれば抗凝固薬の適応。抗血小板薬の上乗せは原則しない。",["AHA21"],"sec"));}
+  } else {
+    /* 非心原性 */
+    var dapt=ap.filter(function(x){return x.c!=="ap_sar";});
+    var cil=dapt.some(function(x){return x.c==="ap_cil";});
+    var ic70=co("ic70");
+    D.tgt="抗血小板薬 単剤"+(ic70?"（症候性頭蓋内狭窄：90日までDAPT）":"（急性期DAPTは21日まで）");
+    if(ac.length){D.tone="warn";D.pill="理由を確認";D.items.push(item("warn","抗凝固薬が処方されている（"+ac.map(function(x){return x.g;}).join("・")+"）","心房細動・静脈血栓症・人工弁などの理由を確認する。心房細動があれば「3 併存」の「心房細動」を押す。ESUSでは抗凝固薬は抗血小板薬を上回らなかった（NAVIGATE ESUS・RE-SPECT ESUS）。",["AHA21"],"sec"));}
+    if(!dapt.length){
+      if(S.scene==="in"&&S.period==="p3"){D.tone=ac.length?"warn":"info";D.pill=D.pill||"開始";D.items.push(item("info","抗血小板薬を始める","軽症（NIHSS 5以下）・高リスクTIAは、発症早期のDAPT（21日）を考える。開始の判断は抗血栓薬ナビのDAPTで。",["CHANCE","POINT","INSPIRES"],"ok"));}
+      else if(!ac.length){D.tone="crit";D.pill="未処方";D.items.push(item("crit","抗血小板薬が処方されていない","禁忌がなければ単剤で：アスピリン（バイアスピリン）、クロピドグレル（プラビックス）、シロスタゾール（プレタール）。",["AHA21","JSS25"],"sec"));}
+    } else if(dapt.length===1){
+      D.tone=ac.length?"warn":"ok";D.pill=D.pill||"単剤";
+      D.items.push(item("ok",dapt[0].g+"（単剤）","病型・時期に合っている。"+(S.period==="p3"&&S.scene==="in"?"軽症・高リスクTIAで発症早期なら、DAPTの適応があるか抗血栓薬ナビで確認。":""),[],""));
+      if((S.type==="la"||co("sten"))&&(S.period==="p90"||S.period==="late"||S.scene==="op"))D.items.push(item("info","高リスク例はシロスタゾールの併用も選択肢","CSPS.com（日本、発症8〜180日、主幹動脈50%以上の狭窄か血管危険因子2つ以上）：アスピリンかクロピドグレルにシロスタゾール（プレタール）を足すと、虚血性脳卒中が約半分に減り、重い出血は増えなかった。頻脈・頭痛に注意。",["CSPS"],"ok"));
+    } else {
+      var pair=dapt.map(function(x){return x.g;}).join("＋");
+      if(dapt.length>=3){D.tone="crit";D.pill="3剤";D.items.push(item("crit","抗血小板薬が3剤（"+pair+"）","ステント直後など特別な理由がなければ減らす。",[],"pr"));}
+      else if(cil&&(S.period==="p90"||S.period==="late"||S.scene==="op"||S.period==="p21")){
+        var hiR=co("sten")||[co("dm"),hasG("BP")||(parseBP()&&parseBP().s>=140),hasG("LIP")||(ldlCalc()&&ldlCalc().v>=140),co("smoke"),renalCat()==="30-59"||renalCat()==="15-29"].filter(Boolean).length>=2;
+        D.tone=hiR?"ok":"info";D.pill="CSPS.com型";
+        D.items.push(item(hiR?"ok":"info","シロスタゾールを含む2剤（"+pair+"）",(hiR?"CSPS.comの対象（主幹動脈50%以上の狭窄か危険因子2つ以上）に当たる。長期の併用に根拠がある。":"CSPS.comの対象は主幹動脈50%以上の狭窄か血管危険因子（高血圧・糖尿病・脂質異常症・喫煙・CKDなど）2つ以上。当てはまるか確認する。")+" 頻脈・頭痛・心不全（禁忌）に注意。",["CSPS"],"ok"));
+      } else {
+        var lim=ic70?90:21,limTx=ic70?"90日（SAMMPRIS）":"21日（CHANCE・POINT・INSPIRES）";
+        var over=ic70?(S.period==="late"):(S.period==="p90"||S.period==="late");
+        if(S.scene==="op"&&!S.period)over=true;
+        if(over){D.tone="warn";D.pill="DAPT延長";D.items.push(item("warn","DAPT（"+pair+"）が"+limTx+"を過ぎて続いている","単剤に減らす。アスピリン＋クロピドグレルを長く続けると再発は減らず、出血（SPS3では死亡も）が増える。ステント留置後なら術者の方針に従う。",["MATCH","SPS3",ic70?"SAMMPRIS":"POINT"],"ok"));}
+        else {D.tone=D.tone==="warn"?"warn":"ok";D.pill=D.pill||"DAPT中";D.items.push(item("ok","DAPT（"+pair+"）："+limTx+"で単剤へ",(S.scene==="dc"?"退院時サマリー・紹介状に「DAPTは発症から"+lim+"日目まで、以後"+"単剤」と終了日を書く。":"終了日を決めておく。")+(ic70?"SAMMPRISの内科治療（DAPT 90日＋LDL-C 70未満＋収縮期140未満）。":" 開始時の条件（軽症・高リスクTIA）は抗血栓薬ナビで確認。"),[ic70?"SAMMPRIS":"CHANCE","INSPIRES"],"ok"));}
+      }
+    }
+    dapt.forEach(function(x){
+      if(x.c==="ap_pra")D.items.push(item("info","プラスグレル（エフィエント）","脳梗塞で使うときは保険適用上の要件（併存する病名など）がある。用量は3.75mg 1日1回。",["L_pra","MHLWpra"],"ok"));
+      if(x.c==="ap_tica")D.items.push(item("warn","チカグレロル（ブリリンタ）","国内では脳梗塞の再発予防の適応がない。",[],"sec"));
+      if(x.c==="ap_tic")D.items.push(item("info","チクロピジン","重い副作用（無顆粒球症・肝障害・血栓性血小板減少性紫斑病）があり、クロピドグレルなどへの切り替えを考える。",[],"pr"));
+    });
+    if(ap.some(function(x){return x.c==="ap_sar";}))D.items.push(item("warn","サルポグレラート（アンプラーグ）","脳梗塞の再発予防の適応はない（慢性動脈閉塞症の薬）。脳梗塞には別の抗血小板薬を。",[],"pr"));
+    if(co("ec70"))D.items.push(item("info","症候性頸動脈狭窄70%以上","頸動脈内膜剥離術（CEA）・ステント留置術（CAS）の適応を脳神経外科と相談（発症2週以内が望ましい）。",["AHA21"],"sec"));
+  }
+  var nat=ap.length+ac.length;
+  if(nat&&!ppi&&(nat>=2||hb)){D.items.push(item("warn","胃粘膜の保護がない","抗血栓薬2剤以上や消化管出血の既往では、PPI・P-CAB（ラベプラゾール〈パリエット〉、ランソプラゾール〈タケプロン〉、ボノプラザン〈タケキャブ〉）の併用を考える。",["AHA21"],"pr"));if(D.tone==="ok"){D.tone="warn";D.pill="胃粘膜保護";}}
+  if(ns&&nat){D.items.push(item("warn","NSAIDsを併用している","抗血栓薬との併用で消化管出血・脳出血が増える。アセトアミノフェンなどへの変更を考える。",[],"pr"));if(D.tone==="ok"){D.tone="warn";D.pill="NSAIDs";}}
+  return D;
+}
+
+function evalBP(){
+  var D={k:"血圧",tone:"info",cur:"",tgt:"130/80未満（家庭125/75未満）",pill:"",items:[],links:[["../htn/","高血圧治療ナビ"]]};
+  var b=parseBP(),cls=[];
+  ["ccb","arb","acei","arni","thz","mra","bb","alpha","loop","ccbn","bpo"].forEach(function(c){if(has(c))cls.push(c);});
+  var ras=has("arb")||has("acei")||has("arni");
+  D.cur=(b?b.s+"/"+b.d:"未入力")+(cls.length?"　"+cls.map(function(c){return CLS[c][0];}).join("＋"):"");
+  if(acute()){D.tone="info";D.pill="急性期";D.tgt="急性期の目標（病型・再開通療法で異なる）";D.items.push(item("info","発症早期は急性期の血圧管理","再開通療法の有無・病型で目標が違う（脳梗塞で再開通療法なしは原則220/120を超えなければ下げない、脳出血は140前後）。経口薬は神経症状が安定してから始め、最終的に130/80未満をめざす。高血圧治療ナビの急性期で。",["JSH2025","JSS25"],"sec"));return D;}
+  if(!b){D.tone="info";D.pill="未入力";D.items.push(item("info","血圧を入れると達成度を判定します","「2 処方・検査・血圧」の血圧欄、またはカルテのバイタルを貼り付け。家庭血圧があれば、そちらを重視する。",[],""));}
+  else if(b.s<130&&b.d<80){D.tone="ok";D.pill="達成";D.items.push(item("ok","目標内（"+b.s+"/"+b.d+"）","この調子で。"+(b.s<110&&cls.length?"ただし収縮期110未満：ふらつき・起立性低血圧があれば減量を考える。":""),["JSH2025","RESPECT"],"ok"));}
+  else {
+    D.tone=(b.s>=160||b.d>=100)?"crit":"warn";D.pill="未達";
+    var st=[];
+    if(!cls.length)st.push(["Ca拮抗薬かARB（またはACE阻害薬）で始める","Ca拮抗薬：アムロジピン（アムロジン・ノルバスク）、ニフェジピン徐放（アダラートCR）。ARB：アジルサルタン（アジルバ）、テルミサルタン（ミカルディス）。ACE阻害薬：ペリンドプリル（コバシル）、イミダプリル（タナトリル）。嚥下障害・誤嚥性肺炎のリスクがあればACE阻害薬（咳反射の改善）。"]);
+    else if(has("ccb")&&!ras&&!has("thz"))st.push(["ARB（またはACE阻害薬）を足す","アジルサルタン（アジルバ）、テルミサルタン（ミカルディス）など。配合剤の例：テルミサルタン＋アムロジピン（ミカムロ）、アジルサルタン＋アムロジピン（ザクラス）、カンデサルタン＋アムロジピン（ユニシア）。"]);
+    else if(ras&&!has("ccb")&&!has("thz"))st.push(["Ca拮抗薬を足す","アムロジピン（アムロジン・ノルバスク）など。配合剤：ミカムロ、ザクラス、ユニシア、エックスフォージ（バルサルタン＋アムロジピン）。"]);
+    else if(has("ccb")&&ras&&!has("thz"))st.push(["サイアザイド系利尿薬を足す（または今の薬を増量）","トリクロルメチアジド（フルイトラン）、インダパミド（ナトリックス）。3剤の配合剤：ミカトリオ（テルミサルタン＋アムロジピン＋ヒドロクロロチアジド）。低K・低Na・高尿酸に注意。"]);
+    else if(has("ccb")&&ras&&has("thz")){
+      if(!has("mra"))st.push(["治療抵抗性：MR拮抗薬を足す","エサキセレノン（ミネブロ）、スピロノラクトン（アルダクトンA）。高Kに注意。二次性高血圧（原発性アルドステロン症・睡眠時無呼吸）を評価し、循環器内科・腎臓内科と相談。"]);
+      else st.push(["4剤以上でも未達","二次性高血圧の評価と、服薬の確認（飲めているか）。循環器内科・腎臓内科へ相談。"]);
+    }
+    else if(has("thz")&&!ras&&!has("ccb"))st.push(["Ca拮抗薬かARBを足す","主な3系統（Ca拮抗薬・ARB/ACE阻害薬・利尿薬）を組み合わせる。"]);
+    else st.push(["主な3系統を中心に組み直す","脳卒中の再発予防には、Ca拮抗薬・ARB/ACE阻害薬・サイアザイド系利尿薬を中心に。β遮断薬・α遮断薬は、心疾患・前立腺肥大などの理由がなければ優先しない。"]);
+    st.forEach(function(x){D.items.push(item(D.tone,"未達（"+b.s+"/"+b.d+"）："+x[0],x[1],["JSH2025","JSS25"],"sec"));});
+    D.items.push(item("info","目標の根拠","脳卒中の既往では130/80未満（JSH2025・脳卒中治療GL）。RESPECT（日本）と統合解析で、厳格な降圧は再発を22%減らした。",["RESPECT","JSH2025"],"ok"));
+  }
+  if(co("ic70")||co("ec70"))D.items.push(item("warn","主幹動脈の高度狭窄・閉塞","灌流低下の症状（一過性症状の再燃・めまい）が出ないか見ながら、数週かけて段階的に下げる。両側頸動脈の高度狭窄では特に慎重に。",["JSH2025"],"sec"));
+  var K=lab("k"),rc=renalCat();
+  if(K!=null&&K>=5.0&&(ras||has("mra")))D.items.push(item("warn","K "+K+"：RAS阻害薬・MR拮抗薬を使っている","5.5以上なら減量・中止を考える。食事・他の薬（NSAIDs・ST合剤など）も確認。",[],"pr"));
+  if(K!=null&&K<3.5&&has("thz"))D.items.push(item("warn","K "+K+"：サイアザイド系で低K","減量、ARB・MR拮抗薬の併用、K補充を考える。",[],"pr"));
+  if(has("thz")&&(rc==="15-29"||rc==="lt15"))D.items.push(item("info","腎機能30未満でサイアザイド系","効果が落ちる。むくみ・体液過剰があればループ利尿薬へ。",["JSH2025"],"sec"));
+  return D;
+}
+
+function evalLDL(){
+  var D={k:"LDL-C",tone:"info",cur:"",tgt:"",pill:"",items:[],links:[["../lipid/","脂質異常症治療ナビ"]]};
+  var L=ldlCalc(),cad=co("cad"),dm=co("dm"),ath=S.type==="la"||co("sten")||co("ic70")||co("ec70");
+  var st=has("st_hi")?"hi":has("st_std")?"std":"";var eze=has("eze"),pcs=has("pcsk9")||has("inc"),bemp=has("bemp");
+  var cur=[];if(st)cur.push(st==="hi"?"ストロングスタチン":"スタンダードスタチン");if(eze)cur.push("エゼチミブ");if(pcs)cur.push(has("inc")?"インクリシラン":"PCSK9抗体");if(bemp)cur.push("ベムペド酸");
+  D.cur=(L?L.v+" mg/dL":"未入力")+(cur.length?"　"+cur.join("＋"):"");
+  var t=null,why="";
+  if(S.type==="ich"&&!ath&&!cad){
+    D.tgt="個別";D.tone="info";D.pill="個別";
+    D.items.push(item("info","脳出血：スタチンは個別に判断","SPARCL・TSTではスタチン群で脳出血がやや多かった。脳梗塞・冠動脈疾患などの合併、LDL-Cの高さで決める。続けている人は原則続けてよい（中止で出血が減る根拠は乏しい）。",["SPARCL","TST","AHA22ICH"],"sec"));
+    if(L)D.cur=L.v+" mg/dL"+(cur.length?"　"+cur.join("＋"):"");
+    return D;
+  }
+  if(ath||cad){
+    var extra=dm||(cad&&ath);
+    t=extra?70:100;why=(cad&&!ath?"冠動脈疾患":"アテローム血栓性・明らかなアテローム")+"→二次予防"+(extra?"（"+(dm?"糖尿病":"冠動脈疾患＋アテローム")+"を合併→70未満）":"");
+  } else {
+    var ckd=renalCat()==="30-59"||renalCat()==="15-29"||renalCat()==="lt15";
+    if(dm||ckd){t=(dm&&co("smoke"))?100:120;why=(dm?"糖尿病":"CKD")+"→高リスク"+(t===100?"（糖尿病＋喫煙→100未満）":"");}
+    else {why="アテロームがなければ一次予防の区分（久山町スコアで低・中・高リスク：160・140・120未満）";}
+  }
+  D.tgt=t?t+"未満":"一次予防の区分";
+  if(t)D.items.push(item("info","目標 "+t+"未満："+why,(ath&&t===100?"TST（アテローム性の脳梗塞・TIA）では70未満を目標にした群で主要心血管イベントが減った。より厳格に70未満をめざす考え方もある。":"")+(t===120?"糖尿病は細小血管症・末梢動脈疾患・喫煙があれば100未満。":""),ath?["JAS22","TST"]:["JAS22"],ath?"ok":"sec"));
+  else D.items.push(item("info","目標は一次予防の区分で決まる",why+"。脂質異常症治療ナビで久山町スコアを計算する。非心原性脳梗塞・TIAでは、SPARCL（LDL-C 100〜190）でアトルバスタチンにより脳卒中の再発が減った。",["JAS22","SPARCL"],"sec"));
+  if(!L){D.tone="info";D.pill="未入力";D.items.unshift(item("info","LDL-Cを入れると達成度を判定します","直接法LDL-C、または総コレステロール・HDL-C・TG（空腹時）。",[],""));return D;}
+  if(!t){D.tone=st?"ok":"info";D.pill=st?"治療中":"区分";return D;}
+  if(L.v<t){D.tone="ok";D.pill="達成";D.items.unshift(item("ok","目標内（"+L.v+"）",L.src!=="直接法"?"（"+L.src+"）":"",[],""));}
+  else {
+    D.tone=L.v>=t+40?"crit":"warn";D.pill="未達";
+    var need=Math.round((L.v-t+1)/L.v*100);
+    var step;
+    if(!st&&!pcs)step=["ストロングスタチンを始める","アトルバスタチン（リピトール）10mg、ロスバスタチン（クレストール）2.5〜5mg、ピタバスタチン（リバロ）1〜2mg。LDL-Cは約40〜50%下がる。重症筋無力症の増悪・横紋筋融解症に注意（添付文書）。"];
+    else if(st==="std")step=["ストロングスタチンに替える","プラバスタチンなどのスタンダードスタチンは低下率20〜25%。アトルバスタチン（リピトール）、ロスバスタチン（クレストール）、ピタバスタチン（リバロ）へ。"];
+    else if(st==="hi"&&!eze)step=["エゼチミブを足す（またはスタチンを増量）","エゼチミブ（ゼチーア）10mgでさらに約20〜25%低下。配合剤：アトーゼット（＋アトルバスタチン）、ロスーゼット（＋ロスバスタチン）。IMPROVE-IT。"];
+    else if(st&&eze&&!pcs)step=["PCSK9抗体・インクリシランを考える","エボロクマブ（レパーサ）2週ごと皮下注でLDL-C約60%低下（FOURIERで脳卒中を含むイベント減少）、インクリシラン（レクビオ）は初回・3か月後・以後6か月ごと。最適使用推進ガイドラインの施設・患者要件を確認し、循環器内科・代謝内科と相談。"];
+    else if(!st&&(eze||bemp||pcs))step=["スタチンが使えない場合","エゼチミブ（ゼチーア）、ベムペド酸（ネクセトール）180mg、PCSK9抗体（レパーサ）・インクリシラン（レクビオ）を組み合わせる。"];
+    else step=["今の治療で未達","服薬状況の確認、家族性高コレステロール血症（FH）の評価。専門医へ相談。"];
+    D.items.unshift(item(D.tone,"未達（"+L.v+(L.src!=="直接法"?"・"+L.src:"")+"）：あと"+need+"%下げる → "+step[0],step[1],step[0].indexOf("エゼチミブ")>=0?["IMPROVE","JAS22"]:step[0].indexOf("PCSK9")>=0?["FOURIER","JAS22"]:["JAS22","TST"],"sec"));
+  }
+  var tg=lab("tg");if(tg!=null&&tg>=175)D.items.push(item("info","TG "+tg+"（随時175以上・空腹時150以上で高TG）","生活習慣とLDL-Cの是正が先。スタチン内服中の高TGでは、イコサペント酸エチル（エパデール）でイベント減少（REDUCE-IT、4g/日）。",["REDUCEIT","JAS22"],"sec"));
+  var alt=lab("alt"),ck=lab("ck");
+  if(alt!=null&&alt>120&&(st||!st))D.items.push(item("warn","ALT "+alt,"基準上限の3倍を超えるならスタチンの開始・増量は保留し原因を評価。",[],"sec"));
+  if(ck!=null&&ck>1000)D.items.push(item("warn","CK "+ck,"筋症状があればスタチンを中止して評価（横紋筋融解症・免疫介在性壊死性ミオパチー）。",[],"sec"));
+  return D;
+}
+
+function evalDM(){
+  var D={k:"糖代謝",tone:"info",cur:"",tgt:"",pill:"",items:[],links:[["../dm/","糖尿病治療ナビ"]]};
+  var a1=lab("a1c"),dm=co("dm"),p=prof(),rc=renalCat(),e=lab("egfr");
+  var dcls=[];["dm_met","dm_dpp4","dm_sglt2","dm_glp1","dm_tzd","dm_su","dm_gl","dm_agi","dm_imeg","dm_ins"].forEach(function(c){if(has(c))dcls.push(c);});
+  D.cur=(a1!=null?"HbA1c "+a1+"%":"HbA1c 未入力")+(dcls.length?"　"+dcls.map(function(c){return CLS[c][0];}).join("＋"):"");
+  if(!dm){
+    D.tgt="糖尿病のスクリーニング";
+    if(a1==null){D.tone="info";D.pill="未測定";D.items.push(item("info","HbA1cを測る","脳梗塞・TIAの後は糖尿病のスクリーニングを行う。",["AHA21"],"sec"));}
+    else if(a1>=6.0){D.tone="info";D.pill="境界域";D.items.push(item("info","HbA1c "+a1+"%：糖尿病の可能性を否定できない","経口ブドウ糖負荷試験や再検で評価。食事・運動療法。IRIS（インスリン抵抗性があり糖尿病のない脳梗塞・TIA）ではピオグリタゾンで脳卒中・心筋梗塞が減ったが、国内では糖尿病のない人へのピオグリタゾンは適応外。",["IRIS","JDSgl"],"ok"));}
+    else {D.tone="ok";D.pill="糖尿病なし";D.items.push(item("ok","HbA1c "+a1+"%","糖尿病の基準に当たらない。",[],""));}
+    return D;
+  }
+  var riskDrug=has("dm_su")||has("dm_gl")||has("dm_ins");
+  var ab=p.age||null,cat=S.ecat?+S.ecat:null,tg="7.0%未満",low=null,tnum=7.0,lnum=null,note="合併症予防の目標（糖尿病診療GL2024）。";
+  if(ab==="65-74"||ab==="ge75"){
+    var c=cat||1;
+    if(!riskDrug){tg=c===3?"8.0%未満":"7.0%未満";tnum=c===3?8.0:7.0;}
+    else if(c===1){if(ab==="ge75"){tg="8.0%未満";low="7.0%";tnum=8.0;lnum=7.0;}else{tg="7.5%未満";low="6.5%";tnum=7.5;lnum=6.5;}}
+    else if(c===2){tg="8.0%未満";low="7.0%";tnum=8.0;lnum=7.0;}
+    else {tg="8.5%未満";low="7.5%";tnum=8.5;lnum=7.5;}
+    note="高齢者カテゴリー"+["","I","II","III"][c]+(cat?"":"（未選択のためIとして計算。「詳しく」で選ぶ）")+"・"+(riskDrug?"低血糖リスクのある薬（SU薬・グリニド薬・インスリン）あり":"低血糖リスクのある薬なし")+"（高齢者糖尿病診療GL2023）。";
+  } else if(!ab){note+="年齢区分が未設定（プロファイル）。65歳以上は高齢者の目標になる。";}
+  D.tgt=tg+(low?"（下限"+low+"）":"");
+  if(S.scene==="in"&&(S.period==="p3"||S.period==="p21"))D.items.push(item("info","入院中の血糖","脳卒中急性期は140〜180 mg/dLを目標に、低血糖（60未満）は直ちに補正。絶食中はSU薬・グリニド薬・SGLT2阻害薬を止め、基礎インスリン＋補正で。",["ADA16"],"sec"));
+  if(a1==null){D.tone="info";D.pill="未入力";D.items.push(item("info","HbA1cを入れると達成度を判定します",note,["JDSgl","Elderly"],"sec"));}
+  else if(lnum!=null&&a1<lnum){D.tone="warn";D.pill="下げすぎ";D.items.push(item("warn","HbA1c "+a1+"%：下限（"+low+"）を下回っている","低血糖リスクのある薬（SU薬・グリニド薬・インスリン）を減量する。高齢者の重症低血糖は認知機能低下・転倒・心血管イベントにつながる。",["Elderly"],"sec"));}
+  else if(a1<tnum){D.tone="ok";D.pill="達成";D.items.push(item("ok","HbA1c "+a1+"%：目標内",note,["JDSgl","Elderly"],"sec"));}
+  else {D.tone=a1>=9?"crit":"warn";D.pill="未達";D.items.push(item(D.tone,"HbA1c "+a1+"%：目標（"+tg+"）に届いていない",note+(a1>=9?" HbA1c 9%以上：糖尿病内科へ相談（インスリンの適応を含めて）。":""),["JDSgl","Elderly"],"sec"));}
+  /* 脳卒中既往で優先する薬 */
+  if(!has("dm_glp1"))D.items.push(item("info","GLP-1受容体作動薬を考える","心血管イベント（脳卒中を含む）を減らした：セマグルチド（オゼンピック〈週1回注〉・リベルサス〈内服〉、SUSTAIN-6）、デュラグルチド（トルリシティ〈週1回注〉、REWIND）。動脈硬化性疾患のある2型糖尿病で優先（JDSアルゴリズムStep3）。消化器症状・体重減少に注意。",["SUSTAIN6","REWIND","JDSalg"],"ok"));
+  if(!has("dm_sglt2")&&((e!=null&&e<60)||rc==="30-59"))D.items.push(item("info","SGLT2阻害薬を考える（CKD）","エンパグリフロジン（ジャディアンス）、ダパグリフロジン（フォシーガ）。心不全・CKDで優先。脱水・正常血糖ケトアシドーシスに注意し、食事が摂れないときは休薬。",["JDSalg","SGLT2"],"sec"));
+  if(!has("dm_tzd"))D.items.push(item("info","ピオグリタゾン（アクトス）も選択肢","脳梗塞の既往で再発抑制の根拠（IRISはインスリン抵抗性のある非糖尿病例）。心不全（禁忌）・浮腫・骨折・体重増加に注意。",["IRIS"],"ok"));
+  if(has("dm_sglt2")&&S.scene==="in"&&(S.period==="p3"))D.items.push(item("warn","急性期のSGLT2阻害薬","脱水を避ける。経口摂取が不安定な間は休薬を考える。",["SGLT2"],"sec"));
+  if(has("dm_met")){if(e!=null&&e<30||rc==="lt15"||rc==="15-29")D.items.push(item("crit","メトホルミン：eGFR 30未満は禁忌","中止する。",["Met"],"ok"));else if(e!=null&&e<45)D.items.push(item("warn","メトホルミン：eGFR 30〜44","新規開始は勧められない。継続するなら減量（最大750mg/日）。造影剤検査の前後は休薬。",["Met"],"sec"));}
+  if(has("dm_su")&&(p.age==="ge75"||p.age==="65-74"))D.items.push(item("warn","高齢者のSU薬","遷延性低血糖の危険。少量にし、DPP-4阻害薬などへの切り替えを考える。",["Elderly"],"sec"));
+  return D;
+}
+
+function evalOther(){
+  var it=[];
+  if(co("smoke"))it.push(item("warn","禁煙","喫煙は再発の危険因子。禁煙の指導・禁煙外来へ。受動喫煙も避ける。",["AHA21"],"sec"));
+  if(S.type==="esus")it.push(item("info","心房細動を探す","ESUSでは長時間の心電図モニタ（ホルター・植込み型心電計）で潜在性の心房細動を探す。若年（おおむね60歳未満）なら卵円孔開存（PFO）の評価も。",["AHA21"],"sec"));
+  if(S.type==="ich")it.push(item("info","脳出血：血圧が最も重要","再発予防は降圧が中心。脳アミロイドアンギオパチーを疑う所見（皮質下出血・脳表ヘモジデリン沈着・多発微小出血）があれば抗血栓薬はより慎重に。",["AHA22ICH"],"sec"));
+  if(S.scene==="dc")it.push(item("info","退院時に書いておくこと","DAPTの終了日、DOACの用量の根拠（年齢・体重・Cr）、降圧・LDL-C・HbA1cの目標値を、退院時サマリーと紹介状に入れる。",[],"pr"));
+  if(S.scene==="op")it.push(item("info","外来で毎回確認すること","服薬の継続（自己中断）・出血症状・家庭血圧・次の採血（LDL-C・HbA1c・腎機能）の時期。",[],"pr"));
+  return it;
+}
+
+/* ===================== 描画 ===================== */
+var DOM=[];
+function render(){
+  /* 選択ボタン */
+  ["scene","type","period","ecat"].forEach(function(k){var g=document.querySelector('[data-one="'+k+'"]');if(!g)return;g.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",S[k]===b.dataset.v?"true":"false");});});
+  var au=autoCo();
+  document.querySelectorAll("[data-co]").forEach(function(b){var k=b.dataset.co,on=co(k);b.setAttribute("aria-pressed",on?"true":"false");
+    var t=b.querySelector(".au");if(!t){t=document.createElement("span");t.className="au";b.firstChild&&b.insertBefore(t,b.childNodes[1]||null);}
+    t.textContent=(S.co[k]==null&&au[k])?"（自動）":"";});
+  var pa=prof();$("ecatQ").hidden=!(pa.age==="65-74"||pa.age==="ge75"||(ageNum()!=null&&ageNum()>=65));
+  /* 検査値欄 */
+  document.querySelectorAll("[data-lab]").forEach(function(inp){var k=inp.dataset.lab;if(document.activeElement!==inp)inp.value=S.labs[k]==null?"":S.labs[k];var f=$("f_"+k);if(f)f.classList.toggle("au",!!S.labAuto[k]);});
+  if(document.activeElement!==$("bp"))$("bp").value=S.bp||"";$("f_bp").classList.toggle("au",!!S.labAuto.bp);
+  if(document.activeElement!==$("age"))$("age").value=S.age||"";
+  renderMeds();
+  /* 判定 */
+  var sb=$("sumBox");
+  if(!S.type){sb.className="res";sb.innerHTML='<div class="big">病型を選ぶと、4つの領域（抗血栓・血圧・LDL-C・糖代謝）の目標と達成度がここに出ます</div>';$("dash").innerHTML="";$("doms").innerHTML="";$("copyBar").hidden=true;$("quickEv").hidden=false;save();return;}
+  $("quickEv").hidden=true;
+  DOM=[evalAT(),evalBP(),evalLDL(),evalDM()];
+  var bad=DOM.filter(function(d){return d.tone==="warn"||d.tone==="crit";}),crit=DOM.some(function(d){return d.tone==="crit";});
+  var unk=DOM.filter(function(d){return d.pill==="未入力"||d.pill==="未測定";});
+  var tn=crit?"crit":bad.length?"warn":unk.length?"info":"ok";
+  var big=bad.length?"要対応："+bad.map(function(d){return d.k+"（"+d.pill+"）";}).join("・"):(unk.length?"入力待ち："+unk.map(function(d){return d.k;}).join("・")+"／ほかは目標内・方針どおり":"4領域とも目標内・方針どおり");
+  var pill=bad.length?"要対応 "+bad.length:unk.length?"入力待ち":"目標内";
+  big=bad.length?bad.map(function(d){return d.k+"："+d.pill;}).join("／"):big;
+  sb.className="res "+tn;sb.innerHTML='<span class="pill">'+esc(pill)+'</span><div class="big">'+esc(big)+'</div><div class="lead" style="margin:4px 0 0">'+esc([SCN[S.scene],TYPE[S.type],PER[S.period]].filter(Boolean).join("・"))+'</div>';
+  $("dash").innerHTML=DOM.map(function(d,i){return '<div class="dr '+d.tone+'" data-dom="'+i+'"><div class="k">'+esc(d.k)+'</div><div class="v"><b>'+esc(d.cur)+'</b><small>目標：'+esc(d.tgt)+'</small></div><span class="p">'+esc(d.pill||"—")+'</span></div>';}).join("");
+  var oth=evalOther();
+  $("doms").innerHTML=DOM.map(function(d,i){return '<section class="card dom '+d.tone+'" id="dom'+i+'"><h2>'+esc(d.k)+' <span class="p">'+esc(d.pill||"—")+'</span></h2><p class="kv">現状：<b>'+esc(d.cur)+'</b><br>目標：<b>'+esc(d.tgt)+'</b></p>'+d.items.map(itemHTML).join("")+(FILE?"":d.links.map(function(l){return '<a class="xl" href="'+l[0]+'">'+esc(l[1])+'で詳しく</a>';}).join(""))+'</section>';}).join("")+
+    (oth.length?'<section class="card dom info"><h2>そのほか</h2>'+oth.map(itemHTML).join("")+'</section>':"");
+  $("copyBar").hidden=false;
+  save();
+}
+function renderMeds(){
+  $("nMed").textContent=S.meds.length?S.meds.length+"剤":"";
+  $("medList").innerHTML=S.meds.length?S.meds.map(function(m,i){return '<div class="med"><div class="n"><b>'+esc(m.n)+(m.dose?" "+m.dose+"mg":"")+'</b>'+(m.g.join("・")!==m.n?'<span>'+esc(m.g.join("・"))+'</span>':'')+'<div>'+clsTags(m.c)+'</div></div><button type="button" class="x" data-del="'+i+'" aria-label="外す">×</button></div>';}).join(""):'<div class="empty">まだ入っていません（二次予防に関わる薬だけを拾います）</div>';
+}
+function copyText(short){
+  var L=[];
+  L.push("【脳卒中二次予防の評価】"+(S.scene?SCN[S.scene]+"／":"")+TYPE[S.type]+(S.period?"／"+PER[S.period]:""));
+  DOM.forEach(function(d){
+    L.push("■"+d.k+"："+d.cur+"（目標 "+d.tgt+"）→ "+(d.pill||"—"));
+    if(!short)d.items.filter(function(x){return x.tone!=="ok"||d.tone==="ok";}).slice(0,3).forEach(function(x){L.push("　・"+x.h.replace(/<[^>]+>/g,"")+(x.m?"："+x.m.replace(/<[^>]+>/g,""):""));});
+  });
+  if(!short){var o=evalOther();if(o.length)L.push("■その他："+o.map(function(x){return x.h;}).join("、"));}
+  L.push("（脳卒中二次予防ナビ __VERSION__ による補助判定）");
+  return L.join("\n");
+}
+function copyStr(t){
+  function done(){toast("コピーしました");}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fb();});}else fb();
+  function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(e){toast("コピーできませんでした");}document.body.removeChild(a);}
+}
+
+/* ===================== 薬の手入力 ===================== */
+function search(q){
+  q=norm(q);if(!q)return [];var r=[],seen={};
+  DICT.forEach(function(d){if(r.length>=12)return;var p=d.k.indexOf(q);if(p<0)return;var key=d[0]+"|"+d[3];if(seen[key])return;seen[key]=1;r.push({d:d,p:p});});
+  r.sort(function(a,b){return a.p-b.p||a.d.k.length-b.d.k.length;});
+  return r.slice(0,10).map(function(x){return x.d;});
+}
+function addMed(d,dose){
+  var key=d[1].join("・")+"|"+d[2].join(",");
+  if(S.meds.some(function(m){return m.g.join("・")+"|"+m.c.join(",")===key;})){toast("同じ成分がすでに入っています");return false;}
+  S.meds.push({n:d[0],g:d[1],c:d[2],k:d[3],dose:dose==null?null:dose});return true;
+}
+
+/* ===================== 取り込み ===================== */
+var PARSED=null;
+var LABNM={ldl:"LDL-C",hdl:"HDL-C",tg:"TG",tc:"総コレステロール",a1c:"HbA1c",egfr:"eGFR",cr:"Cr",k:"K",alt:"ALT",ck:"CK"};
+function showParsed(r){
+  PARSED=r;$("hitCard").hidden=false;
+  $("dropNote").textContent=(r.dropped?"氏名・IDなどと思われる "+r.dropped+" 行を読まずに捨てました。":"")+"違うものはチェックを外すか、数値を直してから「評価に入れる」を押してください。";
+  $("hitN").textContent=r.meds.length+"剤";
+  $("hitMeds").innerHTML=r.meds.length?r.meds.map(function(m,i){return '<label class="hit"><input type="checkbox" data-hm="'+i+'" checked><div class="t"><b>'+esc(m.n)+(m.dose?" "+m.dose+"mg":"")+'</b>'+(m.fz?'<span class="tag">あいまい</span>':'')+'<div>'+clsTags(m.c)+'</div><span>'+esc(m.line)+'</span></div></label>';}).join(""):'<div class="empty">二次予防に関わる薬は見つかりませんでした。</div>';
+  var h="";
+  if(r.bp)h+='<label class="hit"><input type="checkbox" data-hl="bp" checked><div class="t"><b>血圧</b><input type="text" data-hv="bp" value="'+esc(r.bp)+'"></div></label>';
+  Object.keys(LABNM).forEach(function(k){var x=r.labs[k];if(!x)return;
+    h+='<label class="hit"><input type="checkbox" data-hl="'+k+'" checked><div class="t"><b>'+LABNM[k]+'</b><input type="number" step="any" data-hv="'+k+'" value="'+x.v+'">'+(x.all.length>1?'<span>他の値：'+esc(x.all.slice(1).join("、"))+'</span>':'')+'</div></label>';});
+  $("hitLabs").innerHTML=h||'<div class="empty">検査値・血圧は見つかりませんでした。</div>';
+  $("missBox").innerHTML=r.miss.length?'<p class="lead" style="margin:8px 0 0">読めなかった行（薬なら手で足してください）：'+esc(r.miss.slice(0,8).join("／"))+'</p>':"";
+  setTimeout(function(){$("hitCard").scrollIntoView({block:"start",behavior:"smooth"});},50);
+}
+function runParse(t){if(!String(t||"").trim()){toast("文字を貼り付けてください");return;}showParsed(parseText(t));}
+function apply(){
+  if(!PARSED)return;
+  var meds=[];document.querySelectorAll("[data-hm]").forEach(function(cb){if(cb.checked)meds.push(PARSED.meds[+cb.dataset.hm]);});
+  if($("repMeds").checked&&meds.length)S.meds=[];
+  var n=0;meds.forEach(function(m){if(addMed([m.n,m.g,m.c,m.k],m.dose))n++;});
+  var nl=0;document.querySelectorAll("[data-hl]").forEach(function(cb){if(!cb.checked)return;var k=cb.dataset.hl,v=document.querySelector('[data-hv="'+k+'"]').value;
+    if(k==="bp"){S.bp=v;S.labAuto.bp=1;}else{S.labs[k]=v===""?null:+v;S.labAuto[k]=1;}nl++;});
+  if($("toProf").checked){try{if(window.WardProfile){var o={};var rc=null,e=lab("egfr");if(e!=null)rc=e<15?"lt15":e<30?"15-29":e<60?"30-59":"ge60";if(rc)o.renal=rc;
+    var ap=hasG("AP"),ac=hasG("AC");if(S.meds.length)o.at=ap&&ac?"both":ap?"ap":ac?"ac":"none";if(Object.keys(o).length)WardProfile.set(o);}}catch(e){}}
+  $("txt").value="";$("hitCard").hidden=true;PARSED=null;
+  setTab("ev");render();toast("薬"+n+"剤・検査値など"+nl+"項目を入れました");
+}
+
+/* ===================== 画像の読み取り（処方アシストの部品を共用） ===================== */
+var OCR_FILES=["../byomei/ocr/tesseract.min.js","../byomei/ocr/worker.min.js","../byomei/ocr/tesseract-core-lstm.wasm.js","../byomei/ocr/tesseract-core-simd-lstm.wasm.js","../byomei/ocr/jpn.traineddata.gz"];
+var OCR_CACHE="ocrdata-jpn-v1";
+var canOCR=/^https?:$/.test(location.protocol)&&typeof Worker!=="undefined"&&typeof WebAssembly!=="undefined";
+function ocrStat(m,p){$("ocrStat").textContent=m||"";var pg=$("ocrProg");if(p==null){pg.hidden=true;}else{pg.hidden=false;pg.firstChild.style.width=Math.round(p*100)+"%";}}
+function baseURL(f){return new URL(f,location.href).href;}
+function cacheOcr(){if(!("caches" in window))return Promise.resolve(false);
+  return caches.open(OCR_CACHE).then(function(c){return Promise.all(OCR_FILES.map(function(f){var u=baseURL(f);return c.match(u).then(function(hit){if(hit)return true;return fetch(u,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(f);return c.put(u,r);});});}));});}
+function loadTess(){if(window.Tesseract)return Promise.resolve();return new Promise(function(ok,ng){var s=document.createElement("script");s.src=OCR_FILES[0];s.onload=ok;s.onerror=function(){ng(new Error("load"));};document.head.appendChild(s);});}
+var worker=null;
+function getWorker(){if(worker)return Promise.resolve(worker);
+  return loadTess().then(function(){return Tesseract.createWorker("jpn",1,{workerPath:baseURL("../byomei/ocr/worker.min.js"),corePath:baseURL("../byomei/ocr/"),langPath:baseURL("../byomei/ocr/"),workerBlobURL:false,gzip:true,
+    logger:function(m){if(m.status==="recognizing text")ocrStat("読み取り中…",m.progress);else if(m.status)ocrStat("準備中："+m.status,m.progress||0);}});}).then(function(w){worker=w;return w;});}
+function prepImage(file){return new Promise(function(ok,ng){var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,sc=1;if(w<1400)sc=Math.min(2.5,1400/w);if(w*sc>3000)sc=3000/w;
+    var cv=document.createElement("canvas");cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);var cx=cv.getContext("2d");cx.imageSmoothingQuality="high";cx.drawImage(im,0,0,cv.width,cv.height);
+    try{var id=cx.getImageData(0,0,cv.width,cv.height),a=id.data,sum=0,i;for(i=0;i<a.length;i+=4){var y=0.299*a[i]+0.587*a[i+1]+0.114*a[i+2];a[i]=a[i+1]=a[i+2]=y;sum+=y;}
+      if(sum/(a.length/4)<110)for(i=0;i<a.length;i+=4){a[i]=a[i+1]=a[i+2]=255-a[i];}cx.putImageData(id,0,0);}catch(e){}
+    URL.revokeObjectURL(url);ok(cv);};
+  im.onerror=function(){URL.revokeObjectURL(url);ng(new Error("img"));};im.src=url;});}
+function runOCR(file){ocrStat("画像を準備しています…",0);var t0=Date.now();
+  prepImage(file).then(function(cv){return getWorker().then(function(w){return w.recognize(cv);});})
+  .then(function(r){var text=(r&&r.data&&r.data.text||"").replace(/[ \t]+/g," ");
+    for(var z=0;z<2;z++)text=text.replace(/([^\x00-\x7F]) (?=[^\x00-\x7F])/g,"$1").replace(/([^\x00-\x7F]) (?=[0-9A-Za-z])/g,"$1");
+    $("txt").value=text.trim();ocrStat("読み取り完了（"+((Date.now()-t0)/1000).toFixed(1)+"秒）。数値を必ず確認してください。",null);
+    showParsed(parseText(text));cacheOcr().catch(function(){});})
+  .catch(function(e){ocrStat(navigator.onLine===false?"読み取りの準備ができていません。通信できるときに一度「読み取りの準備」を押してください。":"読み取りに失敗しました。文字の貼り付けを使ってください。",null);});}
+
+/* ===================== タブ ===================== */
+function setTab(t){S.tab=t;save();
+  document.querySelectorAll("nav.tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false");});
+  document.querySelectorAll("[data-pane]").forEach(function(p){p.hidden=p.dataset.pane!==t;});
+  window.scrollTo(0,0);}
+
+/* ===================== イベント ===================== */
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button,[data-dom]");if(!t)return;
+  if(t.dataset.tab&&t.closest("nav.tabs")){setTab(t.dataset.tab);return;}
+  if(t.dataset.go){setTab(t.dataset.go);if(t.dataset.go==="in")setTimeout(function(){$("txt").focus();},50);return;}
+  var g=t.closest("[data-one]");if(g&&t.dataset.v!=null){var k=g.dataset.one;S[k]=S[k]===t.dataset.v?"":t.dataset.v;render();return;}
+  if(t.dataset.co){var c=t.dataset.co;S.co[c]=!co(c);if(S.co[c]===!!autoCo()[c])delete S.co[c];render();return;}
+  if(t.dataset.del!=null){S.meds.splice(+t.dataset.del,1);render();return;}
+  if(t.dataset.add!=null){var d=SUG[+t.dataset.add];if(d&&addMed(d,null)){$("mq").value="";$("msug").innerHTML="";render();toast(d[0]+"を足しました");}return;}
+  if(t.dataset.dom!=null){var el=$("dom"+t.dataset.dom);if(el)el.scrollIntoView({block:"start",behavior:"smooth"});return;}
+  if(t.id==="copyBtn"){copyStr(copyText(false));return;}
+  if(t.id==="copyShort"){copyStr(copyText(true));return;}
+  if(t.id==="parseBtn"){runParse($("txt").value);return;}
+  if(t.id==="txtClr"){$("txt").value="";$("hitCard").hidden=true;PARSED=null;return;}
+  if(t.id==="applyBtn"){apply();return;}
+  if(t.id==="prepOcr"){ocrStat("読み取りの部品をダウンロードしています…",0.1);cacheOcr().then(function(){return getWorker();}).then(function(){ocrStat("準備できました。通信がなくても読み取れます。",null);}).catch(function(){ocrStat("ダウンロードできませんでした。通信できるときにもう一度押してください。",null);});return;}
+  if(t.id==="forceUpdate"){toast("最新版を確認しています…");
+    (function(){var p=Promise.resolve();try{if("serviceWorker" in navigator)p=navigator.serviceWorker.getRegistration("../").then(function(r){if(r)return r.update();}).catch(function(){});}catch(x){}
+      p.then(function(){return fetch(location.href,{cache:"reload"});}).then(function(){setTimeout(function(){location.reload();},800);},function(){toast("通信できないため更新を確認できません");});})();return;}
+});
+var SUG=[];
+$("mq").addEventListener("input",function(){SUG=search(this.value);
+  $("msug").innerHTML=SUG.map(function(d,i){return '<button type="button" data-add="'+i+'"><b>'+esc(d[0])+'</b>'+(d[3]==="注"?"（注射）":"")+'<span>'+esc(d[1].join("・"))+'　'+esc(d[2].filter(Boolean).map(function(c){return CLS[c][0];}).join("・"))+'</span></button>';}).join("")+(this.value&&!SUG.length?'<div class="empty">辞書にありません（二次予防に関わる薬だけを入れています）</div>':"");});
+document.querySelectorAll("[data-lab]").forEach(function(inp){inp.addEventListener("input",function(){var k=inp.dataset.lab;S.labs[k]=inp.value===""?null:+inp.value;delete S.labAuto[k];render();});});
+$("bp").addEventListener("input",function(){S.bp=this.value;delete S.labAuto.bp;render();});
+$("age").addEventListener("input",function(){S.age=this.value;render();});
+/* どこで貼り付けても取り込みへ（文字を優先。画像だけなら文字認識） */
+document.addEventListener("paste",function(e){
+  var cd=e.clipboardData;if(!cd)return;var tg=e.target;
+  if(tg&&/^(INPUT)$/.test(tg.tagName))return;
+  var txt="";try{txt=cd.getData("text/plain")||"";}catch(x){}
+  if(txt.trim()){
+    if(tg&&tg.id==="txt"){setTimeout(function(){runParse($("txt").value);},0);return;}
+    if(tg&&tg.tagName==="TEXTAREA")return;
+    e.preventDefault();setTab("in");$("txt").value=txt;runParse(txt);return;}
+  if(!canOCR)return;var it=cd.items||[];
+  for(var i=0;i<it.length;i++){if(it[i].type&&it[i].type.indexOf("image/")===0){var f=it[i].getAsFile();if(f){e.preventDefault();setTab("in");runOCR(f);}return;}}
+});
+$("ocrCard").addEventListener("dragover",function(e){e.preventDefault();});
+$("ocrCard").addEventListener("drop",function(e){e.preventDefault();var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&/^image\//.test(f.type))runOCR(f);});
+$("img").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(f)runOCR(f);});
+window.addEventListener("load",function(){try{if(window.WardProfile)WardProfile.onChange(function(){render();});}catch(e){}render();});
+
+/* 出典の一覧 */
+$("refList").innerHTML=Object.keys(R).map(function(k){var x=R[k];return '<li>'+esc(x.t)+'：'+(FILE&&!/^https?:/.test(x.u)?"":'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.u)+'</a>')+'</li>';}).join("");
+$("nDict").textContent=DICT.length;
+if(FILE){document.querySelectorAll('a.xl').forEach(function(a){if(/^\.\.\//.test(a.getAttribute("href")))a.hidden=true;});}
+if(!canOCR){$("ocrCard").hidden=true;$("ocrNo").hidden=!FILE;}
+
+load();
+if(S.tab==="in")S.tab="ev";
+setTab(S.tab||"ev");render();
+(function(){try{
+  var h=location.hostname,secure=location.protocol==='https:'||h==='localhost'||h==='127.0.0.1';
+  var onClaude=/(^|\.)claude\.ai$/.test(h)||/claudeusercontent|claude\.site/.test(h)||!!window.claude;
+  if(!('serviceWorker' in navigator)||!secure||onClaude)return;
+  navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
+    reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;
+      w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)toast('新しい版を取り込みました。次に開いたときに反映されます');});});
+  }).catch(function(){});
+}catch(e){}})();
+window.__ssp={parse:parseText,state:S,render:render,dom:function(){return DOM;},copy:copyText};
+})();
+</script>
+__WCBLOCKS__
+<script src="../profile.js" defer></script>
+<script src="../share.js" defer></script>
+</body>
+</html>
