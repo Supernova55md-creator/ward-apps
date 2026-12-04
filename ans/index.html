@@ -115,7 +115,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
 [hidden]{display:none!important}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50;max-width:90vw}
 #toast.on{opacity:.95}
-@media print{header.top nav,.bar,#toast{display:none}}
+@media print{header.top nav,.bar,#toast,#wcClrBtn,#wcQrBtn,#wcSum{display:none!important}header.top{position:static}}
 </style>
 </head>
 <body>
@@ -342,6 +342,17 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
 <!-- ===================== 検査 ===================== -->
 <div data-pane="t" hidden>
 <section class="card">
+  <h2>病棟で行う3つの検査：準備チェック</h2>
+  <p class="lead">印の<span class="st">一般的な準備</span>は本書に記載がなく、病棟で行うときの一般的な物品です。ほかは本書の記載から。</p>
+  <div class="wrapx"><table class="tb">
+    <tr><th>検査</th><th>物品</th><th>前準備</th></tr>
+    <tr><td>起立試験</td><td>自動血圧計（1分ごとに測れるもの）、脈拍を見るモニター、時計、記録用紙、すぐ座らせる椅子・車椅子<span class="st">一般的な準備</span></td><td>午前・朝食前、検査前1時間は飲水しない、血圧に作用する薬は服用時刻を記録、臥位15分安静、2人で行う</td></tr>
+    <tr><td>残尿測定</td><td>膀胱用超音波（ブラダースキャンなど）またはエコー。導尿なら導尿カテーテル・尿器・計量容器<span class="st">一般的な準備</span></td><td>排尿直後に測る（30 mL以上で残尿あり、100 mL以上で間欠自己導尿などを考える）</td></tr>
+    <tr><td>食後低血圧</td><td>75 gブドウ糖液（トレーランG75）、ストロー、自動血圧計、反対側の前腕に採血ルート、血糖測定</td><td>前夜21時以降は絶飲食、30分臥位安静で血圧が落ち着いてから、臥位のまま飲む</td></tr>
+  </table></div>
+  <div class="bar"><button type="button" class="btn" id="tPrint">検査タブを印刷</button></div>
+</section>
+<section class="card">
   <h2>まず問診：血圧が下がる4つの場面 <small>自律神経機能検査 第5版より要約</small></h2>
   <ul class="plain">
     <li>自律神経不全の血圧低下の引き金は<b>起立・食事・運動・排尿排便</b>の4つ。症状はどれも同じ（目の前が暗くなる、血の気が引く、しゃがみたくなる）なので、場面を聞き分ける。</li>
@@ -367,7 +378,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
   <ul class="plain">
     <li><b>POTS</b>：10分以内に脈拍が30/分以上（12〜19歳は40以上）持続して増え、通常は起立性低血圧を伴わない。脈拍は120/分以上になることが多い。</li>
     <li><b>起立性高血圧</b>：確立した基準はないが、収縮期20以上の上昇が目安。高齢の本態性高血圧に見られる。</li>
-  </ul>
+  </ul><details class="more"><summary>準備するもの</summary><ul class="plain"><li><b>病棟の起立試験</b>：上腕の自動血圧計（立って3分までは1分ごと、その後は数分ごと）、脈拍の確認（心拍モニターを併用すると急な頻脈・徐脈にも気づける）</li><li>記録用紙：臥位、立位直後・1・2・3分、5分、10分の血圧・脈拍と症状<span class="st">一般的な準備</span></li><li>時計・タイマー、後ろに置く椅子か車椅子、ベッドの高さを下げておく<span class="st">一般的な準備</span></li><li>検者2人（1人は患者の観察と介助、1人は測定・記録）</li><li><b>ヘッドアップティルト</b>：ティルト台（60°以上に起こせるもの、足台と固定ベルト）<span class="st">台の付属品は一般的な準備</span></li><li>連続血圧計（Finapresなど）か動脈ライン。なければ自動血圧計＋心拍モニター</li><li>ホルモンを測るとき：測定と反対側の前腕に留置針（ヘパリンロック）、採血管（ノルアドレナリン・バソプレシン）、氷、冷却遠心機、−20℃で保存。基礎値を測るなら30分安静</li><li>神経調節性失神の誘発にイソプロテレノールを使う施設もある（本書「神経調節性失神」の項）</li><li>静かで室温・湿度を管理した部屋</li></ul><p class="lead" style="margin-top:4px">ヘッドアップティルト試験の保険算定（D225-4）は、失神があって原因が特定できず神経調節性失神が疑われる例で、施設基準を届け出た医療機関に限られる（本書刊行時点の記載。点数は最新の点数表で確認）。</p></details>
 </section>
 <section class="card">
   <h2>血漿ノルアドレナリン・バソプレシン <small>障害部位の推定</small></h2>
@@ -387,7 +398,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
     <li><b>判定</b>：確立した基準はないが、日本では収縮期20 mmHg以上の低下を使う報告が多い。ほかに平均血圧20以上の低下、収縮期100以上の人が90以下になる、などの案がある。</li>
     <li>MSAでは低下が続き、末梢性の自律神経障害では一過性で回復する傾向。</li>
     <li>対策は起立タブの「食後低血圧」（少量頻回、炭水化物を控える、食後すぐ立たない、アルコールを避ける）。</li>
-  </ul>
+  </ul><details class="more"><summary>準備するもの</summary><ul class="plain"><li>75 gブドウ糖液（トレーランG75、225 mL）。炭酸を含むので冷所に置き、開始前に開けて少し混ぜ、常温にしておく</li><li>ストロー（臥位のまま飲む）</li><li>自動血圧計（5分ごと、急に下がるときは1〜2分ごと）と心拍の測定</li><li>採血ルート（血圧を測る腕と反対の前腕）：血糖を30・60・120分。インスリン・カテコールアミンなどは目的に応じて</li><li>前夜21時以降は絶飲食、必要なら内服を止める。少なくとも15分、できれば30分臥位安静</li><li>測定中は基本的に臥床のまま。1時間以上、できれば2時間</li></ul></details>
 </section>
 <section class="card">
   <h2>排尿・排便時の失神</h2>
@@ -395,7 +406,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
     <li><b>2つの型</b>：①基礎疾患のない人（中年男性の夜間・飲酒後に多い）。排尿後半〜終わりに血圧と脈拍が一緒に下がる（神経調節性失神に近い）。②MSA・DLBなど自律神経不全の人。血圧低下が長く続き、徐脈は目立たない。頻回で重く、入院のきっかけになる。</li>
     <li>腹圧で排尿する人では、いきむたびに血圧が下がる。</li>
     <li><b>対策</b>：節酒、座って排尿、腹圧排尿の原因（排出障害）の治療。</li>
-  </ul>
+  </ul><details class="more"><summary>準備するもの</summary><ul class="plain"><li>本書の方法：ウロダイナミクスと同時に、上腕の自動血圧計で1分ごとに血圧・脈拍を測る（膀胱に生理食塩水を毎分50 mLで注入）</li><li>排便失神を再現するには直腸肛門ビデオ内圧検査を併用</li><li>病棟で簡易に見るなら：排尿前・排尿直後・数分後の血圧と脈拍、座位排尿で尿器またはポータブルトイレ<span class="st">一般的な準備</span></li></ul></details>
 </section>
 <section class="card">
   <h2>排尿機能の評価</h2>
@@ -411,6 +422,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
     <tr><td>頸髄・胸髄</td><td>過活動膀胱＋残尿（協調不全）。MS・脊髄炎。<b>MSAもこの形に似る</b></td></tr>
     <tr><td>仙髄より末梢</td><td>残尿・尿閉、尿意の低下。馬尾腫瘍・腰椎症・糖尿病性ニューロパチー</td></tr>
   </table></div>
+  <details class="more"><summary>準備するもの</summary><ul class="plain"><li><b>残尿測定</b>：膀胱用の簡易超音波装置（ブラダースキャンなど）。カテーテル導尿と差がないとされ、まず超音波で</li><li>導尿で測るとき：導尿カテーテル・潤滑剤・消毒・尿器・計量容器<span class="st">一般的な準備</span></li><li><b>尿流測定</b>：尿流計と集尿器。男性は立位、女性は座位で、ふだんの尿意で排尿。カーテンで囲い、水道の音を流すなど普段の環境に近づける</li><li><b>排尿日誌</b>：3日分の記録用紙（時刻・量・失禁・尿意）。目盛付きの計量カップ<span class="st">一般的な準備</span></li><li><b>質問票</b>：OABSS（蓄尿）、IPSS（排出）</li><li><b>膀胱内圧測定</b>：2腔性カテーテル（6〜8 Fr）、注入用の滅菌蒸留水か生理食塩水、直腸圧用カテーテル（先端に泌尿器科検査用のコンドーム型バルーンを輪ゴムで留める）、圧トランスデューサ（恥骨上縁の高さでゼロ点）、記録装置。座位で行う</li><li>外括約筋筋電図の電極（針または表面）</li><li>尿路感染がないことを確認。侵襲的な検査なので事前に説明と同意</li></ul></details>
   <p class="lead" style="margin-top:6px">過活動と残尿が同居する状態（DHIC：排尿筋過活動＋収縮力低下）は、抗コリン薬で尿閉を起こしやすいので注意。</p>
 </section>
 <section class="card">
@@ -422,7 +434,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
     <li><b>PD</b>：腸管神経叢のレビー小体で通過が遅れ、直腸の自発収縮が弱く、いきむと括約筋が締まる（奇異性収縮・アニスムス）、腹圧も弱い。胃排出も遅れ、<b>内服薬（レボドパ）の吸収が落ちる</b>。便秘・イレウスは<b>悪性症候群の誘因</b>にもなる。</li>
     <li><b>MSA</b>：オヌフ核の障害で外肛門括約筋がゆるみ、便失禁がときにある。</li>
     <li>脳幹（MS）・脊髄・後根神経節・節後神経（糖尿病）の障害では偽性腸閉塞を起こしうる。</li>
-  </ul>
+  </ul><details class="more"><summary>準備するもの</summary><ul class="plain"><li><b>大腸通過時間</b>：X線不透過マーカーのカプセル（Sitzmarks、1カプセル20個入り）を1日1カプセル6日間、7日目に腹部単純X線。保険適用外で、倫理委員会の承認が必要（本書の記載）</li><li><b>直腸肛門ビデオ内圧検査</b>：X線透視台、直腸・肛門内圧測定用の3wayカテーテル、膀胱圧用の細い尿道カテーテル（8 Fr）、肛門脇の針筋電図、希釈した造影剤（毎分50 mLで直腸に注入）、ビデオウロダイナミクス装置</li><li>病棟でできる評価：排便日誌、ブリストル便形状スケール、直腸診<span class="st">一般的な準備</span></li></ul></details>
 </section>
 <section class="card">
   <h2>原因疾患を絞る検査</h2>
@@ -432,7 +444,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
     <li><b>抗gAChR抗体（抗自律神経節アセチルコリン受容体抗体）</b>：自己免疫性自律神経節障害（AAG）。急性〜年単位でゆっくり進む例まであり、ゆっくりの例はPAFとの区別が問題になる。免疫治療で症状・抗体価が改善した例がある。シェーグレン症候群や腫瘍（肺小細胞癌・胸腺腫）に伴う二次性も考える。<a href="#" data-xl="../lab/">提出先は外注・研究検査ナビ</a></li>
     <li><b>発汗検査</b>（温熱発汗・QSART・交感神経皮膚反応）：節前か節後かの区別、小径線維ニューロパチー。</li>
     <li>網羅的な客観評価にはCASS（Low 1993：心迷走・アドレナリン・発汗の3領域）、症状の質問票にはCOMPASS（Mayo Clinic）がある。</li>
-  </ul>
+  </ul><details class="more"><summary>準備するもの</summary><ul class="plain"><li><b>MIBG心筋シンチ</b>：<sup>123</sup>I-MIBG（ミオMIBG-I123注射液）111 MBqを安静時に静注、15〜30分後に早期像、3〜4時間後に後期像（心・縦隔比と洗い出し率）</li><li>甲状腺ブロックは省略されることが多いが、被曝を減らすには前日にルゴール液かヨウ化カリウム錠が望ましい</li><li><b>集積を下げる薬</b>：三環系抗うつ薬（アミトリプチリン・アモキサピン・イミプラミンなど）、SNRI、ラベタロール、レセルピン、Ca拮抗薬（ジルチアゼム・ニカルジピン・ベラパミル）、<b>セレギリン</b>。原則は半減期の5倍の休薬（PDでセレギリンを飲んでいる人は結果の解釈に注意）</li><li>通常のα遮断薬・β遮断薬は影響しない</li><li><b>抗gAChR抗体</b>：血清。提出先と検体条件は外注・研究検査ナビで</li></ul></details>
 </section>
 <section class="card">
   <h2>まぎらわしいもの <small>循環不全型のめまいと区別する</small></h2>
@@ -458,7 +470,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
     <li>薬の用量の横の印：<span class="st v">添付文書照合</span>はPMDAの添付文書（または審査報告書）で確かめたもの、<span class="st">未照合</span>は成書・一般的な目安で、使う前に添付文書で確認してください。<span class="st off">適応外</span>は国内で保険適用のない使い方です。</li>
     <li>診療判断の補助です。最終判断は診察・検査と原典で行ってください。</li>
   </ul>
-  <p style="margin:12px 0 0;font-size:13.5px">アプリの版：<b>ver1_2026-12-03b</b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  <p style="margin:12px 0 0;font-size:13.5px">アプリの版：<b>ver1_2026-12-04a</b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
 </section>
 <section class="card">
   <h2>出典</h2>
@@ -480,7 +492,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
 <script>
 (function(){
 "use strict";
-var KEY="ans-v1", VER="ver1_2026-12-03b";
+var KEY="ans-v1", VER="ver1_2026-12-04a";
 var FILE=location.protocol==="file:";
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -937,6 +949,7 @@ document.addEventListener("click",function(e){
     if(mu.id==="xProb"&&has(derived(),v)){toast("他のタブの入力から自動で入っています");return;}
     var i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);
     if(key==="dz")S.dz=arr;else setp(key,arr);render();return;}
+  if(t.id==="tPrint"){document.querySelectorAll('[data-pane="t"] details').forEach(function(d){d.open=true;});setTimeout(function(){window.print();},100);return;}
   if(t.id==="xNone"){S.x.d=[];render();return;}
   if(t.id==="oClr"){["s1","d1","h1","s2","d2","h2"].forEach(function(k){S.o[k]="";});render();return;}
   if(t.id==="copyAll"){copyStr(copyText());return;}
