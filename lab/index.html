@@ -87,6 +87,8 @@ mark{background:#fff3a3;color:inherit;border-radius:2px}
 .hide{display:none!important}
 small.note{display:block;font-size:12px;color:var(--muted);margin-top:6px}
 .disc{font-size:12px;color:var(--muted);margin:14px 4px}
+.pmUser{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.pmHint{font-size:12px;color:var(--muted);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -112,12 +114,14 @@ small.note{display:block;font-size:12px;color:var(--muted);margin-top:6px}
         <input type="file" id="fileIn" accept=".enc,.json,application/json,application/octet-stream" class="hide">
         <span id="fileName" style="font-size:13px;color:var(--muted)"></span>
       </div>
-      <div id="impPass" class="hide">
+      <form id="impPass" class="hide" autocomplete="on" action="#" novalidate>
+        <input type="text" class="pmUser" id="pmUser1" name="username" autocomplete="username" value="病棟ナビ 外注検査" readonly tabindex="-1" aria-hidden="true">
         <label class="f" for="pass1">パスフレーズ</label>
-        <input type="password" id="pass1" autocomplete="current-password">
+        <input type="password" id="pass1" name="password" autocomplete="current-password">
         <label class="chk"><input type="checkbox" id="rem1" checked>この端末で記憶する（次回からパスフレーズ不要）</label>
-        <div class="row"><button type="button" class="btn pri" id="impGo">取り込む</button><button type="button" class="btn hide" id="impCancel">やめる</button></div>
-      </div>
+        <div class="row"><button type="submit" class="btn pri" id="impGo">取り込む</button><button type="button" class="btn hide" id="impCancel">やめる</button></div>
+        <p class="pmHint">パスフレーズは端末のパスワード管理（iPhone「パスワード」・Googleパスワードマネージャー）に「病棟ナビ 外注検査」として保存できます。新しい端末では入力欄をタップすると候補に出ます。</p>
+      </form>
       <div class="err" id="impErr" role="alert"></div>
     </div>
   </section>
@@ -126,9 +130,13 @@ small.note{display:block;font-size:12px;color:var(--muted);margin-top:6px}
     <div class="card">
       <h2>パスフレーズを入力</h2>
       <p>この端末には暗号化した検査データが保存されています。</p>
-      <input type="password" id="pass2" autocomplete="current-password" aria-label="パスフレーズ">
+      <form id="lockForm" autocomplete="on" action="#" novalidate>
+      <input type="text" class="pmUser" id="pmUser2" name="username" autocomplete="username" value="病棟ナビ 外注検査" readonly tabindex="-1" aria-hidden="true">
+      <input type="password" id="pass2" name="password" autocomplete="current-password" aria-label="パスフレーズ">
       <label class="chk"><input type="checkbox" id="rem2" checked>この端末で記憶する</label>
-      <div class="row"><button type="button" class="btn pri" id="unlockGo">開く</button></div>
+      <div class="row"><button type="submit" class="btn pri" id="unlockGo">開く</button></div>
+      <p class="pmHint">保存したパスフレーズは、入力欄をタップすると候補に出ます（「病棟ナビ 外注検査」）。</p>
+      </form>
       <div class="err" id="lockErr" role="alert"></div>
     </div>
   </section>
@@ -191,7 +199,7 @@ small.note{display:block;font-size:12px;color:var(--muted);margin-top:6px}
 
 <script>
 "use strict";
-const APPVER="2026-11-17b";
+const APPVER="ver1_2026-12-07a";
 const $=id=>document.getElementById(id);
 const LS_Q="lab-q",LS_FAV="lab-fav",LS_TAB="lab-tab",LS_F="lab-filter",LS_SIG="lab-sig";
 const SRCBASE="https://sites.google.com/kuhp.kyoto-u.ac.jp/gaichukensa/";
@@ -361,17 +369,17 @@ $("dlBtn").addEventListener("click",async()=>{$("impErr").textContent="";try{con
 $("fileIn").addEventListener("change",async()=>{const f=$("fileIn").files[0];if(!f)return;try{gotEnc(JSON.parse(await f.text()),f.name);}catch(e){$("impErr").textContent="このファイルは読めません";}$("fileIn").value="";});
 $("impGo").addEventListener("click",async()=>{
   if(!pending)return;const b=$("impGo");b.disabled=true;$("impErr").textContent="確認しています…";
-  try{const obj=await unlock(pending,$("pass1").value,$("rem1").checked);await kvSet("blob",pending);$("pass1").value="";pending=null;$("impErr").textContent="";toast("取り込みました（"+obj.rows.length+"項目）");TAB="all";prep(obj);}
+  try{const pw=$("pass1").value;const obj=await unlock(pending,pw,$("rem1").checked);await kvSet("blob",pending);if(window.pmStore)pmStore(pw);$("pass1").value="";pending=null;$("impErr").textContent="";toast("取り込みました（"+obj.rows.length+"項目）");TAB="all";prep(obj);}
   catch(e){$("impErr").textContent=e.message;}finally{b.disabled=false;}
 });
-$("pass1").addEventListener("keydown",e=>{if(e.key==="Enter")$("impGo").click();});
+
 $("impCancel").addEventListener("click",()=>{DATA?setTab("info"):boot();});
 $("unlockGo").addEventListener("click",async()=>{
   const b=$("unlockGo");b.disabled=true;$("lockErr").textContent="確認しています…";
-  try{const enc=await kvGet("blob");const obj=await unlock(enc,$("pass2").value,$("rem2").checked);$("pass2").value="";$("lockErr").textContent="";prep(obj);}
+  try{const enc=await kvGet("blob");const pw=$("pass2").value;const obj=await unlock(enc,pw,$("rem2").checked);if(window.pmStore)pmStore(pw);$("pass2").value="";$("lockErr").textContent="";prep(obj);}
   catch(e){$("lockErr").textContent=e.message;}finally{b.disabled=false;}
 });
-$("pass2").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlockGo").click();});
+
 
 /* 新しい data.enc が置かれていれば、記憶した鍵でそのまま取り込む（同じ salt で再暗号化している場合） */
 async function autoUpd(enc,key){
@@ -470,5 +478,15 @@ boot();
 </script>
 <!-- wc-clear:end -->
 <script src="../share.js" defer></script>
+<script>
+/* パスワード管理との連携：送信は止めて（処理は各ボタンのclickで行う）、成功したら保存を促す */
+(function(){
+  ["impPass","lockForm"].forEach(function(id){var f=document.getElementById(id);if(f)f.addEventListener("submit",function(e){e.preventDefault();});});
+  window.pmStore=function(pw){
+    try{ if(pw&&window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)
+      navigator.credentials.store(new PasswordCredential({id:"病棟ナビ 外注検査",password:pw,name:"病棟ナビ 外注検査"})).catch(function(){}); }catch(e){}
+  };
+})();
+</script>
 </body>
 </html>

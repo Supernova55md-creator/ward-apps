@@ -42,6 +42,10 @@ li a small{flex:none;margin-left:auto;white-space:nowrap;font-weight:400;font-si
 .su-b{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:10px;border:1.5px solid #0b5cad;background:#fff;color:#0b5cad;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
 .su-b.pri{background:#0b5cad;color:#fff}
 .su-tip{font-size:12px;color:#5a6675;margin:8px 0 0;padding:0}
+.su-pw{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:13px}
+.su-pw th,.su-pw td{text-align:left;vertical-align:top;padding:6px 4px;border-top:1px solid #d7dee7}
+.su-pw th{width:38%;font-weight:700}.su-pw td span{font-size:12px;color:#5a6675}
+@media (prefers-color-scheme: dark){.su-pw th,.su-pw td{border-color:#2c3640}.su-pw td span{color:#9aa7b4}}
 #suList{list-style:none;margin:0;padding:0}
 #suList li{border-top:1px solid #e3e8ee;padding:10px 0}
 .su-t{display:flex;align-items:center;gap:8px;font-weight:700}
@@ -69,6 +73,16 @@ li a small{flex:none;margin-left:auto;white-space:nowrap;font-weight:400;font-si
 <div class="su-tip">アプリの「ファイルを選ぶ」で、iPhone は「ブラウズ」→ Dropbox（ファイルアプリに Dropbox を表示しておく）、Android は左上のメニュー → Dropbox からこのフォルダを開いて選びます。</div>
 </div>
 <ol id="suList"></ol>
+<div class="su-where" id="suPw">
+<div><b>パスフレーズ・パスワードの置き場所</b></div>
+<div class="su-tip" style="margin-top:4px">端末のパスワード管理（iPhone「パスワード」アプリ・Googleパスワードマネージャー）に、下の名前で保存しておきます。同じアカウントの端末なら新しい端末にも同期され、入力欄をタップすると候補に出ます。</div>
+<table class="su-pw">
+<tr><th>院内内線</th><td>「病棟ナビ 院内内線」<br><span>アプリで取り込み・開くときに保存を確認されたら「保存」</span></td></tr>
+<tr><th>外注・研究検査ナビ</th><td>「病棟ナビ 外注検査」<br><span>同上</span></td></tr>
+<tr><th>カルテ端末版の図入り（MMTナビ・神経所見アトラス）</th><td>「カルテ端末 MMTナビ図入り」「カルテ端末 神経所見アトラス図入り」<br><span>スマホのパスワード管理に手入力で登録しておく（カルテ端末のEdgeには保存しない）</span></td></tr>
+</table>
+<div class="su-tip">iPhone：設定 → パスワード（または「パスワード」アプリ）で「病棟ナビ」と検索。Android：設定 → Google → パスワードマネージャー（Chrome のメニュー → パスワードマネージャーでも可）で検索。</div>
+</div>
 <p class="su-tip">状態はこの端末・このブラウザに保存されている分です。iPhone はホーム画面版と Safari 版で別に取り込みます（各アプリは入口のアイコンから開けば共通）。使わないアプリは「この端末では使わない」にすると件数から外れます。</p>
 </section>
 <!-- wa-setup:end -->
@@ -146,7 +160,7 @@ li a small{flex:none;margin-left:auto;white-space:nowrap;font-weight:400;font-si
 <p>Android：このページで Chrome のメニュー →「アプリをインストール」を1回行えば、全アプリがオフラインで使えます。アイコンを長押しすると各アプリへのショートカットが出ます。</p>
 <p>iPhone：このページ、または各アプリを開いて 共有 →「ホーム画面に追加」。</p>
 <p>Mac・PC：<a href="mac/">Mac用の入口</a>（横長画面で一覧・検索・タブ表示・左右に並べる）。Safari の「ファイル」→「Dockに追加」でアプリにできます。</p>
-<p>新しい端末・ホーム画面に追加し直したとき：<a href="#setup" id="setupLink">データの取り込み（図・判定基準・内線・検査データ・文字認識）</a></p>
+<p>新しい端末・ホーム画面に追加し直したとき：<a href="#setup" id="setupLink">データの取り込み・パスフレーズの置き場所</a></p>
 <p>入力内容は端末内にのみ保存されます。患者個人情報は入力しないでください。</p>
 <div id="msg" role="status"></div>
 </footer>
@@ -234,8 +248,8 @@ li a small{flex:none;margin-left:auto;white-space:nowrap;font-weight:400;font-si
     {s:"sign",n:"神経所見アトラス",file:"神経所見アトラス_図_sign-figs.json",size:"約9.5MB・図164枚",where:"出典タブ →「図ファイルを選ぶ」",ck:function(){return idbHas("signatlas-figs","b","bundle");}},
     {s:"mmt",n:"MMTナビ",file:"MMTナビ_図_mmt-figs.json",size:"約4.8MB・図92枚",where:"総論タブ →「図ファイルを選ぶ」",ck:function(){return idbHas("mmtnavi-figs","b","bundle");}},
     {s:"updrs",n:"MDS-UPDRS 評価ツール",file:"MDS-UPDRS評価ツール_判定基準.json",size:"約52KB",where:"最初の画面「判定基準（この端末に保存）」→「JSONファイルを選んで読み込む」",ck:function(){return Promise.resolve(lsHas("mdsupdrs_criteria_v1"));}},
-    {s:"ext",n:"院内内線",dl:"ファイル不要。アプリを開くと出る「内線データを取り込む（初回のみ）」→ ダウンロードして取り込む → パスフレーズ（「この端末で記憶する」推奨）",ck:function(){return idbHas("ext-db","kv","blob");}},
-    {s:"lab",n:"外注・研究検査ナビ",dl:"ファイル不要。アプリを開くと出る「検査データを取り込む（初回のみ）」→ ダウンロードして取り込む → パスフレーズ（「この端末で記憶する」推奨）",ck:function(){return idbHas("lab-db","kv","blob");}},
+    {s:"ext",n:"院内内線",dl:"ファイル不要。アプリを開くと出る「内線データを取り込む（初回のみ）」→ ダウンロードして取り込む → パスフレーズ（「この端末で記憶する」推奨）。パスフレーズはパスワード管理の「病棟ナビ 院内内線」",ck:function(){return idbHas("ext-db","kv","blob");}},
+    {s:"lab",n:"外注・研究検査ナビ",dl:"ファイル不要。アプリを開くと出る「検査データを取り込む（初回のみ）」→ ダウンロードして取り込む → パスフレーズ（「この端末で記憶する」推奨）。パスフレーズはパスワード管理の「病棟ナビ 外注検査」",ck:function(){return idbHas("lab-db","kv","blob");}},
     {s:"byomei",n:"処方アシスト（文字認識）",dl:"ファイル不要。通信のある場所で 読み取りタブ →「読み取りの準備（初回・約10MB）」。脳卒中二次予防ナビの画像読み取りも同じ部品を使います",ck:ocrHas}
   ];
   var SKIP="ward-setup-skip";
