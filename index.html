@@ -31,11 +31,47 @@ li a{padding-right:52px}
 .hint{font-size:12px;color:#5a6675;padding:2px 16px 8px;margin:0}
 #none{display:none;padding:12px 16px;font-size:14px;color:#5a6675}
 li a small{flex:none;margin-left:auto;white-space:nowrap;font-weight:400;font-size:11.5px;color:#5a6675}
+#setupBar{display:block;width:calc(100% - 24px);margin:4px 12px 6px;box-sizing:border-box;text-align:left;font:inherit;font-size:14px;font-weight:700;padding:11px 12px;border-radius:12px;border:1.5px solid #e0a800;background:#fff8e1;color:#6b4e00;cursor:pointer}
+#setupBar.done{border-color:#c9d3dd;background:#fff;color:#5a6675;font-weight:400;font-size:13px}
+#setup{scroll-margin-top:130px;margin:4px 12px 10px;padding:12px;border:1px solid #d7dee7;border-radius:12px;background:#fff;font-size:13.5px}
+.su-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+#setupClose{border:0;background:none;font-size:22px;line-height:1;width:40px;height:40px;color:#5a6675;cursor:pointer}
+.su-where{margin:6px 0 10px;padding:10px;border-radius:10px;background:#eef4fb}
+.su-path{font-weight:700;margin:2px 0 8px;word-break:break-all}
+.su-btns{display:flex;flex-wrap:wrap;gap:8px}
+.su-b{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:10px;border:1.5px solid #0b5cad;background:#fff;color:#0b5cad;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+.su-b.pri{background:#0b5cad;color:#fff}
+.su-tip{font-size:12px;color:#5a6675;margin:8px 0 0;padding:0}
+#suList{list-style:none;margin:0;padding:0}
+#suList li{border-top:1px solid #e3e8ee;padding:10px 0}
+.su-t{display:flex;align-items:center;gap:8px;font-weight:700}
+.su-t img{width:32px;height:32px;border-radius:8px}
+.su-st{margin-left:auto;flex:none;font-size:12px;padding:3px 8px;border-radius:999px;background:#fde8e8;color:#a61b1b}
+.su-st.ok{background:#e3f4e8;color:#1d6b33}.su-st.na{background:#eceff3;color:#5a6675}
+.su-d{margin:6px 0 0 40px;line-height:1.55}
+.su-d code{font-family:inherit;font-weight:700;word-break:break-all}
+.su-a{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 40px}
+.su-skip{font-size:12px;color:#5a6675;display:inline-flex;align-items:center;gap:4px}
+@media (prefers-color-scheme: dark){#setupBar{background:#2b2410;border-color:#8a6d00;color:#f0d77a}#setupBar.done{background:#1c232a;border-color:#34404b;color:#9aa7b4}#setup{background:#1c232a;border-color:#2c3640}.su-where{background:#16202b}.su-b{background:#1c232a;color:#7fb3ea;border-color:#7fb3ea}.su-b.pri{background:#0b5cad;color:#fff;border-color:#0b5cad}#suList li{border-color:#2c3640}.su-tip,.su-skip,#setupClose{color:#9aa7b4}.su-st{background:#3a1d1d;color:#f2a3a3}.su-st.ok{background:#173322;color:#8fd6a5}.su-st.na{background:#262e36;color:#9aa7b4}}
 @media (prefers-color-scheme: dark){body{background:#12171c;color:#e6ebf0}.tools{background:#12171c}#q{background:#1c232a;border-color:#34404b}li a{background:#1c232a;border-color:#2c3640}h2,#msg{color:#7fb3ea}p,.hint,#none,li a small{color:#9aa7b4}.fv{color:#55626e}}
 </style></head><body>
 <h1>病棟アプリ</h1>
 <div class="tools" data-wp-host><input id="q" type="search" placeholder="名前・キーワードで検索（例：eGFR、妊娠、DOAC、重積）" autocomplete="off" aria-label="アプリを検索"></div>
 <div id="none">該当するアプリがありません</div>
+<!-- wa-setup:start 新しい端末の準備（取り込みが必要なアプリの状態と置き場所）。取り込みが必要なアプリを足したら下のスクリプトの SETUP に1件足す -->
+<button type="button" id="setupBar" hidden></button>
+<section id="setup" hidden>
+<div class="su-head"><b>新しい端末の準備（データの取り込み）</b><button type="button" id="setupClose" aria-label="閉じる">×</button></div>
+<div class="su-where">
+<div>ファイルの置き場所（非公開）</div>
+<div class="su-path">Dropbox › 20_武蔵野日赤 › 病棟アプリ_取り込みファイル</div>
+<div class="su-btns"><a class="su-b" href="https://www.dropbox.com/home/20_%E6%AD%A6%E8%94%B5%E9%87%8E%E6%97%A5%E8%B5%A4/%E7%97%85%E6%A3%9F%E3%82%A2%E3%83%97%E3%83%AA_%E5%8F%96%E3%82%8A%E8%BE%BC%E3%81%BF%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB" target="_blank" rel="noopener">Dropboxでフォルダを開く</a><button type="button" class="su-b" id="suCopy">場所をコピー</button></div>
+<div class="su-tip">アプリの「ファイルを選ぶ」で、iPhone は「ブラウズ」→ Dropbox（ファイルアプリに Dropbox を表示しておく）、Android は左上のメニュー → Dropbox からこのフォルダを開いて選びます。</div>
+</div>
+<ol id="suList"></ol>
+<p class="su-tip">状態はこの端末・このブラウザに保存されている分です。iPhone はホーム画面版と Safari 版で別に取り込みます（各アプリは入口のアイコンから開けば共通）。使わないアプリは「この端末では使わない」にすると件数から外れます。</p>
+</section>
+<!-- wa-setup:end -->
 <div id="favBox" hidden><h2>☆ お気に入り</h2><ul id="favList"></ul></div>
 <div id="recBox" hidden><h2>よく使う（最近開いた5件）</h2><ul id="recList"></ul></div>
 <p class="hint" id="favHint">各アプリの右の ☆ を押すとお気に入りに入ります。</p>
@@ -110,6 +146,7 @@ li a small{flex:none;margin-left:auto;white-space:nowrap;font-weight:400;font-si
 <p>Android：このページで Chrome のメニュー →「アプリをインストール」を1回行えば、全アプリがオフラインで使えます。アイコンを長押しすると各アプリへのショートカットが出ます。</p>
 <p>iPhone：このページ、または各アプリを開いて 共有 →「ホーム画面に追加」。</p>
 <p>Mac・PC：<a href="mac/">Mac用の入口</a>（横長画面で一覧・検索・タブ表示・左右に並べる）。Safari の「ファイル」→「Dockに追加」でアプリにできます。</p>
+<p>新しい端末・ホーム画面に追加し直したとき：<a href="#setup" id="setupLink">データの取り込み（図・判定基準・内線・検査データ・文字認識）</a></p>
 <p>入力内容は端末内にのみ保存されます。患者個人情報は入力しないでください。</p>
 <div id="msg" role="status"></div>
 </footer>
@@ -187,6 +224,95 @@ li a small{flex:none;margin-left:auto;white-space:nowrap;font-weight:400;font-si
   window.addEventListener("pageshow",draw);
   window.addEventListener("storage",function(e){if(e.key==="ward-fav"||e.key==="ward-recent")draw();});
   draw();
+})();
+</script>
+<script>
+/* 新しい端末の準備：取り込みが必要なアプリの状態（この端末・このブラウザ）と置き場所。
+   check は各アプリの保存先を読むだけ（DBが無いときに作らない）。 */
+(function(){
+  var SETUP=[
+    {s:"sign",n:"神経所見アトラス",file:"神経所見アトラス_図_sign-figs.json",size:"約9.5MB・図164枚",where:"出典タブ →「図ファイルを選ぶ」",ck:function(){return idbHas("signatlas-figs","b","bundle");}},
+    {s:"mmt",n:"MMTナビ",file:"MMTナビ_図_mmt-figs.json",size:"約4.8MB・図92枚",where:"総論タブ →「図ファイルを選ぶ」",ck:function(){return idbHas("mmtnavi-figs","b","bundle");}},
+    {s:"updrs",n:"MDS-UPDRS 評価ツール",file:"MDS-UPDRS評価ツール_判定基準.json",size:"約52KB",where:"最初の画面「判定基準（この端末に保存）」→「JSONファイルを選んで読み込む」",ck:function(){return Promise.resolve(lsHas("mdsupdrs_criteria_v1"));}},
+    {s:"ext",n:"院内内線",dl:"ファイル不要。アプリを開くと出る「内線データを取り込む（初回のみ）」→ ダウンロードして取り込む → パスフレーズ（「この端末で記憶する」推奨）",ck:function(){return idbHas("ext-db","kv","blob");}},
+    {s:"lab",n:"外注・研究検査ナビ",dl:"ファイル不要。アプリを開くと出る「検査データを取り込む（初回のみ）」→ ダウンロードして取り込む → パスフレーズ（「この端末で記憶する」推奨）",ck:function(){return idbHas("lab-db","kv","blob");}},
+    {s:"byomei",n:"処方アシスト（文字認識）",dl:"ファイル不要。通信のある場所で 読み取りタブ →「読み取りの準備（初回・約10MB）」。脳卒中二次予防ナビの画像読み取りも同じ部品を使います",ck:ocrHas}
+  ];
+  var SKIP="ward-setup-skip";
+  function lsHas(k){try{return !!localStorage.getItem(k);}catch(e){return false;}}
+  function getSkip(){try{var v=JSON.parse(localStorage.getItem(SKIP)||"[]");return Array.isArray(v)?v:[];}catch(e){return [];}}
+  function setSkip(v){try{localStorage.setItem(SKIP,JSON.stringify(v));}catch(e){}}
+  /* DBを開くとき、無ければ作られてしまうので、作成（upgrade）になったら中止して消す */
+  function idbHas(name,store,key){
+    return new Promise(function(res){
+      try{
+        var done=false;function fin(v){if(!done){done=true;res(v);}}
+        var r=indexedDB.open(name);
+        r.onupgradeneeded=function(){try{r.transaction.abort();}catch(e){}fin(false);};
+        r.onerror=function(e){try{e.preventDefault();}catch(x){}fin(false);};
+        r.onblocked=function(){fin(null);};
+        r.onsuccess=function(){var db=r.result;
+          try{
+            if(!db.objectStoreNames.contains(store)){db.close();return fin(false);}
+            var q=db.transaction(store).objectStore(store).count(key);
+            q.onsuccess=function(){db.close();fin(q.result>0);};
+            q.onerror=function(){db.close();fin(null);};
+          }catch(e){try{db.close();}catch(x){}fin(null);}
+        };
+        setTimeout(function(){fin(null);},3000);
+      }catch(e){res(null);}
+    });
+  }
+  function ocrHas(){
+    try{
+      if(!("caches" in window))return Promise.resolve(null);
+      return caches.has("ocrdata-jpn-v1").then(function(h){
+        if(!h)return false;
+        return caches.open("ocrdata-jpn-v1").then(function(c){return c.keys();}).then(function(ks){
+          return ks.some(function(q){return /jpn\.traineddata/.test(q.url);});});
+      }).catch(function(){return null;});
+    }catch(e){return Promise.resolve(null);}
+  }
+  var bar=document.getElementById("setupBar"),box=document.getElementById("setup"),list=document.getElementById("suList"),q=document.getElementById("q");
+  var ST={};
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function render(){
+    var sk=getSkip(),miss=0;
+    list.innerHTML=SETUP.map(function(x){
+      var v=ST[x.s],skip=sk.indexOf(x.s)>=0;
+      if(v===false&&!skip)miss++;
+      var st=skip?'<span class="su-st na">使わない</span>':v===true?'<span class="su-st ok">取り込み済み</span>':v===false?'<span class="su-st">未</span>':'<span class="su-st na">確認できず</span>';
+      var d=x.file?'ファイル：<code>'+esc(x.file)+'</code>（'+esc(x.size)+'）<br>アプリ内：'+esc(x.where):esc(x.dl);
+      return '<li><div class="su-t"><img src="'+x.s+'/icon-192.png" alt="">'+esc(x.n)+st+'</div><div class="su-d">'+d+'</div>'+
+        '<div class="su-a"><a class="su-b'+(v===false&&!skip?' pri':'')+'" href="'+x.s+'/">アプリを開く</a>'+
+        (x.file?'<button type="button" class="su-b" data-cp="'+esc(x.file)+'">ファイル名をコピー</button>':'')+
+        '<label class="su-skip"><input type="checkbox" data-skip="'+x.s+'"'+(skip?' checked':'')+'>この端末では使わない</label></div></li>';
+    }).join("");
+    bar.textContent=miss?"新しい端末の準備：データ未取り込みのアプリが "+miss+" 件（置き場所と手順）›":"データの取り込み：すべて済み（置き場所と手順）›";
+    bar.className=miss?"":"done";
+    /* 未取り込みがあるときだけ上に出す。すべて済みなら下の案内リンクから開く */
+    bar.hidden=!!q.value.trim()||!box.hidden||!miss;
+  }
+  function check(){
+    Promise.all(SETUP.map(function(x){return x.ck().then(function(v){ST[x.s]=v;},function(){ST[x.s]=null;});})).then(render);
+  }
+  function open(){box.hidden=false;render();box.scrollIntoView({block:"start",behavior:"smooth"});}
+  function close(){box.hidden=true;render();}
+  bar.addEventListener("click",open);
+  document.getElementById("setupLink").addEventListener("click",function(e){e.preventDefault();open();});
+  document.getElementById("setupClose").addEventListener("click",close);
+  function copy(t,btn){
+    var ok=function(){var o=btn.textContent;btn.textContent="コピーしました";setTimeout(function(){btn.textContent=o;},1500);};
+    try{navigator.clipboard.writeText(t).then(ok,function(){prompt("コピーしてください",t);});}catch(e){prompt("コピーしてください",t);}
+  }
+  document.getElementById("suCopy").addEventListener("click",function(){copy("Dropbox/20_武蔵野日赤/病棟アプリ_取り込みファイル",this);});
+  list.addEventListener("click",function(e){var b=e.target.closest("[data-cp]");if(b)copy(b.getAttribute("data-cp"),b);});
+  list.addEventListener("change",function(e){var c=e.target.closest("[data-skip]");if(!c)return;var s=c.getAttribute("data-skip"),sk=getSkip(),i=sk.indexOf(s);
+    if(c.checked&&i<0)sk.push(s);if(!c.checked&&i>=0)sk.splice(i,1);setSkip(sk);render();});
+  q.addEventListener("input",function(){render();if(q.value.trim())box.hidden=true;});
+  if(location.hash==="#setup")box.hidden=false;
+  window.addEventListener("pageshow",check);
+  check();
 })();
 </script>
 <script src="profile.js" defer></script>
