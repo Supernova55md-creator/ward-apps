@@ -577,7 +577,8 @@ var SOURCES=[
 <script>
 (function(){
 "use strict";
-var KEY="csf-v1",VER="2026-11-14a";
+var APP_VER="ver1_2026-12-11a";
+var KEY="csf-v1",VER=APP_VER;
 var tById={};T.forEach(function(t){tById[t.id]=t;});
 function rnd(n){return Math.floor(Math.random()*n);}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),x=a[i];a[i]=a[j];a[j]=x;}return a;}
@@ -896,7 +897,7 @@ function renderTop(){
 function renderSrc(){
   var h='<div class="card"><h2>このアプリについて</h2><p class="hint" style="font-size:14px">髄液所見と臨床情報から診断を推論する自分用の学習ツール。症例と数値は出典の値と成書の典型像から自動生成した架空のもので、実際の分布や個々の患者を表すものではない。診療判断は診察・原典で行う。成績はこの端末内にのみ保存。</p>'+
     '<p class="hint" style="font-size:14px">「照合」＝原典の抄録で数値を確認したもの。「未照合・目安」＝成書の一般的な目安、または原典本文で確認していないもの。薬の用量は添付文書と照合していない。</p>'+
-    '<div class="row" style="margin-top:8px"><span>アプリの版：<b>'+VER+'</b></span><button type="button" class="btn sm" id="forceUpdate">最新版に更新</button></div></div>';
+    '<div class="row" style="margin-top:8px"><span>アプリの版：<b id="appVer">'+APP_VER+'</b></span><button type="button" class="btn sm" id="forceUpdate">最新版に更新</button></div></div>';
   SOURCES.forEach(function(g){
     h+='<div class="card"><h2>'+esc(g.g)+'</h2><ul class="src">'+g.items.map(function(s){return '<li><a href="'+s[1]+'" target="_blank" rel="noopener">'+esc(s[0])+'</a>'+(s[2]?'<span class="hint" style="display:block;margin:2px 0 0">'+esc(s[2])+'</span>':'')+'</li>';}).join("")+'</ul></div>';
   });

@@ -352,7 +352,8 @@ details.why-d>.card>h2{display:none}
     <h2>このアプリの判断ロジック</h2>
     <p style="font-size:14px;margin:0">管理区分・目標値は日本動脈硬化学会『動脈硬化性疾患予防ガイドライン2022年版』に準拠。一次予防は久山町スコア（冠動脈疾患＋アテローム血栓性脳梗塞の10年発症確率：&lt;2%低、2〜10%中、≥10%高）。脳卒中の病型別の扱いは脳卒中治療ガイドライン2021、TST、J-STARSを参照。ESC/EAS 2025・ACC/AHA 2026は「国際比較」として併記し、SCORE2やPREVENTの計算は行いません。治療ステップの推定LDLは各薬剤の平均的な低下率からの概算です。</p>
     <p class="hint">最終判断は原典・添付文書・院内規定に従ってください。本アプリは診断・処方を代替しません。</p>
-    <p class="hint">版：<span id="appVer"></span>（場面別の入口・結論カード・カルテ用コピーは ver2 で追加。判定基準は ver1 と同じ）</p>
+    <p class="hint">場面別の入口・結論カード・カルテ用コピーは ver2 で追加。判定基準は ver1 と同じ。</p>
+    <p>アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
   </div>
   <div class="card">
     <h2>ガイドライン</h2>
@@ -402,7 +403,7 @@ details.why-d>.card>h2{display:none}
 (function(){
 "use strict";
 var KEY="lipidNavi.v2";
-var APP_VER="ver2_2026-12-10c";
+var APP_VER="ver2_2026-12-11a";
 try{localStorage.removeItem("lipidNavi.v1");}catch(e){}
 var NUM=["age","sbp","egfr","ldlMax","tc","tg","hdl","ldl","lpa","ck","ckUln","alt","altUln"];
 var CHK=["cad","acs","recurrent","pad","ich","dm","dmMicro","igt","ckd","smoke","fh","xan","famhx","eze","bemp","pcsk9","mg","cyclo","cyp","warf","anticoag","preg","dysph"];
@@ -1093,6 +1094,10 @@ $("egfr").addEventListener("change",function(){var g=$("egfr").value;if(g===""||
 (function(){var sv=load()||{};write(Object.assign(blank(),sv));if(sv.scene&&SCENES[sv.scene]){scene=sv.scene;build();}})();
 render();
 $("appVer").textContent=APP_VER;
+$("forceUpdate").addEventListener("click",async()=>{const b=$("forceUpdate");b.textContent="最新版を確認しています…";
+  try{if("serviceWorker" in navigator){const rg=await navigator.serviceWorker.getRegistration("../");if(rg)await rg.update();}}catch(x){}
+  try{await fetch(location.href,{cache:"reload"});}catch(x){b.textContent="通信できないため更新を確認できません";return;}
+  setTimeout(()=>location.reload(),800);});
 window.__lipid={compute:compute,hisayama:hisayama,blank:blank,read:read,conclude:conclude,chartText:chartText,setScene:setScene,text:function(){return lastText;}};
 })();
 </script>

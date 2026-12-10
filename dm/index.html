@@ -174,6 +174,50 @@ table.bgt tr.sep td{height:4px}
 .sum .stop{margin:4px 0 0;padding:6px 8px;border:1px dashed var(--warn);border-radius:8px;background:var(--warn-l);font-size:12.5px}
 .copyrow{display:flex;gap:8px;margin:0 0 12px}
 details.card.detail > summary{background:#fff;color:var(--sub);font-size:14px}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+header .sub{font-size:13px}
+.notice,.hint,.legend,.mini-legend,.src,.prop .ty,.drug .hd small{font-size:13px}
+.hometitle,.card > h2,details.card > summary,details.card.detail > summary,.cls h3,.btn,.photo-btns label{font-size:16px}
+.lbl,.seg span,.chk label,.alert,.kv,.empty,.calc,.drug .why,.prop .rs,.scene span,.scbar .back,textarea.copy{font-size:16px}
+.cons .why{font-size:16px!important}
+.calc{line-height:1.5}
+.seg span{min-height:44px;display:flex;align-items:center;justify-content:center;white-space:normal;line-height:1.3}
+.chk label{min-height:44px;align-items:center;line-height:1.45}
+.chk input{margin:0}
+.scbar .back{min-height:44px;min-width:44px;padding:8px 12px}
+details.card > summary{min-height:44px}
+nav.tabs button{font-size:13px;min-height:48px}
+.step{font-size:13px}
+table.bgt th,table.bgt th.rh,table.bgt td.rh{font-size:13px}
+.ins-lbl small{font-size:13px;line-height:1.2}
+table.bgt select{font-size:16px;min-height:44px;padding:4px 0;margin-top:4px}
+.sum .sr > dt,.sum .ml small,.sum .sm,.sum .ml .tag,.sum .stop,.sum .alertl{font-size:13px}
+.sum .sr{font-size:16px}
+#forceUpdate{flex:none;display:inline-block;min-height:44px;padding:8px 14px;background:var(--card);color:var(--blue);border:1.5px solid var(--blue);border-radius:9px;cursor:pointer}
+.disc{font-size:13px;color:var(--sub);margin:8px 0 0;line-height:1.5}
+/* ダーク（色の変数をダーク用に差し替え。基調色 --blue はそのまま） */
+@media (prefers-color-scheme: dark){
+  :root{
+    --blue-d:#a9cdf5; --blue-l:#172a40; --blue-m:#2b4a70;
+    --ink:#e6edf5; --sub:#a7b3c2; --line:#2e3a48; --bg:#10151b; --card:#19212b;
+    --ok:#5fd39a; --ok-l:#163126; --warn:#f2b85b; --warn-l:#3a2a12;
+    --ng:#ff7b7b; --ng-l:#3d1a1d; --rec-l:#172a40;
+    color-scheme:dark;
+  }
+  nav.tabs,input[type=number],select,.seg span,.chk label,.btn.sec,.btn.ghost,.notice,.drug,.cons,.cls,.scene,
+  .scbar .back,.sum,.prop,.photo-btns label,table.bgt input,table.bgt select,details.card.detail > summary{background:var(--card)}
+  .drug.rec,table.bgt input:focus{background:#16283c;border-color:var(--blue-m)}
+  .btn.sec,.scbar .back,nav.tabs button.on,.ref a,.photo-btns label,.prop.new .dose .nw,#forceUpdate{color:#8db7f2}
+  .btn.sec,.photo-btns label,#forceUpdate{border-color:#8db7f2}
+  .alert.ng,.alert.warn,.alert.ok,.sum .alertl,.sum .alertl.warn{color:var(--ink)}
+  .alert.info{color:var(--blue-d)}
+  .sum .alertl{border-color:var(--line)}
+  .pri-1,.pri-2,.pri-3{color:#111}
+  .t-ok,.t-cau,.t-ng{border-color:var(--line)}
+  table.bgt td.na{background:repeating-linear-gradient(45deg,#232c37,#232c37 4px,var(--card) 4px,var(--card) 8px)}
+  .actbar{background:linear-gradient(to top,var(--bg) 70%,rgba(16,21,27,0))}
+  .scene:active{background:var(--blue-l)}
+}
 </style>
 </head>
 <body>
@@ -958,7 +1002,8 @@ function render(p,o){
 }
 
 /* ---------- 場面（入力欄の出し分け・結果の要約・カルテ文） ---------- */
-var APPVER="ver2_2026-12-10d";
+const APP_VER="ver2_2026-12-11a";
+var APPVER=APP_VER;
 var SKEY="dmWardNavi.scene.v1";
 var SCENES={
   a:{t:"入院時の内服整理", lead:"入院時に、いまの糖尿病の薬を続けるか・止めるか・インスリンに切り替えるかを決めます。",
@@ -1255,7 +1300,13 @@ function renderRefs(){
     h.push('<div class="ref"><b>'+r.s+'</b><br>'+r.t+(r.j?"<br>"+r.j:"")+'<br><a href="'+r.u+'" target="_blank" rel="noopener">'+r.u+'</a></div>');
   });
   h.push('<div class="notice">補正スケール・体重あたりの開始量は、上記ガイドラインと一般的な臨床研究（basal-bolus法）に基づく目安です。院内プロトコルがある場合はそちらを優先してください。</div>');
-  $("v-ref").innerHTML='<div class="card"><h2>📚 出典</h2><div class="body">'+h.join("")+'</div></div>';
+  $("v-ref").innerHTML='<div class="card"><h2>📚 出典</h2><div class="body">'+h.join("")+'</div></div>'+
+    '<div class="card"><div class="body"><p>アプリの版：<b id="appVer">'+APP_VER+'</b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>'+
+    '<p class="disc">診療判断の補助ツールです。最終判断は診察と原典（ガイドライン・添付文書）で行ってください。</p></div></div>';
+  $("forceUpdate").onclick=function(){(async()=>{toast("最新版を確認しています…");
+    try{if("serviceWorker" in navigator){const rg=await navigator.serviceWorker.getRegistration("../");if(rg)await rg.update();}}catch(x){}
+    try{await fetch(location.href,{cache:"reload"});}catch(x){toast("通信できないため更新を確認できません");return;}
+    setTimeout(()=>location.reload(),800);})();};
 }
 
 /* ---------- インスリン調整 ---------- */

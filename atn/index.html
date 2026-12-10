@@ -340,8 +340,9 @@ a{color:var(--info)}
   <section class="card fine">
     <p><span class="st ok">原本で確認</span> PubMed抄録・PMDA添付文書・学会GL原本で記載を直接確認。<span class="st sec">二次資料のみ</span> 原本に当たれず、解説記事・総説による。<span class="st na">未確認</span> 確認できず値を入れていない。</p>
     <p>周術期の値は「抗血栓薬 休薬早見」（2026年11月5日作成、原本と別担当で照合済み）から、脳卒中診療でよく使う9剤を抜き出したものです。</p>
-    <p>アプリの版：<b id="appVer">ver2_2026-12-10b</b>　<button type="button" class="pf-edit" id="forceUpdate">最新版に更新</button></p>
+    <p>アプリの版：<b id="appVer"></b>　<button type="button" class="pf-edit" id="forceUpdate">最新版に更新</button></p>
     <p>判断の参考資料です。最終判断は患者の血栓・出血リスクを踏まえて主治医・処置医が行い、院内の取り決めがあればそちらを優先してください。データ作成：Claude（2026年11月9日）。</p>
+    <p class="disc">診療判断の補助ツールです。最終判断は診察と原典（ガイドライン・添付文書）で行ってください。</p>
   </section>
 </div>
 </main>
@@ -349,7 +350,8 @@ a{color:var(--info)}
 
 <script src="../karte-copy.js"></script>
 <script>
-const APP_VER="ver2_2026-12-10b";
+const APP_VER="ver2_2026-12-11a";
+try{document.getElementById("appVer").textContent=APP_VER;}catch(e){}
 /* カルテ用コピーの薬名：「一般名（商品名）」。false で一般名だけ */
 const KC_BRAND=true;
 function kb(g,b){return KC_BRAND&&b?`${g}（${b}）`:g}

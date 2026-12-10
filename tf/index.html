@@ -371,7 +371,7 @@ table.tl td b{font-size:15.5px}
 <div class="toast" id="toast" role="status"></div>
 <script>
 const MODE="pwa";
-const VER="2026-11-24a";
+const APP_VER="ver1_2026-12-11a";
 const $=id=>document.getElementById(id);
 const KEY="tf-nav-v1", SKEY=(MODE==="pwa"?"tf-nav-set-v1":"tf-karte-set-v1");
 const PRODS=[
@@ -693,7 +693,7 @@ function onInput(e){
 }
 document.addEventListener("input",onInput);document.addEventListener("change",onInput);
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),3200)}
-$("ver").textContent=VER+(MODE==="pwa"?"":"（カルテ端末用）");
+$("ver").textContent=APP_VER+(MODE==="pwa"?"":"（カルテ端末用）");
 loadSet();fillProd();load();fillTpl();
 if(!$("d0").value)$("d0").value=todayStr();
 setTab(tab);render();

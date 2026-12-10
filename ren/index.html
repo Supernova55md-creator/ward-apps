@@ -158,6 +158,45 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 #toast.on{opacity:.95}
 .disc{font-size:12.5px;color:var(--muted);margin:4px 2px 12px}
 @media print{nav.tabs{display:none}header.top{position:static}}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+.card h3{font-size:16px}
+.seg span{font-size:16px}
+.tg{font-size:16px}
+.flt2 .tg{min-height:44px;font-size:16px}
+.fld>b{font-size:16px}
+.fld .u{font-size:16px}
+details.more>summary{font-size:16px;min-height:44px}
+.btn{font-size:16px}
+.btn.sm{min-height:44px;font-size:16px}
+.verdict .big{font-size:16px}
+.verdict .pill{font-size:13px}
+.verdict .sub{font-size:14px}
+.res .r b{font-size:13px}
+.res .r .v small{font-size:13px}
+.res .r .c{font-size:13px}
+.note{font-size:14px}
+.chip{font-size:16px;min-height:44px}
+.grp{font-size:16px}
+.drug .nm b{font-size:16px}
+.drug .nm span{font-size:16px}
+.bdg{font-size:13px}
+.drug .now{font-size:16px}
+.drug .now small{font-size:14px}
+.drug .dyn{font-size:16px}
+.drug .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.rt{font-size:14px}
+table.rt th{font-size:13px}
+table.rt td.cr{font-size:13px}
+.drug details>summary{font-size:16px;min-height:44px}
+.drug details ul{font-size:16px}
+.drug .src{font-size:13px}
+.vf{font-size:13px}
+.ref li{font-size:16px}
+.kv{font-size:16px}
+.kv sup{font-size:13px}
+code.f{font-size:13px}
+nav.tabs button{font-size:13px}
+.disc{font-size:13px}
 </style>
 </head>
 <body>
@@ -288,7 +327,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 
 <script>
 "use strict";
-const APP_VERSION="ren-2026-11-14a";
+const APP_VER="ver1_2026-12-11a";
 const KEY="ren-nav-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -838,7 +877,7 @@ function bindInputs(){
 }
 
 load();
-$("appVer").textContent=APP_VERSION;
+$("appVer").textContent=APP_VER;
 renderChips();renderRefs();bindInputs();setTab(st.tab||"dose");renderAll();
 document.addEventListener("DOMContentLoaded",()=>{
   if(WP()){WP().onChange(p=>{if(p.renal!=="lt15"&&st.hd){st.hd=false;save();}setTimeout(renderAll,0);});}

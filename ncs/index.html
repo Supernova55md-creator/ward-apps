@@ -235,7 +235,8 @@ ul.pl li{margin:4px 0;font-size:14.5px}
 <script>
 (function(){
 "use strict";
-var KEY="ncs-v1",VER="2026-11-14b";
+var APP_VER="ver1_2026-12-11a";
+var KEY="ncs-v1",VER=APP_VER;
 
 /* ── 病態・疾患 ── */
 var P={dem:"脱髄",axo:"軸索障害",cb:"伝導ブロック",ahc:"前角障害",rad:"神経根障害",myo:"筋原性",nmj:"神経筋接合部障害"};
@@ -1170,11 +1171,12 @@ function renderAtlas(){
    '<tr><td>筋強直性疾患</td><td>ミオトニー放電</td><td>筋原性</td><td>早期動員</td></tr>'+
    '<tr><td>神経筋接合部</td><td>なし</td><td>波形が不安定</td><td>正常〜早期</td></tr></table></div>';
   h+='<div class="card"><h2>出典</h2><ol class="src">'+SRC.map(function(s){return '<li>'+esc(s[0])+'<br><a href="'+s[1]+'" target="_blank" rel="noopener">'+s[1]+'</a></li>';}).join("")+'</ol><p class="hint">AIDP・AMANの病型分類の数値基準（Hadden 1998、Rajabally 2015、Uncini 2017）は原典の表と照合していないため、本アプリでは「脱髄の範囲」をEAN/PNS 2021の値で示し、GBSの病型は所見の組み合わせで解説しています。本の文章・図は使っていません。</p></div>';
-  h+='<div class="card"><h2>このアプリについて</h2><p class="hint" style="font-size:13.5px">版 '+VER+'。数値と波形は乱数で作った架空のデータです。波形は筋電計の画面に寄せて、白地・黒線・横10分割の目盛り、上向き＝陰性で描いています。運動神経は刺激部位ごとの段で、2つの段をタップすると距離から伝導速度を計算します。F波は16回のラスター表示、針筋電図は安静時・MUP（トリガー重ね）・動員を切り替え、「♪ 音」で数秒の音を再生します（合成音）。診療の判断は自施設の基準値・原典・臨床所見で行ってください。</p><div class="nav"><button class="btn sm" type="button" id="updBtn">最新版に更新</button></div></div>';
+  h+='<div class="card"><h2>このアプリについて</h2><p class="hint" style="font-size:13.5px">数値と波形は乱数で作った架空のデータです。波形は筋電計の画面に寄せて、白地・黒線・横10分割の目盛り、上向き＝陰性で描いています。運動神経は刺激部位ごとの段で、2つの段をタップすると距離から伝導速度を計算します。F波は16回のラスター表示、針筋電図は安静時・MUP（トリガー重ね）・動員を切り替え、「♪ 音」で数秒の音を再生します（合成音）。診療の判断は自施設の基準値・原典・臨床所見で行ってください。</p><div class="nav" style="align-items:center"><span>アプリの版：<b id="appVer">'+APP_VER+'</b></span><button class="btn sm" type="button" id="forceUpdate">最新版に更新</button></div></div>';
   document.getElementById("aArea").innerHTML=h;
-  document.getElementById("updBtn").onclick=function(){
-    try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().then(function(){location.reload();},function(){location.reload();});else location.reload();},function(){location.reload();});else location.reload();}catch(e){location.reload();}
-  };
+  document.getElementById("forceUpdate").onclick=function(){(async()=>{toast("最新版を確認しています…");
+    try{if("serviceWorker" in navigator){const rg=await navigator.serviceWorker.getRegistration("../");if(rg)await rg.update();}}catch(x){}
+    try{await fetch(location.href,{cache:"reload"});}catch(x){toast("通信できないため更新を確認できません");return;}
+    setTimeout(()=>location.reload(),800);})();};
 }
 
 /* ── 成績 ── */
