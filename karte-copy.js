@@ -19,6 +19,11 @@
        lines の要素は「・」付きの1行。{raw:"…"} はそのまま1行。空・null は出さない。
      WardCopy.plain(文) → 整形だけ（貼り付けたときと同じ文字列。改行は端末に合わせる）
      WardCopy.clean(文) … plain と同じ（旧 copy.js・karte.js の名前）
+     WardCopy.rich(html, 文, opts) → Promise<boolean>
+       書式付き（Word 向け）。text/html（html をそのまま）と text/plain（plain(文)）を同時にクリップボードへ入れる。
+       ClipboardItem＋navigator.clipboard.write → だめなら copy イベントで setData を2種類＋execCommand("copy")
+       （古い Edge・Chrome のカルテ端末向け）→ それもだめなら「書式付きでコピーできませんでした。文字だけでコピーします」
+       と出して copy(文, opts) に落とす。opts は copy と同じ。html は style 属性で書式を付けたもの（class の CSS は貼り先に付いてこない）。
 
    整形（メモ帳・電子カルテ〈Shift_JIS／CP932〉に貼っても化けない・崩れないように）
      - HTMLタグ（<br> <div> など英字で始まるもの）を外し、&lt; などの文字参照を戻す。「<140」のような不等号は残す
@@ -192,6 +197,52 @@ function copy(text,opt){
   }catch(e){}
   return Promise.resolve(fb());
 }
+/* 書式付き：text/html と text/plain を同時に書く */
+function rich(html,text,opt){
+  opt=opt||{};
+  var h=String(html==null?"":html), s=plain(text), msg=opt.done||"コピーしました";
+  function end(ok){ try{ if(opt.onDone) opt.onDone(ok,s); }catch(e){} return ok; }
+  if(!s||!h){ status(opt.status,"コピーする内容がありません",false); toast("コピーする内容がありません"); return Promise.resolve(end(false)); }
+  function ok(){
+    toast(msg); flash(opt.button,msg); status(opt.status,msg,true);
+    if(opt.box) try{ opt.box.hidden=true; }catch(e){}
+    return end(true);
+  }
+  /* copy イベントの中で setData を2種類（選択した欄を置いて execCommand） */
+  function evCopy(){
+    var set=false, r=false;
+    function on(e){
+      try{ e.clipboardData.setData("text/html",h); e.clipboardData.setData("text/plain",s); e.preventDefault(); set=true; }catch(x){ set=false; }
+    }
+    var ta=document.createElement("textarea");
+    ta.value=s; ta.setAttribute("readonly",""); ta.setAttribute("aria-hidden","true");
+    ta.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px";
+    document.addEventListener("copy",on,true);
+    try{
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try{ ta.setSelectionRange(0,s.length); }catch(e){}
+      r=document.execCommand("copy");
+    }catch(e){ r=false; }
+    document.removeEventListener("copy",on,true);
+    try{ document.body.removeChild(ta); }catch(e){}
+    return !!(r&&set);
+  }
+  function fb(){
+    if(evCopy()) return ok();
+    var m="書式付きでコピーできませんでした。文字だけでコピーします";
+    toast(m); status(opt.status,m,false);
+    var o={}, k; for(k in opt) o[k]=opt[k];
+    o.onDone=function(okk,t){ if(okk) toast("書式付きでコピーできませんでした。文字だけでコピーしました"); try{ if(opt.onDone) opt.onDone(okk,t); }catch(e){} };
+    return copy(text,o);
+  }
+  try{
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write&&window.isSecureContext!==false){
+      var item=new window.ClipboardItem({"text/html":new Blob([h],{type:"text/html"}),"text/plain":new Blob([s],{type:"text/plain"})});
+      return navigator.clipboard.write([item]).then(ok,fb);
+    }
+  }catch(e){}
+  return Promise.resolve(fb());
+}
 function bind(btn,getText,opt){
   if(!btn) return;
   btn.addEventListener("click",function(){
@@ -201,5 +252,5 @@ function bind(btn,getText,opt){
   });
 }
 
-window.WardCopy={copy:copy, bind:bind, build:build, plain:plain, clean:plain, tidy:tidy, MAP:MAP};
+window.WardCopy={copy:copy, rich:rich, bind:bind, build:build, plain:plain, clean:plain, tidy:tidy, MAP:MAP};
 })();
