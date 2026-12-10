@@ -176,7 +176,7 @@ table.bgt tr.sep td{height:4px}
 details.card.detail > summary{background:#fff;color:var(--sub);font-size:14px}
 /* 第3段 画面の統一（タップ44px・本文16px） */
 header .sub{font-size:13px}
-.notice,.hint,.legend,.mini-legend,.src,.prop .ty,.drug .hd small{font-size:13px}
+.notice,.hint,.legend,.mini-legend,.src,.drug .hd small{font-size:13px}
 .hometitle,.card > h2,details.card > summary,details.card.detail > summary,.cls h3,.btn,.photo-btns label{font-size:16px}
 .lbl,.seg span,.chk label,.alert,.kv,.empty,.calc,.drug .why,.prop .rs,.scene span,.scbar .back,textarea.copy{font-size:16px}
 .cons .why{font-size:16px!important}
@@ -186,13 +186,21 @@ header .sub{font-size:13px}
 .chk input{margin:0}
 .scbar .back{min-height:44px;min-width:44px;padding:8px 12px}
 details.card > summary{min-height:44px}
+nav.tabs{gap:4px}
 nav.tabs button{font-size:13px;min-height:48px}
-.step{font-size:13px}
 table.bgt th,table.bgt th.rh,table.bgt td.rh{font-size:13px}
 .ins-lbl small{font-size:13px;line-height:1.2}
-table.bgt select{font-size:16px;min-height:44px;padding:4px 0;margin-top:4px}
-.sum .sr > dt,.sum .ml small,.sum .sm,.sum .ml .tag,.sum .stop,.sum .alertl{font-size:13px}
+table.bgt col:first-child{width:90px!important}
+table.bgt th.rh,table.bgt td.rh{width:90px}
+table.bgt select{font-size:16px;min-height:44px;padding:4px 0 4px 2px;margin-top:4px;letter-spacing:-.04em}
+.sum .ml small,.sum .sm,.sum .ml .tag,.sum .stop,.sum .alertl{font-size:13px}
 .sum .sr{font-size:16px}
+.sum > h2,.sum .sr > dt,.sum .dose,.drug .hd,.step,.prop .ty,.prop .dose .arr{font-size:16px}
+.prop .dose span[style]{font-size:16px!important}
+input[type=number],select{min-height:44px}
+.grid2,.grid3{align-items:end}
+.drug .hd{flex-wrap:wrap;row-gap:2px}
+.drug .hd small{flex-basis:100%}
 #forceUpdate{flex:none;display:inline-block;min-height:44px;padding:8px 14px;background:var(--card);color:var(--blue);border:1.5px solid var(--blue);border-radius:9px;cursor:pointer}
 .disc{font-size:13px;color:var(--sub);margin:8px 0 0;line-height:1.5}
 /* ダーク（色の変数をダーク用に差し替え。基調色 --blue はそのまま） */

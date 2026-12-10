@@ -184,6 +184,63 @@ details.more[open]{padding-bottom:14px}
 .rwarn button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;background:#fff;color:var(--crit);padding:6px 12px;min-height:36px;cursor:pointer}
 @media (prefers-color-scheme: dark){.rwarn{color:#111}}
 .verdict .sub{font-size:14px}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+nav.tabs{gap:4px}
+nav.tabs button{font-size:13px;min-height:44px;white-space:normal}
+h3{font-size:16px}
+.hint{font-size:13px;line-height:1.5}
+.q>.lb{font-size:16px}
+.chip{display:inline-flex}
+.chip span{display:inline-flex;align-items:center;font-size:16px;min-height:44px;padding:8px 14px}
+label.f{font-size:16px}
+select{font-size:16px;min-height:44px}
+.chk{font-size:16px;min-height:44px;align-items:center;margin:4px 0;line-height:1.5}
+.chk input{margin-top:0}
+.pill{font-size:13px}
+.item .t{font-size:16px}
+.item .d{font-size:16px}
+.src{align-items:center}
+.src a,.src span{font-size:13px}
+.src a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 10px}
+table.tl th{font-size:13px}
+.dose .k{font-size:16px}
+.dose .v{font-size:16px}
+.dose .v small{font-size:13px}
+.rc .br{font-size:16px}
+.rc .no{font-size:13px}
+.why span{font-size:16px}
+.sumline{font-size:16px}
+.calc{font-size:16px}
+.fine{font-size:13px}
+.toast{font-size:16px}
+.tm .nx{font-size:16px}
+.btn{font-size:16px;min-height:46px}
+.btn.sm{font-size:16px;min-height:44px}
+.step .sh span{font-size:16px}
+.role{font-size:13px}
+.drug .dn{font-size:16px}
+.drug .dd{font-size:16px}
+.log{font-size:16px}
+.log li i{font-size:13px}
+.yn{gap:4px;border:0;border-radius:0;overflow:visible}
+.yn button{font-size:16px;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px}
+.ck .it .tx{font-size:16px;line-height:1.5}
+.ck .it .tx small{font-size:13px}
+.sc{font-size:13px}
+.ver{font-size:13px}
+.ver button{font-size:13px;min-height:44px;padding:6px 14px}
+.stg button b{font-size:16px}
+.stg button small{font-size:13px}
+details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:center}
+.bgl{font-size:16px}
+.bgl button{font-size:16px;min-height:44px;padding:6px 14px}
+.qt th{font-size:13px}
+.wtin{font-size:16px}
+.kc-btn{font-size:16px}
+.kc-t{font-size:16px}
+.rwarn small{font-size:13px}
+.rwarn button{font-size:16px;min-height:44px;padding:6px 14px}
+.verdict .sub{font-size:16px}
 </style>
 </head>
 <body>
@@ -1275,7 +1332,7 @@ function stage3(p){
 }
 function optHtml(o,i){
   const tags=o.why.map(([k,w])=>`<span class="${k}">${k==="p"?"＋":k==="m"?"−":"ⓘ"} ${esc(w)}</span>`).join("");
-  return `<div class="drug"><div class="dn">${i===0?'<span class="no" style="font-family:var(--num);font-size:12px;color:#fff;background:var(--ok);border-radius:999px;padding:1px 8px;margin-right:6px">推奨</span>':""}${esc(o.n)}</div>${o.v?`<div class="dv">${esc(o.v)}</div>`:""}<div class="dd">${esc(o.d)}</div>${tags?`<div class="why">${tags}</div>`:""}${o.r&&o.r.length?src(o.r):""}</div>`;
+  return `<div class="drug"><div class="dn">${i===0?'<span class="no" style="font-family:var(--num);font-size:13px;color:#fff;background:var(--ok);border-radius:999px;padding:1px 8px;margin-right:6px">推奨</span>':""}${esc(o.n)}</div>${o.v?`<div class="dv">${esc(o.v)}</div>`:""}<div class="dd">${esc(o.d)}</div>${tags?`<div class="why">${tags}</div>`:""}${o.r&&o.r.length?src(o.r):""}</div>`;
 }
 function stageCard(title,tm,list,now,lead){
   const {ok,ng}=scoreOpts(list);
