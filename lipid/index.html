@@ -188,6 +188,30 @@ details.why-d>.card>h2{display:none}
   nav.tabs button{font-size:0;gap:0;padding:8px 0 9px}
   nav.tabs button b{font-size:15px}
 }
+/* 第3段 画面の統一（タップ44px・本文16px） */
+.hint,.ver{font-size:13px}
+.scene span{font-size:16px;line-height:1.45}
+nav.tabs .in{gap:4px}
+nav.tabs button{font-size:13px}
+#forceUpdate{font-size:16px;border:1.5px solid var(--accent);color:var(--accent-strong);background:var(--surface);border-radius:9px;padding:7px 12px;min-height:44px}
+.disc{font-size:13px;color:var(--muted)}
+label.f,.fl,.seg button,.chk span,.chk em,.card h2 .n,.scenebar .k,.concl .k,.scenebar b,.btn,details summary,details.opt>summary,details.why-d>summary,.why,.alert,ol.steps .est,.drug h3,.drug .m,.drug p,.concl .scn,.concl .nh,.concl .now,.concl ul,.concl .st,.gap,.dethead,.empty,.score,#copyBox textarea,#copyMsg{font-size:16px}
+.pill,.src,.bar .tl,.cmp th,ol.steps small,.concl li small{font-size:13px}
+details summary{min-height:44px;display:flex;align-items:center;flex-wrap:wrap}
+details.opt .cnt{font-size:13px}
+.chk span{line-height:1.5}
+.scenebar{flex-wrap:wrap;row-gap:8px}
+.scenebar .sb-l{flex:1 1 100%}
+.scenebar .sb-l .k{display:inline;margin-right:8px}
+.scenebar .btn{flex:1}
+nav.tabs button{letter-spacing:-.06em;white-space:nowrap}
+.why[style],#concl span[style*="font-size"],.card p[style*="font-size:14px"]{font-size:16px!important}
+.goal{grid-template-columns:repeat(2,1fr)}
+.goal .k{font-size:16px}
+.seg{border:0;gap:4px;overflow:visible}
+.seg button,.seg button+button{border:1px solid var(--line);border-radius:9px;min-height:44px}
+.seg button[aria-pressed="true"]{border-color:var(--accent)}
+@media (max-width:360px){nav.tabs button{font-size:0}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
