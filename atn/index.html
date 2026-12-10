@@ -163,6 +163,12 @@ button.go{font-size:14px;padding:8px 14px;border-color:var(--info);color:var(--i
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 a{color:var(--info)}
+/* カルテ用コピー（各場面の先頭。結論はヘッダーの固定表示） */
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 10px}
+.kc-btn{flex:none;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kc-t{flex:1 1 180px;min-width:0;font-size:12.5px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kc-t b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -181,6 +187,7 @@ a{color:var(--info)}
 <main>
 <!-- ===================== DAPT ===================== -->
 <div id="v-dapt" class="view">
+  <div class="kc hidden" id="d-kc"><button type="button" class="kc-btn" id="d-kcb">カルテ用にコピー</button><span class="kc-t" id="d-kct"></span></div>
   <section class="card">
     <h2>DAPT：非心原性の脳梗塞・TIA</h2>
     <div class="q"><span class="lb">① 重症度</span><div class="chips">
@@ -225,6 +232,7 @@ a{color:var(--info)}
 
 <!-- ===================== DOAC ===================== -->
 <div id="v-doac" class="view hidden">
+  <div class="kc hidden" id="c-kc"><button type="button" class="kc-btn" id="c-kcb">カルテ用にコピー</button><span class="kc-t" id="c-kct"></span></div>
   <section class="card">
     <h2>心房細動を伴う脳梗塞：DOACを始める日</h2>
     <div class="q"><span class="lb">① 重症度</span><div class="chips">
@@ -258,6 +266,7 @@ a{color:var(--info)}
 
 <!-- ===================== 周術期 ===================== -->
 <div id="v-peri" class="view hidden">
+  <div class="kc hidden" id="p-kc"><button type="button" class="kc-btn" id="p-kcb">カルテ用にコピー</button><span class="kc-t" id="p-kct"></span></div>
   <section class="card">
     <h2>手術・内視鏡の前の休薬と再開</h2>
     <div class="q"><span class="lb">① 薬</span>
@@ -284,6 +293,7 @@ a{color:var(--info)}
 
 <!-- ===================== 出血・中和 ===================== -->
 <div id="v-bleed" class="view hidden">
+  <div class="kc hidden" id="b-kc"><button type="button" class="kc-btn" id="b-kcb">カルテ用にコピー</button><span class="kc-t" id="b-kct"></span></div>
   <section class="card">
     <h2>抗血栓薬内服中の出血：中和</h2>
     <div class="q"><span class="lb">① 内服中の薬</span><div class="chips">
@@ -330,14 +340,16 @@ a{color:var(--info)}
   <section class="card fine">
     <p><span class="st ok">原本で確認</span> PubMed抄録・PMDA添付文書・学会GL原本で記載を直接確認。<span class="st sec">二次資料のみ</span> 原本に当たれず、解説記事・総説による。<span class="st na">未確認</span> 確認できず値を入れていない。</p>
     <p>周術期の値は「抗血栓薬 休薬早見」（2026年11月5日作成、原本と別担当で照合済み）から、脳卒中診療でよく使う9剤を抜き出したものです。</p>
-    <p>アプリの版：<b>2026-11-14b</b>　<button type="button" class="pf-edit" id="forceUpdate">最新版に更新</button></p>
+    <p>アプリの版：<b id="appVer">ver2_2026-12-10a</b>　<button type="button" class="pf-edit" id="forceUpdate">最新版に更新</button></p>
     <p>判断の参考資料です。最終判断は患者の血栓・出血リスクを踏まえて主治医・処置医が行い、院内の取り決めがあればそちらを優先してください。データ作成：Claude（2026年11月9日）。</p>
   </section>
 </div>
 </main>
 <div class="toast" id="toast"></div>
 
+<script src="../karte-copy.js"></script>
 <script>
+const APP_VER="ver2_2026-12-10a";
 /* ============ 文献 ============ */
 const PM=id=>"https://pubmed.ncbi.nlm.nih.gov/"+id+"/";
 const R={
@@ -456,17 +468,24 @@ const DAPT_QUICK=`<section class="card"><h2>早見：DAPTの適応</h2>
  <div class="dose" style="margin-top:8px"><div class="bx"><div class="k">アスピリン（バイアスピリン 100 mg）</div><div class="v">初日 160〜300 mg<small>2日目以降 100 mg/日</small></div></div>
  <div class="bx"><div class="k">クロピドグレル（プラビックス 75 mg）</div><div class="v">初日 300 mg<small>2日目以降 75 mg/日。脳梗塞での負荷は添付文書の用法外</small></div></div></div>
  <p class="hint">①〜③を選ぶと、この患者での推奨と根拠を出します。</p>${src(["CHANCE","POINT","INSPIRES","SAMMPRIS","AHA26"])}</section>`;
+const D_SEV={n3:"NIHSS 0〜3",n5:"NIHSS 4〜5",n6:"NIHSS 6以上",t4:"TIA・ABCD² 4以上",t3:"TIA・ABCD² 3以下"};
+const D_TIME={"24":"24時間以内","72":"24〜72時間","30d":"72時間〜30日","late":"30日以降"};
+const D_TYPE={athero:"アテローム性（狭窄なし〜50%未満）",s50:"症候性狭窄 50〜69%",ic70:"頭蓋内 70〜99%",ec70:"頸動脈 70%以上",lacunar:"ラクナ・BAD・その他",ce:"心原性（AFなど）"};
 function renderDapt(){
   const sc=abcd(); $("a-sum").textContent=sc;
   const sev=val("d-sev"),time=val("d-time"),ty=val("d-type");
   const nd=$("d-nd").checked,ivt=$("d-ivt").checked,stent=$("d-stent").checked,oac=$("d-oac").checked,hbr=$("d-hbr").checked;
-  if(!sev&&ty!=="ce"){$("d-out").innerHTML=DAPT_QUICK;return}
+  if(!sev&&ty!=="ce"){$("d-out").innerHTML=DAPT_QUICK;setKC("d",null);return}
   let h="";
   if(ty==="ce"){
     h+=verdict("info","心原性","DAPTの対象ではありません。DOAC開始のタブへ",
       `<ul class="list">${item("avoid","抗凝固薬に抗血小板薬を上乗せしない","冠動脈疾患の活動期や最近のステント留置がなければ、出血が増えるだけで推奨されない（AHA 2026：3: Harm）。",["AHA26"],"sec")}</ul>
        <div style="margin-top:8px"><button type="button" class="go" data-go="doac">DOAC開始のタブを開く</button></div>`);
-    $("d-out").innerHTML=h;return;
+    $("d-out").innerHTML=h;
+    setKC("d",{bar:"<b>心原性</b>：DAPTの対象外",subject:"DAPT（非心原性の脳梗塞・TIA）",
+      ev:["病型："+D_TYPE.ce,sev?"重症度："+D_SEV[sev]:"","判定：心原性。DAPTの対象ではない"],
+      plan:["抗凝固療法（DOAC開始の時期は別途判定）","抗凝固薬に抗血小板薬を上乗せしない（冠動脈疾患の活動期・最近のステント留置がなければ）"]});
+    return;
   }
   const tia=sev[0]==="t";
   const minor = sev==="n3"||sev==="t4";
@@ -533,6 +552,21 @@ function renderDapt(){
   if(mods.length) h+=`<section class="card"><h2>この患者で注意すること</h2><ul class="list">${mods.join("")}</ul></section>`;
   h+=`<section class="card">${doses}${after}</section>`;
   $("d-out").innerHTML=h;
+  /* カルテ用 */
+  const st=[nd&&"発症4.5時間以内・非障害性の軽症",ivt&&"静注血栓溶解を行った",stent&&"血栓回収・ステント留置を行った",oac&&"抗凝固薬を内服中・開始予定",hbr&&"出血リスクが高い"].filter(Boolean);
+  const modT=[nd&&"非障害性の軽症は静注血栓溶解よりDAPTを優先",ivt&&"静注血栓溶解後24時間は抗血小板薬を始めない（24時間後の画像で出血がないことを確認）",stent&&"ステント留置例は術者の方針（通常DAPT）に従う",oac&&"抗凝固薬との併用は理由（ステント等）がなければ抗凝固単独を基本に",hbr&&"出血リスクが高いため、DAPTは21日を超えて延ばさず、PPI併用を検討"].filter(Boolean);
+  const plan=[];
+  if(dur){
+    plan.push("アスピリン（バイアスピリン 100 mg）：初日 160〜300 mg、2日目以降 100 mg/日");
+    plan.push("クロピドグレル（プラビックス 75 mg）：初日 300 mg、2日目以降 75 mg/日（脳梗塞・TIAでの300 mg負荷は添付文書の用法外）");
+    plan.push("DAPTの期間："+dur+"、以後は単剤（アスピリン＋クロピドグレルを長期に続けない）");
+  }else{
+    plan.push(big);
+    if((time==="30d"||time==="late")&&atheroLike) plan.push("高リスク例ではシロスタゾール（プレタール）の併用を検討（CSPS.com）");
+  }
+  setKC("d",{bar:`<b>${esc(sevTx)}・${esc(D_TIME[time]||"")}</b> ${dur?"DAPT "+dur+" → 単剤":esc(pill)}`,subject:"DAPT（非心原性の脳梗塞・TIA）",
+    ev:["病型・狭窄："+(ty?D_TYPE[ty]:"未選択"),"重症度："+sevTx+(tia&&sc>0?"（ABCD² "+sc+"点）":""),"発症から："+(D_TIME[time]||"未選択"),st.length?"状況："+st.join("、"):"","判定："+pill+"。"+big],
+    plan, warn:modT});
 }
 
 /* ============ DOAC 開始 ============ */
@@ -549,7 +583,7 @@ const DOAC_QUICK=`<section class="card"><h2>早見：DOACを始める日（発�
 function renderDoac(){
   const sev=val("c-sev"),size=val("c-size"),ht=val("c-ht"),onset=$("c-onset").value;
   const rep=$("c-rep").checked,bp=$("c-bp").checked,ap=$("c-ap").checked;
-  if(!sev&&!size){$("c-out").innerHTML=DOAC_QUICK;return}
+  if(!sev&&!size){$("c-out").innerHTML=DOAC_QUICK;setKC("c",null);return}
   const tia=sev==="tia";
   const sevTx={tia:"TIA",mild:"軽症（NIHSS 0〜7）",mod:"中等症（8〜15）",sev:"重症（16以上）"};
   const d1234={tia:1,mild:2,mod:3,sev:4}, d13612={tia:1,mild:3,mod:6,sev:12};
@@ -577,6 +611,21 @@ function renderDoac(){
   else if(p.renal==="15-29") cau.push(item("caution","腎機能 15〜29（プロファイル）","ダビガトランは禁忌（CCr 30未満）。Xa阻害薬は添付文書の減量基準・慎重投与を確認する。",[],"sec"));
   cau.push(item("note","ヘパリンでつながない","ELAN・OPTIMASはDOACを直接開始した試験。DOACは腎機能・年齢・体重の基準どおりの用量で（不適切な減量は再発を増やす）。",["ELAN","OPTIMAS"],"sec"));
   cau.push(item("note","国内ガイドライン","脳卒中治療GL改訂2025で、発症早期（4日以内）のDOAC開始を妥当とする方向に改訂された（推奨文・推奨度は原本で確認）。",["JSS25"],"sec"));
+  {const oD=onset?addDays(onset,0):null;
+   const pick=ht==="ph2"?[]:rows.filter(r=>r.main||/^1-2-3-4/.test(r.k));
+   const plan=pick.length?pick.map(r=>"開始の目安（"+r.k+"）："+r.d):["開始の時期：出血の安定を確認するまで延期し、個別に決める"];
+   plan.push("薬：DOAC（アピキサバン〈エリキュース〉、エドキサバン〈リクシアナ〉、リバーロキサバン〈イグザレルト〉、ダビガトラン〈プラザキサ〉）。用量は腎機能・年齢・体重の基準どおり（不適切な減量をしない）。ヘパリンでつながない");
+   const w=[];
+   if(ht==="hi"||ht==="ph1") w.push("出血性変化あり（試験に含まれた例は少ない。PH1は大きさ・症状で個別に判断）");
+   if(rep) w.push("再開通療法の後：開始前に出血性変化の有無を画像で確認");
+   if(bp) w.push("血圧が管理できていない：降圧を先に整える");
+   if(ap) w.push("抗血小板薬は原則中止して抗凝固単独へ");
+   if(p.renal==="lt15") w.push("腎機能 15未満・透析（プロファイル）：DOACはいずれも使えない区分、ワルファリン（ワーファリン）を検討");
+   else if(p.renal==="15-29") w.push("腎機能 15〜29（プロファイル）：ダビガトランは禁忌、Xa阻害薬は添付文書の減量基準・慎重投与を確認");
+   const m0=pick[0];
+   setKC("c",{bar:`<b>${esc(sev?sevTx[sev]:"重症度未選択")}</b> ${m0?esc(m0.k)+"："+esc(m0.d):esc(pill)}`,subject:"心房細動を伴う脳梗塞：DOACの開始時期",
+     ev:[oD?"発症日："+oD.getFullYear()+"/"+fmtD(oD)+"（0日目として数える）":"発症日：未入力（開始日は発症日＝0日からの日数）","重症度："+(sev?sevTx[sev]:"未選択"),"梗塞の大きさ（ELANの定義）："+({minor:"軽度（1.5cm以下）",moderate:"中等度",major:"重度"}[size]||"未評価"),"出血性変化："+({none:"なし",hi:"HI（点状）",ph1:"PH1",ph2:"PH2・症候性"}[ht]||"なし"),rep?"静注血栓溶解・血栓回収を行った":"","判定："+pill+"。"+big],
+     plan, warn:w});}
   $("c-out").innerHTML=verdict(cls,pill,big,`<p class="hint" style="margin:6px 0 0">DOAC：アピキサバン（エリキュース）、エドキサバン（リクシアナ）、リバーロキサバン（イグザレルト）、ダビガトラン（プラザキサ）</p>`)+`<section class="card"><h2>開始日の比較</h2>${tbl}</section><section class="card"><h2>注意すること</h2>${profNote(["renal","at"])}<ul class="list">${cau.join("")}</ul></section>`;
 }
 
@@ -653,10 +702,10 @@ function renderPeri(){
     $("p-out").innerHTML=`<section class="card"><h2>早見：休薬の目安</h2><div class="wrapx"><table class="tl"><thead><tr><th>薬</th><th>内視鏡 高危険度</th><th>手術（出血高リスク）</th></tr></thead><tbody>
       ${PD.map(x=>`<tr><td><b>${esc(x.n)}</b><br><small>${esc(x.b)}</small></td><td>${PQ[x.id][0]}</td><td>${PQ[x.id][1]}</td></tr>`).join("")}</tbody></table></div>
       <p class="hint">内視鏡は生検・低危険度ならどの薬も休薬なしで可（ワルファリンはINR治療域）。薬を選ぶと、処置別の詳細と再開時期、出典を出します。</p>${src(["JGES2012","JGES2017","ACCP2022","JCS2020"])}</section>`+periStroke();
-    return;
+    setKC("p",null);return;
   }
   const row=(k,lab,sub)=>{const [t,s,st]=d[k];return `<div class="row ${k===proc?"hl":""}"><div class="k">${lab}<small>${sub||""}</small></div><div class="v">${esc(t)}${src(s,st)}</div></div>`};
-  let renal="";
+  let renal="",renalTx="",renalShort="";
   const p=prof();
   const cat = cc!==null ? (cc>=80?"80":cc>=50?"50":cc>=30?"30":"lt30") : ({ge60:"60","30-59":"30-59","15-29":"lt30",lt15:"lt30"}[p.renal]||null);
   const ctx = cc!==null?`CrCl ${cc}（計算）`:(p.renal?`腎機能 ${RENAL_TX[p.renal]}（プロファイル）`:"");
@@ -666,8 +715,11 @@ function renderPeri(){
       "30":["96時間以上前","低・中リスク2日／高リスク4日"],
       "30-59":["96時間以上前（CCr 50〜59なら72時間）","低・中リスク2日／高リスク4日（CCr 50以上なら1日／2日）"],
       "lt30":["CCr 30未満はダビガトランが禁忌の区分","—"]}[cat];
+    renalShort=`${ctx}では大手術の${T[0]}に休薬`;
+    renalTx=`${ctx}では、出血高リスクの大手術は${T[0]}（JCS 2020）、ACCP 2022は${T[1]}`;
     renal=`<div class="row hl"><div class="k">${ctx}<small>ダビガトラン</small></div><div class="v">出血高リスクの大手術：<b>${T[0]}</b>（JCS 2020）<br>ACCP 2022：<b>${T[1]}</b>${src(["JCS2020","ACCP2022"],"ok")}</div></div>`;
   }else if(d.c==="ac"&&d.id!=="vka"&&cat==="lt30"&&proc==="ra"){
+    renalTx=`${ctx}。重度腎障害（リバーロキサバン・アピキサバンはCCr 15未満、エドキサバンはCCr 30未満）では72時間への延長か神経ブロック中止を考慮`;
     renal=`<div class="row hl"><div class="k">${ctx}<small>区域麻酔</small></div><div class="v">重度腎障害（リバーロキサバン・アピキサバンはCCr 15未満、エドキサバンはCCr 30未満）では、72時間への延長か神経ブロック中止を考慮。${src(["RA2026"],"ok")}</div></div>`;
   }
   const head=`<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><h2 style="margin:0">${esc(d.n)}</h2><span class="hint" style="margin:0">${esc(d.b)}</span></div>${d.c==="ac"&&d.id!=="vka"?profNote(["renal"]):""}`;
@@ -677,6 +729,12 @@ function renderPeri(){
     ${row(sel[0],sel[1],sel[2])}${renal}${row("resume","再開","")}
     <details class="more"><summary>ほかの処置</summary>${rest.map(o=>row(o[0],o[1],o[2])).join("")}</details>
   </section>`+periStroke();
+  const ST={sec:"［二次資料のみ］",na:"［未確認］"};
+  const [tx,,sx]=d[proc],[rx,,rs]=d.resume, pl=sel[1]+"（"+sel[2]+"）";
+  setKC("p",{bar:`<b>${esc(d.n)}・${esc(pl)}</b> ${esc(renalShort||tx)}`,subject:"周術期の抗血栓薬",
+    ev:["薬："+d.n+"（"+d.b+"）","処置："+pl,(d.c==="ac"&&d.id!=="vka"&&ctx)?"腎機能："+ctx:""],
+    plan:["休薬の目安："+tx+(ST[sx]||""),renalTx?"腎機能別："+renalTx:"","再開の目安："+rx+(ST[rs]||"")],
+    warn:["脳梗塞後の待機手術はできれば延期。DAPT期間中・症候性狭窄・ステント後は処置の延期を先に検討"]});
 }
 function periStroke(){return `<section class="card"><h2>脳卒中の患者で加えて考えること</h2><ul class="list">
     ${item("caution","脳梗塞後の待機手術はできれば延期","デンマークの登録研究：脳梗塞から3か月未満の待機的非心臓手術は重大心血管イベントが大きく増え（OR 14.2）、3〜6か月 4.9、6〜12か月 3.0。リスクはおよそ9か月で横ばいになる。",["JORG"],"ok")}
@@ -700,7 +758,7 @@ function renderBleed(){
     ${item("do","脳出血は血圧を早く下げる","収縮期140 mmHg前後を目標とし、130 mmHg未満への過降圧は避ける。",["AHA22ICH"],"sec")}
     ${item("note","止血後は再開を考える","中和で血栓リスクが上がる。止血を確認したら、再出血と血栓塞栓症の釣り合いを見て、できるだけ早い抗凝固療法の再開を考慮する（オンデキサ添付文書8.2）。",["L_ondexxya"],"ok")}
   </ul></section>`;
-  if(!bd){$("b-out").innerHTML=BLEED_QUICK+common;return}
+  if(!bd){$("b-out").innerHTML=BLEED_QUICK+common;setKC("b",null);return}
   let h="";
   if(bd==="vka"){
     const ic=val("b-inr"),w=num("b-wt");let dose="②でPT-INRの区分を選ぶと量を出します";
@@ -744,6 +802,42 @@ function renderBleed(){
        </ul>`);
   }
   $("b-out").innerHTML=h+common;
+  /* カルテ用 */
+  const DN={vka:"ワルファリン（ワーファリン）",dab:"ダビガトラン（プラザキサ）",xa:"Xa阻害薬（アピキサバン・リバーロキサバン・エドキサバン）",hep:"未分画ヘパリン",ap:"抗血小板薬"};
+  const ev=["内服中の薬："+DN[bd],"最終"+(bd==="hep"?"投与":"内服")+"：（記入）"],plan=[],w=[];
+  let bar="";
+  if(bd==="vka"){
+    const ic=val("b-inr"),wt=num("b-wt");
+    ev.push("PT-INR："+({lt2:"2未満","2":"2〜4未満","4":"4〜6","6":"6超"}[ic]||"未選択"));
+    if(wt) ev.push("体重："+wt+" kg");
+    let ds="量はPT-INRの区分で決まる（2〜4未満 25、4〜6 35、6超 50 IU/kg）";
+    if(ic==="lt2") ds="INR 2未満は添付文書の用量表の対象外";
+    else if(ic){const per={"2":25,"4":35,"6":50}[ic],cap={"2":2500,"4":3500,"6":5000}[ic];
+      ds=wt?`${Math.min(Math.round(per*wt),cap)} IU（${per} IU/kg、体重 ${wt} kg${wt>100?`、100kg超は${cap} IU`:""}）`:`${per} IU/kg（100kg超は${cap} IU）、体重未入力`;}
+    plan.push("中和：4因子プロトロンビン複合体（ケイセントラ）"+ds+"を単回静注");
+    plan.push("ビタミンK（ケイツーN）静注を併用。投与後にPT-INRを再検");
+    bar="ケイセントラ "+ds.replace(/（.*$/,"")+"＋ビタミンK";
+  }else if(bd==="dab"){
+    plan.push("中和：イダルシズマブ（プリズバインド）1回 5 g（2.5 g/50 mL を2バイアル、点滴静注か急速静注）。抗凝固作用が残っていると推定される場合に使う");
+    bar="イダルシズマブ（プリズバインド）5 g";
+  }else if(bd==="xa"){
+    plan.push("中和：アンデキサネット アルファ（オンデキサ）。A法 400 mg（30 mg/分）→480 mgを4 mg/分で2時間、B法 800 mg（30 mg/分）→960 mgを8 mg/分で2時間。A法・B法は薬剤・最終投与時の1回量・最終投与からの時間で選ぶ（添付文書7.1）");
+    w.push("血栓性イベント・虚血性脳卒中の増加に注意（ANNEXA-I）");
+    bar="アンデキサネット（オンデキサ）A法／B法";
+  }else if(bd==="hep"){
+    const u=num("b-hep");
+    if(u!==null) ev.push("直近のヘパリン量："+u+" 単位");
+    const ds=u!==null?`${Math.round(u/1000*10)}〜${Math.round(u/1000*15)} mg${Math.round(u/1000*15)>50?"（1回50 mgまで）":""}`:"ヘパリン1,000単位あたり10〜15 mg（1回50 mgまで）";
+    plan.push("中和：プロタミン硫酸塩 "+ds+"。生食か5%ブドウ糖100〜200 mLで薄めて10分以上かけて。投与後にAPTTで確認");
+    w.push("急速投与で血圧低下・徐脈・呼吸困難");
+    bar="プロタミン "+ds.replace(/（.*$/,"");
+  }else if(bd==="ap"){
+    plan.push("手術をしない脳出血では血小板輸血をしない（PATCH）。緊急手術をする場合は血小板輸血を検討");
+    bar="手術をしない脳出血では血小板輸血をしない";
+  }
+  plan.push("血圧：脳出血では収縮期140 mmHg前後を目標、130 mmHg未満への過降圧は避ける");
+  plan.push("再開：止血を確認したら、再出血と血栓塞栓症の釣り合いを見て、できるだけ早い"+(bd==="ap"?"抗血栓療法":"抗凝固療法")+"の再開を考慮"+(bd==="xa"?"（アンデキサネット投与終了4時間後には抗凝固作用が戻る）":""));
+  setKC("b",{bar:`<b>${esc(DN[bd].replace(/（.*$/,""))}</b> ${esc(bar)}`,subject:"抗血栓薬内服中の出血：中和",ev,plan,warn:w});
 }
 
 /* ============ 根拠 ============ */
@@ -827,6 +921,25 @@ function renderEv(){
     return `<section class="evcat ${c.c}"><h2 class="cat-h"><span class="tag ${c.c}">${esc(c.t)}</span>${go}</h2>${tops}</section>`;
   }).join("");
 }
+
+/* ============ カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ============ */
+const KC={};
+function setKC(k,o){
+  KC[k]=o;
+  $(k+"-kc").classList.toggle("hidden",!o);
+  $(k+"-kct").innerHTML=o?o.bar:"";
+}
+function karteText(k){
+  const o=KC[k]; if(!o) return "";
+  const warn=(o.warn||[]).filter(Boolean);
+  return WardCopy.build({
+    title:"評価・方針",
+    subject:o.subject,
+    sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan.concat(warn.length?["注意："+warn.join("。")]:[])}],
+    footer:"抗血栓薬ナビ "+APP_VER+" の補助判定。最終判断は診察と原典で行う"
+  });
+}
+["d","c","p","b"].forEach(k=>WardCopy.bind($(k+"-kcb"),()=>karteText(k)));
 
 /* ============ 共通 ============ */
 function renderAll(){renderDapt();renderDoac();renderPeri();renderBleed();renderEv()}
