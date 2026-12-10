@@ -127,7 +127,6 @@ footer{font-size:12px;color:var(--muted);text-align:left;padding-top:8px}
     <a href="#abeta" data-v="abeta">抗Aβ抗体薬</a>
     <a href="#ref" data-v="ref">検査・要点</a>
   </nav>
-  <div id="swmsg" role="status">新しい版を取り込みました。次に開いたときに反映されます</div>
 </header>
 <main>
 
@@ -778,8 +777,6 @@ loadState(); renderList(); if(!sel.size)renderDx(); abeta(); route();
   if(/(^|\.)claude\.ai$/.test(h)||/claudeusercontent|claude\.site/.test(h))return;
   if(!(location.protocol==="https:"||h==="localhost"||h==="127.0.0.1"))return;
   navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(r){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(x){if(x.scope===new URL("./",location.href).href)x.unregister();});});return r;}).then(function(reg){
-    reg.addEventListener("updatefound",function(){var w=reg.installing;if(!w)return;
-      w.addEventListener("statechange",function(){if(w.state==="installed"&&navigator.serviceWorker.controller){var m=document.getElementById("swmsg");if(m)m.style.display="block";}});});
   }).catch(function(){});
 }catch(e){}})();
 </script>
@@ -909,5 +906,6 @@ loadState(); renderList(); if(!sel.size)renderDx(); abeta(); route();
 <!-- wc-clear:end -->
 <script src="../profile.js" defer></script>
 <script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
 </body>
 </html>

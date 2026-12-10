@@ -9,7 +9,7 @@
 やること:
   - ../profile.js をインライン化（患者プロファイルの帯はそのまま動く。保存先はその端末のブラウザ）
   - ../karte-copy.js（共通のカルテ用コピー WardCopy）を読んでいればインライン化
-  - ../share.js（QR）を外す（カルテ端末では公開URLのQRは不要）
+  - ../share.js（QR）と ../bar.js（上端の帯・一覧ボタン）を外す（カルテ端末では公開URLのQRと一覧は不要）
   - アイコンを data URI にする（ファイル1つで完結させる）
   - service worker の登録は file:// では元のガードで動かないので、そのまま残す
   - 外部ファイルを読む箇所が残っていれば警告する（例：lab/data.enc は別に持ち込む）
@@ -34,6 +34,7 @@ def build(slug, outdir):
     html = re.sub(r'<script src="\.\./profile\.js"[^>]*></script>', lambda m: inline_js("profile.js"), html)
     html = re.sub(r'<script src="\.\./karte-copy\.js"[^>]*></script>', lambda m: inline_js("karte-copy.js"), html)
     html = re.sub(r'<script src="\.\./share\.js"[^>]*></script>\s*', "", html)
+    html = re.sub(r'<script src="\.\./bar\.js"[^>]*></script>\s*', "", html)
 
     ic = os.path.join(app, "icon-192.png")
     if os.path.exists(ic):

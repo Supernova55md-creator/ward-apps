@@ -746,7 +746,6 @@ buildSecs();refreshCounts();
 if(location.hash==="#chart")show("v-chart");
 })();
 </script>
-<div id="swMsg" class="alert" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9">新しい版を取り込みました。次に開いたときに反映されます。</div>
 <script>
 (function(){try{
   var h=location.hostname;
@@ -754,8 +753,6 @@ if(location.hash==="#chart")show("v-chart");
   if(!ok||!("serviceWorker" in navigator))return;
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
-      reg.addEventListener("updatefound",function(){var w=reg.installing;if(!w)return;
-        w.addEventListener("statechange",function(){if(w.state==="installed"&&navigator.serviceWorker.controller){var m=document.getElementById("swMsg");m.style.display="block";setTimeout(function(){m.style.display="none";},6000);}});});
     }).catch(function(){});
   });
 }catch(e){}})();
@@ -823,5 +820,6 @@ if(location.hash==="#chart")show("v-chart");
 </script>
 <!-- wc-clear:end -->
 <script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
 </body>
 </html>

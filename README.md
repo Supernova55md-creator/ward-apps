@@ -11,6 +11,7 @@ ward-apps/
 ├─ index.html            … アプリ一覧（入口）。「新しい端末の準備」パネル（取り込みが必要なアプリの状態〈この端末で済/未〉・Dropboxの置き場所・ファイル名・アプリ内の操作。取り込みが必要なアプリを足したら入口スクリプトの SETUP に1件足す）
 ├─ mac/                  … Mac用の入口（入口 index.html の一覧を読み込んで横長画面に並べる。検索・お気に入り・タブ表示・左右に並べる・各アプリの版とGitHubの最終更新日・公開版と端末の版の比較。一覧は入口から自動で作るので、アプリを足すときに mac/ の更新は不要）
 ├─ share.js              … 共通のQR表示（右上「QR」ボタン。各アプリの </body> 直前で読み込む）
+├─ bar.js                … 共通の上端の帯（「‹ 一覧」・QR・入力クリア、場面タブの戻る操作。share.js の後で読み込む。iframe 内とカルテ端末版では出さない）
 ├─ karte-copy.js         … 共通のカルテ用コピー（WardCopy.copy/bind/build/plain。プレーンテキスト化、「コピーしました」表示、Windows は改行 CRLF、電子カルテ〈CP932〉で化けやすい記号の置き換え、自動でコピーできない端末では文を選択した欄を出す。送信しない。使うアプリは <head> で <script src="../karte-copy.js"></script>〈本体より前〉。tools/karte.py がカルテ端末版にインライン化。2026-12-10 に htn の karte.js・lipid の copy.js を統合。使用中：htn・dm・lipid）
 ├─ profile.js            … 共通の患者プロファイル（年齢区分・性別・体重・腎・肝・妊娠授乳・抗血栓。ヘッダー直下の帯、12時間で「別の患者ですか？」。各アプリは <script src="../profile.js" defer></script> と data-wp 属性で連動）
 ├─ blocks/wc-sum.html    … 結果の固定表示（判定の要約をヘッダー下に固定）の流用用ブロック。各アプリの </body> 前、wc-clear の前に貼り、SRC と HOST だけ書き換える
@@ -113,7 +114,7 @@ ward-apps/
 2. 直下の index.html の <ul> に1行追加。
 3. 直下の manifest.webmanifest の shortcuts に1件追加。
 4. 直下の sw.js の APPS に slug を足し、VERSION を変える。
-5. index.html の </body> 直前に <script src="../share.js" defer></script> を置く（右上にQRボタンが出る）。
+5. index.html の </body> 直前に <script src="../share.js" defer></script> を置く（右上にQRボタンが出る）。続けて <script src="../bar.js" defer></script> を置く（上端の帯にQR・クリア・一覧ボタンが並ぶ）。
 
 ### アプリを更新したとき
 - 直下の sw.js の VERSION を必ず変える（各アプリの sw.js ではない）。

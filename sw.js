@@ -8,14 +8,14 @@
    - 必須ファイル（REQUIRED）が取れないときは install を失敗させ、前の版のまま動かす（次に開いたときにもう一度試す）。
    - 前の版の保存を消すのは、新しい版の install が終わってから（activate）。
    - 画面（HTML）はネット優先（応答が遅いときは保存版）。共通部品（SHARED）はネット優先・3秒で保存版。保存のキーはクエリなしのURL。 */
-const VERSION = "ward-2026-12-10g";
+const VERSION = "ward-2026-12-10h";
 const ICON_REV = "1";
 const APPS = ["er", "rpt", "nih", "atn", "ssp", "str", "exam", "loc", "sign", "mmt", "ltr", "pnt", "csf", "ncs", "eeg", "aed", "ha", "imm", "enc", "dementia", "updrs", "pd", "pdadv", "preg", "scr", "dm", "htn", "lipid", "inf", "kampo", "ren", "na", "tf", "nan", "iken", "shi", "lab", "setsumei", "byomei", "shokai", "referral", "ext", "qc", "study", "mac", "ans"];
-const ROOT = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "share.js", "profile.js", "karte-copy.js"];
+const ROOT = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "share.js", "profile.js", "karte-copy.js", "bar.js"];
 const PER_APP = ["", "index.html", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const ASSETS = ROOT.concat(...APPS.map((a) => PER_APP.map((f) => a + "/" + f)));
-const REQUIRED = ["./", "index.html", "manifest.webmanifest", "share.js", "profile.js", "karte-copy.js"];
-const SHARED = ["share.js", "profile.js", "karte-copy.js"];
+const REQUIRED = ["./", "index.html", "manifest.webmanifest", "share.js", "profile.js", "karte-copy.js", "bar.js"];
+const SHARED = ["share.js", "profile.js", "karte-copy.js", "bar.js"];
 const META = "__ward-meta__";
 
 const abs = (u) => new URL(u, self.location).href;

@@ -22,6 +22,7 @@
   - 結果の固定表示：blocks/wc-sum.html を </body> の前、wc-clear の前に貼る（SRC と HOST だけ書き換え）。
   - 患者プロファイル：../profile.js を defer で読み込み、data-wp 属性で連動（値と API は profile.js 冒頭と README「共通基盤」）。年齢・性別・体重・腎・肝・妊娠授乳・抗血栓はアプリ内で聞き直さない。
   - QR：../share.js を defer で読み込む（body の閉じタグ直前、profile.js の後）。
+  - 上端の帯：../bar.js を defer で読み込む（share.js の後の1行だけ）。「‹ 一覧」・QR・入力クリアを1本の帯に並べ、場面タブ（role="tab"）の戻る操作も受け持つ。アプリ側で一覧リンクや戻る処理を作らない。service worker 登録部分に更新の知らせは置かない（知らせは一覧だけ）。
   - カルテ用コピー：../karte-copy.js（WardCopy.copy／bind／build。プレーンテキスト化・記号の置き換え・Windows は CRLF・コピーできない端末では選択済みの欄）を本体スクリプトより前で読み込み、結論の近くに「カルテ用にコピー」ボタンを置く（使い方は karte-copy.js 冒頭と README）。アプリごとにコピー部品を作らない。
 - 版表示 verN_YYYY-MM-DDx と「最新版に更新」ボタンを総論・出典タブに置く。
 - service worker は ../sw.js を scope "../" で、https・localhost のときだけ（claude.ai 上では登録しない）、try/catch で登録する。登録部分は既存アプリ（例：ans）から流用する。
@@ -37,7 +38,7 @@
 - 全体で1つのPWA。新しいアプリは、<slug>/ に index.html とアイコン3つ → 入口 index.html の分類に1行（li の data-kw）→ manifest.webmanifest の shortcuts → sw.js の APPS → README.md の構成の順に足す。取り込みが必要なアプリ（暗号化データなど）は入口スクリプトの SETUP にも1件足す。mac/ は入口から一覧を作るので更新不要。
 - アプリを直したら、必ず直下の sw.js の VERSION（ward-YYYY-MM-DDx）を上げる。
 - アイコン（icon-192.png・icon-512.png・apple-touch-icon.png）を差し替えたら、VERSION に加えて sw.js の ICON_REV も上げる（上げないと更新時に前の版のアイコンを写して使う）。
-- 共通ファイル（入口 index.html・manifest.webmanifest・sw.js・README.md・profile.js・share.js・blocks/wc-sum.html・tools/karte.py）は、書く直前に main の最新を取り直し、必要な行だけ足す。別のセッションが同時に直していることが多い。
+- 共通ファイル（入口 index.html・manifest.webmanifest・sw.js・README.md・profile.js・share.js・bar.js・blocks/wc-sum.html・tools/karte.py）は、書く直前に main の最新を取り直し、必要な行だけ足す。別のセッションが同時に直していることが多い。
 - 公開は main への push。反映後に公開版の表示と sw.js の版を確かめる。
 
 ## 6. カルテ端末版（毎回同時に作る）

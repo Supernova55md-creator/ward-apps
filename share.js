@@ -2343,7 +2343,9 @@ function init(){
     if(!els.length&&!c){var h=document.querySelector("body>h1");if(h)els=[h];}
     Array.prototype.forEach.call(els,function(e){e.style.setProperty("padding-right","calc("+pad+"px + env(safe-area-inset-right))","important");});
   }
-  place();window.addEventListener("resize",place);setTimeout(place,300);
+  /* 上端の帯（bar.js）があるときは、帯がボタンを並べるので位置合わせと右の余白付けをしない */
+  var withBar=false;try{withBar=window.self===window.top&&!!document.querySelector('script[src$="bar.js"]');}catch(e){}
+  if(!withBar){place();window.addEventListener("resize",place);setTimeout(place,300);}
   function close(){dl.classList.remove("on");}
   b.addEventListener("click",function(){
     var u=appUrl(),nm=appName();

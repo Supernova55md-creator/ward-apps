@@ -1215,12 +1215,6 @@ function hh(){try{document.documentElement.style.setProperty('--hh',document.que
     var onClaude = /(^|\.)claude\.ai$/.test(h) || /claudeusercontent|claude\.site/.test(h) || !!window.claude;
     if(!('serviceWorker' in navigator) || !secure || onClaude) return;
     navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
-      reg.addEventListener('updatefound', function(){
-        var w=reg.installing; if(!w) return;
-        w.addEventListener('statechange', function(){
-          if(w.state==='installed' && navigator.serviceWorker.controller) toast('新しい版を取り込みました。次に開いたときに反映されます');
-        });
-      });
     }).catch(function(){});
   }catch(e){}
 })();
@@ -1351,5 +1345,6 @@ function hh(){try{document.documentElement.style.setProperty('--hh',document.que
 <!-- wc-clear:end -->
 <script src="../profile.js" defer></script>
 <script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
 </body>
 </html>

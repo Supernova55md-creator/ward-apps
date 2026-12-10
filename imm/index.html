@@ -283,7 +283,6 @@ table.kv td{padding:4px 0;border-top:1px solid var(--bd)}
   <button data-p="p-ster"><b>ス</b>ステロイド</button>
   <button data-p="p-ref"><b>文</b>文献</button>
 </nav>
-<div class="upd" id="upd">新しい版を取り込みました。次に開いたときに反映されます。</div>
 
 <script>
 "use strict";
@@ -768,14 +767,6 @@ try{
   const onClaude = /claude\.(ai|site)|claudeusercontent/.test(location.hostname);
   if("serviceWorker" in navigator && okProto && !onClaude){
     navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(reg=>{
-      reg.addEventListener("updatefound",()=>{
-        const nw=reg.installing; if(!nw) return;
-        nw.addEventListener("statechange",()=>{
-          if(nw.state==="installed" && navigator.serviceWorker.controller){
-            const u=$("#upd"); u.style.display="block"; setTimeout(()=>u.style.display="none",5000);
-          }
-        });
-      });
     }).catch(()=>{});
   }
 }catch(e){}
@@ -843,5 +834,6 @@ try{
 </script>
 <!-- wc-clear:end -->
 <script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
 </body>
 </html>

@@ -898,7 +898,7 @@ else bfGet().then(b=>{bfApply(b);renderFigs();}).catch(()=>{});
 renderMap();renderFigs();renderBooks();show(st.view||"map",false);try{history.replaceState({root:true},"");history.pushState({v:st.view,sheet:null,d:0,viewer:false},"");}catch(e){}
 // service worker（https/localhost のみ、claude.ai上では登録しない）
 try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&!/claude\.ai|claudeusercontent/.test(location.hostname)){
-  navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(reg=>{reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller){const n=document.createElement("div");n.textContent="新しい版を取り込みました。次に開いたときに反映されます";n.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));background:#14506A;color:#fff;padding:10px 12px;border-radius:10px;z-index:99;font-size:13px";document.body.appendChild(n);setTimeout(()=>n.remove(),5000);}});});}).catch(()=>{});}}catch(e){}
+  navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(reg=>{}).catch(()=>{});}}catch(e){}
 </script>
 <!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->
 <style>
@@ -963,5 +963,6 @@ try{if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hos
 </script>
 <!-- wc-clear:end -->
 <script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
 </body>
 </html>

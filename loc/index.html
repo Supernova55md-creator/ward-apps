@@ -1250,7 +1250,6 @@ $("caseList").addEventListener("click",function(e){
 });
 })();
 </script>
-<div id="swMsg" class="alert info" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9">新しい版を取り込みました。次に開いたときに反映されます。</div>
 <script>
 (function(){try{
   var h=location.hostname;
@@ -1258,8 +1257,6 @@ $("caseList").addEventListener("click",function(e){
   if(!ok||!("serviceWorker" in navigator))return;
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(r){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(x){if(x.scope===new URL("./",location.href).href)x.unregister();});});return r;}).then(function(reg){
-      reg.addEventListener("updatefound",function(){var w=reg.installing;if(!w)return;
-        w.addEventListener("statechange",function(){if(w.state==="installed"&&navigator.serviceWorker.controller){var m=document.getElementById("swMsg");m.style.display="block";setTimeout(function(){m.style.display="none";},6000);}});});
     }).catch(function(){});
   });
 }catch(e){}})();
@@ -1327,5 +1324,6 @@ $("caseList").addEventListener("click",function(e){
 </script>
 <!-- wc-clear:end -->
 <script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
 </body>
 </html>
