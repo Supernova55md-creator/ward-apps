@@ -36,6 +36,7 @@
 ## 5. 組み込みと公開
 - 全体で1つのPWA。新しいアプリは、<slug>/ に index.html とアイコン3つ → 入口 index.html の分類に1行（li の data-kw）→ manifest.webmanifest の shortcuts → sw.js の APPS → README.md の構成の順に足す。取り込みが必要なアプリ（暗号化データなど）は入口スクリプトの SETUP にも1件足す。mac/ は入口から一覧を作るので更新不要。
 - アプリを直したら、必ず直下の sw.js の VERSION（ward-YYYY-MM-DDx）を上げる。
+- アイコン（icon-192.png・icon-512.png・apple-touch-icon.png）を差し替えたら、VERSION に加えて sw.js の ICON_REV も上げる（上げないと更新時に前の版のアイコンを写して使う）。
 - 共通ファイル（入口 index.html・manifest.webmanifest・sw.js・README.md・profile.js・share.js・blocks/wc-sum.html・tools/karte.py）は、書く直前に main の最新を取り直し、必要な行だけ足す。別のセッションが同時に直していることが多い。
 - 公開は main への push。反映後に公開版の表示と sw.js の版を確かめる。
 

@@ -20,7 +20,7 @@ li a{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #
 li img{width:44px;height:44px;border-radius:10px}
 p{font-size:12px;color:#5a6675;padding:0 16px;margin:0 0 8px}
 footer{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-#msg{font-size:12px;color:#0b5cad;padding:0 16px}
+#msg{font-size:11px;color:#8a949e;padding:0 16px;min-height:1.4em;overflow-wrap:anywhere}#msg.nt{color:#0b5cad;font-weight:600}
 .tools{position:sticky;top:0;z-index:5;background:#f4f7fb;padding:10px calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left))}
 #q{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid #c9d3dd;background:#fff;color:inherit}
 #q:focus{outline:none;border-color:#0b5cad}
@@ -57,7 +57,7 @@ li a small{flex:none;margin-left:auto;white-space:nowrap;font-weight:400;font-si
 .su-a{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 40px}
 .su-skip{font-size:12px;color:#5a6675;display:inline-flex;align-items:center;gap:4px}
 @media (prefers-color-scheme: dark){#setupBar{background:#2b2410;border-color:#8a6d00;color:#f0d77a}#setupBar.done{background:#1c232a;border-color:#34404b;color:#9aa7b4}#setup{background:#1c232a;border-color:#2c3640}.su-where{background:#16202b}.su-b{background:#1c232a;color:#7fb3ea;border-color:#7fb3ea}.su-b.pri{background:#0b5cad;color:#fff;border-color:#0b5cad}#suList li{border-color:#2c3640}.su-tip,.su-skip,#setupClose{color:#9aa7b4}.su-st{background:#3a1d1d;color:#f2a3a3}.su-st.ok{background:#173322;color:#8fd6a5}.su-st.na{background:#262e36;color:#9aa7b4}}
-@media (prefers-color-scheme: dark){body{background:#12171c;color:#e6ebf0}.tools{background:#12171c}#q{background:#1c232a;border-color:#34404b}li a{background:#1c232a;border-color:#2c3640}h2,#msg{color:#7fb3ea}p,.hint,#none,li a small{color:#9aa7b4}.fv{color:#55626e}}
+@media (prefers-color-scheme: dark){body{background:#12171c;color:#e6ebf0}.tools{background:#12171c}#q{background:#1c232a;border-color:#34404b}li a{background:#1c232a;border-color:#2c3640}h2,#msg.nt{color:#7fb3ea}#msg{color:#7d8893}p,.hint,#none,li a small{color:#9aa7b4}.fv{color:#55626e}}
 </style></head><body>
 <h1>病棟アプリ</h1>
 <div class="tools" data-wp-host><input id="q" type="search" placeholder="名前・キーワードで検索（例：eGFR、妊娠、DOAC、重積）" autocomplete="off" aria-label="アプリを検索"></div>
@@ -165,20 +165,41 @@ li a small{flex:none;margin-left:auto;white-space:nowrap;font-weight:400;font-si
 <div id="msg" role="status"></div>
 </footer>
 <script>
+/* service worker の登録と、画面下の1行（オフライン準備の状態・版。新しい版になって初めて開いたときに1回だけ知らせる：ward-sw-seen） */
 (function(){
   try{
     const h=location.hostname;
     const ok=(location.protocol==="https:"||h==="localhost"||h==="127.0.0.1")&&!/claude\.ai$|claudeusercontent|claude\.site/.test(h)&&"serviceWorker" in navigator;
     if(!ok) return;
+    const sw=navigator.serviceWorker, msg=document.getElementById("msg");
+    let hold=0, line="";
+    function put(t){line=t;if(Date.now()>=hold){msg.className="";msg.textContent=t;}}
+    function notice(t){hold=Date.now()+5000;msg.className="nt";msg.textContent=t;setTimeout(()=>{hold=0;put(line);},5000);}
+    function render(st){
+      if(!st||st.type!=="ward-status"||!st.version) return;
+      let t=st.ready>=st.total?"オフライン準備済み "+st.ready+"/"+st.total+"・版 "+st.version
+        :"オフライン準備中 "+st.ready+"/"+st.total+"（つながると続きを取得）";
+      if(st.stale&&st.stale.length) t+="（"+st.stale.length+"本は前の版："+st.stale.join("、")+"）";
+      let seen=null;try{seen=localStorage.getItem("ward-sw-seen");}catch(e){}
+      if(seen!==st.version){
+        try{localStorage.setItem("ward-sw-seen",st.version);}catch(e){}
+        if(seen||st.upgraded){put(t);notice("新しい版にしました（"+st.version+"）");return;}
+      }
+      put(t);
+    }
+    function ask(){
+      const c=sw.controller;if(!c) return;
+      try{const ch=new MessageChannel();ch.port1.onmessage=(e)=>render(e.data);c.postMessage({type:"ward-status"},[ch.port2]);}catch(e){}
+    }
+    sw.addEventListener("controllerchange",ask);
+    window.addEventListener("online",ask);
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")ask();});
     window.addEventListener("load",()=>{
-      navigator.serviceWorker.register("sw.js",{scope:"./"}).then(reg=>{
-        reg.addEventListener("updatefound",()=>{
-          const nw=reg.installing; if(!nw) return;
-          nw.addEventListener("statechange",()=>{
-            if(nw.state==="installed"&&navigator.serviceWorker.controller) document.getElementById("msg").textContent="新しい版を取り込みました。次に開いたときに反映されます";
-          });
-        });
+      sw.register("sw.js",{scope:"./"}).then(reg=>{
+        const w=reg.installing||reg.waiting;
+        if(!sw.controller&&w){put("オフライン準備中（取得しています）");w.addEventListener("statechange",()=>{if(w.state==="redundant"&&!sw.controller)put("");});}
       }).catch(()=>{});
+      ask();
     });
   }catch(e){}
 })();
