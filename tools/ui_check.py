@@ -46,6 +46,10 @@ EXTRA = {
     "sign": [["#tabs [data-v=list]", "button.it"], ["#tabs [data-v=list]", "#cats .chip:nth-child(2)"]],
     "shokai": [["#tab-make .chips[data-k=mode] .chip:nth-child(2)"], ["#tab-make .chips[data-k=mode] .chip:nth-child(3)"]],
     "referral": [["#dsel button:nth-child(3)", "#hsel button:nth-child(2)"], ["#addr", "text=西荻北3"]],
+    "pdadv": [["nav.bottom button[data-go=load]"], ["nav.bottom button[data-go=pick]", "#pickChips .chip"],
+              ["#sampleBtn"], ["#sampleBtn", "#prevBtn"], ["#sampleBtn", "nav.bottom button[data-go=load]"],
+              ["nav.bottom button[data-go=lib]"], ["nav.bottom button[data-go=src]"]],
+    "qc": [["[data-a=sample]", f"#steps button:nth-child({i})"] for i in range(1, 13)],
 }
 
 MEASURE_JS = r"""

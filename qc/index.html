@@ -126,6 +126,26 @@ table.t td,table.t th{border-bottom:1px solid var(--line);padding:4px;vertical-a
   .rep h2{break-after:avoid;page-break-after:avoid}
   .card{border:none;padding:0}
 }
+/* 第3段 画面の統一（タップ44px・本文16px） */
+header.top small{font-size:13px}
+nav.steps button{min-height:44px}
+.lead{font-size:16px}
+label.f{font-size:16px}
+.btn{font-size:16px;min-height:44px}
+.btn.s{font-size:16px;min-height:44px}
+.x{width:44px}
+details.tip{font-size:16px}
+details.tip summary{min-height:44px}
+.pill{font-size:13px}
+.scgrid label{font-size:16px}
+.scgrid select{min-height:44px}
+.chk{font-size:16px;min-height:44px}
+.lib li .t b{font-size:16px}
+.lib li .t span{font-size:16px}
+.pager .in .c{font-size:16px}
+.toast{font-size:16px}
+.disc{font-size:13px;color:var(--muted)}
+.ver{font-size:13px}
 </style>
 </head>
 <body>
@@ -159,7 +179,7 @@ const STEPS=[
  {k:"ref",n:"8 反省・今後"},
  {k:"rep",n:"報告書"}
 ];
-const APP_VERSION="qc-2026-11-14a";
+const APP_VER="ver1_2026-12-11a";
 const PLAN_STEPS=["テーマの選定","現状の把握と目標の設定","活動計画の作成","要因の解析","対策の検討と実施","効果の確認","標準化と管理の定着","反省と今後の対応"];
 const TPL={
  med:{n:"医療版（患者・スタッフ・手順・物品設備・環境・管理）",b:["患者","スタッフ","手順・方法","物品・設備","環境","管理・体制"]},
@@ -611,7 +631,8 @@ R.top=()=>{
     <p style="margin-top:0">ステップ構成は問題解決型QCストーリーの一般的な8ステップに合わせています（課題達成型は未対応）。各ステップの「ポイント」「よくある指摘」は下記の規格の考え方を参考に、院内QC活動向けに自分の言葉でまとめたもので、規格の本文ではありません。</p>
     <ul style="padding-left:18px;margin:4px 0">${SOURCES.map(r=>`<li><a href="${r[1]}" target="_blank" rel="noopener">${esc(r[0])}</a></li>`).join("")}</ul>
     <p>院内QC活動用のツールです（診療判断には使いません）。</p>
-    <div class="row" style="align-items:center"><span>アプリの版：<b>${APP_VERSION}</b></span><button type="button" class="btn s nf" id="forceUpdate">最新版に更新</button></div>
+    <p class="disc">QC活動の支援ツールです。内容は院内の手順と原典で確かめてください。</p>
+    <div class="row" style="align-items:center"><span class="ver">アプリの版：<b id="appVer">${APP_VER}</b></span><button type="button" class="btn s nf" id="forceUpdate">最新版に更新</button></div>
   </div>`;
 };
 R.theme=()=>{
