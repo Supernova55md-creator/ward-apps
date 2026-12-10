@@ -160,6 +160,50 @@ details.more .in{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px
 .q{display:flex;flex-direction:column;gap:6px}
 .q > b{font-size:13px;color:var(--muted)}
 .ver{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+/* 3画面（場面を選ぶ → 入力 → 結果） 2026-12-10 */
+.view{display:flex;flex-direction:column;gap:12px}
+.view[hidden]{display:none !important}
+.modes{display:flex;flex-direction:column;gap:10px}
+button.mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;padding:14px 16px;min-height:76px;border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;background:var(--surface);color:var(--ink)}
+button.mode b{font-size:18px;line-height:1.3}
+button.mode span{font-size:13px;color:var(--muted);line-height:1.4}
+.vhead{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.vhead h2{margin:0;font-size:17px}
+button.back{min-height:36px;padding:4px 10px;font-size:14px;flex:none}
+.need{color:var(--crit);font-size:12px;font-weight:700}
+details.card{padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+#f{display:flex;flex-direction:column;gap:12px}
+details.card > summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;min-height:44px}
+details.card > summary::-webkit-details-marker{display:none}
+details.card > summary::after{content:"＋";color:var(--accent);font-size:18px;margin-left:auto}
+details.card[open] > summary::after{content:"－"}
+details.card > summary .cnt{font-weight:400;font-size:12px;color:var(--muted)}
+details.card > .in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.verdict .big{font-size:17px;line-height:1.4}
+.verdict .subl{font-size:14px;line-height:1.45}
+dl.sum3{display:grid;grid-template-columns:4.6em 1fr;gap:5px 8px;margin:4px 0 0;padding:7px 0 0;border-top:1px solid var(--line)}
+@media (max-width:340px){.verdict .big{font-size:15.5px}dl.sum3 dd{line-height:1.38}.verdict{gap:4px}}
+@media (max-width:380px){dl.sum3{grid-template-columns:4.2em 1fr}dl.sum3 dd{font-size:13.5px}.verdict .subl{font-size:13px}.verdict{padding:10px}section.card#result{padding:10px}}
+dl.sum3 dt{font-size:12px;font-weight:700;color:var(--muted);padding-top:2px}
+dl.sum3 dd{margin:0;font-size:14px;line-height:1.45}
+dl.sum3 dd .ex{font-size:12px;color:var(--muted)}
+dl.sum3 dd .ln + .ln{margin-top:3px}
+dl.sum3 dd b.req{color:var(--crit)}
+.nowbp{font-size:12px;color:var(--muted);font-family:var(--font-num),var(--font-body)}
+#resDock button.back{min-height:48px}
+button.copy{flex:1;min-height:48px;font-size:16px}
+.verdict .pl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.verdict .pl .scn{font-size:13px;font-weight:700;color:var(--muted)}
+button.copy[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+#vInput .dock .s b{font-size:14px;display:inline}
+main{padding-top:10px}
+.verdict{padding:12px}
+#vInput .dock button.primary{flex:none;min-height:44px;padding:8px 16px}
+#vInput .dock button.primary:disabled{opacity:.45;cursor:not-allowed}
+body.has-dock{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.scene.stype{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:430px){.scene.stype{grid-template-columns:1fr 1fr}}
+.scene.stype .chip span{min-height:50px;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:500;padding:6px;line-height:1.25}
 </style>
 </head>
 <body>
@@ -171,145 +215,137 @@ details.more .in{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px
 </header>
 
 <main>
+<!-- ============ 1. 場面を選ぶ ============ -->
+<div class="view" id="vHome">
+  <section class="card">
+    <h2>場面を選ぶ</h2>
+    <div class="modes">
+      <button type="button" class="mode" data-mode="admit"><b>入院時の内服整理</b><span>入院前の降圧薬を続ける・見直す・足す</span></button>
+      <button type="button" class="mode" data-mode="stroke"><b>急性期脳卒中</b><span>病型ごとの降圧目標、静注と内服への切り替え</span></button>
+      <button type="button" class="mode" data-mode="discharge"><b>退院前の降圧薬調整</b><span>慢性期の目標と次の一手</span></button>
+    </div>
+    <p class="hint">患者の氏名・ID・生年月日は入れません。入力はこの端末の中だけに残ります（右上「入力クリア」で消去）。</p>
+  </section>
+  <section class="card">
+    <h2>この端末に保存した入力</h2>
+    <div class="saved" id="savedList"></div>
+  </section>
+  <section class="card">
+    <p class="disclaimer" style="margin:0">本ツールは医師の判断を補助するもので、診療の最終判断は診察と原典で行ってください。</p>
+    <div class="ver">アプリの版：<b id="appVer"></b><button type="button" id="forceUpdate">最新版に更新</button></div>
+  </section>
+</div>
+
+<!-- ============ 2. 入力 ============ -->
+<div class="view" id="vInput" hidden>
+<div class="vhead"><button type="button" class="back" data-go="home">← 場面</button><h2 id="inTitle"></h2></div>
 <form id="f" autocomplete="off" onsubmit="return false">
-
-<section class="card" id="sceneCard">
-  <div class="glabel">急性期脳卒中：病型を押すと降圧目標が出ます</div>
-  <div class="scene acute">
-    <label class="chip"><input type="radio" name="scene" value="isNone"><span>脳梗塞<small>再灌流なし</small></span></label>
-    <label class="chip"><input type="radio" name="scene" value="ivtPre"><span>rt-PA/TNK<small>投与前</small></span></label>
-    <label class="chip"><input type="radio" name="scene" value="ivtPost"><span>rt-PA/TNK<small>投与後24時間</small></span></label>
-    <label class="chip"><input type="radio" name="scene" value="evt"><span>血栓回収<small>治療後</small></span></label>
-    <label class="chip"><input type="radio" name="scene" value="ich"><span>脳出血<small>急性期</small></span></label>
-    <label class="chip"><input type="radio" name="scene" value="sah"><span>くも膜下出血<small>動脈瘤未処置</small></span></label>
-  </div>
-  <div class="glabel">慢性期・入院中の降圧薬選択</div>
-  <div class="scene gen">
-    <label class="chip"><input type="radio" name="scene" value="general" checked><span>一般・入院中の調整</span></label>
-    <label class="chip"><input type="radio" name="scene" value="chronicStroke"><span>脳卒中 慢性期・再発予防</span></label>
-  </div>
-</section>
-
-<div id="resultSlotTop"></div>
-
-<section class="card">
-  <h2><span class="num">1</span>血圧<span class="hint" style="margin:0 0 0 auto;font-weight:400" id="bpHint"></span></h2>
-  <div class="grid">
-    <label class="f">診察室・病棟血圧（mmHg）
-      <div class="bp"><input type="number" id="sbp" inputmode="numeric" min="50" max="300" placeholder="収縮期" aria-label="収縮期血圧"><span class="slash">/</span><input type="number" id="dbp" inputmode="numeric" min="20" max="200" placeholder="拡張期" aria-label="拡張期血圧"></div>
-    </label>
-    <label class="f gen-only">脈拍（/分）<input type="number" id="hr" inputmode="numeric" min="20" max="250" placeholder="—"></label>
+  <div class="hidden">
+    <input type="radio" name="mode" value="admit" checked>
+    <input type="radio" name="mode" value="stroke">
+    <input type="radio" name="mode" value="discharge">
   </div>
 
-  <div class="acute-only">
+  <section class="card" data-sc="stroke">
+    <h2>病型 <span class="need" id="stypeNeed">選んでください</span></h2>
+    <div class="scene stype">
+      <label class="chip"><input type="radio" name="stype" value="isNone"><span>脳梗塞<small>再灌流なし</small></span></label>
+      <label class="chip"><input type="radio" name="stype" value="ivtPre"><span>rt-PA/TNK<small>投与前</small></span></label>
+      <label class="chip"><input type="radio" name="stype" value="ivtPost"><span>rt-PA/TNK<small>投与後24時間</small></span></label>
+      <label class="chip"><input type="radio" name="stype" value="evt"><span>血栓回収<small>治療後</small></span></label>
+      <label class="chip"><input type="radio" name="stype" value="ich"><span>脳出血<small>急性期</small></span></label>
+      <label class="chip"><input type="radio" name="stype" value="sah"><span>くも膜下出血<small>動脈瘤未処置</small></span></label>
+    </div>
     <div id="evtOpt" class="reveal hidden">
       <div class="chips">
         <label class="chip"><input type="checkbox" id="evtWithIvt"><span>静注血栓溶解も併用</span></label>
         <label class="chip"><input type="checkbox" id="evtIncomplete"><span>再開通不良（TICI 2a以下）</span></label>
       </div>
     </div>
-  </div>
+  </section>
 
-  <details class="more" id="emergBox">
-    <summary><span id="emergSum">急性臓器障害のサイン</span><span class="cnt" id="emergCnt"></span></summary>
-    <div class="in">
-      <p class="hint" style="margin:0">脳卒中急性期では、脳卒中以外の臓器障害（解離・ACS・心不全など）があるときにチェック。180/120以上になると自動で開きます。</p>
+  <section class="card" data-sc="discharge">
+    <h2>今回の入院</h2>
+    <div class="chips">
+      <label class="chip"><input type="radio" name="dxType" value="stroke" checked><span>脳卒中（再発予防）</span></label>
+      <label class="chip"><input type="radio" name="dxType" value="other"><span>脳卒中以外</span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>血圧<span class="hint" style="margin:0 0 0 auto;font-weight:400" id="bpHint"></span></h2>
+    <div class="grid">
+      <label class="f"><span id="bpLabel">血圧（mmHg）</span>
+        <div class="bp"><input type="number" id="sbp" inputmode="numeric" min="50" max="300" placeholder="収縮期" aria-label="収縮期血圧"><span class="slash">/</span><input type="number" id="dbp" inputmode="numeric" min="20" max="200" placeholder="拡張期" aria-label="拡張期血圧"></div>
+      </label>
+      <label class="f" data-sc="admit discharge">脈拍（/分）<input type="number" id="hr" inputmode="numeric" min="20" max="250" placeholder="—"></label>
+    </div>
+  </section>
+
+  <section class="card" data-sc="stroke">
+    <h2>内服への切り替え</h2>
+    <div class="q">
+      <b>経口摂取</b>
       <div class="chips">
-        <label class="chip"><input type="checkbox" class="emerg" value="enceph"><span>頭痛・意識障害・痙攣（高血圧性脳症/PRES疑い）</span></label>
-        <label class="chip"><input type="checkbox" class="emerg" value="retina"><span>視力障害・乳頭浮腫/眼底出血</span></label>
-        <label class="chip"><input type="checkbox" class="emerg" value="acs"><span>胸痛・急性冠症候群</span></label>
-        <label class="chip"><input type="checkbox" class="emerg" value="ahf"><span>呼吸困難・急性心不全/肺水腫</span></label>
-        <label class="chip"><input type="checkbox" class="emerg" value="aad"><span>背部痛・大動脈解離疑い</span></label>
-        <label class="chip"><input type="checkbox" class="emerg" value="aki"><span>急性腎障害・溶血/TMA</span></label>
-        <label class="chip"><input type="checkbox" class="emerg" value="eclampsia"><span>妊娠高血圧腎症・子癇</span></label>
-        <label class="chip"><input type="checkbox" class="emerg" value="pheo"><span>発作性の頭痛・動悸・発汗（褐色細胞腫クリーゼ疑い）</span></label>
+        <label class="chip"><input type="radio" name="route" value="po" checked><span>経口可</span></label>
+        <label class="chip"><input type="radio" name="route" value="tube"><span>経管のみ</span></label>
+        <label class="chip"><input type="radio" name="route" value="npo"><span>不可（絶食）</span></label>
       </div>
     </div>
-  </details>
-</section>
-
-<section class="card" id="oralCard">
-  <h2><span class="num">2</span>内服への切り替え</h2>
-  <div class="q">
-    <b>経口摂取</b>
-    <div class="chips">
-      <label class="chip"><input type="radio" name="route" value="po" checked><span>経口可</span></label>
-      <label class="chip"><input type="radio" name="route" value="tube"><span>経管のみ</span></label>
-      <label class="chip"><input type="radio" name="route" value="npo"><span>不可（絶食）</span></label>
+    <div class="q" style="margin-top:8px">
+      <b>入院前の降圧薬</b>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="preMed" value="no" checked><span>なし</span></label>
+        <label class="chip"><input type="radio" name="preMed" value="yes"><span>あり</span></label>
+      </div>
     </div>
-  </div>
-  <div class="q" style="margin-top:8px">
-    <b>入院前の降圧薬</b>
-    <div class="chips">
-      <label class="chip"><input type="radio" name="preMed" value="no" checked><span>なし</span></label>
-      <label class="chip"><input type="radio" name="preMed" value="yes"><span>あり</span></label>
+  </section>
+
+  <section class="card" data-sc="admit discharge">
+    <h2 id="medsTitle">降圧薬</h2>
+    <div class="chips" id="meds">
+      <label class="chip"><input type="checkbox" value="CCB"><span>Ca拮抗薬</span></label>
+      <label class="chip"><input type="checkbox" value="ARB"><span>ARB</span></label>
+      <label class="chip"><input type="checkbox" value="ACEI"><span>ACE阻害薬</span></label>
+      <label class="chip"><input type="checkbox" value="THZ"><span>サイアザイド系</span></label>
+      <label class="chip"><input type="checkbox" value="BB"><span>β遮断薬</span></label>
+      <label class="chip"><input type="checkbox" value="ARNI"><span>ARNI</span></label>
+      <label class="chip"><input type="checkbox" value="MRA"><span>MR拮抗薬</span></label>
+      <label class="chip"><input type="checkbox" value="LOOP"><span>ループ利尿薬</span></label>
+      <label class="chip"><input type="checkbox" value="ALPHA"><span>α遮断薬</span></label>
     </div>
-  </div>
-  <p class="hint">年齢・腎機能・妊娠は共通プロファイル、併存疾患は下の「患者背景」の主要5項目から自動で反映します。</p>
-</section>
+    <p class="hint">何も選ばなければ「降圧薬なし」として判定します。</p>
+  </section>
 
-<section class="card">
-  <h2><span class="num" id="bgNum">2</span>患者背景</h2>
-  <div class="pf">
-    <label class="f">年齢
-      <select id="pAge" data-wp="age"><option value="">未設定</option><option value="lt65">65未満</option><option value="65-74">65〜74</option><option value="ge75">75以上</option></select>
-    </label>
-    <label class="f">腎機能（eGFR）
-      <select id="pRenal" data-wp="renal"><option value="">未設定</option><option value="ge60">60以上</option><option value="30-59">30〜59</option><option value="15-29">15〜29</option><option value="lt15">15未満・透析</option></select>
-    </label>
-    <label class="f">性別
-      <select id="pSex" data-wp="sex"><option value="">未設定</option><option value="m">男性</option><option value="f">女性</option></select>
-    </label>
-  </div>
-  <p class="hint">ここは全アプリ共通のプロファイルと連動します。</p>
-
-  <h3>主要な併存疾患</h3>
-  <div class="chips" id="major">
-    <label class="chip"><input type="checkbox" id="mDm" value="dm"><span>糖尿病</span></label>
-    <label class="chip"><input type="checkbox" id="mCkd" value="ckd"><span>CKD・蛋白尿</span></label>
-    <label class="chip"><input type="checkbox" id="mHf" value="hf"><span>心不全</span></label>
-    <label class="chip"><input type="checkbox" id="mStroke" value="strokeHx"><span>脳卒中既往</span></label>
-    <label class="chip" id="pregChip"><input type="checkbox" id="mPreg" value="pregnant" data-wp="preg" data-wp-v="preg" data-wp-ro><span>妊娠中</span></label>
-  </div>
-  <div class="reveal hidden" id="ckdOpt">
-    <label class="f">尿蛋白（アルブミン）区分
-      <select id="prot">
-        <option value="A1">A1（正常）／未測定</option>
-        <option value="A2">A2（微量アルブミン尿・軽度蛋白尿）</option>
-        <option value="A3">A3（顕性アルブミン尿・高度蛋白尿）</option>
-      </select>
-    </label>
-  </div>
-  <div class="reveal hidden" id="hfOpt">
-    <div class="chips">
-      <label class="chip"><input type="radio" name="hfType" value="hfref" checked><span>EF低下（HFrEF）</span></label>
-      <label class="chip"><input type="radio" name="hfType" value="hfpef"><span>EF保持（HFpEF）</span></label>
-    </div>
-  </div>
-
-  <h3 class="gen-only">現在の降圧薬</h3>
-  <div class="chips gen-only" id="meds">
-    <label class="chip"><input type="checkbox" value="CCB"><span>Ca拮抗薬</span></label>
-    <label class="chip"><input type="checkbox" value="ARB"><span>ARB</span></label>
-    <label class="chip"><input type="checkbox" value="ACEI"><span>ACE阻害薬</span></label>
-    <label class="chip"><input type="checkbox" value="THZ"><span>サイアザイド系</span></label>
-    <label class="chip"><input type="checkbox" value="BB"><span>β遮断薬</span></label>
-    <label class="chip"><input type="checkbox" value="ARNI"><span>ARNI</span></label>
-    <label class="chip"><input type="checkbox" value="MRA"><span>MR拮抗薬</span></label>
-    <label class="chip"><input type="checkbox" value="LOOP"><span>ループ利尿薬</span></label>
-    <label class="chip"><input type="checkbox" value="ALPHA"><span>α遮断薬</span></label>
-  </div>
-
-  <details class="more" id="moreBox">
-    <summary>詳しく（その他の併存疾患・検査値・二次性の手がかり）<span class="cnt" id="moreCnt"></span></summary>
+  <details class="card" id="bgBox">
+    <summary>併存疾患・検査値<span class="cnt" id="bgCnt"></span></summary>
     <div class="in">
-      <div class="grid">
-        <label class="f">血清K（mEq/L）<input type="number" id="k" inputmode="decimal" step="0.1" min="1.5" max="9" placeholder="—"></label>
-        <label class="f">eGFR 実測値<input type="number" id="egfr" inputmode="numeric" min="1" max="200" placeholder="区分で代用"></label>
-        <label class="f">家庭血圧
-          <div class="bp"><input type="number" id="hsbp" inputmode="numeric" min="50" max="300" placeholder="—" aria-label="家庭収縮期血圧"><span class="slash">/</span><input type="number" id="hdbp" inputmode="numeric" min="20" max="200" placeholder="—" aria-label="家庭拡張期血圧"></div>
+      <div class="chips" id="major">
+        <label class="chip"><input type="checkbox" id="mDm" value="dm"><span>糖尿病</span></label>
+        <label class="chip"><input type="checkbox" id="mCkd" value="ckd"><span>CKD・蛋白尿</span></label>
+        <label class="chip"><input type="checkbox" id="mHf" value="hf"><span>心不全</span></label>
+        <label class="chip"><input type="checkbox" id="mStroke" value="strokeHx"><span>脳卒中既往</span></label>
+        <label class="chip" id="pregChip"><input type="checkbox" id="mPreg" value="pregnant" data-wp="preg" data-wp-v="preg" data-wp-ro><span>妊娠中</span></label>
+      </div>
+      <div class="reveal hidden" id="ckdOpt">
+        <label class="f">尿蛋白（アルブミン）区分
+          <select id="prot">
+            <option value="A1">A1（正常）／未測定</option>
+            <option value="A2">A2（微量アルブミン尿・軽度蛋白尿）</option>
+            <option value="A3">A3（顕性アルブミン尿・高度蛋白尿）</option>
+          </select>
         </label>
-        <label class="f">ADL・健康状態
+      </div>
+      <div class="reveal hidden" id="hfOpt">
+        <div class="chips">
+          <label class="chip"><input type="radio" name="hfType" value="hfref" checked><span>EF低下（HFrEF）</span></label>
+          <label class="chip"><input type="radio" name="hfType" value="hfpef"><span>EF保持（HFpEF）</span></label>
+        </div>
+      </div>
+      <div class="grid">
+        <label class="f">eGFR（mL/分/1.73m²）<input type="number" id="egfr" inputmode="numeric" min="1" max="200" placeholder="未入力は区分で代用"></label>
+        <label class="f">血清K（mEq/L）<input type="number" id="k" inputmode="decimal" step="0.1" min="1.5" max="9" placeholder="—"></label>
+        <label class="f" data-sc="discharge">ADL・健康状態
           <select id="adl">
             <option value="1">自立</option>
             <option value="2">手段的ADL低下・軽度認知障害</option>
@@ -318,10 +354,40 @@ details.more .in{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px
           </select>
         </label>
       </div>
-      <div class="chips">
+      <div class="chips" data-sc="admit discharge">
+        <label class="chip" data-sc="admit"><input type="checkbox" id="reactive"><span>疼痛・尿閉・不穏など一過性要因あり</span></label>
         <label class="chip"><input type="checkbox" id="hypoSx"><span>立ちくらみ・ふらつき・失神</span></label>
-        <label class="chip"><input type="checkbox" id="reactive"><span>疼痛・尿閉・不穏など一過性要因あり</span></label>
-        <label class="chip gen-only"><input type="checkbox" id="roomUp"><span>現行薬に増量余地あり</span></label>
+      </div>
+      <div class="chips" data-sc="stroke">
+        <label class="chip"><input type="checkbox" class="co-alias" data-for="stenosis"><span>頭蓋内外主幹動脈の高度狭窄・閉塞</span></label>
+        <label class="chip"><input type="checkbox" class="co-alias" data-for="bad"><span>BAD・進行性脳梗塞</span></label>
+        <label class="chip"><input type="checkbox" class="co-alias" data-for="dysphagia"><span>嚥下障害・誤嚥性肺炎リスク</span></label>
+      </div>
+    </div>
+  </details>
+
+  <details class="card" id="moreBox">
+    <summary>その他（年齢・性別・併存疾患・家庭血圧・二次性・併用薬）<span class="cnt" id="moreCnt"></span></summary>
+    <div class="in">
+      <div class="pf">
+        <label class="f">年齢
+          <select id="pAge" data-wp="age"><option value="">未設定</option><option value="lt65">65未満</option><option value="65-74">65〜74</option><option value="ge75">75以上</option></select>
+        </label>
+        <label class="f">腎機能区分
+          <select id="pRenal" data-wp="renal"><option value="">未設定</option><option value="ge60">60以上</option><option value="30-59">30〜59</option><option value="15-29">15〜29</option><option value="lt15">15未満・透析</option></select>
+        </label>
+        <label class="f">性別
+          <select id="pSex" data-wp="sex"><option value="">未設定</option><option value="m">男性</option><option value="f">女性</option></select>
+        </label>
+      </div>
+      <p class="hint" style="margin:0">年齢・腎機能区分・性別は全アプリ共通のプロファイルと連動します。eGFR の実測値があればそちらを優先します。</p>
+      <div class="grid" data-sc="admit discharge">
+        <label class="f">家庭血圧
+          <div class="bp"><input type="number" id="hsbp" inputmode="numeric" min="50" max="300" placeholder="—" aria-label="家庭収縮期血圧"><span class="slash">/</span><input type="number" id="hdbp" inputmode="numeric" min="20" max="200" placeholder="—" aria-label="家庭拡張期血圧"></div>
+        </label>
+      </div>
+      <div class="chips" data-sc="admit discharge">
+        <label class="chip"><input type="checkbox" id="roomUp"><span>現行薬に増量余地あり</span></label>
       </div>
 
       <b style="font-size:13px">その他の併存疾患・状態</b>
@@ -350,7 +416,7 @@ details.more .in{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px
         <label class="chip"><input type="checkbox" value="adherence"><span>服薬管理が難しい・認知症</span></label>
       </div>
 
-      <div class="gen-only" style="display:flex;flex-direction:column;gap:10px">
+      <div data-sc="admit discharge" style="display:flex;flex-direction:column;gap:10px">
         <b style="font-size:13px">二次性高血圧の手がかり</b>
         <div class="chips" id="sec">
           <label class="chip"><input type="checkbox" value="young"><span>40歳未満で発症</span></label>
@@ -380,41 +446,73 @@ details.more .in{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px
       </div>
     </div>
   </details>
-</section>
 
+  <details class="card" id="emergBox">
+    <summary><span id="emergSum">急性臓器障害のサイン</span><span class="cnt" id="emergCnt"></span></summary>
+    <div class="in">
+      <p class="hint" style="margin:0">脳卒中急性期では、脳卒中以外の臓器障害（解離・ACS・心不全など）があるときにチェック。180/120以上になると自動で開きます。</p>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" class="emerg" value="enceph"><span>頭痛・意識障害・痙攣（高血圧性脳症/PRES疑い）</span></label>
+        <label class="chip"><input type="checkbox" class="emerg" value="retina"><span>視力障害・乳頭浮腫/眼底出血</span></label>
+        <label class="chip"><input type="checkbox" class="emerg" value="acs"><span>胸痛・急性冠症候群</span></label>
+        <label class="chip"><input type="checkbox" class="emerg" value="ahf"><span>呼吸困難・急性心不全/肺水腫</span></label>
+        <label class="chip"><input type="checkbox" class="emerg" value="aad"><span>背部痛・大動脈解離疑い</span></label>
+        <label class="chip"><input type="checkbox" class="emerg" value="aki"><span>急性腎障害・溶血/TMA</span></label>
+        <label class="chip"><input type="checkbox" class="emerg" value="eclampsia"><span>妊娠高血圧腎症・子癇</span></label>
+        <label class="chip"><input type="checkbox" class="emerg" value="pheo"><span>発作性の頭痛・動悸・発汗（褐色細胞腫クリーゼ疑い）</span></label>
+      </div>
+    </div>
+  </details>
 </form>
+<div class="dock" id="dock"><div class="in">
+  <div class="s"><span class="dot" id="dockDot"></span><b id="dockT"></b></div>
+  <button type="button" class="primary" id="goResult">結果を見る</button>
+</div></div>
+</div>
 
-<div id="resultSlotBottom"></div>
-<section class="card" id="result" aria-live="polite">
-  <h2><span class="num">→</span>判定と推奨</h2>
-  <div id="verdict"></div>
-  <div id="blocks"></div>
-  <div class="btnrow" style="margin-top:12px">
-    <button type="button" id="copyBtn">カルテ用にコピー</button>
-  </div>
-</section>
+<!-- ============ 3. 結果 ============ -->
+<div class="view" id="vResult" hidden>
+  <section class="card" id="result" aria-live="polite">
+    <div id="verdict"></div>
+    <p class="hint" style="margin:6px 0 0">下の「カルテ用にコピー」で「評価・方針」の文をプレーンテキストでコピーします（記号は電子カルテで崩れにくいものに置き換え）。</p>
+  </section>
 
-<section class="card">
-  <h2>この端末に保存</h2>
-  <p class="hint">保存先はこのブラウザ内だけです。患者氏名・IDは入れず、「5A-12」など自分にわかる符号を付けてください。</p>
-  <div class="btnrow" style="margin-top:8px">
-    <input type="text" id="saveLabel" placeholder="ラベル（例：5A-12 術後）" maxlength="30" style="flex:1;min-width:160px" aria-label="保存ラベル">
-    <button type="button" id="saveBtn">保存</button>
-  </div>
-  <div class="saved" id="savedList"></div>
-</section>
+  <details class="card" id="whyBox">
+    <summary>根拠と詳しい推奨<span class="cnt" id="whyCnt"></span></summary>
+    <div class="in" id="blocks"></div>
+  </details>
 
-<section class="card" id="refs">
-  <h2>出典</h2>
-  <ol class="refs" id="refList"></ol>
-  <p class="hint">「実臨床」は原典に明記がない、または病棟運用上の工夫として付記した内容です。点線の枠で区別しています。静注薬の用量は添付文書の範囲を示しており、投与前に施設基準と添付文書を確認してください。</p>
-  <p class="hint">未照合の数値：脳出血の「収縮期110超を維持」、くも膜下出血の「収縮期160未満」、原発性アルドステロン症のARR基準は、成書・記憶に基づく目安で、原典との照合を終えていません。</p>
-  <p class="disclaimer">本ツールは医師の判断を補助するもので、診療の最終判断は診察と原典で行ってください。</p>
-  <div class="ver">アプリの版：<b id="appVer"></b><button type="button" id="forceUpdate">最新版に更新</button></div>
-</section>
+  <details class="card" id="refs">
+    <summary>出典</summary>
+    <div class="in">
+      <ol class="refs" id="refList"></ol>
+      <p class="hint">「実臨床」は原典に明記がない、または病棟運用上の工夫として付記した内容です。点線の枠で区別しています。静注薬の用量は添付文書の範囲を示しており、投与前に施設基準と添付文書を確認してください。</p>
+      <p class="hint">未照合の数値：脳出血の「収縮期110超を維持」、くも膜下出血の「収縮期160未満」、原発性アルドステロン症のARR基準は、成書・記憶に基づく目安で、原典との照合を終えていません。</p>
+      <p class="disclaimer">本ツールは医師の判断を補助するもので、診療の最終判断は診察と原典で行ってください。</p>
+    </div>
+  </details>
+
+  <details class="card" id="saveBox">
+    <summary>この端末に保存</summary>
+    <div class="in">
+      <p class="hint" style="margin:0">保存先はこのブラウザ内だけです。患者氏名・IDは入れず、「5A-12」など自分にわかる符号を付けてください。</p>
+      <div class="btnrow">
+        <input type="text" id="saveLabel" placeholder="ラベル（例：5A-12 術後）" maxlength="30" style="flex:1;min-width:160px" aria-label="保存ラベル">
+        <button type="button" id="saveBtn">保存</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="btnrow"><button type="button" data-go="home">場面を選び直す</button></div>
+  <div class="dock" id="resDock"><div class="in">
+    <button type="button" class="back" data-go="input">← 入力</button>
+    <button type="button" class="copy primary" id="copyBtn">カルテ用にコピー</button>
+  </div></div>
+</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="../karte.js"></script>
 <script>
 /* ======================= 出典 ======================= */
 const REFS = {
@@ -449,17 +547,33 @@ const CLS = {
 };
 
 
-/* ======================= 入力の読み取り（改訂：主要5項目＋共通プロファイル） ======================= */
-const APP_VER='2026-11-14b';
+
+/* ======================= 入力の読み取り（場面 → 今の判定ロジックの scene に対応づけ） ======================= */
+const APP_VER='2026-12-10a';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const num = id => { const v = parseFloat($('#'+id).value); return isNaN(v) ? null : v; };
 const ACUTE = ['isNone','ivtPre','ivtPost','evt','ich','sah'];
 const AGE_MID = {'lt65':60,'65-74':70,'ge75':80};
 const EGFR_MID = {'ge60':75,'30-59':45,'15-29':22,'lt15':10};
+const MODES = {
+  admit:{name:'入院時の内服整理', medsTitle:'入院前の降圧薬', bpLabel:'入院時・病棟の血圧（mmHg）'},
+  stroke:{name:'急性期脳卒中', bpLabel:'いまの血圧（mmHg）'},
+  discharge:{name:'退院前の降圧薬調整', medsTitle:'現在の降圧薬', bpLabel:'最近の病棟血圧（mmHg）'}
+};
+const STYPE_NAME = {isNone:'脳梗塞（再灌流なし）',ivtPre:'静注血栓溶解 投与前',ivtPost:'静注血栓溶解 投与後24時間',evt:'血栓回収 治療後',ich:'脳出血 急性期',sah:'くも膜下出血（動脈瘤未処置）'};
+
+function curMode(){ return ($('input[name=mode]:checked')||{}).value || 'admit'; }
+/* 場面 → 判定ロジックの scene。入院時＝一般・入院中の調整、退院前＝脳卒中なら慢性期・再発予防、それ以外は一般 */
+function sceneRawOf(mode){
+  if(mode==='stroke') return ($('input[name=stype]:checked')||{}).value || null;
+  if(mode==='discharge') return (($('input[name=dxType]:checked')||{}).value==='other') ? 'general' : 'chronicStroke';
+  return 'general';
+}
 
 function readForm(){
-  const raw = ($('input[name=scene]:checked')||{}).value || 'general';
+  const mode = curMode();
+  const raw = sceneRawOf(mode) || 'isNone';
   const scene = (raw==='ivtPre'||raw==='ivtPost') ? 'ivt' : raw;
   const ageBand = $('#pAge').value||null, renal = $('#pRenal').value||null, sex = $('#pSex').value||null;
   const egfrExact = num('egfr');
@@ -469,24 +583,26 @@ function readForm(){
   if($('#mHf').checked) co.push(($('input[name=hfType]:checked')||{}).value||'hfref');
   if($('#mPreg').checked && sex!=='m') co.push('pregnant');
   $$('#comorb input:checked').forEach(e=>co.push(e.value));
+  const acute = mode==='stroke';
   return {
-    sceneRaw: raw, scene,
+    mode, sceneRaw: raw, scene,
     ivtPhase: raw==='ivtPost' ? 'post' : 'pre',
     evtWithIvt: $('#evtWithIvt').checked,
     evtIncomplete: $('#evtIncomplete').checked,
-    sbp:num('sbp'), dbp:num('dbp'), hsbp:num('hsbp'), hdbp:num('hdbp'), hr:num('hr'),
-    hypoSx:$('#hypoSx').checked, reactive:$('#reactive').checked,
+    sbp:num('sbp'), dbp:num('dbp'),
+    hsbp: acute?null:num('hsbp'), hdbp: acute?null:num('hdbp'), hr: acute?null:num('hr'),
+    hypoSx: !acute && $('#hypoSx').checked, reactive: mode==='admit' && $('#reactive').checked,
     emerg:$$('.emerg:checked').map(e=>e.value),
     age: ageBand ? AGE_MID[ageBand] : null, ageBand,
-    adl:parseInt($('#adl').value,10), k:num('k'),
+    adl: mode==='discharge' ? parseInt($('#adl').value,10) : 1, k:num('k'),
     egfr: egfrExact!=null ? egfrExact : (renal ? EGFR_MID[renal] : null),
     egfrExact: egfrExact!=null ? true : (renal ? false : true), egfrBand: renal,
     prot: $('#mCkd').checked ? $('#prot').value : 'A1',
     co, sex,
-    meds: ACUTE.includes(raw) ? [] : $$('#meds input:checked').map(e=>e.value),
-    roomUp:$('#roomUp').checked,
-    sec:$$('#sec input:checked').map(e=>e.value),
-    drugs:$$('#drugs input:checked').map(e=>e.value),
+    meds: acute ? [] : $$('#meds input:checked').map(e=>e.value),
+    roomUp: !acute && $('#roomUp').checked,
+    sec: acute ? [] : $$('#sec input:checked').map(e=>e.value),
+    drugs: acute ? [] : $$('#drugs input:checked').map(e=>e.value),
     route: ($('input[name=route]:checked')||{}).value||'po',
     preMed: ($('input[name=preMed]:checked')||{}).value||'no'
   };
@@ -501,7 +617,20 @@ function snapshot(){
   });
   return o;
 }
+/* 旧版（2026-11-14b まで）の保存データ：scene=… を mode・stype・dxType に読み替える */
+function migrate(o){
+  if(!o || Object.keys(o).some(k=>k.startsWith('mode='))) return o;
+  const old = Object.keys(o).find(k=>k.startsWith('scene=') && o[k]);
+  if(!old) return o;
+  const v = old.slice(6), n = Object.assign({}, o);
+  n['mode=admit']=false; n['mode=stroke']=false; n['mode=discharge']=false;
+  if(ACUTE.includes(v)){ n['mode=stroke']=true; n['stype='+v]=true; }
+  else if(v==='chronicStroke'){ n['mode=discharge']=true; n['dxType=stroke']=true; n['dxType=other']=false; }
+  else n['mode=admit']=true;
+  return n;
+}
 function restore(o, withProfile){
+  o = migrate(o);
   if(!o) return;
   $$('#f input, #f select').forEach(el=>{
     if(el.hasAttribute('data-wp') && !withProfile) return;
@@ -904,62 +1033,187 @@ function srcChips(src){
   return '<span class="src">'+src.map(s=>{const r=REFS[s]; if(!r) return ''; return r.url?`<a href="#ref-${s}">${r.label}</a>`:`<a class="prac" href="#refs">${r.label}</a>`;}).join('')+'</span>';
 }
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function layout(raw){
-  const acute = ACUTE.includes(raw);
-  $$('.gen-only').forEach(e=>e.classList.toggle('hidden', acute));
-  $$('.acute-only').forEach(e=>e.classList.toggle('hidden', !acute));
-  $('#oralCard').classList.toggle('hidden', !acute);
+
+/* ======================= 画面（場面を選ぶ → 入力 → 結果） ======================= */
+let VIEW='home';
+function show(v, push){
+  if(v==='result' && !canJudge()) v='input';
+  VIEW=v;
+  $('#vHome').hidden = v!=='home'; $('#vInput').hidden = v!=='input'; $('#vResult').hidden = v!=='result';
+  document.body.classList.toggle('has-dock', v==='input'||v==='result');
+  if(push!==false){ try{ history.pushState({htnView:v}, ''); }catch(e){} }
+  if(v==='result'){ $('#whyBox').open=false; $('#refs').open=false; $('#saveBox').open=false; }
+  render();
+  window.scrollTo(0,0);
+}
+function setMode(m){
+  const r=$(`input[name=mode][value="${m}"]`); if(r) r.checked=true;
+  /* 併存疾患・検査値は入院時・退院前では開いておく。急性期脳卒中では閉じる（病型と血圧だけで結論が出る） */
+  $('#bgBox').open = m!=='stroke';
+}
+function canJudge(){ return curMode()!=='stroke' || !!$('input[name=stype]:checked'); }
+window.addEventListener('popstate', e=>{ const v=(e.state&&e.state.htnView)||'home'; show(v,false); });
+
+function layout(){
+  const mode=curMode(), raw=sceneRawOf(mode);
+  $$('[data-sc]').forEach(e=>e.classList.toggle('hidden', !e.dataset.sc.split(' ').includes(mode)));
+  $('#inTitle').textContent = MODES[mode].name;
+  $('#medsTitle').textContent = MODES[mode].medsTitle || '降圧薬';
+  $('#bpLabel').textContent = MODES[mode].bpLabel;
   $('#evtOpt').classList.toggle('hidden', raw!=='evt');
-  $('#bgNum').textContent = acute ? '3' : '2';
+  $('#stypeNeed').classList.toggle('hidden', !!raw || mode!=='stroke');
   $('#ckdOpt').classList.toggle('hidden', !$('#mCkd').checked);
   $('#hfOpt').classList.toggle('hidden', !$('#mHf').checked);
   $('#pregChip').classList.toggle('hidden', $('#pSex').value==='m');
-  $('#bpHint').textContent = acute ? '空欄でも目標は表示' : '';
-  const slot = acute ? $('#resultSlotTop') : $('#resultSlotBottom');
-  if($('#result').parentNode!==slot.parentNode || $('#result').previousElementSibling!==slot) slot.after($('#result'));
-  const n=$$('#comorb input:checked, #sec input:checked, #drugs input:checked').length + ['k','egfr','hsbp'].filter(id=>$('#'+id).value!=='').length + ($('#adl').value!=='1'?1:0) + ($('#hypoSx').checked?1:0) + ($('#reactive').checked?1:0);
-  $('#moreCnt').textContent = n ? n+'項目入力済み' : '22項目';
+  $('#bpHint').textContent = mode==='stroke' ? '空欄でも目標は表示' : '';
+  /* 急性期の画面に出す3項目は「その他」の同じ項目と連動 */
+  $$('.co-alias').forEach(a=>{ const t=$(`#comorb input[value="${a.dataset.for}"]`); if(t) a.checked=t.checked; });
+  const nb = $$('#major input:checked').length + ['egfr','k'].filter(id=>$('#'+id).value!=='').length + (mode!=='stroke'&&$('#hypoSx').checked?1:0) + (mode==='admit'&&$('#reactive').checked?1:0) + (mode==='discharge'&&$('#adl').value!=='1'?1:0) + (mode==='stroke'?$$('.co-alias:checked').length:0);
+  $('#bgCnt').textContent = nb ? nb+'項目' : '';
+  const nm = $$('#comorb input:checked').length + (mode!=='stroke' ? $$('#sec input:checked, #drugs input:checked').length + ['hsbp'].filter(id=>$('#'+id).value!=='').length + ($('#roomUp').checked?1:0) : 0);
+  $('#moreCnt').textContent = nm ? nm+'項目' : '';
   const ne=$$('.emerg:checked').length; $('#emergCnt').textContent = ne ? ne+'項目' : '';
 }
+
+/* ---- 結果の要約（降圧目標・推奨薬・コンサルト）：判定ロジックの出力（R.blocks）から拾うだけで、判定は変えない ---- */
+const itemsOf = (R,title) => { const b=R.blocks.find(b=>b.title===title); return b&&b.items ? b.items : []; };
+const first = t => { const s=String(t||''); const i=s.indexOf('。'); return i>=0 ? s.slice(0,i+1) : s; };
+function summarize(d,R){
+  const acute = ACUTE.includes(d.sceneRaw);
+  const S = {target:'', drugs:[], consult:[], consultNote:'', actions:[], avoid:[]};
+  if(acute){
+    S.target = R.targets.map(t=>`${t.k} ${t.v}`).join('、');
+    const now = itemsOf(R,'いまやること');
+    const iv = now.find(x=>x.t==='静注薬の選択');
+    if(iv) S.drugs.push({k:'静注', d:first(iv.d), ex:first(iv.ex)});
+    else if(d.sbp!=null) S.drugs.push({k:'静注', d:'いまの血圧では静注降圧を始めない'});
+    else S.drugs.push({k:'静注', d:'血圧を入れると要否を判定'});
+    const op = itemsOf(R,'内服への切り替え');
+    const when = op.find(x=>x.t.startsWith('開始の目安'));
+    const npo = op.find(x=>x.t==='経口・経管とも不可');
+    const main = op.find(x=>x.t==='入院前の降圧薬を再開' || x.t.startsWith('最初の内服薬'));
+    const whenTxt = when ? when.t.replace('開始の目安：','') : '';
+    if(npo) S.drugs.push({k:'内服', d:'経口・経管とも不可：'+first(npo.d)});
+    if(main) S.drugs.push({k:npo?'内服の候補':'内服', d:(main.t==='入院前の降圧薬を再開' ? '入院前の降圧薬を再開' : first(main.d).replace(/。$/,'')) + (whenTxt?'（'+whenTxt+'）':''), ex: main.t==='入院前の降圧薬を再開' ? '' : main.ex});
+    /* 判定の行と重なる「現在 xxx/yy。」は外し、内服の行と重なる経口移行の項目は省く */
+    now.filter(x=>x!==iv && !['経口薬への移行','経口薬の開始・再開'].includes(x.t)).forEach(x=>{
+      const dd=String(x.d).replace(/^現在[^。]*。/,''); if(dd) S.actions.push(Object.assign({},x,{d:dd}));
+    });
+  } else {
+    S.target = R.targets.filter(t=>t.k!=='分類').map(t=>`${t.k.replace('血圧','')} ${t.v}`).join('、');
+    itemsOf(R,'現行薬の問題').forEach(x=>S.drugs.push({k:'見直す', d:`${x.t}（${first(x.d).replace(/。$/,'')}）`, ex:''}));
+    const emerg = itemsOf(R,'いまやること');
+    if(emerg.length){
+      /* 高血圧緊急症：最初の数時間の降圧幅を目標の先頭に出す */
+      const init = emerg.find(x=>x.t==='初期の降圧幅');
+      if(init) S.target = '初期 '+first(init.d).replace(/。$/,'')+'。最終 '+S.target;
+      const iv = emerg.find(x=>x.t==='静注薬');
+      if(iv) S.drugs.push({k:'静注', d:first(iv.d), ex:first(iv.ex)});
+      emerg.filter(x=>x!==iv && x.t!=='初期の降圧幅').forEach(x=>S.actions.push(x));
+    }
+    const plan = itemsOf(R,'次の一手');
+    /* 代表薬の例は「する」項目にだけ付ける（「減量を検討」などに例を付けると勧めているように読めるため） */
+    plan.slice(0,2).forEach(x=>S.drugs.push({k:'次の一手', d:`${x.t}（${first(x.d).replace(/。$/,'')}）`, ex:x.ex||(x.kind==='do'?repFor(x).replace(/^(代表薬|該当する薬)：/,''):'')}));
+    plan.slice(2).forEach(x=>S.actions.push(x));
+    if(!S.drugs.length) S.drugs.push({k:'', d:'追加・変更の推奨なし'});
+    S.avoid = itemsOf(R,'避ける・注意する薬').filter(x=>x.kind==='avoid').map(x=>x.t.replace(/は避ける$/,''));
+    const kidney = itemsOf(R,'目標設定の注意').find(x=>x.t==='腎臓内科への紹介');
+    if(kidney) S.consultNote = '腎臓内科：eGFR 実測値で紹介の要否を確認';
+  }
+  S.consult = itemsOf(R,'必要なコンサルト');
+  return S;
+}
+
 let lastSevere=false;
 function render(){
-  const raw = ($('input[name=scene]:checked')||{}).value || 'general';
-  layout(raw);
+  layout();
+  const mode=curMode();
+  $('#goResult').disabled = !canJudge();
+  if(!canJudge()){
+    $('#dockT').textContent='病型を選ぶと結論が出ます'; $('#dockDot').className='dot';
+    window._last=null; saveDraft(); return;
+  }
   const d=readForm();
   const severe = d.sbp!=null && d.dbp!=null && (d.sbp>=180||d.dbp>=120);
   if(severe && !lastSevere) $('#emergBox').open = true;
   lastSevere = severe;
   const R=evaluate(d);
-  if(ACUTE.includes(raw)) R.blocks.push(oralPlan(d));
+  if(ACUTE.includes(d.sceneRaw)) R.blocks.push(oralPlan(d));
+  const S=summarize(d,R);
+  const acute=ACUTE.includes(d.sceneRaw);
+    $('#dockT').textContent = R.headline; $('#dockDot').className='dot '+R.level;
+  const title = MODES[mode].name + (acute ? '：'+STYPE_NAME[d.sceneRaw] : (mode==='discharge' && d.sceneRaw==='chronicStroke' ? '（脳卒中）' : ''));
   const bp = d.sbp!=null&&d.dbp!=null?`${d.sbp}/${d.dbp}`:'—';
+  const consultHtml = S.consult.length
+    ? `<b class="req">要</b>：${S.consult.map(x=>esc(x.t)).join('、')}`
+    : (S.consultNote ? `要確認：${esc(S.consultNote)}` : '入力の範囲では該当なし');
   $('#verdict').innerHTML = `<div class="verdict ${R.level}">
-    <span class="pill">${LV[R.level]}</span>
+    <div class="pl"><span class="pill">${LV[R.level]}</span><span class="scn">${esc(title)}　<span class="nowbp">${bp} mmHg</span></span></div>
     <div class="big">${esc(R.headline)}</div>
-    <div>${esc(R.sub)}</div>
-    <div class="targets"><div class="tgt"><div class="k">現在の血圧</div><div class="v">${bp}</div></div>${R.targets.map(t=>`<div class="tgt"><div class="k">${esc(t.k)}</div><div class="v${/[ぁ-んァ-ヶ一-龠Ⅰ-Ⅲ]/.test(t.v)?' txt':''}">${esc(t.v)}</div></div>`).join('')}</div>
+    <div class="subl">${esc(R.sub)}</div>
+    <dl class="sum3">
+      <dt>降圧目標</dt><dd>${esc(S.target)}</dd>
+      <dt>推奨薬</dt><dd>${S.drugs.map(x=>`<div class="ln">${x.k?`<b>${esc(x.k)}</b> `:''}${esc(x.d)}${x.ex&&x.k!=='静注'?`<div class="ex">${esc(x.ex)}</div>`:''}</div>`).join('')}</dd>
+      <dt>コンサルト</dt><dd>${consultHtml}</dd>
+    </dl>
   </div>`;
+  let nItems=0;
   $('#blocks').innerHTML = R.blocks.map(b=>{
     if(b.rank){
       const max=Math.max(...b.rank.map(r=>r.score));
       return `<h3>${b.title}</h3><div class="rank">${b.rank.map(r=>`<div class="rk-name">${CLS[r.k].name}<small>${r.why.length?r.why.join('・'):'グループ'+CLS[r.k].g+'の標準候補'}${r.caution.length?' ／ 注意：'+r.caution.join('、'):''}<span class="exs">${esc(CLS[r.k].rep||CLS[r.k].ex)}</span></small></div><div class="bar" aria-label="相対スコア"><i style="width:${Math.round(r.score/max*100)}%"></i></div>`).join('')}</div><p class="hint">スコアは積極的適応・禁忌・注意から算出した相対値です。</p>`;
     }
+    nItems+=b.items.length;
     return `<h3>${b.title}</h3><ul class="list">${b.items.map(x=>{const ex=x.ex||repFor(x);return `<li class="item ${x.kind}"><div class="t">${esc(x.t)}</div><div class="d">${esc(x.d)}</div>${ex?`<div class="ex">${esc(ex)}</div>`:''}${srcChips(x.src)}</li>`;}).join('')}</ul>`;
   }).join('');
-  window._last={d,R};
-  try{ localStorage.setItem('htnnavi.draft', JSON.stringify({v:2, ui:snapshot()})); }catch(e){}
+  $('#whyCnt').textContent = nItems+'項目';
+  window._last={d,R,S};
+  saveDraft();
 }
+function saveDraft(){ try{ localStorage.setItem('htnnavi.draft', JSON.stringify({v:3, ui:snapshot()})); }catch(e){} }
 function renderRefs(){
   $('#refList').innerHTML = REF_ORDER.map(k=>{const r=REFS[k]; return `<li id="ref-${k}"><span class="tag">${r.label}</span>${esc(r.text)} <a href="${r.url}" target="_blank" rel="noopener">${r.url.replace('https://','')}</a></li>`;}).join('');
 }
 
-/* ======================= コピー ======================= */
-function summaryText(){
-  const {d,R}=window._last;
-  const sceneName = $(`input[name=scene][value="${d.sceneRaw}"]`).nextElementSibling.textContent.replace(/\s+/g,' ');
-  let t=`【血圧評価】${sceneName}\nBP ${d.sbp??'—'}/${d.dbp??'—'}`+(d.hr!=null?` HR ${d.hr}`:'')+(d.hsbp?`（家庭 ${d.hsbp}/${d.hdbp}）`:'')+`\n判定：${R.headline}。${R.sub}\n目標：`+R.targets.map(x=>`${x.k} ${x.v}`).join('、')+'\n';
-  R.blocks.forEach(b=>{ if(b.items){ t+=`■${b.title}\n`+b.items.map(x=>`・${x.t}：${x.d}`).join('\n')+'\n'; } });
-  t+='（JSH2025・脳卒中治療GL2021〔改訂2025〕に基づく補助判定）';
-  return t;
+/* ======================= カルテ用テキスト（共通の ../karte.js で組み立て・記号の置き換え・コピー） ======================= */
+const chipText = el => el && el.nextElementSibling ? el.nextElementSibling.textContent.replace(/\s+/g,' ').trim() : '';
+function karteText(){
+  if(!window._last) return '';
+  const {d,R,S}=window._last;
+  const acute=ACUTE.includes(d.sceneRaw);
+  const bp = d.sbp!=null&&d.dbp!=null ? `${d.sbp}/${d.dbp} mmHg` : '未入力';
+  const bg = [];
+  $$('#major input:checked').forEach(e=>{ if(e.id==='mPreg' && d.sex==='m') return;
+    let t=chipText(e);
+    if(e.id==='mCkd') t+='（尿蛋白'+d.prot+'）';
+    if(e.id==='mHf') t+='（'+(d.co.includes('hfpef')?'HFpEF':'HFrEF')+'）';
+    bg.push(t); });
+  $$('#comorb input:checked').forEach(e=>bg.push(chipText(e)));
+  const lab = [];
+  if(num('egfr')!=null) lab.push('eGFR '+num('egfr'));
+  else if(d.egfrBand) lab.push('eGFR '+$('#pRenal').selectedOptions[0].textContent+'（区分）');
+  if(d.k!=null) lab.push('K '+d.k);
+  const meds = d.meds.map(m=>CLS[m].name);
+  const ev = [
+    '血圧 '+bp + (d.hr!=null?'、脈拍 '+d.hr+'/分':'') + (d.hsbp!=null&&d.hdbp!=null?'、家庭血圧 '+d.hsbp+'/'+d.hdbp:'') + (!acute&&d.sbp!=null&&d.dbp!=null?'（'+bpGrade(d.sbp,d.dbp).label+'）':''),
+    acute && d.sceneRaw==='evt' && (d.evtWithIvt||d.evtIncomplete) ? '治療：'+[d.evtWithIvt?'静注血栓溶解併用':'',d.evtIncomplete?'再開通不良':''].filter(Boolean).join('、') : '',
+    !acute ? (d.mode==='admit'?'入院前の降圧薬：':'現在の降圧薬：') + (meds.length?meds.join('、'):'なし') : '入院前の降圧薬：'+(d.preMed==='yes'?'あり':'なし')+'、経口摂取：'+({po:'可',tube:'経管のみ',npo:'不可'}[d.route]),
+    bg.length ? '背景：'+bg.join('、') : '',
+    lab.length ? '検査：'+lab.join('、') : '',
+    d.emerg.length ? '臓器障害のサイン：'+$$('.emerg:checked').map(chipText).join('、') : '',
+    '判定：'+R.headline+'。'+R.sub
+  ];
+  const plan = ['降圧目標：'+S.target];
+  S.drugs.forEach(x=>plan.push((x.k?'推奨薬（'+x.k+'）：':'推奨薬：')+x.d.replace(/。$/,'')+(x.ex?'（例：'+String(x.ex).replace(/。$/,'')+'）':'')));
+  S.actions.forEach(x=>plan.push(x.t+'：'+first(x.d)));
+  if(S.avoid.length) plan.push('避ける薬：'+S.avoid.join('、'));
+  plan.push('コンサルト：'+(S.consult.length ? S.consult.map(x=>x.t+'（'+first(x.d).replace(/。$/,'')+'）').join('、') : (S.consultNote||'入力の範囲では該当なし')));
+  return WardKarte.build({
+    title:'評価・方針',
+    subject:'高血圧　'+MODES[d.mode].name+(acute?'：'+STYPE_NAME[d.sceneRaw]:(d.mode==='discharge'&&d.sceneRaw==='chronicStroke'?'（脳卒中 再発予防）':'')),
+    sections:[{h:'評価', lines:ev}, {h:'方針', lines:plan}],
+    footer:'JSH2025・脳卒中治療GL2021〔改訂2025〕に基づく高血圧治療ナビ '+APP_VER+' の補助判定'
+  });
 }
 function toast(m){const el=$('#toast'); el.textContent=m; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),1600);}
 
@@ -967,24 +1221,41 @@ function toast(m){const el=$('#toast'); el.textContent=m; el.classList.add('on')
 const KEY='htnnavi.records';
 function loadRecs(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } }
 function saveRecs(a){ try{ localStorage.setItem(KEY, JSON.stringify(a)); return true; }catch(e){ return false; } }
+function recMode(r){ const u=migrate(r.ui)||{}; const m=['admit','stroke','discharge'].find(x=>u['mode='+x]); return m?MODES[m].name:''; }
 function renderSaved(){
   const a=loadRecs();
-  $('#savedList').innerHTML = a.length? a.map((r,i)=>`<div class="row"><span>${esc(r.label)} <small>${esc(r.date)}</small></span><span class="btnrow"><button type="button" data-load="${i}">読込</button><button type="button" class="ghost" data-del="${i}">削除</button></span></div>`).join('') : '<p class="hint">保存した入力はありません。</p>';
+  $('#savedList').innerHTML = a.length? a.map((r,i)=>`<div class="row"><span>${esc(r.label)} <small>${esc(r.date)} ${esc(recMode(r))}</small></span><span class="btnrow"><button type="button" data-load="${i}">読込</button><button type="button" class="ghost" data-del="${i}">削除</button></span></div>`).join('') : '<p class="hint">保存した入力はありません。結果の画面の「この端末に保存」から保存できます。</p>';
 }
 
 /* ======================= イベント ======================= */
 document.addEventListener('input', e=>{ if(e.target.closest('#f')) render(); });
-document.addEventListener('change', e=>{ if(e.target.closest('#f')) render(); });
-$('#copyBtn').addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(summaryText()); toast('コピーしました'); }catch(e){ toast('コピーできませんでした'); } });
+document.addEventListener('change', e=>{
+  const a=e.target.closest('.co-alias');
+  if(a){ const t=$(`#comorb input[value="${a.dataset.for}"]`); if(t) t.checked=a.checked; }
+  if(e.target.closest('#f')) render();
+});
+$$('button.mode').forEach(b=>b.addEventListener('click',()=>{ setMode(b.dataset.mode); show('input'); }));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+$('#goResult').addEventListener('click',()=>show('result'));
+/* 成功時はボタンの文字が「コピーしました」に変わる（2秒）。失敗時だけトーストで知らせる */
+WardKarte.bind($('#copyBtn'), karteText, {onDone:ok=>{ if(!ok) toast('コピーできませんでした。もう一度押してください'); }});
+/* 出典チップ：折りたたんだ「出典」を開いて該当の行へ */
+document.addEventListener('click', e=>{
+  const a=e.target.closest('a[href^="#ref"]'); if(!a) return;
+  e.preventDefault();
+  $('#refs').open=true;
+  const t=document.getElementById(a.getAttribute('href').slice(1)) || $('#refs');
+  try{ t.scrollIntoView({block:'center'}); }catch(_){ t.scrollIntoView(); }
+});
 $('#saveBtn').addEventListener('click', ()=>{
   const label=($('#saveLabel').value||'').trim()||'無題';
   const a=loadRecs(); const now=new Date();
-  a.unshift({v:2, label, date:`${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`, ui:snapshot()});
+  a.unshift({v:3, label, date:`${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`, ui:snapshot()});
   if(saveRecs(a.slice(0,30))){ $('#saveLabel').value=''; renderSaved(); toast('この端末に保存しました'); } else toast('この環境では保存できません');
 });
 $('#savedList').addEventListener('click', e=>{
   const a=loadRecs();
-  if(e.target.dataset.load!=null){ const r=a[+e.target.dataset.load]; if(r && r.ui){ restore(r.ui,true); render(); toast('読み込みました'); window.scrollTo({top:0}); } else toast('旧版の記録は読み込めません'); }
+  if(e.target.dataset.load!=null){ const r=a[+e.target.dataset.load]; if(r && r.ui){ restore(r.ui,true); setMode(curMode()); show(canJudge()?'result':'input'); toast('読み込みました'); } else toast('旧版の記録は読み込めません'); }
   if(e.target.dataset.del!=null){ a.splice(+e.target.dataset.del,1); saveRecs(a); renderSaved(); }
 });
 $('#appVer').textContent=APP_VER;
@@ -997,11 +1268,12 @@ $('#forceUpdate').addEventListener('click',async()=>{
 /* 共通プロファイルが変わったら再計算 */
 (function hookProfile(){ if(window.WardProfile){ try{WardProfile.onChange(()=>setTimeout(render,0));}catch(e){} } else setTimeout(hookProfile,200); })();
 
-/* init */
+/* init：最初は場面を選ぶ画面。前回の入力は復元しておく */
 renderRefs();
-try{ const dr=JSON.parse(localStorage.getItem('htnnavi.draft')||'null'); if(dr && dr.v===2) restore(dr.ui,false); }catch(e){}
+try{ const dr=JSON.parse(localStorage.getItem('htnnavi.draft')||'null'); if(dr && (dr.v===2||dr.v===3)) restore(dr.ui,false); }catch(e){}
 renderSaved();
-render();
+try{ history.replaceState({htnView:'home'}, ''); }catch(e){}
+show('home', false);
 
 /* ======================= PWA：service worker ======================= */
 (function(){
@@ -1083,68 +1355,6 @@ render();
 })();
 </script>
 <!-- wc-clear:end -->
-<!-- wc-sum:start（病棟アプリ共通の結果の固定表示。編集時はこのブロックごと差し替える。書き換えるのは SRC と HOST だけ） -->
-<style>
-#wcSum{display:none;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 10px;min-height:34px;border:0;border-left:5px solid #6B7A86;border-radius:8px;background:#FFFFFF;color:#1B2428;font:700 13.5px/1.35 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.15)}
-#wcSum.on{display:flex}
-#wcSum .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#wcSum .p{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#6B7A86;color:#fff}
-#wcSum .g{flex:none;font-size:12px;color:#6B7A86;font-weight:500}
-#wcSum.ok{border-left-color:#1F7A4D;background:#E9F6EF}#wcSum.ok .p{background:#1F7A4D}
-#wcSum.warn{border-left-color:#B7791F;background:#FFF5E0}#wcSum.warn .p{background:#B7791F}
-#wcSum.crit{border-left-color:#B42318;background:#FDECEA}#wcSum.crit .p{background:#B42318}
-#wcSum.info{border-left-color:#1E5FA8;background:#EAF2FB}#wcSum.info .p{background:#1E5FA8}
-@media (prefers-color-scheme: dark){
-  #wcSum{background:#1F2427;color:#ECEFF0}#wcSum .g{color:#A9B3B6}
-  #wcSum.ok{background:#12301F}#wcSum.warn{background:#3A2C0C}#wcSum.crit{background:#3A1512}#wcSum.info{background:#122A45}
-}
-@media print{#wcSum{display:none!important}}
-</style>
-<script>
-(function(){
-  /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
-  var SRC=[".verdict"];
-  /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
-  var HOST="header.top";
-  var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");
-  if(!h||document.getElementById("wcSum"))return;
-  var b=document.createElement("button");b.type="button";b.id="wcSum";b.setAttribute("aria-live","polite");
-  b.innerHTML='<span class="p"></span><span class="t"></span><span class="g">▼</span>';
-  h.appendChild(b);
-  var manual=null,cur=null,last="";
-  function vis(e){return !!(e&&e.getClientRects().length)&&!e.closest("[hidden]");}
-  function tone(e){var c=" "+(e.className||"")+" ";
-    if(/ (crit|red|danger|ng|bad) /.test(c))return"crit";if(/ (warn|caution|yellow|amber) /.test(c))return"warn";
-    if(/ (ok|green|safe|good) /.test(c))return"ok";if(/ (info|blue) /.test(c))return"info";return"";}
-  function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),a=[],x;while((x=w.nextNode()))a.push(x.nodeValue);return a.join(" ");}
-  function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
-  function pick(){
-    for(var i=0;i<SRC.length;i++){var l=document.querySelectorAll(SRC[i]);
-      for(var j=0;j<l.length;j++)if(vis(l[j])&&!b.contains(l[j]))return l[j];}
-    return null;
-  }
-  function draw(){
-    var t="",p="",tn="",e=null;
-    if(manual){t=manual.text;p=manual.pill||"";tn=manual.tone||"";}
-    else{e=pick();if(e){var bg=e.querySelector(".big"),pl=e.querySelector(".pill");
-      t=clean(txt(bg||e));if(t.length>120)t=t.slice(0,118)+"…";p=clean(pl?pl.textContent:"");tn=tone(e);}}
-    cur=e;var key=t+"|"+p+"|"+tn;if(key===last)return;last=key;
-    if(!t){b.className="";return;}
-    b.className="on "+tn;b.querySelector(".t").textContent=t;
-    var pe=b.querySelector(".p");pe.textContent=p;pe.style.display=p?"":"none";
-    b.querySelector(".g").style.display=e?"":"none";
-  }
-  var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;draw();});}
-  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(!b.contains(ms[i].target)){sched();return;}}})
-    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","aria-selected"]});}catch(e){}
-  document.addEventListener("input",sched,true);document.addEventListener("change",sched,true);document.addEventListener("click",function(){setTimeout(sched,0);},true);
-  b.addEventListener("click",function(){if(!cur)return;try{cur.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){cur.scrollIntoView();}});
-  /* アプリ側から直接指定するとき：wcSum.set("文", {tone:"crit", pill:"レッド"})、自動に戻す：wcSum.set(null) */
-  window.wcSum={set:function(t,o){manual=t?{text:String(t),tone:o&&o.tone,pill:o&&o.pill}:null;last="";draw();},refresh:function(){last="";draw();}};
-  draw();
-})();
-</script>
-<!-- wc-sum:end -->
 <script src="../profile.js" defer></script>
 <script src="../share.js" defer></script>
 </body>
