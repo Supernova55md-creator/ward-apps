@@ -167,6 +167,46 @@ table.mm.src td{padding:4px}
   .g3{background:#40281A;color:#F4A876}
   .rv.r1{color:#F4A876}
 }
+/* 第3段 画面の統一（タップ44px・本文16px） */
+.brand small{font-size:13px}
+.tile .k{font-size:16px}
+.btn{font-size:16px}
+.btn.sm{min-height:44px;font-size:16px}
+.hint{font-size:13px}
+details.set>summary{min-height:44px}
+.lab{font-size:16px}
+.segset button{font-size:16px;min-height:44px}
+.chip{font-size:16px;min-height:44px;padding:6px 14px}
+.sw{font-size:16px;min-height:44px;margin-bottom:4px}
+details > .nav{padding-bottom:4px}
+.qhead{font-size:16px}
+.pt{font-size:16px}
+ul.fd li{font-size:16px}
+.opt{font-size:16px}
+.opt .n{font-size:16px;width:26px;height:26px;margin-top:0}
+.result .syn{font-size:16px}
+.ex h3{font-size:16px}
+.why li{font-size:16px}
+.why .w{font-size:16px}
+.pearl{font-size:16px}
+.pearl b{font-size:16px}
+.pairbox{font-size:16px}
+.edx{font-size:16px}
+.pl{font-size:16px}
+details.site>summary{min-height:44px}
+details.site>summary b{font-size:16px}
+details.site>summary span{font-size:16px}
+.lvb{font-size:16px}
+.sub{font-size:13px}
+.seg button small{font-size:13px}
+table.mm th{font-size:13px}
+table.mm td.mn small{font-size:13px}
+table.mm td.inn{font-size:13px}
+table.mm tr.kn td{font-size:13px}
+.empty{font-size:16px}
+.foot{font-size:13px}
+.toast{font-size:16px}
+.disc{font-size:13px;color:var(--muted);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -215,7 +255,7 @@ table.mm.src td{padding:4px}
   <div class="card">
     <h2>このアプリについて</h2>
     <p class="note">末梢神経・神経根・神経叢の局在を練習する自分用の学習ツール。各部位の障害パターン（筋ごとの障害の程度・感覚の領域・腱反射）から、左右・筋力の程度・提示する筋を毎回変えて症例を組み立てる。選択肢との違いは、その症例の所見から自動で書き出す。</p>
-    <div class="row" style="margin-top:8px"><span class="hint" style="margin:0;font-size:13px">アプリの版：<b id="verTxt"></b></span><button class="btn sm" type="button" id="forceUpdate">最新版に更新</button></div>
+    <div class="row" style="margin-top:8px"><span class="hint ver" style="margin:0;font-size:13px">アプリの版：<b id="appVer"></b></span><button class="btn sm" type="button" id="forceUpdate">最新版に更新</button></div>
   </div>
   <div class="card">
     <h2>採用した根支配表</h2>
@@ -250,7 +290,7 @@ table.mm.src td{padding:4px}
     </ol>
     <p class="hint">解説の文章は上記と一般的な成書の内容を自分の言葉でまとめたもの。本の文章・図は使っていない。各部位の「NCS・針筋電図」「ポイント」の記述は、文献と1文ずつ照合したものではない（未照合）。</p>
   </div>
-  <div class="card"><p class="note" style="margin:0">学習用の補助ツールで、診断は診察・電気生理・画像で行う。入力と成績はこの端末内にだけ保存される。</p></div>
+  <div class="card"><p class="note" style="margin:0">学習用の補助ツールで、診断は診察・電気生理・画像で行う。入力と成績はこの端末内にだけ保存される。</p><p class="disc">診療判断の補助ツールです。最終判断は診察と原典（ガイドライン・添付文書）で行ってください。</p></div>
 </section>
 
 <p class="foot">自分用の学習ツールです。所見の組み合わせは典型例を単純化したもので、実際の症例では個人差・重なりがあります。成績はこの端末内にのみ保存されます。</p>
@@ -745,7 +785,7 @@ var PAIRS=[
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026-12-10a";
+var APP_VER="ver1_2026-12-11a";
 var KEY="pnt-v1";
 var byId={};LES.forEach(function(s){byId[s.id]=s;});
 var MUSI={};["up","lo"].forEach(function(l){MUS[l].forEach(function(m,i){MUSI[m[0]]={id:m[0],n:m[1],a:m[2],nv:m[3],r:m[4],p:m[5],limb:l,i:i};});});
@@ -1119,7 +1159,7 @@ function renderSrc(){
   var t=function(l){return '<table class="mm src"><tr><th>筋</th><th>神経</th><th>根</th></tr>'+MUS[l].map(function(m){return '<tr><td>'+esc(m[1])+'</td><td class="inn">'+esc(m[3])+'</td><td>'+rootsHtml(m[4])+'</td></tr>';}).join("")+'</table>';};
   document.getElementById("tblUp").innerHTML=t("up");
   document.getElementById("tblLo").innerHTML=t("lo");
-  document.getElementById("verTxt").textContent=APP_VERSION;
+  document.getElementById("appVer").textContent=APP_VER;
 }
 document.getElementById("forceUpdate").onclick=function(){
   toast("最新版を確認しています…");

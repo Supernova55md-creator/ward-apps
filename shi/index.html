@@ -165,6 +165,57 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border:1px solid v
 @keyframes sp{to{transform:rotate(360deg)}}
 details.more>summary{cursor:pointer;font-size:14px;color:var(--accent);font-weight:700;padding:4px 0}
 details.card>summary{color:var(--ink)}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+header.top small{font-size:13px}
+nav.tabs{gap:4px}
+nav.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+nav.tabs button{font-size:13px;min-height:44px;padding:7px 0;white-space:nowrap}
+@media (max-width:360px){nav.tabs button{white-space:normal}}
+h3{font-size:16px}
+.hint{font-size:13px}
+.q>.lb{font-size:16px}
+.opt span{font-size:16px}
+.chip span{font-size:16px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+label.f{font-size:16px}
+select{font-size:16px;min-height:44px}
+input[type=number],input[type=date]{font-size:17px;min-height:44px}
+.chk{font-size:16px;min-height:44px;align-items:center}
+.pill{font-size:13px}
+.verdict ul{font-size:16px}
+.tg{font-size:13px}
+.bi .row{font-size:16px}
+.bi select{font-size:16px}
+table.tl{font-size:13.5px}
+table.tl th{font-size:13px}
+.list{font-size:16px}
+.note{font-size:16px}
+.links a{font-size:13px;min-height:44px;display:inline-flex;align-items:center}
+.mo label{font-size:13px}
+.mo input{font-size:16px}
+.btn{font-size:16px;min-height:44px}
+#toast{font-size:16px}
+.foot{font-size:13px}
+.jt th{font-size:13px}
+.jt td:first-child{font-size:16px}
+.jt input,.jt select{font-size:16px;min-height:44px}
+.lv{font-size:13px}
+.seg button{font-size:16px;min-height:44px}
+.adl .nm{font-size:16px}
+.adl .nm small{font-size:13px}
+.tri{grid-template-columns:repeat(3,44px)}
+.tri button{min-height:44px}
+textarea{font-size:16px}
+.out .hd b{font-size:16px}
+.out .tx{font-size:16px}
+.cp{font-size:16px;min-height:44px}
+.kv{font-size:16px}
+.sub{font-size:13px}
+.phs small{font-size:13px}
+.phb label{font-size:16px;min-height:44px}
+details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:center}
+details>summary{min-height:44px}
+.disc{font-size:13px;color:var(--muted);margin:8px 0 0}
+.ver{font-size:13px}
 </style>
 
 <header class="top">
@@ -513,7 +564,7 @@ details.card>summary{color:var(--ink)}
   </section>
   <section class="card">
     <h2>出典（2026年11月12日に確認）</h2>
-    <p>アプリの版：<b>2026-12-10</b>　<button type="button" class="cp" id="forceUpdate">最新版に更新</button></p>
+    <p><span class="ver">アプリの版：<b id="appVer"></b>　<button type="button" class="cp" id="forceUpdate">最新版に更新</button></span></p>
     <ul class="src">
       <li><a href="https://www.fukushi.metro.tokyo.lg.jp/documents/d/fukushi/shitai2023-1" target="_blank" rel="noopener">東京都：身体障害者診断書・意見書（肢体不自由用）様式</a></li>
       <li><a href="https://www.fukushi.metro.tokyo.lg.jp/documents/d/fukushi/2026-03-18-114130-426" target="_blank" rel="noopener">東京都心身障害者福祉センター：令和7年度 第15条指定医講習会資料（肢体不自由編）</a></li>
@@ -522,6 +573,7 @@ details.card>summary{color:var(--ink)}
       <li><a href="https://www.pref.aichi.jp/uploaded/attachment/230780.pdf" target="_blank" rel="noopener">愛知県：身体障害認定基準等の取扱いに関する疑義解釈（肢体不自由）</a></li>
     </ul>
     <p class="hint">脳原性運動機能障害（乳幼児期以前の非進行性脳病変）と欠損（切断）はこのアプリでは扱わない。最終的な等級は東京都心身障害者福祉センターの審査で決まる。</p>
+    <p class="disc">診療判断の補助ツールです。最終判断は診察と原典（ガイドライン・添付文書）で行ってください。</p>
   </section>
 </div>
 
@@ -530,6 +582,7 @@ details.card>summary{color:var(--ink)}
 <div id="toast" role="status"></div>
 
 <script>
+const APP_VER="ver1_2026-12-11a";
 const KEY="shi-nav-v1";
 const $=id=>document.getElementById(id);
 const IDX={1:18,2:11,3:7,4:4,5:2,6:1,7:0.5};
@@ -1052,6 +1105,7 @@ function initPhoto(){
  $("phUndo").addEventListener("click",()=>{if(!phBak)return;try{S=JSON.parse(phBak)}catch(e){return}phBak=null;phPendingDx=false;$("qDx").classList.remove("need");fillBound();renderAll();$("phUndo").classList.add("hidden");phStat("読み込み前の値に戻した。")});
 }
 function setHH(){const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hh",(h.offsetHeight+6)+"px")}
+$("appVer").textContent=APP_VER;
 load();initStatic();fillBound();setTab(S.tab);renderAll();setHH();window.addEventListener("load",()=>renderAll());initPhoto();window.addEventListener("resize",setHH);
 </script>
 

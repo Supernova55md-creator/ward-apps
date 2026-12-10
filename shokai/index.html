@@ -74,6 +74,36 @@ nav.tabs button.on{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 
 .src li{margin:4px 0;font-size:13.5px}
 .src a{color:var(--accent)}
 @media print{nav.tabs,#jump,#toast{display:none}}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+header.top small{font-size:13px}
+.card h2{font-size:16px}
+.card h2 .n{font-size:16px;width:24px;height:24px}
+.lbl{font-size:16px}
+.chip{font-size:16px;min-height:44px;min-width:44px}
+input[type=text],input[type=date],input[type=number],textarea,select{font-size:16px}
+textarea.paste{font-size:16px}
+.hint{font-size:13px}
+.btn{font-size:16px;min-height:44px}
+#regen{min-height:44px!important}
+.labs label{font-size:16px;min-height:44px}
+.det{font-size:16px}
+.prevdet summary{font-size:16px;min-height:44px;display:flex;align-items:center}
+.prev .item input{appearance:none;-webkit-appearance:none;position:relative;width:44px;height:44px;margin:-7px -3px -11px -11px;border:11px solid transparent;border-radius:16px;background:var(--surface);background-clip:padding-box;box-shadow:inset 0 0 0 2px var(--muted);cursor:pointer}
+.prev .item input:checked{background-color:var(--accent);box-shadow:none}
+.prev .item input:checked::after{content:"";position:absolute;left:7px;top:3px;width:5px;height:11px;border:solid var(--accent-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.prev .item input:focus-visible{outline:3px solid var(--accent);outline-offset:-8px}
+.prev .item .tx textarea{font-size:16px}
+#out{font-size:16px}
+.card.only-s > label,.outbar label{font-size:16px!important;min-height:44px}
+.outbar label{display:inline-flex;align-items:center;gap:6px}
+.outbar .cnt{font-size:16px}
+.dirty{font-size:16px}
+.note{font-size:13px}
+.warn{font-size:16px}
+nav.tabs button{font-size:13px}
+#toast{font-size:16px}
+.ver{font-size:13px;display:block;margin-top:8px}
+.ver .btn{margin-left:8px}
 </style>
 </head>
 <body>
@@ -283,7 +313,7 @@ nav.tabs button.on{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 
       <li>「主幹動脈の高度狭窄では急な降圧を避ける」は一般的な注意として書いたもので、ガイドラインの数値とは照合していません。</li>
     </ul>
     <p class="note" style="margin-top:8px">診療判断の補助です。最終的な内容は診察と原典で確かめてください。</p>
-    <p style="font-size:13px">アプリの版：<b id="ver"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+    <span class="ver">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></span>
   </div>
 </section>
 </main>
@@ -297,7 +327,7 @@ nav.tabs button.on{color:var(--accent);font-weight:700;box-shadow:inset 0 3px 0 
 
 <script>
 "use strict";
-const VER="ver1_2026-11-26c";
+const APP_VER="ver1_2026-12-11a";
 const MODE=(location.protocol==="file:")?"karte":"pwa";
 const DKEY="shokai-draft-v1", SKEY="shokai-set-v1";
 const $=id=>document.getElementById(id);
@@ -948,7 +978,7 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clear
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="wcClrYes"){cleared=true;try{sessionStorage.removeItem(DKEY);}catch(x){}}},true);
 
 /* ---------- 起動 ---------- */
-$("ver").textContent=VER+(MODE==="pwa"?"":"（カルテ端末用）");
+$("appVer").textContent=APP_VER+(MODE==="pwa"?"":"（カルテ端末用）");
 drawChips();bindInputs();
 $("stripId").checked=S.stripId!==false;
 $("stripId").addEventListener("change",()=>{S.stripId=$("stripId").checked;save();update();});

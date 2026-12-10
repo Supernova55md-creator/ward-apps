@@ -37,6 +37,19 @@ SKIP = {"mac", "study", "tools", "blocks"}
 EXTRA = {
     "htn": [["[data-mode]:first-of-type, .scene .chip:first-child"]],
     "dementia": [[f"#tabs a[data-v={v}]"] for v in ("flow", "dx", "list", "cdr", "abeta", "ref")],
+    "updrs": [[f"#nav button[data-t={v}]"] for v in ("p1", "p2", "p3", "res")],
+    "ltr": [["#goQ, #nextBtn, #skipBtn"], ["#goQ, #nextBtn, #skipBtn", ".opt[data-k]"],
+            ["button[data-m=vas]", "#goQ, #nextBtn, #skipBtn", ".opt[data-k]", ".opt[data-t]"],
+            ["button[data-m=eye]", "#goQ, #nextBtn, #skipBtn", ".opt[data-k]"], ["nav.tabs [data-v=v-s]"]],
+    "pnt": [["#goQ, #nextBtn, #skipBtn"], ["#goQ, #nextBtn, #skipBtn", "#fbox ~ * .opt, .opt[data-k]"],
+            ["#goQ, #nextBtn, #skipBtn", ".seg [data-t=s]"], ["#goQ, #nextBtn, #skipBtn", ".seg [data-t=r]"], ["nav.tabs [data-v=v-s]"]],
+    "sign": [["#tabs [data-v=list]", "button.it"], ["#tabs [data-v=list]", "#cats .chip:nth-child(2)"]],
+    "shokai": [["#tab-make .chips[data-k=mode] .chip:nth-child(2)"], ["#tab-make .chips[data-k=mode] .chip:nth-child(3)"]],
+    "referral": [["#dsel button:nth-child(3)", "#hsel button:nth-child(2)"], ["#addr", "text=西荻北3"]],
+    "pdadv": [["nav.bottom button[data-go=load]"], ["nav.bottom button[data-go=pick]", "#pickChips .chip"],
+              ["#sampleBtn"], ["#sampleBtn", "#prevBtn"], ["#sampleBtn", "nav.bottom button[data-go=load]"],
+              ["nav.bottom button[data-go=lib]"], ["nav.bottom button[data-go=src]"]],
+    "qc": [["[data-a=sample]", f"#steps button:nth-child({i})"] for i in range(1, 13)],
 }
 
 MEASURE_JS = r"""

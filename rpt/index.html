@@ -152,6 +152,48 @@ a{color:var(--info)}
 textarea.out{width:100%;min-height:150px;font:13px/1.55 var(--num);border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
 @media print{header.top{position:static}}
 .nonebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+.live div{font-size:16px;line-height:1.3}
+.live div b{font-size:16px}
+h3{font-size:16px}
+.hint{font-size:13px}
+label.f{font-size:16px}
+label.f small{font-size:13px}
+label.f span a{font-size:16px!important}
+select{font-size:16px}
+.btn{font-size:16px}
+#btnNow{min-width:44px}
+.seg span{font-size:16px;min-height:44px;display:inline-flex;align-items:center;padding:8px 14px}
+.chk{font-size:16px}
+.calc{font-size:16px}
+.ck .it .tx{font-size:16px}
+.ck .it .tx small{font-size:13px}
+.ck .it.auto .tx::after{font-size:13px}
+.tg{height:44px;border:8px solid transparent;border-left-width:0;border-right-width:0;background-clip:padding-box;margin:-4px 0}
+.sec-h{font-size:16px}
+.pill{font-size:13px}
+.item{font-size:16px}
+.src a{font-size:13px;position:relative}
+.src a::before{content:"";position:absolute;top:-12px;bottom:-12px;left:0;right:0}
+.dose .k{font-size:16px}
+.eff .nm{font-size:16px}
+.eff .pop{font-size:16px}
+.eff .hd .tag,.ev .tag{font-size:13px!important}
+.eff .hd a{font-size:16px!important;position:relative}
+.eff .hd a::before{content:"";position:absolute;top:-11px;bottom:-11px;left:-4px;right:-4px}
+.bar .lb{font-size:16px}
+.grp .gt{font-size:16px}
+.sum{font-size:16px}
+.leg{font-size:16px}
+table.tl th{font-size:13px}
+.ev .nm{font-size:16px}
+.ev .yr{font-size:13px}
+.ev .cite{font-size:13px}
+.fine{font-size:13px}
+.toast{font-size:16px}
+textarea.out{font-size:16px}
+.ver{font-size:13px;display:block;margin-top:8px}
+.ver .btn{margin-left:8px}
 </style>
 </head>
 <body>
@@ -293,6 +335,7 @@ textarea.out{width:100%;min-height:150px;font:13px/1.55 var(--num);border:1px so
   <section class="card fine">
     <p>テネクテプラーゼは国内未承認です（2026年11月時点。国内のT-FLAVOR試験は2026年に報告）。4.5時間を超えるIVTの海外RCTは参考情報で、国内では発症時刻不明・DWI-FLAIRミスマッチ例を除き適応外です。</p>
     <p>入力内容はこの端末内にのみ保存されます。患者個人情報は入力しないでください。</p>
+    <span class="ver">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></span>
   </section>
 </div>
 </main>
@@ -300,6 +343,7 @@ textarea.out{width:100%;min-height:150px;font:13px/1.55 var(--num);border:1px so
 
 <script>
 "use strict";
+const APP_VER="ver1_2026-12-11a";
 const $=id=>document.getElementById(id);
 const KEY="rpt-nav-v1";
 const PM=id=>"https://pubmed.ncbi.nlm.nih.gov/"+id+"/";
@@ -751,6 +795,8 @@ document.addEventListener("change",e=>{if(e.target.closest("main")){if(e.target.
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){setTab(g.dataset.go);save();window.scrollTo({top:0})}});
 $("btnNow").addEventListener("click",()=>{$("tNow").value=nowStr();renderAll();save()});
 $("btnCopy").addEventListener("click",()=>{const t=$("note");try{navigator.clipboard.writeText(lastNote).then(()=>toast("コピーしました"),()=>{t.select();document.execCommand("copy");toast("コピーしました")})}catch(err){t.select();document.execCommand("copy");toast("コピーしました")}});
+$("appVer").textContent=APP_VER;
+$("forceUpdate").addEventListener("click",async()=>{toast("最新版を確認しています…");try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(e){}try{await fetch(location.href,{cache:"reload"});}catch(e){toast("通信できないため更新を確認できません");return;}setTimeout(()=>location.reload(),800);});
 </script>
 <script>
 (function(){

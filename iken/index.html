@@ -78,6 +78,26 @@ details.help[open]>summary::before{content:"－ "}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50;max-width:90vw}
 #toast.on{opacity:.95}
 @media print{header.top nav,.bar,details.help{display:none}}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+header.top small{font-size:13px}
+nav.tabs button{font-size:16px;min-height:44px}
+h2 small{font-size:13px}
+.lead{font-size:16px}
+.grp>.gh{font-size:16px}
+.grp>.gh em{font-size:13px}
+.rk{font-size:16px;min-height:48px}
+.det{font-size:16px}
+.det .t{font-size:16px}
+.det .nt{font-size:16px}
+details.help>summary{font-size:16px;min-height:44px;display:flex;align-items:center}
+.q>.lb{font-size:16px}
+.seg button{font-size:16px;min-height:44px}
+.btn{font-size:16px;min-height:44px}
+.note{font-size:16px}
+.caution{font-size:16px}
+.src{font-size:13px}
+.ver{font-size:13px}
+#toast{font-size:16px}
 </style>
 </head>
 <body>
@@ -155,7 +175,7 @@ details.help[open]>summary::before{content:"－ "}
   <p class="lead" style="margin-top:10px">判定基準の文言は上記の通知・資料と照合済み。「ポイント」タブの留意事項は通知の要点を短くまとめたもの。</p>
 </section>
 <section class="card">
-  <p style="margin:0 0 8px">アプリの版：<b>2026-11-14</b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  <p style="margin:0 0 8px"><span class="ver">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></span></p>
   <p class="lead" style="margin:0">記載の参考資料です。最終的な判定は診察と日頃の状態に基づいて主治医が行ってください。入力はこの端末にだけ保存され、患者の氏名などは扱いません。</p>
 </section>
 </div>
@@ -163,6 +183,7 @@ details.help[open]>summary::before{content:"－ "}
 <div id="toast" role="status"></div>
 
 <script>
+const APP_VER="ver1_2026-12-11a";
 var KEY="iken-nav-v2";
 var S={tab:"j",d:"",n:""};
 var F={d1:"",n1:"",n2:"",n3:""};
@@ -295,6 +316,7 @@ load();
 $("rkD").innerHTML=rankHTML(DG,"dr");
 $("rkN").innerHTML=rankHTML(NG,"nr");
 setTab(S.tab);renderSel();
+$("appVer").textContent=APP_VER;
 window.addEventListener("load",sum);
 </script>
 <script>
