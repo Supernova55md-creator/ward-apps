@@ -213,6 +213,7 @@ body.fsopen{overflow:hidden}
 .foot{font-size:13px;line-height:1.5}
 .disc{font-size:13px;line-height:1.5;color:var(--muted)}
 details.set>summary{min-height:44px}
+#setSum{flex:1 1 0;min-width:0}
 .row{gap:8px}
 .row>label[for]{font-size:16px!important}
 .row>select{max-width:100%}
@@ -241,6 +242,8 @@ details.site>.nav{margin-bottom:8px}
 .ss input{width:22px;height:22px}
 .viewer .btn.sm,.fsv .btn.sm{min-height:44px;padding:4px 12px;font-size:16px}
 .viewer .vstat{font-size:13px}
+.viewer .vbar .ctl{margin-top:6px}
+.viewer .vbar .ctl:first-child{margin-top:0}
 .vmap p{font-size:16px}
 .opt small{font-size:14px}
 .hintbox,.result .mn,.tx{font-size:16px}
@@ -248,6 +251,9 @@ details.site>.nav{margin-bottom:8px}
 .chk{font-size:13px}
 .why .dn{font-size:16px}
 @media (orientation:landscape){.fsv .seg button,.fsv .ss select,.fsv .btn.sm{min-height:44px}}
+.fsv .fsctl{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.fsv .fsctl .ctl{flex-wrap:nowrap;flex:none;margin:0}
+.fsv .ss{white-space:nowrap}
 </style>
 </head>
 <body>
