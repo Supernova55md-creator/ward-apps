@@ -73,7 +73,7 @@ select:focus,input:focus,button:focus-visible,.chk:focus-within{outline:3px soli
 .btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:10px 14px;cursor:pointer;min-height:44px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr)}
 nav.tabs button{font:inherit;font-size:12px;border:0;background:none;color:var(--muted);padding:9px 0 11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav.tabs button b{font-size:15px;font-family:var(--font-display)}
 nav.tabs button[aria-selected="true"]{color:var(--accent-strong)}
@@ -126,6 +126,35 @@ details p,details li{font-size:14px}
 .empty{color:var(--muted);font-size:14px}
 ul.plain{margin:4px 0;padding-left:18px;font-size:14px}
 ul.plain li{margin:3px 0}
+/* 場面タブ化（2026-12-10）：結論・コピー・入力の畳み */
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 16px;min-height:42px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.verdict{border:1.5px solid var(--line);border-left-width:6px;border-radius:var(--r);padding:12px 14px;margin-bottom:8px;background:var(--surface)}
+.verdict.ok{border-color:var(--ok);background:var(--ok-soft)}.verdict.warn{border-color:var(--warn);background:var(--warn-soft)}.verdict.crit{border-color:var(--crit);background:var(--crit-soft)}.verdict.info{border-color:var(--accent);background:var(--accent-soft)}
+.verdict .pill{border-color:var(--accent-strong);color:var(--accent-strong)}
+.verdict .big{font-size:17px;font-weight:700;font-family:var(--font-display);line-height:1.45;margin-top:4px}
+.verdict .nx{font-size:14px;margin-top:6px}
+.verdict .nx b{display:inline}
+.prov{display:inline-block;font-size:12px;font-weight:700;color:var(--warn);border:1px solid currentColor;border-radius:6px;padding:0 6px;margin-left:4px;white-space:nowrap}
+.wait{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:var(--muted);font-size:14px;background:var(--surface)}
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 12px}
+.kc-btn{flex:none;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kc-t{flex:1 1 140px;min-width:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
+#phChips.picked .chip[aria-pressed="false"]{display:none}
+.phTog{margin-top:8px;font-size:14px;min-height:38px;padding:6px 12px}
+h2.sec{font-size:15px;margin:18px 0 6px;color:var(--accent-strong)}
+details.in{background:var(--surface);margin:0 0 8px;padding:10px 12px}
+details.in>summary{font-size:15px;min-height:28px}
+details.in[open]>summary{margin-bottom:8px}
+details.in .card{border:0;padding:4px 0 8px;margin:0;border-top:1px solid var(--line);border-radius:0}
+.cnt{font-size:12px;font-weight:700;color:var(--accent-strong);background:var(--accent-soft);border-radius:6px;padding:0 6px;margin-left:4px}
+.line1{font-size:14px;margin:4px 0}
+table.qt{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+table.qt th,table.qt td{border-top:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top;word-break:break-word}
+table.qt th{color:var(--muted);font-size:12px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -136,113 +165,45 @@ ul.plain li{margin:3px 0}
     <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 24V14M13 14L5 6M13 14l8-8M5 6L2 3M5 6L8 3M21 6l3-3M21 6l-3-3" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
     <h1>自己免疫性脳炎・脳症 鑑別ナビ</h1><small>Graus 2016／APE2・RITE2／irAE</small>
   </div>
-  <div class="summary" aria-live="polite">
-    <div class="tile lv" id="tLv"><span class="k">Graus 判定</span><span class="v" id="sumLv">—</span></div>
-    <div class="tile" id="tApe"><span class="k">APE2（≥4）</span><span class="v" id="sumApe">—</span></div>
-    <div class="tile" id="tRite"><span class="k">RITE2（≥7）</span><span class="v" id="sumRite">—</span></div>
-  </div>
 </header>
 
-<!-- ===================== INPUT ===================== -->
-<section class="view active" id="v-in">
+<!-- ===================== 脳炎を疑う ===================== -->
+<section class="view active" id="v-sus">
   <div class="card">
-    <h2><span class="n">1</span>経過と中核症状</h2>
-    <div class="chks">
-      <label class="chk"><input type="checkbox" data-k="subacute"><span>3カ月未満で急速に進行<em>Graus：subacute onset（rapid progression of less than 3 months）</em></span></label>
-      <label class="chk"><input type="checkbox" data-k="wm"><span>作業記憶障害（短期記憶の喪失）</span></label>
-      <label class="chk"><input type="checkbox" data-k="loc"><span>意識レベル低下・嗜眠</span></label>
-      <label class="chk"><input type="checkbox" data-k="pers"><span>人格変化</span></label>
-      <label class="chk"><input type="checkbox" data-k="psych"><span>精神症状（幻覚・妄想・興奮・緊張病など）</span></label>
-      <label class="chk"><input type="checkbox" data-k="focal"><span>新規の局所CNS所見</span></label>
-      <label class="chk"><input type="checkbox" data-k="seizure"><span>既知のてんかんで説明できない痙攣発作</span></label>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2><span class="n">2</span>症候の特徴（APE2・NMDAR基準）</h2>
-    <div class="chks">
-      <label class="chk"><input type="checkbox" data-k="apeOnset"><span>1〜6週で進行する精神状態の変化、または1年以内の新規発作<em>APE2の項目</em></span><span class="pt">+1</span></label>
-      <label class="chk"><input type="checkbox" data-k="neuropsy"><span>焦燥・攻撃性・情動不安定</span><span class="pt">+1</span></label>
-      <label class="chk"><input type="checkbox" data-k="auto"><span>自律神経障害<em>持続する頻脈・徐脈、起立性低血圧、多汗、血圧の乱高下、心室頻拍、心停止、消化管運動障害</em></span><span class="pt">+1</span></label>
-      <label class="chk"><input type="checkbox" data-k="hypovent"><span>中枢性低換気</span></label>
-      <label class="chk"><input type="checkbox" data-k="prodrome"><span>ウイルス感染様の前駆症状（鼻汁・咽頭痛・微熱）<em>5年以内の全身性悪性腫瘍がある場合は加点しない</em></span><span class="pt">+2</span></label>
-      <label class="chk"><input type="checkbox" data-k="fbds"><span>FBDS（顔面上肢ジストニア発作）<em>一側顔面と同側上肢の短い同期性の発作。LGI1抗体を強く示唆</em></span><span class="pt">+3</span></label>
-      <label class="chk"><input type="checkbox" data-k="facedysk"><span>顔面のジスキネジア（FBDSがない場合）<em>口・舌・顔面の不随意運動</em></span><span class="pt">+2</span></label>
-      <label class="chk"><input type="checkbox" data-k="refractory"><span>2剤以上の抗てんかん薬に抵抗性の発作</span><span class="pt">+2</span></label>
-      <label class="chk"><input type="checkbox" data-k="speech"><span>言語障害（多弁・発語減少・無言）</span></label>
-      <label class="chk"><input type="checkbox" data-k="movt"><span>運動異常（ジスキネジア以外の舞踏運動・固縮・異常姿勢など）</span></label>
-      <label class="chk"><input type="checkbox" data-k="cancer5"><span>5年以内に診断された全身性悪性腫瘍<em>皮膚の扁平上皮癌・基底細胞癌、脳腫瘍、脳転移のある癌は除く</em></span><span class="pt">+2</span></label>
-      <label class="chk"><input type="checkbox" data-k="teratoma"><span>奇形腫（卵巣など）あり</span></label>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2><span class="n">3</span>検査</h2>
-    <h3>頭部MRI（T2/FLAIR）</h3>
-    <select data-k="mri" aria-label="頭部MRI所見">
-      <option value="">未施行</option>
-      <option value="none">正常／非特異的な所見のみ</option>
-      <option value="mtlBi">両側内側側頭葉にほぼ限局した高信号</option>
-      <option value="mtlUni">片側内側側頭葉の高信号</option>
-      <option value="multi">灰白質・白質の多巣性病変（脱髄・炎症に合致）</option>
-    </select>
-    <h3>髄液</h3>
-    <div class="chks">
-      <label class="chk"><input type="checkbox" data-k="csfCell"><span>細胞数 &gt;5/μL</span></label>
-      <label class="chk"><input type="checkbox" data-k="csfProt"><span>蛋白 &gt;50 mg/dL</span></label>
-      <label class="chk"><input type="checkbox" data-k="csfRbcHi"><span>髄液赤血球 ≥1,000/μL（外傷性穿刺）<em>APE2の髄液項目は赤血球&lt;1,000/μLのときだけ加点</em></span></label>
-      <label class="chk"><input type="checkbox" data-k="ocb"><span>髄液特異的オリゴクローナルバンド、またはIgG index上昇</span></label>
-    </div>
-    <h3>脳波</h3>
-    <div class="chks">
-      <label class="chk"><input type="checkbox" data-k="eegTemp"><span>側頭葉のてんかん性放電または徐波</span></label>
-      <label class="chk"><input type="checkbox" data-k="eegAbn"><span>その他の異常（局所・びまん性徐波、律動の乱れ、てんかん性活動、extreme delta brush）</span></label>
-    </div>
-    <h3>その他</h3>
-    <div class="chks">
-      <label class="chk"><input type="checkbox" data-k="biopsy"><span>脳生検で炎症細胞浸潤（他疾患を除外）</span></label>
-      <label class="chk"><input type="checkbox" data-k="heSx"><span>痙攣・ミオクローヌス・幻覚・脳卒中様発作のいずれかを伴う脳症<em>橋本脳症の基準の項目</em></span></label>
-      <label class="chk"><input type="checkbox" data-k="thyAb"><span>血清 抗TPO抗体または抗Tg抗体 陽性</span></label>
-      <label class="chk"><input type="checkbox" data-k="thyFx"><span>甲状腺機能は正常〜軽度異常（多くは潜在性〜軽度の低下）</span></label>
-      <label class="chk"><input type="checkbox" data-k="nae"><span>抗NAE抗体 陽性<em>橋本脳症の補助診断（本邦）。基準の必須項目ではない</em></span></label>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2><span class="n">4</span>抗体と除外診断</h2>
-    <label class="f">神経抗体の結果
-      <select data-k="ab">
-        <option value="">未提出・結果待ち</option>
-        <option value="neg">血清・髄液とも陰性（十分な範囲で検索）</option>
-        <option value="nmdar">抗NMDAR（GluN1）IgG 陽性（髄液CBA）</option>
-        <option value="surface">他の細胞表面・シナプス抗体 陽性（LGI1, CASPR2, GABABR, AMPARなど）</option>
-        <option value="gad">抗GAD65抗体 高力価</option>
-        <option value="onco">細胞内抗原抗体 陽性（Hu, Ma2, CV2/CRMP5など）</option>
+    <h2>臨床像</h2>
+    <p class="hint" style="margin-top:-6px">1つを基本に、複数も可</p>
+    <div class="chips" id="phChips"></div>
+    <button type="button" class="btn phTog" id="phTog" hidden>＋ 臨床像を足す・変える</button>
+    <label class="f" style="margin-top:12px">がん種（既知・疑い）
+      <select id="tumorOne" aria-label="がん種">
+        <option value="">なし・不明</option>
+        <option value="sclc">小細胞肺癌</option>
+        <option value="nsclc">非小細胞肺癌</option>
+        <option value="thymoma">胸腺腫・胸腺癌</option>
+        <option value="mel">悪性黒色腫</option>
+        <option value="breast">乳癌</option>
+        <option value="gyn">卵巣癌・婦人科癌</option>
+        <option value="teratoma">卵巣奇形腫</option>
+        <option value="testis">精巣胚細胞腫瘍</option>
+        <option value="hl">ホジキンリンパ腫</option>
+        <option value="rcc">腎細胞癌・尿路上皮癌</option>
+        <option value="nb">神経芽腫（小児）</option>
+        <option value="other">その他</option>
       </select>
     </label>
-    <div class="chks" style="margin-top:10px">
-      <label class="chk"><input type="checkbox" data-k="excl"><span>他の原因を合理的に除外した<em>感染（HSV・VZV・ほか）、代謝・中毒、てんかん重積、腫瘍浸潤、血管炎、プリオン病など。「資料」の鑑別リスト参照</em></span></label>
-      <label class="chk"><input type="checkbox" data-k="exclDef"><span>ビッカースタッフ脳幹脳炎・ADEMの基準を満たさない</span></label>
-      <label class="chk"><input type="checkbox" data-k="immuno6"><span>発症6カ月以内に免疫療法を開始（予定を含む）<em>RITE2の項目</em></span><span class="pt">+2</span></label>
-    </div>
   </div>
-
-  <div class="row-btn">
-    <button class="btn primary" id="btnGo">判定を見る →</button>
-    <button class="btn" id="btnEx">例：LGI1疑い</button>
-    <button class="btn" id="btnEx2">例：NMDAR疑い</button>
-    <button class="btn" id="btnClr">クリア</button>
-  </div>
-  <p class="hint">入力は端末内にだけ保存されます。患者の氏名・IDは入力しないでください。</p>
-</section>
-
-<!-- ===================== RESULT ===================== -->
-<section class="view" id="v-res"><div id="resArea"></div></section>
-
-<!-- ===================== irAE ===================== -->
-<section class="view" id="v-ir">
   <div class="card">
-    <h2>ICI関連脳炎（irAE）の分岐</h2>
+    <h2>ICI（免疫チェックポイント阻害薬）投与中？</h2>
+    <div class="seg" data-seg="iciOn" role="group" aria-label="ICI投与中"><button type="button" data-v="y">はい</button><button type="button" data-v="n">いいえ</button></div>
+  </div>
+
+  <div id="concl" aria-live="polite"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="enc-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="enc-kct"></span></div>
+  <div id="conclMore"></div>
+
+  <div id="irBox" hidden>
+  <div class="card">
+    <h2>ICI関連脳炎（irAE）の入力</h2>
     <div class="grid2">
       <label class="f">免疫チェックポイント阻害薬
         <select data-k="ici">
@@ -279,55 +240,109 @@ ul.plain li{margin:3px 0}
         </select>
       </label>
     </div>
-    <label class="f" style="margin-top:10px">がん種
-      <select data-k="tumor">
-        <option value="">未選択</option>
-        <option value="sclc">小細胞肺癌</option>
-        <option value="nsclc">非小細胞肺癌</option>
-        <option value="thymoma">胸腺腫・胸腺癌</option>
-        <option value="mel">悪性黒色腫</option>
-        <option value="breast">乳癌</option>
-        <option value="gyn">卵巣癌・婦人科癌</option>
-        <option value="testis">精巣胚細胞腫瘍</option>
-        <option value="hl">ホジキンリンパ腫</option>
-        <option value="rcc">腎細胞癌・尿路上皮癌</option>
-        <option value="other">その他</option>
-      </select>
-    </label>
 
     <h3 style="margin-top:14px">除外（ICI治療中の脳症で先に否定するもの）</h3>
     <div class="chks" id="irExclBox"></div>
     <h3>同時に起きやすいirAEの確認</h3>
     <div class="chks" id="irConcBox"></div>
   </div>
-  <div id="irArea"></div>
-</section>
+    <div id="irArea"></div>
+    <div class="kc"><button type="button" class="kc-btn" id="ir-kcb" disabled>irAE としてコピー</button><span class="kc-t" id="ir-kct"></span></div>
+  </div>
 
-<!-- ===================== ANTIBODY ===================== -->
-<section class="view" id="v-ab">
+  <h2 class="sec">結果を入れる</h2>
+  <details class="in"><summary>症状 <span class="cnt" id="nSx"></span></summary>
   <div class="card">
-    <h2>提出すべき抗体の組み合わせ</h2>
-    <p class="hint" style="margin-top:0">当てはまる病型を選ぶ（複数可）。がん種は irAE タブの選択も使います。</p>
-    <div class="chips" id="phChips"></div>
-    <label class="f" style="margin-top:12px">がん種（既知・疑い）
-      <select data-k="tumor2" id="tumor2">
-        <option value="">なし・不明</option>
-        <option value="sclc">小細胞肺癌</option>
-        <option value="nsclc">非小細胞肺癌</option>
-        <option value="thymoma">胸腺腫・胸腺癌</option>
-        <option value="breast">乳癌</option>
-        <option value="gyn">卵巣癌・婦人科癌</option>
-        <option value="teratoma">卵巣奇形腫</option>
-        <option value="testis">精巣胚細胞腫瘍</option>
-        <option value="hl">ホジキンリンパ腫</option>
-        <option value="nb">神経芽腫（小児）</option>
+    <h2>経過と中核症状</h2>
+    <div class="chks">
+      <label class="chk"><input type="checkbox" data-k="subacute"><span>3カ月未満で急速に進行<em>Graus：subacute onset（rapid progression of less than 3 months）</em></span></label>
+      <label class="chk"><input type="checkbox" data-k="wm"><span>作業記憶障害（短期記憶の喪失）</span></label>
+      <label class="chk"><input type="checkbox" data-k="loc"><span>意識レベル低下・嗜眠</span></label>
+      <label class="chk"><input type="checkbox" data-k="pers"><span>人格変化</span></label>
+      <label class="chk"><input type="checkbox" data-k="psych"><span>精神症状（幻覚・妄想・興奮・緊張病など）</span></label>
+      <label class="chk"><input type="checkbox" data-k="focal"><span>新規の局所CNS所見</span></label>
+      <label class="chk"><input type="checkbox" data-k="seizure"><span>既知のてんかんで説明できない痙攣発作</span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>症候の特徴（APE2・NMDAR基準）</h2>
+    <div class="chks">
+      <label class="chk"><input type="checkbox" data-k="apeOnset"><span>1〜6週で進行する精神状態の変化、または1年以内の新規発作<em>APE2の項目</em></span><span class="pt">+1</span></label>
+      <label class="chk"><input type="checkbox" data-k="neuropsy"><span>焦燥・攻撃性・情動不安定</span><span class="pt">+1</span></label>
+      <label class="chk"><input type="checkbox" data-k="auto"><span>自律神経障害<em>持続する頻脈・徐脈、起立性低血圧、多汗、血圧の乱高下、心室頻拍、心停止、消化管運動障害</em></span><span class="pt">+1</span></label>
+      <label class="chk"><input type="checkbox" data-k="hypovent"><span>中枢性低換気</span></label>
+      <label class="chk"><input type="checkbox" data-k="prodrome"><span>ウイルス感染様の前駆症状（鼻汁・咽頭痛・微熱）<em>5年以内の全身性悪性腫瘍がある場合は加点しない</em></span><span class="pt">+2</span></label>
+      <label class="chk"><input type="checkbox" data-k="fbds"><span>FBDS（顔面上肢ジストニア発作）<em>一側顔面と同側上肢の短い同期性の発作。LGI1抗体を強く示唆</em></span><span class="pt">+3</span></label>
+      <label class="chk"><input type="checkbox" data-k="facedysk"><span>顔面のジスキネジア（FBDSがない場合）<em>口・舌・顔面の不随意運動</em></span><span class="pt">+2</span></label>
+      <label class="chk"><input type="checkbox" data-k="refractory"><span>2剤以上の抗てんかん薬に抵抗性の発作</span><span class="pt">+2</span></label>
+      <label class="chk"><input type="checkbox" data-k="speech"><span>言語障害（多弁・発語減少・無言）</span></label>
+      <label class="chk"><input type="checkbox" data-k="movt"><span>運動異常（ジスキネジア以外の舞踏運動・固縮・異常姿勢など）</span></label>
+      <label class="chk"><input type="checkbox" data-k="cancer5"><span>5年以内に診断された全身性悪性腫瘍<em>皮膚の扁平上皮癌・基底細胞癌、脳腫瘍、脳転移のある癌は除く</em></span><span class="pt">+2</span></label>
+      <label class="chk"><input type="checkbox" data-k="teratoma"><span>奇形腫（卵巣など）あり</span></label>
+    </div>
+  </div>
+
+  </details>
+  <details class="in"><summary>検査 <span class="cnt" id="nEx"></span></summary>
+  <div class="card">
+    <h2>検査</h2>
+    <h3>頭部MRI（T2/FLAIR）</h3>
+    <select data-k="mri" aria-label="頭部MRI所見">
+      <option value="">未施行</option>
+      <option value="none">正常／非特異的な所見のみ</option>
+      <option value="mtlBi">両側内側側頭葉にほぼ限局した高信号</option>
+      <option value="mtlUni">片側内側側頭葉の高信号</option>
+      <option value="multi">灰白質・白質の多巣性病変（脱髄・炎症に合致）</option>
+    </select>
+    <h3>髄液</h3>
+    <div class="seg" data-seg="csfDone" role="group" aria-label="髄液検査"><button type="button" data-v="y">施行</button><button type="button" data-v="n">未施行</button></div>
+    <div class="chks" style="margin-top:8px">
+      <label class="chk"><input type="checkbox" data-k="csfCell"><span>細胞数 &gt;5/μL</span></label>
+      <label class="chk"><input type="checkbox" data-k="csfProt"><span>蛋白 &gt;50 mg/dL</span></label>
+      <label class="chk"><input type="checkbox" data-k="csfRbcHi"><span>髄液赤血球 ≥1,000/μL（外傷性穿刺）<em>APE2の髄液項目は赤血球&lt;1,000/μLのときだけ加点</em></span></label>
+      <label class="chk"><input type="checkbox" data-k="ocb"><span>髄液特異的オリゴクローナルバンド、またはIgG index上昇</span></label>
+    </div>
+    <h3>脳波</h3>
+    <div class="chks">
+      <label class="chk"><input type="checkbox" data-k="eegTemp"><span>側頭葉のてんかん性放電または徐波</span></label>
+      <label class="chk"><input type="checkbox" data-k="eegAbn"><span>その他の異常（局所・びまん性徐波、律動の乱れ、てんかん性活動、extreme delta brush）</span></label>
+    </div>
+    <h3>その他</h3>
+    <div class="chks">
+      <label class="chk"><input type="checkbox" data-k="biopsy"><span>脳生検で炎症細胞浸潤（他疾患を除外）</span></label>
+      <label class="chk"><input type="checkbox" data-k="heSx"><span>痙攣・ミオクローヌス・幻覚・脳卒中様発作のいずれかを伴う脳症<em>橋本脳症の基準の項目</em></span></label>
+      <label class="chk"><input type="checkbox" data-k="thyAb"><span>血清 抗TPO抗体または抗Tg抗体 陽性</span></label>
+      <label class="chk"><input type="checkbox" data-k="thyFx"><span>甲状腺機能は正常〜軽度異常（多くは潜在性〜軽度の低下）</span></label>
+      <label class="chk"><input type="checkbox" data-k="nae"><span>抗NAE抗体 陽性<em>橋本脳症の補助診断（本邦）。基準の必須項目ではない</em></span></label>
+    </div>
+  </div>
+
+  </details>
+  <details class="in"><summary>抗体と除外 <span class="cnt" id="nAb"></span></summary>
+  <div class="card">
+    <h2>抗体と除外診断</h2>
+    <label class="f">神経抗体の結果
+      <select data-k="ab">
+        <option value="">未提出・結果待ち</option>
+        <option value="neg">血清・髄液とも陰性（十分な範囲で検索）</option>
+        <option value="nmdar">抗NMDAR（GluN1）IgG 陽性（髄液CBA）</option>
+        <option value="surface">他の細胞表面・シナプス抗体 陽性（LGI1, CASPR2, GABABR, AMPARなど）</option>
+        <option value="gad">抗GAD65抗体 高力価</option>
+        <option value="onco">細胞内抗原抗体 陽性（Hu, Ma2, CV2/CRMP5など）</option>
       </select>
     </label>
+    <div class="chks" style="margin-top:10px">
+      <label class="chk"><input type="checkbox" data-k="excl"><span>他の原因を合理的に除外した<em>感染（HSV・VZV・ほか）、代謝・中毒、てんかん重積、腫瘍浸潤、血管炎、プリオン病など。「資料」の mimics 参照</em></span></label>
+      <label class="chk"><input type="checkbox" data-k="exclDef"><span>ビッカースタッフ脳幹脳炎・ADEMの基準を満たさない</span></label>
+      <label class="chk"><input type="checkbox" data-k="immuno6"><span>発症6カ月以内に免疫療法を開始（予定を含む）<em>RITE2の項目</em></span><span class="pt">+2</span></label>
+    </div>
   </div>
-  <div id="abArea"></div>
+
+  </details>
+  <p class="hint">入力は端末内にだけ保存されます。患者の氏名・IDは入力しないでください。診療判断の補助であり、最終判断は診察と原典で行ってください。</p>
 </section>
 
-<!-- ===================== REFERENCE ===================== -->
 <section class="view" id="v-ref">
   <div class="card">
     <h2>抗体早見表</h2>
@@ -361,7 +376,7 @@ ul.plain li{margin:3px 0}
       <li><b>ICI</b>：神経・筋irAEは1〜2%。MG・筋炎・心筋炎は同時発症しうるのでCK・トロポニン・心電図を確認（鈴木）。</li>
     </ul>
   </div>
-  <div class="card">
+  <div class="card" id="txCard">
     <h2>初期治療の目安（抗体結果を待たない）</h2>
     <ul class="plain">
       <li>Possible以上で感染を除外（またはHSV PCRの結果までアシクロビル併用）できれば、一次治療を開始：メチルプレドニゾロン 1 g/日×3〜5日、IVIg 0.4 g/kg/日×5日、血漿交換。重症例は併用。</li>
@@ -370,6 +385,10 @@ ul.plain li{margin:3px 0}
       <li>抗NMDAR脳炎の予後不良因子は治療開始の遅れと初診時の重症度（Titulaer 2013）。</li>
     </ul>
     <p class="src">出典：Graus 2016、Titulaer 2013（田中 2018に引用）、EFNS 2011（河内 2018に引用）。本邦では保険適用・用量を院内で確認</p>
+  </div>
+  <div class="card" id="grausCard">
+    <h2>Graus 2016 の全段階（いまの入力での判定）</h2>
+    <div id="grausArea"></div>
   </div>
   <div class="card">
     <h2>文献</h2>
@@ -385,19 +404,25 @@ ul.plain li{margin:3px 0}
     </ul>
     <p class="hint">特集は2018年の内容です。PNSの診断基準（2004→2021）、irAEの定義（2021）、APE2/RITE2は原著で更新・確認しました。</p>
   </div>
+  <div class="card">
+    <h2>このアプリについて</h2>
+    <p class="hint" style="margin-top:0">臨床像を選ぶと、提出する抗体・出す検査・Graus の段階・初期治療の目安を1画面に出す。結果を入れるとその場で更新する。入力はこの端末にだけ保存し、送信しない。患者の氏名・IDは入力しない。診療判断の補助であり、最終判断は診察と原典で行う。</p>
+    <div class="row-btn"><button class="btn" id="btnEx" type="button">例：LGI1疑い</button><button class="btn" id="btnEx2" type="button">例：NMDAR疑い</button></div>
+    <p style="margin-top:10px">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  </div>
 </section>
+
 </div>
 
 <div class="toast" id="toast" role="status"></div>
-<nav class="tabs" aria-label="画面切替"><div class="in">
-  <button data-view="v-in" aria-selected="true"><b>入力</b>所見</button>
-  <button data-view="v-res" aria-selected="false"><b>判定</b>スコア</button>
-  <button data-view="v-ir" aria-selected="false"><b>irAE</b>ICI分岐</button>
-  <button data-view="v-ab" aria-selected="false"><b>抗体</b>組み合わせ</button>
-  <button data-view="v-ref" aria-selected="false"><b>資料</b>早見表</button>
+<nav class="tabs" role="tablist" aria-label="場面"><div class="in">
+  <button type="button" role="tab" data-view="v-sus" aria-selected="true"><b>脳炎</b>脳炎を疑う</button>
+  <button type="button" role="tab" data-view="v-ref" aria-selected="false"><b>資料</b>早見表・基準</button>
 </div></nav>
 
+<script src="../karte-copy.js"></script>
 <script>
+var APP_VER="ver2_2026-12-11a";
 (function(){
 "use strict";
 var KEY="aeNav.v1";
@@ -513,7 +538,8 @@ var RISK_MID=["AMPAR","GABABR","mGluR5","VGCC","NMDAR"];
 var RISK_LO=["mGluR1","GABAAR","CASPR2","GFAP","GAD","LGI1","DPPX","GlyR","AQP4","MOG"];
 
 /* ---------- state ---------- */
-function fields(){return Array.prototype.slice.call(document.querySelectorAll("[data-k]"));}
+/* 臨床像のチップ（.chip）も data-k を持つため除く（fbds・auto がチェック欄と同じ名前） */
+function fields(){return Array.prototype.slice.call(document.querySelectorAll("[data-k]:not(.chip)"));}
 function read(){
   var s={};
   fields().forEach(function(el){
@@ -523,6 +549,9 @@ function read(){
     else s[k]=el.value;
   });
   s.ph=PHSEL.slice();
+  /* 腫瘍の入力は1つ。irAE（tumor）と抗体（tumor2）の両方に同じ値を保存する */
+  s.tumor=s.tumor2=$("tumorOne").value;
+  s.iciOn=SEG.iciOn||"";s.csfDone=SEG.csfDone||"";
   return s;
 }
 function write(s){
@@ -532,11 +561,19 @@ function write(s){
     else el.value=(v==null?"":v);
   });
   PHSEL=(s.ph||[]).slice();
-  paintChips();
+  var tv=s.tumor2||s.tumor||"",tsel=$("tumorOne");
+  tsel.value=tv;if(tsel.value!==tv)tsel.value="";
+  SEG.iciOn=s.iciOn||"";SEG.csfDone=s.csfDone||"";
+  paintChips();paintSeg();
 }
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){return null;}}
-var PHSEL=[];
+var PHSEL=[],SEG={iciOn:"",csfDone:""};
+function paintSeg(){
+  document.querySelectorAll(".seg[data-seg]").forEach(function(g){var k=g.dataset.seg;
+    g.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",SEG[k]===b.dataset.v?"true":"false");});});
+  $("irBox").hidden=SEG.iciOn!=="y";
+}
 
 /* ---------- Graus 2016 ---------- */
 function graus(s){
@@ -670,44 +707,79 @@ function meter(v,max,cut){
   var p=Math.min(100,v/max*100),c=cut/max*100;
   return '<div class="meter" role="img" aria-label="スコア '+v+'"><div class="fill" style="width:'+p+'%"></div><div class="cut" style="left:'+c+'%"></div><span class="cl" style="left:'+c+'%">カットオフ '+cut+'</span></div>';
 }
-function hasAny(s){
-  return fields().some(function(el){var k=el.dataset.k;if(["ici","iciWk","irPh","grade","tumor","tumor2"].indexOf(k)>=0||/^[xc][A-Z]/.test(k))return false;return el.type==="checkbox"?el.checked:el.value!=="";});
-}
-function renderRes(s,G,A){
-  if(!hasAny(s)){$("resArea").innerHTML='<p class="empty">「入力」で所見を選ぶと、ここに判定が出ます。</p>';return;}
-  var h=[];
-  // advice
+/* MRI 未施行、または髄液が未施行・未選択の間は暫定（点数の計算は変えない） */
+var PROV="暫定（MRI・髄液 未）";
+function isProv(s){return s.mri===""||s.csfDone!=="y";}
+function advice(s,G){
   var adv=[];
   if(!s.excl)adv.push({c:"",h:"除外が未完了",b:"Graus基準はどの段階でも「他の原因の合理的除外」が必要。HSV PCRの結果まではアシクロビル併用を。"});
-  if(G.possible.met&&!G.le.met&&!G.nmdarProb.met&&!G.nmdarDef.met&&s.ab==="")adv.push({c:"info",h:"Possible AE：抗体提出と一次治療の検討",b:"「抗体」タブで病型に合う抗体を血清・髄液のペアで提出。感染を除外できれば結果を待たずに一次治療（メチルプレドニゾロン〈ソル・メドロール〉パルス、IVIg〈献血ヴェノグロブリンIH など〉、血漿交換）を検討。"});
+  if(G.possible.met&&!G.le.met&&!G.nmdarProb.met&&!G.nmdarDef.met&&s.ab==="")adv.push({c:"info",h:"Possible AE：抗体提出と一次治療の検討",b:"下の「提出する抗体」で病型に合う抗体を血清・髄液のペアで提出。感染を除外できれば結果を待たずに一次治療（メチルプレドニゾロン〈ソル・メドロール〉パルス、IVIg〈献血ヴェノグロブリンIH など〉、血漿交換）を検討。"});
   if(G.le.met||G.nmdarProb.met||G.nmdarDef.met)adv.push({c:"ok",h:"免疫療法の開始を優先",b:"抗体の種類が確定する前でも一次治療（メチルプレドニゾロン〈ソル・メドロール〉パルス、IVIg〈献血ヴェノグロブリンIH など〉、血漿交換）を開始してよい段階。腫瘍検索を並行（NMDARなら卵巣奇形腫、LEなら肺・胸腺・精巣）。"});
   if(s.ab==="onco")adv.push({c:"crit2",h:"細胞内抗原抗体陽性",b:"高リスク抗体（Hu, Ma2, CV2など）は腫瘍随伴率が高い。腫瘍治療を最優先し、初回陰性なら3〜6カ月後に再検索。免疫療法の反応は乏しいことが多い。"});
-  if(s.ici)adv.push({c:"info",h:"ICI使用中",b:"irAEタブで除外と同時irAEを確認。APE2は悪性腫瘍の項目で加点されるため、ICI患者での判別能は検証されていない。"});
+  if(s.ici)adv.push({c:"info",h:"ICI使用中",b:"下の irAE で除外と同時irAEを確認。APE2は悪性腫瘍の項目で加点されるため、ICI患者での判別能は検証されていない。"});
   if(s.ab===""&&s.mri===""&&!s.csfCell&&!s.csfProt)adv.push({c:"",h:"MRI・髄液・脳波が未入力",b:"判定にはMRI（FLAIR・DWI・造影）、髄液（細胞数・蛋白・OCB・IgG index）、脳波が必要。"});
-  if(adv.length){h.push('<div class="card"><h2>いまの段階</h2>');adv.forEach(function(a){h.push('<div class="alert '+a.c+'"><b>'+esc(a.h)+'</b>'+esc(a.b)+'</div>');});h.push('</div>');}
-
-  // Graus
-  h.push('<div class="card"><h2>Graus 2016 基準 <span class="pill '+(G.cls?"met":"no")+'">'+esc(G.level)+'</span></h2>');
+  return adv;
+}
+function apeLine(A,prov){
+  return A.ape>=4?"≥4：神経特異的抗体の存在が疑われる。血清・髄液の抗体パネルを提出。"
+    :(prov?"<4：MRI・髄液の結果で変わります。":"<4：神経特異的抗体の可能性は低い（ただし臨床的疑いが強ければ提出）。");
+}
+function riteLine(A,prov){
+  return A.rite>=7?"≥7：初回免疫療法への良好な反応が予測される。"
+    :(prov?"<7：MRI・髄液の結果で変わります。":"<7：初回免疫療法への反応が乏しい可能性。抗体陽性・APE2高値なのに低い場合は二次治療を早めに検討。");
+}
+function quickTable(){
+  return '<div class="card"><h2>早見表：臨床像と最初に出す抗体</h2><table class="qt"><colgroup><col style="width:46%"><col></colgroup><tr><th>臨床像</th><th>抗体（先頭3つ）</th></tr>'+
+    PH.map(function(p){return '<tr><td>'+esc(p.t)+'</td><td>'+esc((PH_AB[p.k]||[]).slice(0,3).map(function(k){return AB[k].n;}).join("、"))+'</td></tr>';}).join("")+
+    '</table><p class="src">全体は「資料」の抗体早見表。出典：Graus 2016、Graus 2021、BRAIN and NERVE 70(4) 特集</p></div>';
+}
+/* 結論（1画面目）：段階・次の一手 → APE2・RITE2 → 提出する抗体 → 出す検査 → 初期治療の目安 */
+function renderConcl(s,G,A){
+  if(!PHSEL.length){
+    $("concl").innerHTML='<div class="wait">臨床像を選ぶと、出す検査と抗体が出ます。</div>';
+    $("conclMore").innerHTML=quickTable();
+    return null;
+  }
+  var prov=isProv(s),adv=advice(s,G),nx=adv[0];
+  var pv=prov?'<span class="prov">'+PROV+'</span>':"";
+  var lvNote=(prov&&!G.cls)?"MRI・髄液の結果で変わります。":"";
+  var vc=G.cls?(prov?"warn":"ok"):(prov?"warn":"info");
+  var h='<div class="verdict '+vc+'"><span class="pill">Graus 2016</span><div class="big">'+esc(G.level)+pv+'</div>';
+  if(lvNote)h+='<div class="nx">'+esc(lvNote)+'</div>';
+  if(nx)h+='<div class="nx"><b>次の一手：'+esc(nx.h)+'</b>　'+esc(nx.b)+'</div>';
+  h+='</div>';
+  $("concl").innerHTML=h;
+  var m=[];
+  m.push('<div class="card"><h2>APE2・RITE2</h2>');
+  m.push('<p class="line1"><b>APE2 '+A.ape+' 点</b>'+pv+'　'+esc(apeLine(A,prov))+'</p>');
+  m.push('<p class="line1"><b>RITE2 '+A.rite+' 点</b>'+pv+'　'+esc(riteLine(A,prov))+'</p>');
+  m.push('<details><summary>詳しく（内訳）</summary>');
+  m.push('<h3>APE2</h3>'+meter(A.ape,18,4));
+  m.push('<div class="score">'+A.items.map(function(x){return '<span class="'+(x[2]?"":"z")+'">'+esc(x[0])+'</span><span class="'+(x[2]?"":"z")+'">'+(x[2]?"+"+x[1]:"0")+'</span>';}).join("")+'<span class="t">合計</span><span class="t">'+A.ape+'</span></div>');
+  m.push('<p class="hint">'+esc(apeLine(A,prov))+' 認知機能障害の集団で ≥4 は感度99%・特異度93%（Dubey 2018）。外部コホートでは特異度が大きく下がる報告あり。</p>');
+  A.flags.forEach(function(f){m.push('<p class="hint">※ '+esc(f)+'</p>');});
+  m.push('<h3>RITE2</h3>'+meter(A.rite,22,7));
+  m.push('<div class="score"><span>APE2</span><span>'+A.ape+'</span>'+A.rite2.map(function(x){return '<span class="'+(x[2]?"":"z")+'">'+esc(x[0])+'</span><span class="'+(x[2]?"":"z")+'">'+(x[2]?"+"+x[1]:"0")+'</span>';}).join("")+'<span class="t">合計</span><span class="t">'+A.rite+'</span></div>');
+  m.push('<p class="hint">'+esc(riteLine(A,prov))+' ≥7 は感度96%・特異度86%（Dubey 2018）。「神経細胞膜抗体」はNMDAR, GABAAR, GABABR, AMPAR, DPPX, mGluR1, mGluR5, LGI1, CASPR2, neurexin-3α, MOGなど。</p>');
+  if(adv.length>1)m.push('<h3>ほかの注意</h3>'+adv.slice(1).map(function(a){return '<div class="alert '+a.c+'"><b>'+esc(a.h)+'</b>'+esc(a.b)+'</div>';}).join(""));
+  m.push('</details><p class="src">出典：Dubey D, et al. J Neuroimmunol 2018;323:62-72／Epilepsia 2017;58:1181-1189</p></div>');
+  m.push('<div id="abArea"></div>');
+  var csfTxt=s.csfDone==="y"?"施行":(s.csfDone==="n"?"未施行":"未選択");
+  m.push('<div class="card"><h2>出す検査</h2><ul class="plain"><li>判定にはMRI（FLAIR・DWI・造影）、髄液（細胞数・蛋白・OCB・IgG index）、脳波が必要。<span class="hint">（いま：MRI '+(s.mri===""?"未施行":"入力済み")+'、髄液 '+csfTxt+'）</span></li><li>腫瘍検索：胸腹骨盤CT、婦人科は経腟超音波・骨盤MRI、精巣超音波、陰性なら全身FDG-PET。</li></ul><p class="src">出典：Graus 2016、EFNS 2011（河内 2018に引用）</p></div>');
+  m.push('<div class="card">'+$("txCard").innerHTML+'</div>');
+  m.push('<p class="hint">Graus の全段階・BBE・ADEM は「資料」。</p>');
+  $("conclMore").innerHTML=m.join("");
+  return {prov:prov,nx:nx};
+}
+/* 資料：Graus の全段階（いまの入力での判定） */
+function renderGraus(s,G){
+  var h=[];
+  h.push('<p style="margin:0 0 6px"><span class="pill '+(G.cls?"met":"no")+'">'+esc(G.level)+'</span>'+(isProv(s)?'<span class="prov">'+PROV+'</span>':'')+'</p>');
   [G.possible,G.le,G.nmdarProb,G.nmdarDef,G.sero,G.he].forEach(function(c){h.push(critHTML(c));});
   h.push('<details><summary>抗NMDAR 6症状群の内訳</summary><ul class="plain">'+G.nmdarProb.groups.map(function(x){return '<li>'+(x[1]?"✓ ":"・ ")+esc(x[0])+'</li>';}).join("")+'</ul><p class="hint">16歳未満は症状群の数の解釈に注意（原典）。奇形腫ありなら3群で probable。</p></details>');
   h.push('<details><summary>ビッカースタッフ脳幹脳炎・ADEM（本アプリは判定しない）</summary><p><b>BBE（probable）</b>：4週以内に発症し12週以内にピーク、意識低下または腱反射亢進と、両側外眼筋麻痺・運動失調、他疾患の除外。抗GQ1b IgG陽性なら外眼筋麻痺が不完全でも definite。</p><p><b>ADEM</b>：初回の多巣性CNS事象で脳症を伴い、急性期MRIで1〜2cm超の境界不明瞭な白質病変を主体とする。発症3カ月以降に新病変なし。抗MOG抗体を測定。</p></details>');
-  h.push('<p class="src">出典：Graus F, et al. Lancet Neurol 2016;15:391-404（Panel 1–6）</p></div>');
-
-  // APE2
-  h.push('<div class="card"><h2>APE2 <span class="pill '+(A.ape>=4?"hi":"no")+'">'+A.ape+' 点</span></h2>');
-  h.push(meter(A.ape,18,4));
-  h.push('<div class="score">'+A.items.map(function(x){return '<span class="'+(x[2]?"":"z")+'">'+esc(x[0])+'</span><span class="'+(x[2]?"":"z")+'">'+(x[2]?"+"+x[1]:"0")+'</span>';}).join("")+'<span class="t">合計</span><span class="t">'+A.ape+'</span></div>');
-  h.push('<p class="hint">'+(A.ape>=4?"≥4：神経特異的抗体の存在が疑われる。血清・髄液の抗体パネルを提出。":"<4：神経特異的抗体の可能性は低い（ただし臨床的疑いが強ければ提出）。")+' 認知機能障害の集団で ≥4 は感度99%・特異度93%（Dubey 2018）。外部コホートでは特異度が大きく下がる報告あり。</p>');
-  A.flags.forEach(function(f){h.push('<p class="hint">※ '+esc(f)+'</p>');});
-  h.push('</div>');
-
-  // RITE2
-  h.push('<div class="card"><h2>RITE2 <span class="pill '+(A.rite>=7?"met":"no")+'">'+A.rite+' 点</span></h2>');
-  h.push(meter(A.rite,22,7));
-  h.push('<div class="score"><span>APE2</span><span>'+A.ape+'</span>'+A.rite2.map(function(x){return '<span class="'+(x[2]?"":"z")+'">'+esc(x[0])+'</span><span class="'+(x[2]?"":"z")+'">'+(x[2]?"+"+x[1]:"0")+'</span>';}).join("")+'<span class="t">合計</span><span class="t">'+A.rite+'</span></div>');
-  h.push('<p class="hint">'+(A.rite>=7?"≥7：初回免疫療法への良好な反応が予測される。":"<7：初回免疫療法への反応が乏しい可能性。抗体陽性・APE2高値なのに低い場合は二次治療を早めに検討。")+' ≥7 は感度96%・特異度86%（Dubey 2018）。「神経細胞膜抗体」はNMDAR, GABAAR, GABABR, AMPAR, DPPX, mGluR1, mGluR5, LGI1, CASPR2, neurexin-3α, MOGなど。</p>');
-  h.push('<p class="src">出典：Dubey D, et al. J Neuroimmunol 2018;323:62-72／Epilepsia 2017;58:1181-1189</p></div>');
-  $("resArea").innerHTML=h.join("");
+  h.push('<p class="src">出典：Graus F, et al. Lancet Neurol 2016;15:391-404（Panel 1–6）</p>');
+  $("grausArea").innerHTML=h.join("");
 }
 
 /* ---------- render: irAE ---------- */
@@ -785,7 +857,13 @@ function renderIr(s){
 }
 
 /* ---------- render: antibody ---------- */
+var PHOPEN=false;
 function paintChips(){
+  if(!PHSEL.length)PHOPEN=false;
+  var picked=PHSEL.length&&!PHOPEN;
+  $("phChips").classList.toggle("picked",!!picked);
+  $("phTog").hidden=!PHSEL.length;
+  $("phTog").textContent=picked?"＋ 臨床像を足す・変える":"選び終えたら閉じる";
   document.querySelectorAll("#phChips .chip").forEach(function(b){b.setAttribute("aria-pressed",PHSEL.indexOf(b.dataset.k)>=0?"true":"false");});
 }
 function riskTag(k){
@@ -882,22 +960,76 @@ $("irConcBox").innerHTML=chkHTML(IR_CONC);
 $("phChips").innerHTML=PH.map(function(p){return '<button type="button" class="chip" data-k="'+p.k+'" aria-pressed="false">'+esc(p.t)+'</button>';}).join("");
 buildTable();
 
+/* ---------- カルテ用コピー（共通の ../karte-copy.js） ---------- */
+var KC_BRAND=true;
+function kb(g,b){return KC_BRAND&&b?g+"（"+b+"）":g;}
+var MRIN={none:"正常／非特異的",mtlBi:"両側内側側頭葉にほぼ限局した高信号",mtlUni:"片側内側側頭葉の高信号",multi:"灰白質・白質の多巣性病変"};
+var KCO={};
+function setKC(k,o,hint){
+  KCO[k]=o;var b=$(k+"-kcb");if(!b)return;
+  b.disabled=!o;b.setAttribute("aria-disabled",String(!o));
+  $(k+"-kct").textContent=o?"":(hint||"");
+}
+function kcText(k){
+  var o=KCO[k];if(!o)return "";
+  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],footer:"自己免疫性脳炎・脳症 鑑別ナビ "+APP_VER+" 参照"});
+}
+function abSet(s){
+  var set=[];
+  PHSEL.forEach(function(p){(PH_AB[p]||[]).forEach(function(a){if(set.indexOf(a)<0)set.push(a);});});
+  var tu=s.tumor2||s.tumor||"";(tu&&TU_AB[tu]?TU_AB[tu]:[]).forEach(function(a){if(set.indexOf(a)<0)set.push(a);});
+  if(s.fbds&&set.indexOf("LGI1")<0)set.unshift("LGI1");
+  return set;
+}
+function encKC(s,G,A,c){
+  if(!c){setKC("enc",null,"臨床像を選ぶとコピーできます");return;}
+  var ph=PHSEL.map(function(k){return PH.filter(function(p){return p.k===k;})[0].t;}).join("・");
+  var csf;
+  if(s.csfDone!=="y")csf="髄液 未施行";
+  else{var cf=[];if(s.csfCell)cf.push("細胞数>5/μL");if(s.csfProt)cf.push("蛋白>50 mg/dL");if(s.ocb)cf.push("OCB/IgG index上昇");if(s.csfRbcHi)cf.push("赤血球≥1,000/μL");csf="髄液 "+(cf.length?cf.join("・"):"異常の入力なし");}
+  var eeg=[];if(s.eegTemp)eeg.push("側頭葉のてんかん性放電・徐波");if(s.eegAbn)eeg.push("その他の異常");
+  var ev=["MRI "+(s.mri===""?"未施行":MRIN[s.mri])+"、"+csf+"、脳波 "+(eeg.length?eeg.join("・"):"異常の入力なし"),
+    "Graus 2016："+G.level+(c.prov?"（暫定：MRI・髄液 未）":""),
+    "APE2 "+A.ape+"点、RITE2 "+A.rite+"点"+(c.prov?"（暫定）":"")];
+  var set=abSet(s),top=set.slice(0,6),grp=[],gi={};
+  top.forEach(function(k){var sp=AB[k].sp;if(gi[sp]==null){gi[sp]=grp.length;grp.push([sp,[]]);}grp[gi[sp]][1].push(AB[k].n);});
+  var plan=["抗体提出 "+grp.map(function(g){return g[0]+"："+g[1].join("、");}).join("／")+(set.length>6?" ほか"+(set.length-6)+"項目":"")];
+  if(c.nx)plan.push("次の一手："+c.nx.h);
+  var hi=set.some(function(k){return AB[k].cls==="i"&&RISK_HI.indexOf(k)>=0;});
+  if(hi||s.tumor||s.ab==="onco"||s.teratoma)plan.push("腫瘍検索：胸腹骨盤CT、婦人科は経腟超音波・骨盤MRI、精巣超音波、陰性なら全身FDG-PET");
+  setKC("enc",{subject:"自己免疫性脳炎疑い："+ph,ev:ev,plan:plan},"");
+}
+var ICIN={pd1:"抗PD-1",pdl1:"抗PD-L1",ctla4:"抗CTLA-4",combo:"併用（抗PD-1＋抗CTLA-4など）"};
+var IRPN={mening:"髄膜脳炎型",limbic:"辺縁系脳炎",cereb:"小脳炎・小脳失調",brainstem:"脳幹脳炎",em:"脳脊髄炎・多巣性",diffuse:"びまん性脳症"};
+function irKC(s){
+  if(s.iciOn!=="y"||!s.ici||!s.grade){setKC("ir",null,s.iciOn==="y"?"ICIの種類と重症度を選ぶとコピーできます":"");return;}
+  var g=s.grade,MP=kb("メチルプレドニゾロン","ソル・メドロール");
+  var gl={"1":"Grade 1：神経irAEは軽症でも休薬して評価する",
+    "2":"Grade 2："+MP+" 1〜2 mg/kg/日（未照合）。進行性・重症化ならパルスへ",
+    "3":"Grade 3：ICIは中止を原則とし、"+MP+" 1 g/日×3〜5日（未照合）",
+    "4":"Grade 4：ICIは中止を原則とし、"+MP+" 1 g/日×3〜5日（未照合）"}[g];
+  var ev=["ICI："+ICIN[s.ici]+(s.iciWk!=null?"、開始から"+s.iciWk+"週":""),"病型："+(IRPN[s.irPh]||"未選択"),"CTCAE Grade "+g];
+  setKC("ir",{subject:"ICI関連脳炎（irAE）疑い",ev:ev,plan:["全Grade：ICIを休薬して評価、HSV PCRの結果までアシクロビル静注を併用",gl]},"");
+}
+
 /* ---------- main render ---------- */
 function render(){
   var s=read();save(s);
-  var G=graus(s),A=ape2(s);
-  var any=hasAny(s);
-  $("sumLv").textContent=any?G.level:"—";
-  $("tLv").classList.toggle("on",any&&!!G.cls);
-  $("sumApe").textContent=any?A.ape+(A.ape>=4?" ↑":""):"—";
-  $("tApe").classList.toggle("on",any&&A.ape>=4);
-  $("sumRite").textContent=any?String(A.rite):"—";
-  $("tRite").classList.toggle("on",any&&A.rite>=7);
-  renderRes(s,G,A);renderIr(s);renderAb(s);
+  var e={};for(var k in s)e[k]=s[k];
+  if(e.iciOn!=="y")e.ici="";
+  var G=graus(e),A=ape2(e);
+  var c=renderConcl(e,G,A);
+  if(c)renderAb(e);
+  renderGraus(e,G);
+  renderIr(e);
+  encKC(e,G,A,c);irKC(e);
+  var q=function(id){return $(id).closest("details");};
+  var cs=function(d){var n=0;d.querySelectorAll("[data-k]").forEach(function(el){if(el.type==="checkbox"?el.checked:el.value!=="")n++;});return n;};
+  [["nSx",0],["nEx",1],["nAb",0]].forEach(function(x){var d=q(x[0]),n=cs(d)+(x[1]&&SEG.csfDone?1:0);$(x[0]).textContent=n?n+"件入力":"";});
 }
 
 /* ---------- events ---------- */
-document.addEventListener("change",function(e){if(e.target.matches("[data-k]"))render();});
+document.addEventListener("change",function(e){if(e.target.matches("[data-k]")||e.target.id==="tumorOne")render();});
 document.addEventListener("input",function(e){if(e.target.matches("input[type=number][data-k]"))render();});
 $("phChips").addEventListener("click",function(e){
   var b=e.target.closest(".chip");if(!b)return;
@@ -905,20 +1037,37 @@ $("phChips").addEventListener("click",function(e){
   if(i>=0)PHSEL.splice(i,1);else PHSEL.push(k);
   paintChips();render();
 });
+/* 選んだ臨床像だけに畳み、結論を1画面目に出す。足す・変えるときに開く */
+$("phTog").addEventListener("click",function(){PHOPEN=!PHOPEN;paintChips();});
+document.querySelectorAll(".seg[data-seg]").forEach(function(g){g.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;SEG[g.dataset.seg]=b.dataset.v;paintSeg();render();});});
 function show(id){
   document.querySelectorAll("section.view").forEach(function(v){v.classList.toggle("active",v.id===id);});
   document.querySelectorAll("nav.tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===id?"true":"false");});
   window.scrollTo(0,0);
 }
 document.querySelectorAll("nav.tabs button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.view);});});
-$("btnGo").addEventListener("click",function(){show("v-res");});
 var EX1={subacute:true,wm:true,seizure:true,pers:true,apeOnset:true,neuropsy:true,fbds:true,mri:"mtlBi",eegTemp:true,excl:true,exclDef:true,ph:["le","fbds"]};
-var EX2={subacute:true,psych:true,speech:true,seizure:true,facedysk:true,loc:true,auto:true,hypovent:true,prodrome:true,apeOnset:true,neuropsy:true,refractory:true,csfCell:true,ocb:true,eegAbn:true,mri:"none",teratoma:true,excl:true,exclDef:true,ph:["nmdar"],tumor2:"teratoma"};
-$("btnEx").addEventListener("click",function(){write(EX1);render();});
-$("btnEx2").addEventListener("click",function(){write(EX2);render();});
-$("btnClr").addEventListener("click",function(){write({});render();});
+var EX2={subacute:true,psych:true,speech:true,seizure:true,facedysk:true,loc:true,auto:true,hypovent:true,prodrome:true,apeOnset:true,neuropsy:true,refractory:true,csfCell:true,ocb:true,eegAbn:true,mri:"none",teratoma:true,excl:true,exclDef:true,ph:["nmdar"],tumor2:"teratoma",csfDone:"y"};
+$("btnEx").addEventListener("click",function(){write(EX1);render();show("v-sus");});
+$("btnEx2").addEventListener("click",function(){write(EX2);render();show("v-sus");});
+["enc","ir"].forEach(function(k){WardCopy.bind($(k+"-kcb"),function(){return kcText(k);},{status:$(k+"-kct")});});
+$("appVer").textContent=APP_VER;
+$("forceUpdate").addEventListener("click",function(){
+  var t=$("toast");function toast(m){t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},2200);}
+  toast("最新版を確認しています…");
+  (async function(){
+    try{if("serviceWorker" in navigator){var rg=await navigator.serviceWorker.getRegistration("../");if(rg)await rg.update();}}catch(x){}
+    try{await fetch(location.href,{cache:"reload"});}catch(x){toast("通信できないため更新を確認できません");return;}
+    setTimeout(function(){location.reload();},800);
+  })();
+});
 
-write(load()||{});
+/* 初回：保存済みの髄液所見があれば「施行」、ICI の選択があれば「投与中」にする（新しい項目の移行） */
+var saved=load()||{};
+if(saved.csfDone===undefined&&(saved.csfCell||saved.csfProt||saved.csfRbcHi||saved.ocb))saved.csfDone="y";
+if(saved.iciOn===undefined&&saved.ici)saved.iciOn="y";
+write(saved);
 render();
 window.__ae={graus:graus,ape2:ape2,read:read,write:write,render:render};
 })();
@@ -936,6 +1085,68 @@ window.__ae={graus:graus,ape2:ape2,read:read,write:write,render:render};
   }catch(e){}
 })();
 </script>
+<!-- wc-sum:start（病棟アプリ共通の結果の固定表示。編集時はこのブロックごと差し替える。書き換えるのは SRC と HOST だけ） -->
+<style>
+#wcSum{display:none;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 10px;min-height:34px;border:0;border-left:5px solid #6B7A86;border-radius:8px;background:#FFFFFF;color:#1B2428;font:700 13.5px/1.35 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#wcSum.on{display:flex}
+#wcSum .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wcSum .p{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#6B7A86;color:#fff}
+#wcSum .g{flex:none;font-size:12px;color:#6B7A86;font-weight:500}
+#wcSum.ok{border-left-color:#1F7A4D;background:#E9F6EF}#wcSum.ok .p{background:#1F7A4D}
+#wcSum.warn{border-left-color:#B7791F;background:#FFF5E0}#wcSum.warn .p{background:#B7791F}
+#wcSum.crit{border-left-color:#B42318;background:#FDECEA}#wcSum.crit .p{background:#B42318}
+#wcSum.info{border-left-color:#1E5FA8;background:#EAF2FB}#wcSum.info .p{background:#1E5FA8}
+@media (prefers-color-scheme: dark){
+  #wcSum{background:#1F2427;color:#ECEFF0}#wcSum .g{color:#A9B3B6}
+  #wcSum.ok{background:#12301F}#wcSum.warn{background:#3A2C0C}#wcSum.crit{background:#3A1512}#wcSum.info{background:#122A45}
+}
+@media print{#wcSum{display:none!important}}
+</style>
+<script>
+(function(){
+  /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
+  var SRC=[".verdict"];
+  /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
+  var HOST="header.top";
+  var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");
+  if(!h||document.getElementById("wcSum"))return;
+  var b=document.createElement("button");b.type="button";b.id="wcSum";b.setAttribute("aria-live","polite");
+  b.innerHTML='<span class="p"></span><span class="t"></span><span class="g">▼</span>';
+  h.appendChild(b);
+  var manual=null,cur=null,last="";
+  function vis(e){return !!(e&&e.getClientRects().length)&&!e.closest("[hidden]");}
+  function tone(e){var c=" "+(e.className||"")+" ";
+    if(/ (crit|red|danger|ng|bad) /.test(c))return"crit";if(/ (warn|caution|yellow|amber) /.test(c))return"warn";
+    if(/ (ok|green|safe|good) /.test(c))return"ok";if(/ (info|blue) /.test(c))return"info";return"";}
+  function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),a=[],x;while((x=w.nextNode()))a.push(x.nodeValue);return a.join(" ");}
+  function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+  function pick(){
+    for(var i=0;i<SRC.length;i++){var l=document.querySelectorAll(SRC[i]);
+      for(var j=0;j<l.length;j++)if(vis(l[j])&&!b.contains(l[j]))return l[j];}
+    return null;
+  }
+  function draw(){
+    var t="",p="",tn="",e=null;
+    if(manual){t=manual.text;p=manual.pill||"";tn=manual.tone||"";}
+    else{e=pick();if(e){var bg=e.querySelector(".big"),pl=e.querySelector(".pill");
+      t=clean(txt(bg||e));if(t.length>120)t=t.slice(0,118)+"…";p=clean(pl?pl.textContent:"");tn=tone(e);}}
+    cur=e;var key=t+"|"+p+"|"+tn;if(key===last)return;last=key;
+    if(!t){b.className="";return;}
+    b.className="on "+tn;b.querySelector(".t").textContent=t;
+    var pe=b.querySelector(".p");pe.textContent=p;pe.style.display=p?"":"none";
+    b.querySelector(".g").style.display=e?"":"none";
+  }
+  var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;draw();});}
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(!b.contains(ms[i].target)){sched();return;}}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","aria-selected"]});}catch(e){}
+  document.addEventListener("input",sched,true);document.addEventListener("change",sched,true);document.addEventListener("click",function(){setTimeout(sched,0);},true);
+  b.addEventListener("click",function(){if(!cur)return;try{cur.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){cur.scrollIntoView();}});
+  /* アプリ側から直接指定するとき：wcSum.set("文", {tone:"crit", pill:"レッド"})、自動に戻す：wcSum.set(null) */
+  window.wcSum={set:function(t,o){manual=t?{text:String(t),tone:o&&o.tone,pill:o&&o.pill}:null;last="";draw();},refresh:function(){last="";draw();}};
+  draw();
+})();
+</script>
+<!-- wc-sum:end -->
 <!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->
 <style>
 #wcClrBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);z-index:2147483000;display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:8px 11px;min-height:34px;border-radius:999px;border:1.5px solid #D9534F;background:#FFFFFF;color:#B42318;box-shadow:0 1px 5px rgba(0,0,0,.18);cursor:pointer;-webkit-tap-highlight-color:transparent}
