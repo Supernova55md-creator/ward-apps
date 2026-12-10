@@ -160,7 +160,7 @@ ward-apps/
 
 ## カルテ端末（院内共有フォルダ）用の単体HTML（全アプリ共通、2026-11-24〜）
 - どのアプリも「病棟ナビ版（このリポジトリ）」と「カルテ端末版（院内共有フォルダに持ち込む単体HTML）」の2本を並行して更新する。中身は病棟ナビ版を正とし、カルテ端末版はそこから生成する。
-- 生成：`python3 tools/karte.py <slug> [出力フォルダ]` → `<アプリ名>.html`。profile.js をインライン化、share.js（QR）を外し、アイコンを埋め込む。service worker は file:// では登録されない。
+- 生成：`python3 tools/karte.py <slug> [出力フォルダ]` → `<title>_<APP_VER>.html`（本体の APP_VER／APPVER が verN_YYYY-MM-DDx のとき。無ければ `<title>.html`）。出力フォルダの既定は ./karte-dist。profile.js と karte-copy.js をインライン化、share.js（QR）を外し、アイコンを埋め込む。service worker は file:// では登録されない。
 - 外部ファイル（例：lab/data.enc、mmt の図ファイル）を読むアプリは、警告が出る。そのファイルも一緒に持ち込むか、カルテ端末版ではその機能を使わない。
-- できたファイルは Dropbox の `/Coworks/00_右腕AI/院内申請待ち/` に置き（同名は上書き）、次の院内申請（持ち込み依頼）でまとめて共有フォルダ `karte_share¥51-脳神経内科¥持ち込みファイル` に入れる。
+- 院内申請（USB持ち込み）の手順は CLAUDE.md を参照。
 - 院内の情報（内線表など）を含むアプリは、カルテ端末版でも平文にしない（暗号化データ方式のまま）。
