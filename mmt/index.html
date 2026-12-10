@@ -188,6 +188,63 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
 .viewer .vf{display:flex;gap:8px;justify-content:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
 .hidden{display:none!important}
 body.ovl #wcClrBtn,body.ovl2 #wcClrBtn,body.ovl #wcQrBtn,body.ovl2 #wcQrBtn{display:none!important}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+.brand small{font-size:13px}
+.card h3{font-size:16px}
+.btn{font-size:16px}
+.btn.sm{min-height:44px;font-size:16px}
+.hint{font-size:13px}
+textarea{font-size:16px}
+.chips{gap:6px}
+.chip{font-size:16px;min-height:44px;padding:6px 14px}
+.seg{gap:4px;border:0;overflow:visible}
+.seg button{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px}
+.seg button+button{border-left:1px solid var(--line)}
+.mrow .nm{font-size:16px}
+.mrow .sub{font-size:13px}
+.rb{font-size:13px}
+.tag{font-size:13px}
+.grp-h{font-size:16px}
+.count{font-size:16px}
+.sheet-h .en{font-size:16px}
+.kv{font-size:16px}
+.kv dt{font-size:16px}
+.rootbar span{font-size:16px}
+.step{font-size:16px}
+.step b{font-size:16px}
+.warnbox{font-size:16px}
+details.emg summary{min-height:44px}
+details summary{min-height:44px}
+.links{gap:6px}
+.links button{font-size:16px;min-height:44px;padding:6px 12px}
+.src{font-size:13px}
+.ntree .nh b{font-size:16px}
+.ntree .nh span{font-size:16px}
+.ntree li.br{font-size:16px}
+.ntree li button{font-size:16px;min-height:44px}
+.ntree li{padding:2px 0}
+.mtab td.nv{font-size:13px}
+.legend{font-size:13px}
+.rec-h{font-size:16px}
+.rrow .nm{font-size:16px;min-height:44px}
+.rrow .nm small{font-size:13px}
+.gbtn{min-height:44px}
+.picker .pg button.wide{font-size:16px}
+.picker .pnote{font-size:16px}
+.cand .ch b{font-size:16px}
+.cand .sc{font-size:16px}
+.cand .ln{font-size:16px}
+.mu{font-size:13px}
+.pat{font-size:16px}
+.empty{font-size:16px}
+nav.tabs button{font-size:13px}
+.toast{font-size:16px}
+.figs button{font-size:13px}
+.figbtns button{font-size:16px;min-height:44px;padding:6px 12px}
+.viewer .vh{font-size:16px}
+.disc{font-size:13px;color:var(--muted);margin:8px 0 0}
+.mu[style*="font-size:12px"],.mu[style*="font-size:11px"]{font-size:13px!important}
+.mlist li{padding:2px 0}
 </style>
 </head>
 <body>
@@ -262,7 +319,7 @@ body.ovl #wcClrBtn,body.ovl2 #wcClrBtn,body.ovl #wcQrBtn,body.ovl2 #wcQrBtn{disp
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const APP_VERSION="ver1_2026-12-07a";
+const APP_VER="ver1_2026-12-11a";
 /* 分布パターンの判定。g(id,side) はグレード数値（未入力は null）。本書の臨床的事項・コラムに基づく */
 const PATTERNS=(function(){
   const S=[["R","右"],["L","左"]];
@@ -582,8 +639,8 @@ function renderGen(){
    <p class="hint" style="margin-top:0">MRC『末梢神経と筋のみかた』の写真・神経図・デルマトームを、別ファイル（mmt-figs.json）から端末内に取り込む。図はアプリ本体（GitHub）には含めていない。端末ごとに1回行う。iPhoneはホーム画面版とSafari版で別保存。</p>
    <div class="row-btn"><label class="btn primary" style="display:inline-flex;align-items:center">図ファイルを選ぶ<input type="file" id="figFile" style="display:none"></label>${FIG.n?'<button class="btn sm danger" id="figClear">図を消去</button>':""}</div>
    ${FIG.n?`<h3>神経図・デルマトーム</h3>${figBtns(Object.values(D.sfig).flat())}`:""}</div>`;
-  h+=`<div class="card"><h2>出典・注意</h2><ul class="pts"><li>園生雅弘『MMT・針筋電図ガイドブック』中外医学社, 2018（手持ちPDF）。各筋の手技・筋節・神経・臨床的事項は同書の要約。</li><li>神経の枝分かれの順と本書に項目のない筋は、『末梢神経と筋のみかた』（MRC『Aids to the Examination of the Peripheral Nervous System』第5版の日本語版, 診断と治療社）で確認した一般的な解剖による。</li><li>局在解析は候補を絞るための補助。診断は診察全体と電気生理検査で行う。</li><li>入力は端末内にのみ保存。患者個人情報は入力しない。</li></ul>
-  <div class="row-btn" style="margin-top:8px;align-items:center"><span class="mu" style="font-size:13px">アプリの版：<b>${APP_VERSION}</b></span><button class="btn sm" id="forceUpdate">最新版に更新</button></div></div>`;
+  h+=`<div class="card"><h2>出典・注意</h2><ul class="pts"><li>園生雅弘『MMT・針筋電図ガイドブック』中外医学社, 2018（手持ちPDF）。各筋の手技・筋節・神経・臨床的事項は同書の要約。</li><li>神経の枝分かれの順と本書に項目のない筋は、『末梢神経と筋のみかた』（MRC『Aids to the Examination of the Peripheral Nervous System』第5版の日本語版, 診断と治療社）で確認した一般的な解剖による。</li><li>局在解析は候補を絞るための補助。診断は診察全体と電気生理検査で行う。</li><li>入力は端末内にのみ保存。患者個人情報は入力しない。</li></ul><p class="disc">診療判断の補助ツールです。最終判断は診察と原典（ガイドライン・添付文書）で行ってください。</p>
+  <div class="row-btn" style="margin-top:8px;align-items:center"><span class="mu" style="font-size:13px">アプリの版：<b id="appVer">${APP_VER}</b></span><button type="button" class="btn sm" id="forceUpdate">最新版に更新</button></div></div>`;
   $("#genOut").innerHTML=h;
   if(!renderGen._b){renderGen._b=1;$("#genOut").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)openSheet(g.dataset.go);});}
   const ff=$("#figFile"); if(ff) ff.addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;toast("読み込んでいます…");const r=new FileReader();r.onload=()=>importFigs(r.result);r.readAsText(f);e.target.value="";});

@@ -124,6 +124,46 @@ nav.tabs button svg{width:24px;height:24px}
 nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-soft)}
 #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50;max-width:90vw}
 #toast.on{opacity:.95}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+header.top small{font-size:13px}
+h3{font-size:16px}
+.hint{font-size:13px}
+.q>.lb{font-size:16px}
+.seg button{font-size:16px;min-height:44px}
+.seg.wide button{font-size:16px}
+.desc{font-size:16px}
+details.more>summary{font-size:16px;min-height:44px}
+details.more ol,details.more ul{font-size:16px}
+.dzq button{font-size:16px;min-height:44px}
+label.f{font-size:16px}
+.chk{font-size:16px;min-height:44px;align-items:center}
+.pill{font-size:13px}
+.verdict ul{font-size:16px}
+.tg{font-size:16px}
+.qk{gap:4px}
+.qk button{min-height:44px}
+.qk .no{font-size:16px}
+.qk .nm{font-size:16px}
+.qk .th{font-size:16px}
+.qk .mk{font-size:16px}
+.bi .row{font-size:16px}
+.bi select{font-size:16px;min-height:44px}
+table.tl th{font-size:13px}
+.list{font-size:16px}
+.note{font-size:16px}
+.links a{font-size:16px;display:inline-flex;align-items:center;min-height:44px}
+a.app{font-size:16px;min-height:44px}
+a.app small{font-size:13px}
+.mo label{font-size:16px}
+select{min-height:44px}
+.mo input{font-size:16px}
+.btn{font-size:16px;min-height:44px}
+.dz{font-size:16px}
+.disc{font-size:13px}
+.vf{font-size:13px}
+nav.tabs{gap:4px}
+nav.tabs button{font-size:13px}
+#toast{font-size:16px}
 @media print{nav.tabs{display:none}header.top{position:static}}
 </style>
 </head>
@@ -286,7 +326,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 const $=id=>document.getElementById(id);
 const MH="https://www.mhlw.go.jp/content/10905000/";
 const KEY="nan-nav-v2";
-const APP_VERSION="nan-2026-12-10a";
+const APP_VER="ver1_2026-12-11a";
 const WP=()=>window.WardProfile||null;
 
 /* ---------- 尺度（厚労省個票の文言。[値, 短い名前, 定義]） ---------- */
@@ -449,8 +489,8 @@ function renderVerdict(){
   else{cls="info";pill="入力途中";big=`${d.ab||d.nm}：評価を選んでください`}
   let h=`<div class="verdict ${cls}"><span class="pill">${pill}</span><div class="big">${big}</div>`;
   if(e.R.length)h+=`<ul>${e.R.map(r=>`<li>${r}</li>`).join("")}</ul>`;
-  if(e.ok===false&&kei!=="3")h+=`<p style="margin:0;font-size:14px">満たさなくても診断基準を満たせば<b>登録者証</b>は発行。</p>`;
-  if(e.ok===true&&d.s==="pd")h+=`<p style="margin:0;font-size:14px">同じ基準で訪問看護も医療保険（別表第7）。</p>`;
+  if(e.ok===false&&kei!=="3")h+=`<p style="margin:0;font-size:16px">満たさなくても診断基準を満たせば<b>登録者証</b>は発行。</p>`;
+  if(e.ok===true&&d.s==="pd")h+=`<p style="margin:0;font-size:16px">同じ基準で訪問看護も医療保険（別表第7）。</p>`;
   $("verdict").innerHTML=h+`</div>`;
   const kq=$("keiQ");
   if(e.ok===false){kq.classList.remove("hidden");kq.innerHTML=`<div class="q"><span class="lb">10割で33,330円を超えた月（申請月から12か月以内）</span><div class="seg">${KEIQ.map(a=>`<button type="button" data-k="kei" data-val="${a[0]}" aria-pressed="${kei===a[0]}"${a[0]==="3"?' class="th"':""}>${a[1]}</button>`).join("")}</div><p class="hint">3割負担で約1万円・2割で約6,700円を超えた月。月ごとに数えるなら「費用」タブ。</p></div>`}
@@ -536,7 +576,7 @@ function renderAll(){renderQk();renderChk();renderKei();renderDoc()}
 function initStatic(){
   $("dz").innerHTML=DZ.slice().sort((a,b)=>a.no-b.no).map(d=>`<option value="${d.no}">${d.no} ${d.nm}</option>`).join("");
   $("srcList").innerHTML=SRC.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join("");
-  $("appVer").textContent=APP_VERSION;
+  $("appVer").textContent=APP_VER;
 }
 function setV(k,val){S.v[S.dz+":"+k]=val;save();renderChk()}
 document.addEventListener("click",e=>{

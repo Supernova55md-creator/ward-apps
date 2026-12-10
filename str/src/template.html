@@ -115,6 +115,39 @@ nav.tabs button[aria-selected=true]{color:var(--accent);font-weight:700}
 .toast{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:13px;z-index:20;display:none;max-width:90%}
 .toast.on{display:block}
 .foot{font-size:11.5px;color:var(--muted);margin:16px 2px 0}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+body{line-height:1.55}
+.brand small{font-size:13px}
+.summary{font-size:16px;flex-wrap:wrap;gap:4px 14px}
+.summary b{font-size:16px}
+.btn{font-size:16px}
+.btn.sm{min-height:44px;font-size:16px}
+.row{gap:8px}
+.hint{font-size:13px}
+details.set>summary{min-height:44px;flex-wrap:wrap}
+.chip{font-size:16px;min-height:44px;padding:8px 14px}
+.sw{font-size:16px;min-height:44px;margin:4px 0}
+nav.tabs .in{gap:4px}
+.qhead{font-size:16px;flex-wrap:wrap}
+.stem{font-size:16px}
+.opt{font-size:16px}
+.opt .n{font-size:16px;width:28px;height:28px}
+.exp{font-size:16px}
+ul.kp{font-size:16px}
+.refs{font-size:13px}
+.fig .cap{font-size:13px}
+.zoombtn{font-size:16px;min-height:44px;padding:8px 0}
+#zoom button{min-height:44px}
+details.site>summary{min-height:44px}
+details.site>summary b{font-size:16px}
+details.site>summary span{font-size:16px}
+.mk{font-size:16px}
+.empty{font-size:16px}
+.note{font-size:13px}
+.ver{font-size:13px}
+.disc{font-size:13px;color:var(--muted);margin:8px 0 0}
+.toast{font-size:16px}
+.foot{font-size:13px}
 </style>
 </head>
 <body>
@@ -130,7 +163,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);font-weight:700}
     <div class="chips" id="catChips"></div>
     <div class="row"><button class="btn sm" id="catAll" type="button">すべて</button><button class="btn sm" id="catNone" type="button">すべて外す</button></div>
     <div class="row" style="margin-top:10px">
-      <label for="lvSel" style="font-size:14px">難易度</label>
+      <label for="lvSel" style="font-size:16px">難易度</label>
       <select id="lvSel"><option value="1">基本のみ</option><option value="2">標準まで</option><option value="3" selected>応用まで（すべて）</option></select>
     </div>
     <label class="sw"><input type="checkbox" id="imgOpt">画像のある問題だけ</label>
@@ -183,17 +216,12 @@ nav.tabs button[aria-selected=true]{color:var(--accent);font-weight:700}
     var onClaude=/claude\.ai$|claudeusercontent|claude\.site/.test(h);
     if(!("serviceWorker" in navigator)||!secure||onClaude)return;
     navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
-      reg.addEventListener("updatefound",function(){
-        var w=reg.installing;if(!w)return;
-        w.addEventListener("statechange",function(){
-          if(w.state==="installed"&&navigator.serviceWorker.controller&&window.__strToast)window.__strToast("新しい版を取り込みました。次に開いたときに反映されます");
-        });
-      });
     }).catch(function(){});
   }catch(e){}
 })();
 </script>
 /*@@CLEAR@@*/
 <script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
 </body>
 </html>

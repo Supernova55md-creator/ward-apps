@@ -150,6 +150,54 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
 .nihT{display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-strong)}
 #nihCard select{width:100%;max-width:100%}
 #nihCard td:first-child{width:46%}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+.brand small{font-size:13px}
+.tile .k{font-size:13px}
+.btn{font-size:16px}
+.btn.sm{min-height:44px;font-size:16px}
+.hint{font-size:13px}
+textarea{font-size:16px}
+details.sec>summary{min-height:44px}
+.no{font-size:16px;width:28px;height:28px}
+.prog{font-size:16px}
+.abn{font-size:16px}
+.it-t{font-size:16px}
+.it-t em{font-size:16px}
+.seg{gap:4px;border:0;overflow:visible;flex-wrap:wrap;justify-content:flex-end}
+.seg button{font-size:16px;min-height:44px;min-width:48px;padding:0 8px;border:1px solid var(--line);border-radius:9px}
+.seg button+button{border-left:1px solid var(--line)}
+.tplseg{flex-wrap:nowrap}
+.sectool{padding-top:4px}
+.stag{font-size:13px}
+.nlp{font-size:16px}
+.opt{font-size:16px;line-height:1.5}
+.sides{gap:4px;border:0;overflow:visible;background:none}
+.sides button{font-size:16px;width:44px;min-height:44px;border:1px solid var(--line);border-radius:9px}
+.sides button+button{border-left:1px solid var(--line)}
+.sides.one button{width:56px}
+.tbl{font-size:16px}
+.tbl th{font-size:13px}
+.tbl small{font-size:13px}
+.tbl select{min-height:44px;font-size:16px;width:4.6em}
+.tbl-x{overflow-x:auto}
+.wrow label{font-size:16px}
+.wrow select,.wrow input{min-height:44px}
+.tg{font-size:16px;min-height:44px}
+.sd b{font-size:16px}
+.legend{font-size:13px}
+.out-sum{font-size:16px}
+.chk{font-size:16px;min-height:44px}
+.toast{font-size:16px}
+.lc{font-size:16px}
+.lc li small{font-size:13px}
+.alert{font-size:16px}
+.refs{font-size:14px}
+.empty{font-size:16px}
+nav.tabs button{font-size:13px;min-height:44px}
+#dlg .bx p{font-size:16px}
+#v-help ol,#v-help ul{font-size:16px!important}
+.disc{font-size:13px;color:var(--muted);margin:8px 0 0}
+.ver{font-size:13px;color:var(--muted);margin:8px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -237,6 +285,9 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
       <li>Uchihara T, Tsukagoshi H. Jolt accentuation of headache: the most sensitive sign of CSF pleocytosis. Headache. 1991;31:167-171. <a href="https://doi.org/10.1111/j.1526-4610.1991.hed3103167.x" target="_blank" rel="noopener">doi:10.1111/j.1526-4610.1991.hed3103167.x</a></li>
     </ol>
     <p class="hint">関連：<a href="../loc/">神経病巣局在ナビ</a>／<a href="../mmt/">MMTナビ</a>／<a href="../nih/">NIHSS評価</a></p>
+
+    <p class="disc">診療判断の補助ツールです。最終判断は診察と原典（ガイドライン・添付文書）で行ってください。</p>
+    <p class="ver">アプリの版：<b id="appVer"></b><button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
   </div>
 </section>
 </div>
@@ -252,6 +303,7 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+const APP_VER="ver1_2026-12-11a";
 (function(){
 "use strict";
 var KEY="neuroExam.v1", OKEY="neuroExam.opt.v1", LKEY="lesionNavi.v1";
@@ -740,6 +792,8 @@ $("nihCard").addEventListener("change",function(e){var el=e.target;var k=el.getA
 $("nihCard").addEventListener("click",function(e){if(!e.target.closest("#nih0"))return;NIH.forEach(function(q){if(st.nih[q[0]]==null||st.nih[q[0]]==="")st.nih[q[0]]="0";});save();renderTpl();buildChart();toast("未入力のNIHSS項目を0にしました");});
 
 /* ---------------- 初期化 ---------------- */
+$("appVer").textContent=APP_VER;
+$("forceUpdate").addEventListener("click",function(){(async function(){toast("最新版を確認しています…");try{if("serviceWorker" in navigator){var r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(_){}try{await fetch(location.href,{cache:"reload"});}catch(_){toast("通信できないため更新を確認できません");return;}setTimeout(function(){location.reload();},800);})();});
 load();renderTpl();
 $("optAb").checked=opt.ab;$("optUn").checked=opt.un;
 buildSecs();refreshCounts();

@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-var APP_VER="ver1_2026-11-25d";
+const APP_VER="ver1_2026-12-11a";
 var KEY="str-v1";
 var $=function(id){return document.getElementById(id);};
 var st={st:{},hist:[],cnt:0,ok:0,streak:0,set:{cats:Object.keys(CATS),lv:3,img:false,hide:false,weak:true},cur:null};
@@ -18,7 +18,7 @@ function pool(){var s=st.set;return QS.filter(function(q){return s.cats.indexOf(
 function renderSet(){
   var s=st.set;
   $("catChips").innerHTML=Object.keys(CATS).map(function(c){var n=QS.filter(function(q){return q.c===c;}).length;var on=s.cats.indexOf(c)>=0;
-    return'<label class="chip'+(on?" on":"")+'"><input type="checkbox" data-c="'+c+'"'+(on?" checked":"")+'>'+CATS[c]+' <span style="color:var(--muted);font-size:12px">'+n+'</span></label>';}).join("");
+    return'<label class="chip'+(on?" on":"")+'"><input type="checkbox" data-c="'+c+'"'+(on?" checked":"")+'>'+CATS[c]+' <span style="color:var(--muted);font-size:16px">'+n+'</span></label>';}).join("");
   Array.prototype.forEach.call(document.querySelectorAll("#catChips input"),function(i){i.onchange=function(){
     var c=i.getAttribute("data-c");var a=st.set.cats.filter(function(x){return x!==c;});if(i.checked)a.push(c);st.set.cats=a;st.cur=null;save();renderSet();renderQ();};});
   $("lvSel").value=String(s.lv);$("imgOpt").checked=!!s.img;$("hideOpt").checked=!!s.hide;$("weakOpt").checked=s.weak!==false;
@@ -107,7 +107,7 @@ function renderList(){
     var qs=QS.filter(function(q){if(q.c!==c)return false;if(!f)return true;
       var t=(q.s+q.q+q.e+q.o.map(function(o){return o.join(" ");}).join(" ")+(q.k||[]).join(" ")).toLowerCase();return t.indexOf(f)>=0;});
     if(!qs.length)return;
-    h+='<div class="card"><h2>'+CATS[c]+' <span style="font-weight:400;color:var(--muted);font-size:13px">'+qs.length+'問</span></h2>';
+    h+='<div class="card"><h2>'+CATS[c]+' <span style="font-weight:400;color:var(--muted);font-size:16px">'+qs.length+'問</span></h2>';
     qs.forEach(function(q){var r=st.st[q.id];
       h+='<details class="site"><summary><b>'+esc(q.q)+(r?'<span class="mk '+(r[2]?"ok":"ng")+'">'+(r[2]?"前回○":"前回×")+'</span>':"")+'</b><span>'+esc(q.s.slice(0,60))+(q.s.length>60?"…":"")+(q.img?"（画像あり）":"")+'</span></summary>'+
         '<div style="padding:0 0 10px"><p class="stem">'+esc(q.s)+'</p>'+(q.img?'<div class="fig">'+IMG.render(q.img,true)+'</div>':"")+
@@ -132,7 +132,7 @@ function renderStats(){
   });
   h+='</table></div>';
   var wrong=QS.filter(function(q){var r=st.st[q.id];return r&&r[2]===0;});
-  h+='<div class="card"><h2>前回間違えた問題</h2>'+(wrong.length?wrong.map(function(q){return'<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span style="font-size:14px;flex:1">'+esc(q.q)+'</span><button type="button" class="btn sm" data-go="'+q.id+'">解く</button></div>';}).join(""):'<p class="empty">ありません。</p>')+'</div>';
+  h+='<div class="card"><h2>前回間違えた問題</h2>'+(wrong.length?wrong.map(function(q){return'<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><span style="font-size:16px;flex:1">'+esc(q.q)+'</span><button type="button" class="btn sm" data-go="'+q.id+'">解く</button></div>';}).join(""):'<p class="empty">ありません。</p>')+'</div>';
   h+='<div class="card"><button type="button" class="btn" id="resetSt">成績を消す</button><p class="hint">成績（回答数・正答率・各問題の結果）を消します。</p></div>';
   $("sArea").innerHTML=h;
   Array.prototype.forEach.call(document.querySelectorAll("#sArea [data-go]"),function(b){b.onclick=function(){newQ(b.getAttribute("data-go"));show("v-q");renderQ();};});
@@ -150,7 +150,8 @@ function renderRefs(){
   h+='<div class="card"><h2>臨床試験・海外ガイドライン</h2><ul class="src">'+tr.map(li).join("")+'</ul></div>';
   h+='<div class="card"><h2>照合の状況</h2><p class="note">静注血栓溶解の適応外・慎重投与項目、用量、投与後の管理（神経評価・血圧測定の頻度、24時間の抗血栓療法の制限）、DOAC・ワルファリン・ダビガトランの扱い、発症時刻の定義は、rt-PA適正治療指針 第三版の本文と照合しました。血栓回収の推奨度（ASPECTS別・時間別・脳底動脈・M2）は、ガイドライン改訂2025の内容を反映した既存の「再開通療法 適応チェッカー」と同じ整理です。臨床試験の数値は各論文の要旨（または学会・誌面の要約）と照合しました。「最新の重要試験」は2022〜2026年の試験で、国内未承認の薬（テネクテプラーゼ、チロフィバン、アスンデキシアン）や承認外の使い方（動注血栓溶解）を含みます。国内の適応とは分けて読んでください。脳出血・くも膜下出血の手術適応（小脳出血3 cm、被殻出血31 mL）、脳梗塞急性期の降圧基準（220/120）、嚥下・DVT予防（CLOTS）・けいれん予防投与・分水嶺梗塞・分枝粥腫病・出血性変化の分類・ABC/2法の記載は、ガイドラインと一般的な知識による要約で、原典の頁と一つずつ照合したものではありません（未照合）。推奨度の細部は原典で確認してください。</p>';
   h+='<p class="note">図はすべて自作の模式図です。本や論文の画像は使っていません。Dropboxの脳卒中関連書籍は、この版ではrt-PA適正治療指針（第三版）を参照しました。</p>';
-  h+='<div class="row" style="margin-top:10px;font-size:12px;color:var(--muted)">アプリの版：<b>'+APP_VER+'</b><button type="button" class="btn sm" id="forceUpdate">最新版に更新</button></div>';
+  h+='<div class="row ver" style="margin-top:10px;color:var(--muted)">アプリの版：<b id="appVer">'+APP_VER+'</b>　<button type="button" class="btn sm" id="forceUpdate">最新版に更新</button></div>';
+  h+='<p class="disc">診療判断の補助ツールです。最終判断は診察と原典（ガイドライン・添付文書）で行ってください。</p>';
   h+='<p class="hint">収録：'+QS.length+'問（画像つき '+QS.filter(function(q){return q.img;}).length+'問）</p></div>';
   $("rArea").innerHTML=h;
   $("forceUpdate").onclick=async function(){

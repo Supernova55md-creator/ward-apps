@@ -36,6 +36,7 @@ SKIP = {"mac", "study", "tools", "blocks"}
 # アプリごとに、タブ以外で画面を出す操作（クリックするセレクタの列。各列が1つの画面）
 EXTRA = {
     "htn": [["[data-mode]:first-of-type, .scene .chip:first-child"]],
+    "dementia": [[f"#tabs a[data-v={v}]"] for v in ("flow", "dx", "list", "cdr", "abeta", "ref")],
 }
 
 MEASURE_JS = r"""

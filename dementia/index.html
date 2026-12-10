@@ -113,6 +113,34 @@ details.more>div{padding:6px 0 0}
 .disclaimer{font-size:12px;color:var(--muted)}
 .wpnote{font-size:13px;color:var(--bad);font-weight:700}
 footer{font-size:12px;color:var(--muted);text-align:left;padding-top:8px}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+h3{font-size:16px}
+.num{font-size:16px;flex-basis:28px;height:28px}
+.seg button{min-width:44px}
+li .upd{font-size:16px}
+.seg button,.chip{font-size:16px;min-height:44px}
+.chips,.seg{gap:6px}
+.q label,.qlab{font-size:16px}
+.list li{font-size:16px}
+.pill{font-size:13px}
+.check{font-size:16px;min-height:44px;align-items:center}
+.check+.check{margin-top:4px}
+.btn{font-size:16px;min-height:44px;display:inline-flex;align-items:center}
+.dis .nm{font-size:16px}
+.dis .sum{font-size:16px}
+.dis .body h4{font-size:14px}
+.dis .match{font-size:13px}
+.score{font-size:13px}
+details>summary{font-size:16px;min-height:44px}
+details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:center}
+.upd{font-size:13px}
+.empty{font-size:16px}
+.ver{font-size:13px}
+.ver button{font-size:13px;min-height:44px}
+.disclaimer{font-size:13px}
+footer{font-size:13px}
+a.note{display:inline-block;min-height:44px;padding:11px 0}
 @media (prefers-reduced-motion:no-preference){.result,.dis{transition:background .15s}}
 </style>
 </head>
@@ -443,7 +471,7 @@ function classify(){
     if(iadl==="2"){cls="bad";t="認知症（Major NCD）";msg="複雑なIADLに他者の援助が必要。次は治せる原因の除外（Step 2）と病型鑑別。CDR-GS 1は軽度認知症にほぼ対応。";}
     else{cls="warn";t="MCI（Mild NCD）";msg="客観的低下はあるが生活は自立。年5〜15%が認知症へ移行、1年後に16〜41%は正常へ戻る。健忘型・multiple domainは移行しやすく、非健忘型・single domainは回復しやすい。非健忘型はDLB・FTDの前駆のことも。CDR-GSはほぼ0.5。";}
   }
-  o.className="result "+cls; o.innerHTML=`<b class="big">${t}</b><p style="font-size:14px">${msg}</p><p class="note">本書 p.4-7、表1-1</p>`;
+  o.className="result "+cls; o.innerHTML=`<b class="big">${t}</b><p style="font-size:16px">${msg}</p><p class="note">本書 p.4-7、表1-1</p>`;
 }
 
 /* ---------- step2 red flags ---------- */
@@ -470,7 +498,7 @@ $("#redflags2").addEventListener("change",()=>$("#redflags").dispatchEvent(new E
 $("#redflags").addEventListener("change",()=>{
   const on=$$("#redflags input:checked, #redflags2 input:checked").map(x=>RF[+x.dataset.rf]);
   if(!on.length){$("#rfout").innerHTML="";return;}
-  $("#rfout").innerHTML=`<div class="result warn">${on.map(r=>`<div><b style="font-size:14px">${esc(r.t)}</b><p style="font-size:14px">${esc(r.a)}</p><p style="font-size:13px">${r.d.map(n=>`<a href="#d${n}">${esc(byNo[n].abbr||byNo[n].name)}</a>`).join("・")}</p></div>`).join("")}</div>`;
+  $("#rfout").innerHTML=`<div class="result warn">${on.map(r=>`<div><b style="font-size:16px">${esc(r.t)}</b><p style="font-size:16px">${esc(r.a)}</p><p style="font-size:13px">${r.d.map(n=>`<a href="#d${n}">${esc(byNo[n].abbr||byNo[n].name)}</a>`).join("・")}</p></div>`).join("")}</div>`;
 });
 $("#blood-all").innerHTML=CH1.blood_tests_all.map(x=>`<li>${esc(x)}</li>`).join("");
 
@@ -731,11 +759,11 @@ function ariaCalc(){
   if(ich){items.push(don?{k:"脳出血（1 cm超）",a:"stop",t:"投与中止",mri:"脳出血として通常どおり管理"}
                         :{k:"脳出血（1 cm超）",a:"hold",t:`${sym?"症状消失と":""}画像所見が安定するまで投与中断。再開は慎重な臨床判断で（ドナネマブでは中止とされている）`,mri:"約2〜4カ月後にMRI。安定化していなければ追加で撮像"});}
   const o=$("#ariaout");
-  if(!items.length){o.className="result"+(sym?" warn":" ok");o.innerHTML=sym?`<b class="big">症状あり・ARIAの画像所見なし</b><span style="font-size:14px">速やかに臨床評価し、MRIでARIAを確認。画像の結果を入れてください。</span>`:`<b class="big">ARIAなし</b><span style="font-size:14px">予定どおり継続。定期MRI（${sk.drug==="don"?"2・3・4・7回目の投与前、以後も定期的":"5・7・14回目の投与前（3回目前も望ましい）、以後も定期的"}）。</span>`;return;}
+  if(!items.length){o.className="result"+(sym?" warn":" ok");o.innerHTML=sym?`<b class="big">症状あり・ARIAの画像所見なし</b><span style="font-size:16px">速やかに臨床評価し、MRIでARIAを確認。画像の結果を入れてください。</span>`:`<b class="big">ARIAなし</b><span style="font-size:16px">予定どおり継続。定期MRI（${sk.drug==="don"?"2・3・4・7回目の投与前、以後も定期的":"5・7・14回目の投与前（3回目前も望ましい）、以後も定期的"}）。</span>`;return;}
   const worst=items.reduce((m,x)=>RANK[x.a]>RANK[m]?x.a:m,"cont");
   const lab={cont:"投与継続可能（慎重に評価）",hold:"投与中断",holdstop:"投与中断または中止",stop:"投与中止"}[worst];
   o.className="result "+(worst==="cont"?"warn":"bad");
-  o.innerHTML=`<b class="big">${sk.drug==="don"?"ドナネマブ":"レカネマブ"}：${lab}</b>`+items.map(x=>`<div style="font-size:14px"><b>${x.k}</b>：${esc(x.t)}<br><span class="note">MRI：${esc(x.mri)}</span></div>`).join("")+`<span class="note">${items.length>1?"複数の所見があるときは最も厳しい対応に従う。":""}出典：各添付文書 7項（ARIA発現時の対応）</span>`;
+  o.innerHTML=`<b class="big">${sk.drug==="don"?"ドナネマブ":"レカネマブ"}：${lab}</b>`+items.map(x=>`<div style="font-size:16px"><b>${x.k}</b>：${esc(x.t)}<br><span class="note">MRI：${esc(x.mri)}</span></div>`).join("")+`<span class="note">${items.length>1?"複数の所見があるときは最も厳しい対応に従う。":""}出典：各添付文書 7項（ARIA発現時の対応）</span>`;
 }
 function effCalc(){
   const don=sk.drug==="don",m=$("#mon").value===""?null:+$("#mon").value,pr=$("#prog").value,pet=$("#pet").value,o=$("#effout");
@@ -759,7 +787,7 @@ ariaCalc();effCalc();
 
 
 /* ---------- version / update ---------- */
-const APP_VER="2026-11-14";
+const APP_VER="ver1_2026-12-11a";
 $("#appVer").textContent=APP_VER;
 $("#forceUpdate").addEventListener("click",async()=>{const b=$("#forceUpdate");b.textContent="確認中…";
   try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(e){}

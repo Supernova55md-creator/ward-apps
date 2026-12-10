@@ -185,6 +185,62 @@ details.more .cnt{font-weight:400;color:var(--muted);font-size:12.5px;margin-lef
 .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dotted var(--line)}
 .mrow>span{font-size:13.5px}
 .mrow .chips{flex:none}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+header.top small{font-size:13px}
+nav.tabs button{font-size:13px;min-height:44px}
+h3{font-size:16px}
+.hint{font-size:13px}
+.q>.lb{font-size:16px}
+.chips{gap:6px}
+.chip span{font-size:16px;min-height:44px;display:inline-flex;align-items:center}
+label.f{font-size:16px}
+select{font-size:16px}
+.chk{font-size:16px;min-height:44px;align-items:center}
+.abcd .row{font-size:16px}
+.abcd select{font-size:16px;min-height:44px}
+.pill{font-size:13px}
+.item .t{font-size:16px}
+.item .d{font-size:16px}
+.src a,.src span{font-size:13px}
+.src a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+.st{font-size:13px}
+.item .st,.ck .st{font-size:16px}
+table.tl th{font-size:13px}
+.dose .k{font-size:16px}
+.dose .v small{font-size:13px}
+.drugs button{font-size:16px;min-height:44px}
+.sheet .k{font-size:16px}
+.sheet .k small{font-size:13px}
+.sheet .v{font-size:16px}
+.ev .nm{font-size:16px}
+.ev .yr{font-size:13px}
+.ev .tag{font-size:13px}
+.ev dl{font-size:16px}
+.ev dt{font-size:16px}
+.ev .take{font-size:16px}
+.ck .it .tx{font-size:16px}
+.ck .it .tx small{font-size:13px}
+.ck .it.auto .tx::after{font-size:13px}
+.yn button{font-size:16px;min-height:44px;min-width:44px}
+.sec-h{font-size:16px}
+.bulk button{font-size:16px;min-height:44px}
+.tp-go{font-size:16px;min-height:44px}
+.tp-h b{font-size:16px}
+.tp-h span{font-size:16px}
+.news{font-size:16px}
+.news b{font-size:13px}
+.fine{font-size:13px}
+.calc{font-size:16px}
+.toast{font-size:16px}
+details.more>summary{font-size:16px;min-height:44px;padding:10px 0}
+details.more>summary::before{margin-right:4px}
+details.more .cnt{font-size:13px}
+.pnote{font-size:13px}
+.pnote .pl{font-size:13px}
+.flag{min-height:44px}
+.flag b{font-size:16px}
+.flag small{font-size:13px}
+.mrow>span{font-size:16px}
 #v-ref{display:flex;flex-direction:column;gap:12px}
 .sub{display:flex;flex-direction:column;gap:12px}
 .sub.hidden{display:none}
@@ -513,7 +569,7 @@ details.more .cnt{font-weight:400;color:var(--muted);font-size:12.5px;margin-lef
     <p><span class="st ok">原本で確認</span> PubMed抄録・PMDA添付文書・厚労省通知・学会文書の原本で記載を直接確認。<span class="st bk">成書で確認</span> 『頭痛治療薬の考え方、使い方』（中外医学社、2016年 第2版）で確認。改訂がありうるので処方前に最新の添付文書を見る。<span class="st sec">二次資料のみ</span> 解説記事・総説・一般的な知識による。</p>
     <p>保険上の扱い（適応・審査上認める・適応外）は2026年11月時点の把握で、地域の審査で異なることがあります。</p>
     <p>判断の参考資料です。最終判断は診察と原典に基づき主治医が行い、院内の取り決めがあればそちらを優先してください。データ作成：Claude（2026年11月11日、入力の簡略化 11月14日）。</p>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><span>アプリの版：<b id="app-ver"></b></span><button type="button" class="tp-go" id="forceUpdate">最新版に更新</button></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><span>アプリの版：<b id="appVer"></b></span><button type="button" class="tp-go" id="forceUpdate">最新版に更新</button></div>
   </section>
 </div>
 </div>
@@ -571,7 +627,7 @@ const $=id=>document.getElementById(id);
 const val=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:""};
 const num=id=>{const e=$(id);let v;if(e)v=parseFloat(e.value);else v=parseFloat(val(id));return isNaN(v)?null:v};
 const lab=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?(e.dataset.l||""):""};
-const APP_VERSION="ha-2026-12-10a";
+const APP_VER="ver1_2026-12-11a";
 const ck=id=>{const e=$(id);return !!(e&&e.checked)};
 
 /* ============ タブ ============ */
@@ -1179,7 +1235,7 @@ function renderUi(){
   ["a-ci","p-cm"].forEach(id=>{const any=$(id).querySelector("input:checked");if(any)delete NONE[id];
     const st=$(id).parentNode.querySelector(".bulk button");if(st)st.setAttribute("aria-pressed",NONE[id]?"true":"false");});
   const s=$("a-ci-st");if(s)s.textContent=NONE["a-ci"]?"確認済み":"";
-  $("app-ver").textContent=APP_VERSION;
+  $("appVer").textContent=APP_VER;
   setSub();
 }
 function renderAll(){renderUi();renderDx();renderAc();renderPv();renderMoh();renderCh();renderDr();renderEv()}

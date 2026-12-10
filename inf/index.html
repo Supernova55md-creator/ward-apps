@@ -143,6 +143,33 @@ ol.flow{list-style:none;padding:0;margin:0;counter-reset:f}
 .pdr.warn{border-left-color:var(--warn);background:var(--warn-soft)}
 .pdr.crit{border-left-color:var(--crit);background:var(--crit-soft)}
 .pdw{font-size:12.5px;color:var(--accent-strong);font-weight:700}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+.brand small{font-size:13px}
+nav.tabs .in{gap:4px}
+nav.tabs button{font-size:13px;min-height:44px}
+nav.tabs button b{font-size:16px}
+.summary .tile{min-height:36px}
+.summary .tile .k,.summary .tile .v,.summary .tile.small .v{font-size:16px}
+.card h2 .n{font-size:16px}
+label.f{font-size:16px}
+.seg{border:0;gap:4px;overflow:visible}
+.seg button,.seg button+button{border:1px solid var(--line);border-radius:9px;font-size:16px;min-height:44px}
+.seg button[aria-pressed="true"]{border-color:var(--accent)}
+.btn{font-size:16px}
+.res .k{font-size:16px}
+.chip{font-size:16px;min-height:44px}
+.item>summary{min-height:44px}
+.item>summary .t,.item>summary .s,.item>summary .rn{font-size:16px}
+.body h4,.body li,.body p{font-size:16px}
+.orgs span{font-size:16px}
+.rdose,.alert,.empty,.count,.rep,.rep>b,.rep .rep-n,.pg,.route h3,.route .why,.chkl,.opt button,.pdh,.pdr,.pdr .pdt,.pdr .pdb,.pdw,.pillk{font-size:16px}
+.opt button small{font-size:13px}
+.chkl{min-height:44px}
+table.rt th{font-size:13px}
+.ver,.disc,.hint{font-size:13px}
+.ver .btn{font-size:16px}
+.disc{color:var(--muted);margin:10px 0 0}
+#orgCount summary{padding:10px 0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -281,7 +308,8 @@ ol.flow{list-style:none;padding:0;margin:0;counter-reset:f}
     <p style="font-size:14px;margin:0">出典：サンフォード感染症治療ガイド2026（日本語版）。表1（臓器別）、表2（菌別）、表3（期間）、表5A〜E・表6（耐性菌）、表10A/C/D（用量・副作用）、表11A/B、表14A/B、表17A（腎障害時の用量）、表21A（商品名）。各項目の末尾に原本ページを表示しています。</p>
     <div class="alert">原本の推奨は米国の承認・流通を前提にしたもので、国内未承認の薬剤や国内承認用量と異なる用量を含みます。投与前に添付文書・院内採用・感受性結果・アレルギー歴を確認してください。自分用の参照ツールで、他者への配布は想定していません。</div>
     <p class="hint">データ版：<span id="dataVer"></span></p>
-    <div class="row-btn" style="align-items:center;font-size:12px;color:var(--muted)">アプリの版：<b id="appVer"></b><button type="button" class="btn" id="forceUpdate" style="min-height:32px;padding:4px 10px;font-size:12px">最新版に更新</button></div>
+    <div class="row-btn ver" style="align-items:center;color:var(--muted)">アプリの版：<b id="appVer"></b><button type="button" class="btn" id="forceUpdate">最新版に更新</button></div>
+    <p class="disc">診療判断の補助ツールです。最終判断は診察と原典（ガイドライン・添付文書）で行ってください。</p>
   </div>
 </section>
 </div>
@@ -448,10 +476,10 @@ function rdoseBlock(ids){
     let txt;
     if(!hasRenal())txt="（患者タブで腎機能を入れると表示）";
     else if(!picks.length)txt=(d.renalRows&&d.renalRows.length)?"該当行なし：薬剤タブで確認":"表17Aに記載なし";
-    else txt=picks.map(x=>{const lab=[multi?x.e.label:"",x.p.label].filter(Boolean).join("・");return `<div style="margin-left:8px">・${lab?esc(lab)+"：":""}${esc(x.p.text)}${!multi&&!x.p.label&&x.e.usualDose?`<span style="color:var(--muted);font-size:12px">（通常量 ${esc(x.e.usualDose)} からの調整）</span>`:""}</div>`;}).join("");
+    else txt=picks.map(x=>{const lab=[multi?x.e.label:"",x.p.label].filter(Boolean).join("・");return `<div style="margin-left:8px">・${lab?esc(lab)+"：":""}${esc(x.p.text)}${!multi&&!x.p.label&&x.e.usualDose?`<span style="color:var(--muted);font-size:16px">（通常量 ${esc(x.e.usualDose)} からの調整）</span>`:""}</div>`;}).join("");
     lines.push(`<div><b>${esc(d.name)}</b>（${esc(d.abbr||"")}）${picks.length?"":"："}${txt}</div>`);
   });
-  return `<div class="rdose"><div style="font-size:12px;color:var(--muted)">この患者の腎機能での用量（表17A）${hasRenal()?"：<b>"+esc(crclText())+"</b>":""}</div>${lines.join("")}<div style="font-size:11.5px;color:var(--muted);margin-top:4px">表17Aは通常量を基準にした調整です。髄膜炎などの高用量処方では、薬剤タブの原本行・TDMで確認してください。</div></div>`;
+  return `<div class="rdose"><div style="font-size:16px;color:var(--muted)">この患者の腎機能での用量（表17A）${hasRenal()?"：<b>"+esc(crclText())+"</b>":""}</div>${lines.join("")}<div style="font-size:16px;color:var(--muted);margin-top:4px">表17Aは通常量を基準にした調整です。髄膜炎などの高用量処方では、薬剤タブの原本行・TDMで確認してください。</div></div>`;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button.dl");if(!b)return;
@@ -798,7 +826,7 @@ function renderOrg(){
   const src=st.orgTab==="org"?SPECL:DATA.org.resistant;
   const q=$("#qOrg").value.trim();
   const arr=src.filter(o=>matchQ(o,q));
-  $("#orgCount").innerHTML=arr.length+"件"+(st.orgTab==="org"&&(SPEC.notes||[]).length?`<details style="margin-top:6px"><summary>表4A/4Bの凡例・脚注</summary><ul style="font-size:12.5px;padding-left:18px">${Object.entries(SPEC.legend||{}).map(([k,v])=>`<li><b>${esc(k)}</b>：${esc(v)}</li>`).join("")}${SPEC.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:"");
+  $("#orgCount").innerHTML=arr.length+"件"+(st.orgTab==="org"&&(SPEC.notes||[]).length?`<details style="margin-top:6px"><summary>表4A/4Bの凡例・脚注</summary><ul style="font-size:16px;padding-left:18px">${Object.entries(SPEC.legend||{}).map(([k,v])=>`<li><b>${esc(k)}</b>：${esc(v)}</li>`).join("")}${SPEC.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:"");
   $("#orgList").innerHTML=arr.length?arr.map((o,i)=>`<details class="item" data-i="${src.indexOf(o)}"><summary><span class="t">${esc(o.name)}</span><span class="s">${esc(o.kind?o.kind+(o.group?"｜"+o.group:""):(o.situation||""))}</span></summary><div class="body"></div></details>`).join(""):`<p class="empty">該当なし</p>`;
 }
 $("#orgList").addEventListener("toggle",e=>{
@@ -852,7 +880,7 @@ function renderDrugs(){
   const q=$("#qDrug").value.trim();
   const arr=DIDS.map(id=>DR[id]).filter(d=>(st.cls==="all"||d.cls===st.cls)&&matchQ({n:d.name,a:d.abbr,b:d.brand,al:d.aliases},q));
   $("#drugCount").textContent=arr.length+"剤";
-  $("#drugList").innerHTML=arr.map(d=>`<details class="item" id="drug-${d.id}" data-id="${d.id}"><summary><span class="t">${esc(d.name)} <span style="font-weight:400;color:var(--muted);font-size:13px">${esc(d.abbr||"")}${(d.brand||[]).length?"｜"+esc(d.brand.slice(0,2).join("・")):""}</span></span><span class="s">${esc(d.cls)}</span><span class="rn">${esc(drugSummaryLine(d))}</span></summary><div class="body"></div></details>`).join("")||`<p class="empty">該当なし</p>`;
+  $("#drugList").innerHTML=arr.map(d=>`<details class="item" id="drug-${d.id}" data-id="${d.id}"><summary><span class="t">${esc(d.name)} <span style="font-weight:400;color:var(--muted);font-size:16px">${esc(d.abbr||"")}${(d.brand||[]).length?"｜"+esc(d.brand.slice(0,2).join("・")):""}</span></span><span class="s">${esc(d.cls)}</span><span class="rn">${esc(drugSummaryLine(d))}</span></summary><div class="body"></div></details>`).join("")||`<p class="empty">該当なし</p>`;
 }
 $("#drugList").addEventListener("toggle",e=>{
   const d=e.target;if(!d.matches||!d.matches("details.item")||!d.open)return;
@@ -889,13 +917,13 @@ function renderDur(){
 }
 function simpleCard(sel,title,o){
   if(!o||(!(o.rows||[]).length&&!(o.notes||[]).length)){$(sel).remove();return;}
-  $(sel).innerHTML=`<h2>${title}</h2>${(o.rows||[]).length?`<ul style="padding-left:18px;margin:0;font-size:14px">${o.rows.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${(o.notes||[]).length?`<h4 style="font-size:12px;color:var(--muted);margin:10px 0 3px">注記</h4><ul style="padding-left:18px;margin:0;font-size:13.5px">${o.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${pages(o.pages)}`;
+  $(sel).innerHTML=`<h2>${title}</h2>${(o.rows||[]).length?`<ul style="padding-left:18px;margin:0;font-size:14px">${o.rows.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${(o.notes||[]).length?`<h4 style="font-size:16px;color:var(--muted);margin:10px 0 3px">注記</h4><ul style="padding-left:18px;margin:0;font-size:13.5px">${o.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${pages(o.pages)}`;
 }
 simpleCard("#agCard","アミノグリコシドの投与法（表10C）",DATA.ag);
 simpleCard("#extCard","長時間・持続静注（表10D）",DATA.ext);
 simpleCard("#prefaceCard","腎障害時の用量の前提（表17A）",{rows:DATA.preface,notes:DATA.noAdjust&&DATA.noAdjust.length?["腎機能による用量調整が不要とされる薬剤："+DATA.noAdjust.join("、")]:[],pages:DATA.prefacePages});
 $("#dataVer").textContent=DATA.version;
-const APP_VER="inf-2026-11-14d";
+const APP_VER="ver1_2026-12-11a";
 $("#appVer").textContent=APP_VER;
 $("#forceUpdate").addEventListener("click",async()=>{
   const b=$("#forceUpdate");b.textContent="確認しています…";
@@ -986,7 +1014,7 @@ function renderFlow(){
   // 最初の1時間
   if(F.sev==="shock"||F.sev==="sepsis"){
     const ss=FX.septic_shock||{};const b=(ss.notes||[]).filter(x=>x.includes("治療バンドル")||x.includes("ヒドロコルチゾン"));
-    h+=`<div class="card"><h2>最初にやること</h2>${F.sev==="shock"?`<p style="font-size:14px;margin:0 0 4px">${esc(ss.context||"")}</p>`:""}${hlList(F.sev==="shock"?b:b.slice(0,1),[],ids,false)}${pages(ss.pages)}</div>`;
+    h+=`<div class="card"><h2>最初にやること</h2>${F.sev==="shock"?`<p style="font-size:16px;margin:0 0 4px">${esc(ss.context||"")}</p>`:""}${hlList(F.sev==="shock"?b:b.slice(0,1),[],ids,false)}${pages(ss.pages)}</div>`;
   }
   const R=routes();
   if(R.length&&FX[R[0].id])$("#sumFocus").textContent=FX[R[0].id].name;
@@ -995,17 +1023,17 @@ function renderFlow(){
   R.forEach((r,ri)=>{const f=FX[r.id];
     h+=`<div class="route${ri===0?" verdict info":""}">${ri===0?`<span class="pill" hidden>経験的治療</span><span class="big" hidden>${esc(f.name)}${R.length>1?" ほか"+(R.length-1)+"項目":""}</span>`:""}<h3>${esc(f.name)}</h3><div class="why">根拠の分岐：${esc(r.why)}${f.context?"｜"+esc(f.context):""}</div>`+
       ((f.organisms||[]).length?`<div class="orgs" style="margin:4px 0">${f.organisms.map(o=>`<span>${esc(o)}</span>`).join("")}</div>`:"")+
-      pdHeader()+`<h4 style="font-size:12px;color:var(--muted);margin:6px 0 2px">第一選択</h4>${hlList(f.primary,r.hl,ids,true,f.notes)}`+
-      ((f.alternative||[]).length?`<h4 style="font-size:12px;color:var(--muted);margin:6px 0 2px">代替</h4>${hlList(f.alternative,r.hl,ids,true,f.notes)}`:"")+
-      (f.duration?`<p style="font-size:13.5px;margin:6px 0 0"><b>期間：</b>${esc(f.duration)}</p>`:"")+
+      pdHeader()+`<h4 style="font-size:16px;color:var(--muted);margin:6px 0 2px">第一選択</h4>${hlList(f.primary,r.hl,ids,true,f.notes)}`+
+      ((f.alternative||[]).length?`<h4 style="font-size:16px;color:var(--muted);margin:6px 0 2px">代替</h4>${hlList(f.alternative,r.hl,ids,true,f.notes)}`:"")+
+      (f.duration?`<p style="font-size:16px;margin:6px 0 0"><b>期間：</b>${esc(f.duration)}</p>`:"")+
       repHTML([f.primary,f.alternative])+
       `<div class="row-btn" style="margin-top:6px"><button type="button" class="dl" data-focus="${esc(f.id)}">注記を含めてFocusで見る →</button></div>${pages(f.pages)}</div>`;});
   const sn=sepsisNotes();
-  if(sn.length)h+=`<h4 style="font-size:12px;color:var(--muted);margin:8px 0 2px">条件に関係する注記（敗血症・感染源不明の項より）</h4>${hlList(sn,[],ids,false)}${pages((FX.sepsis_unknown||{}).pages)}`;
+  if(sn.length)h+=`<h4 style="font-size:16px;color:var(--muted);margin:8px 0 2px">条件に関係する注記（敗血症・感染源不明の項より）</h4>${hlList(sn,[],ids,false)}${pages((FX.sepsis_unknown||{}).pages)}`;
   if((F.mods||{}).mdr)h+=`<div class="alert info">耐性菌の検出率が高い・保菌歴あり：起因菌タブの「耐性菌（表5・6）」でESBL・CRE・DTR-PAの選択肢を確認してください。</div>`;
   h+=`<p class="hint">黄色の行は選んだ条件に該当する行です。分岐（どの項目を出すか）はアプリ側の整理で、処方内容は各項目の原本ページのとおりです。</p></div>`;
   h+=`<div class="card"><details><summary>表17Aの通常量からの調整（薬ごとの一覧・参考）</summary>${rdoseBlock(ids)}</details></div>`;
-  h+=`<div class="card"><h2>次の一手</h2><ul style="padding-left:18px;margin:0;font-size:14px"><li>培養・グラム染色が出たら：起因菌タブ（表4Aの活性・耐性菌）と、Focusの「起因菌判明後」「菌別」項目で狭域化を検討（アプリの整理）。</li><li>治療期間：期間タブ（表3）。</li></ul></div>`;
+  h+=`<div class="card"><h2>次の一手</h2><ul style="padding-left:18px;margin:0;font-size:16px"><li>培養・グラム染色が出たら：起因菌タブ（表4Aの活性・耐性菌）と、Focusの「起因菌判明後」「菌別」項目で狭域化を検討（アプリの整理）。</li><li>治療期間：期間タブ（表3）。</li></ul></div>`;
   box.innerHTML=h;
 }
 

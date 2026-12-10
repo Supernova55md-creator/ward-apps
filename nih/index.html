@@ -125,6 +125,28 @@ textarea{width:100%;font-family:var(--font-num);font-size:13px;color:var(--ink);
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 footer{margin-top:28px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 footer a{color:var(--accent)}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+body{font-size:16px;line-height:1.55}
+.total .of,.sev,.delta{font-size:16px}
+.meta{font-size:13px}
+.field{font-size:16px}
+select,input[type="datetime-local"],input[type="text"]{font-size:16px;min-height:44px}
+.btn{font-size:16px;min-height:44px}
+.notice{font-size:16px}
+.code{font-size:16px}
+.how{font-size:16px}
+.opt{font-size:16px}
+.opt.un-opt .v{font-size:16px}
+details.rules{font-size:16px}
+details.rules summary{min-height:44px;display:flex;align-items:center}
+.basics{font-size:16px}
+.basics summary{min-height:44px;display:flex;align-items:center}
+.empty{font-size:16px}
+.rowbtn{font-size:13px;min-height:44px;min-width:44px;padding:6px 10px}
+textarea{font-size:16px}
+.toast{font-size:16px}
+footer.foot{font-size:13px}
+footer .ver button{margin-left:8px}
 </style>
 </head>
 <body>
@@ -207,16 +229,19 @@ footer a{color:var(--accent)}
     <textarea id="out" readonly></textarea>
   </section>
 
-  <footer>
+  <footer class="foot">
     <span>記録はこの端末のブラウザ内にだけ保存されます。氏名・ID など個人を特定できる情報は入力しないでください。</span>
     <span>重症度の区分（0／1–4／5–15／16–20／21–42）は慣用の目安です。基準評価からの4点以上の悪化を強調表示します。</span>
     <span>出典：Brott T, et al. Measurements of acute cerebral infarction: a clinical examination scale. Stroke. 1989;20(7):864-870.
       <a href="https://pubmed.ncbi.nlm.nih.gov/2749846/">PubMed 2749846</a></span>
+    <p class="disc">診療判断の補助ツールです。最終判断は診察と原典（ガイドライン・添付文書）で行ってください。</p>
+    <span class="ver">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></span>
   </footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+const APP_VER="ver1_2026-12-11a";
 const ITEMS = [
   {id:"1a", name:"意識水準", how:"どの強さの刺激で覚醒するかをみる（観察→声かけ→強い刺激の順）。",
    opts:[[0,"完全に覚醒（声をかける前から開眼し、こちらを見る）"],[1,"簡単な刺激（声かけ）で覚醒する。「眠そう」程度でも1点"],[2,"繰り返し・強い刺激（体をゆする、痛み刺激）でようやく覚醒する"],[3,"痛み刺激にも反射以外の反応がない（除脳・除皮質硬直を含む）"]],
@@ -500,6 +525,8 @@ build();
 document.getElementById("when").value=nowLocal();
 update();
 renderRecords();
+document.getElementById("appVer").textContent=APP_VER;
+document.getElementById("forceUpdate").addEventListener("click",async()=>{toast("最新版を確認しています…");try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(e){}try{await fetch(location.href,{cache:"reload"});}catch(e){toast("通信できないため更新を確認できません");return;}setTimeout(()=>location.reload(),800);});
 // service worker（https か localhost のときだけ。claude.ai 上では登録しない）
 (function(){
   try{

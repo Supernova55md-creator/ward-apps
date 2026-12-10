@@ -116,6 +116,40 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50;max-width:90vw}
 #toast.on{opacity:.95}
 @media print{header.top nav,.bar,#toast,#wcClrBtn,#wcQrBtn,#wcSum{display:none!important}header.top{position:static}}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+body{line-height:1.55}
+header.top small{font-size:13px}
+nav.tabs button{min-height:44px}
+h2 small{font-size:13px}
+h3{font-size:16px}
+.lead{font-size:16px;line-height:1.55}
+.ql{font-size:16px}
+.ql small{font-size:13px}
+.chips{gap:6px}
+.chip{font-size:16px;min-height:44px;padding:8px 14px}
+.chip small,.chip .au{font-size:13px}
+.fld span{font-size:16px}
+.fld input{min-height:44px}
+.dzd>summary,details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:center;flex-wrap:wrap}
+details.more>summary::before{margin-right:.25em}
+.rowlb{font-size:16px}
+.res .pill{font-size:13px}
+.res .big{font-size:16px}
+.res .sub{font-size:16px}
+.it .h{font-size:16px}
+.it .m{font-size:16px}
+.st{font-size:13px}
+.lead .st,.plain .st{font-size:16px}
+.dg{font-size:16px}
+.dg .d{font-size:16px}
+.btn{font-size:16px;min-height:44px}
+.note,.caution{font-size:16px}
+.plain li{font-size:16px}
+table.tb th{font-size:13px}
+.src{font-size:13px}
+.xl{font-size:16px;min-height:44px;display:inline-flex;align-items:center;margin:4px 12px 0 0}
+.calc{font-size:16px}
+#toast{font-size:16px}
 </style>
 </head>
 <body>
@@ -470,7 +504,7 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
     <li>薬の用量の横の印：<span class="st v">添付文書照合</span>はPMDAの添付文書（または審査報告書）で確かめたもの、<span class="st">未照合</span>は成書・一般的な目安で、使う前に添付文書で確認してください。<span class="st off">適応外</span>は国内で保険適用のない使い方です。</li>
     <li>診療判断の補助です。最終判断は診察・検査と原典で行ってください。</li>
   </ul>
-  <p style="margin:12px 0 0;font-size:13.5px">アプリの版：<b>ver1_2026-12-04a</b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  <p class="ver" style="margin:12px 0 0;font-size:13.5px">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
 </section>
 <section class="card">
   <h2>出典</h2>
@@ -492,7 +526,9 @@ table.tb td:first-child{font-weight:700;white-space:nowrap}
 <script>
 (function(){
 "use strict";
-var KEY="ans-v1", VER="ver1_2026-12-04a";
+const APP_VER="ver1_2026-12-11a";
+var KEY="ans-v1";
+try{document.getElementById("appVer").textContent=APP_VER;}catch(e){}
 var FILE=location.protocol==="file:";
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -926,7 +962,7 @@ function copyText(){
   var r=ohState();if(r.ok){var o=S.o;L.push("起立試験：臥位 "+o.s1+(o.d1?"/"+o.d1:"")+(o.h1?" HR"+o.h1:"")+" → 立位3分 "+o.s2+(o.d2?"/"+o.d2:"")+(o.h2?" HR"+o.h2:"")+(r.ratio!=null?"（ΔHR/ΔSBP "+r.ratio.toFixed(2)+"）":""));sec("判定","oOut");}
   if(S.x.d.length)L.push("内服（分類）："+S.x.d.map(function(k){return DRN[k];}).join("・"));
   (rx.list||[]).filter(function(x){return x[0]==="crit"||x[0]==="warn";}).forEach(function(x){L.push("・"+x[1]);});
-  L.push("（自律神経症状ナビ "+VER+" による補助判定）");
+  L.push("（自律神経症状ナビ "+APP_VER+" による補助判定）");
   return L.join("\n");
 }
 function copyStr(s){

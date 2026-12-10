@@ -89,6 +89,20 @@ small.note{display:block;font-size:12px;color:var(--muted);margin-top:6px}
 .disc{font-size:12px;color:var(--muted);margin:14px 4px}
 .pmUser{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .pmHint{font-size:12px;color:var(--muted);margin:8px 0 0}
+/* 第3段 画面の統一（タップ44px・本文16px） */
+header h1 small{font-size:13px}
+.btn,.sbox button,.btn.sm{font-size:16px;min-height:44px}
+.tabs button{min-height:44px}
+.card p,.card li,label.f,.chk,.err,.okm,.pmHint,.it .nm b,.it .nm>span,.it .nm span,.sec,.empty,#toast{font-size:16px}
+.chk{min-height:44px}
+.meta,small.note,.disc{font-size:13px}
+.star{min-width:44px;min-height:44px}
+.card .ver{font-size:13px}
+.card .ver .btn{font-size:16px}
+.chips button{font-size:16px;min-height:44px}
+.chips .lab{font-size:16px}
+.badge{font-size:13px}
+.dt dl,.dt dt,.dt .lk li{font-size:16px}
 </style>
 </head>
 <body>
@@ -112,7 +126,7 @@ small.note{display:block;font-size:12px;color:var(--muted);margin-top:6px}
       <div class="row">
         <label class="btn" for="fileIn" style="display:inline-flex;align-items:center">ファイルを選ぶ</label>
         <input type="file" id="fileIn" accept=".enc,.json,application/json,application/octet-stream" class="hide">
-        <span id="fileName" style="font-size:13px;color:var(--muted)"></span>
+        <span id="fileName" style="font-size:16px;color:var(--muted)"></span>
       </div>
       <form id="impPass" class="hide" autocomplete="on" action="#" novalidate>
         <input type="text" class="pmUser" id="pmUser1" name="username" autocomplete="username" value="病棟ナビ 外注検査" readonly tabindex="-1" aria-hidden="true">
@@ -190,8 +204,7 @@ small.note{display:block;font-size:12px;color:var(--muted);margin-top:6px}
     </div>
     <div class="card">
       <h2>版</h2>
-      <p>アプリ：<span id="appVer"></span></p>
-      <div class="row"><button type="button" class="btn" id="swUpd">最新版に更新</button></div>
+      <p class="ver">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="swUpd">最新版に更新</button></p>
     </div>
   </section>
 </main>
@@ -199,7 +212,7 @@ small.note{display:block;font-size:12px;color:var(--muted);margin-top:6px}
 
 <script>
 "use strict";
-const APPVER="ver1_2026-12-07a";
+const APP_VER="ver1_2026-12-11a";
 const $=id=>document.getElementById(id);
 const LS_Q="lab-q",LS_FAV="lab-fav",LS_TAB="lab-tab",LS_F="lab-filter",LS_SIG="lab-sig";
 const SRCBASE="https://sites.google.com/kuhp.kyoto-u.ac.jp/gaichukensa/";
@@ -341,7 +354,7 @@ let qt;$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(()=>{
 
 /* 出典・設定 */
 async function infoView(){
-  $("appVer").textContent=APPVER;
+  $("appVer").textContent=APP_VER;
   let s={};try{s=JSON.parse(localStorage.getItem(LS_SIG)||"{}");}catch(_){}
   $("sigOrg").value=s.org||"";$("sigName").value=s.name||"";$("sigCt").value=s.ct||"";
   const key=await kvGet("key").catch(()=>null);
