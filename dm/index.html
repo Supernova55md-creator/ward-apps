@@ -144,172 +144,149 @@ table.bgt tr.sep td{height:4px}
 .prop .ty{font-size:12px;color:var(--sub)}
 .mini-legend{font-size:11px;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 0}
 .mini-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+.hometitle{font-size:15px;font-weight:800;color:var(--blue-d);margin:4px 2px 8px}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.scene{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--blue-m);background:#fff;border-radius:12px;padding:14px 12px;min-height:96px;font-family:inherit;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.scene b{font-size:16px;color:var(--blue-d);line-height:1.3}
+.scene span{font-size:12px;color:var(--sub);line-height:1.4}
+.scene:active{background:var(--blue-l)}
+.btn.wide{display:block;width:100%;flex:none}
+.scbar{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.scbar b{font-size:16px;color:var(--blue-d)}
+.scbar .back{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-family:inherit;color:var(--blue);flex:none}
+.fld{margin:0 0 14px}
+.fld:last-child{margin-bottom:0}
+#scOpt > summary small{font-weight:400;font-size:12px;color:var(--warn);margin-left:6px}
+.sum{border:2px solid var(--blue);border-radius:12px;background:#fff;margin:0 0 10px;overflow:hidden}
+.sum > h2{margin:0;font-size:14px;padding:7px 12px;background:var(--blue);color:#fff}
+.sum .sr{display:block;margin:0;padding:6px 12px 7px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.45}
+.sum .sr:first-of-type{border-top:0}
+.sum .sr > dt{font-weight:800;color:var(--sub);font-size:11.5px;margin-bottom:1px}
+.sum .sr > dd{margin:0}
+.sum .ml{margin:0 0 3px}
+.sum .ml small,.sum .sm{display:block;font-size:11.5px;color:var(--sub);line-height:1.4}
+.sum .ml .tag{font-size:11.5px;min-width:0;padding:0 5px;margin-right:2px}
+.sum .dose{font-weight:800;font-size:15.5px;color:var(--blue-d);display:block}
+.sum .alertl{padding:7px 12px;background:var(--ng-l);color:#5c1410;font-size:13px;font-weight:700;border-bottom:1px solid #f1b9b4}
+.sum .alertl.warn{background:var(--warn-l);color:#4d2c00;border-color:#f0d19b}
+.sum .yes{color:var(--ng);font-weight:800}
+.sum .no{color:var(--ok);font-weight:800}
+.sum .stop{margin:4px 0 0;padding:6px 8px;border:1px dashed var(--warn);border-radius:8px;background:var(--warn-l);font-size:12.5px}
+.copyrow{display:flex;gap:8px;margin:0 0 12px}
+details.card.detail > summary{background:#fff;color:var(--sub);font-size:14px}
 </style>
 </head>
 <body>
 <header>
   <svg class="logo" width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#fff" stroke-width="6"/></svg>
-  <div><h1>糖尿病治療ナビ（病棟用）</h1><div class="sub">入院中の血糖管理・薬剤選択・コンサルト判断</div></div>
+  <div><h1>糖尿病治療ナビ（病棟用）</h1><div class="sub">場面から入力 → 結論・カルテ文</div></div>
 </header>
 
 <main>
-<!-- ============ 入力 ============ -->
-<section id="v-input" class="view active">
+<!-- ============ 場面を選ぶ ============ -->
+<section id="v-home" class="view active">
   <div class="notice">患者氏名・IDなど個人を特定できる情報は入力しないでください。入力内容はこの端末のブラウザ内だけに保存されます。</div>
+  <div class="hometitle">どの場面ですか？</div>
+  <div class="scenes">
+    <button type="button" class="scene" data-sc="a"><b>入院時の内服整理</b><span>継続・中止・インスリンへの切替</span></button>
+    <button type="button" class="scene" data-sc="b"><b>絶食・周術期</b><span>検査・手術・嚥下評価待ち・経管栄養</span></button>
+    <button type="button" class="scene" data-sc="c"><b>ステロイド投与中の高血糖</b><span>PSL内服・分割・パルス・デキサメタゾン</span></button>
+    <button type="button" class="scene" data-sc="d"><b>退院前の調整</b><span>退院後の薬・HbA1c目標・インスリン</span></button>
+  </div>
+  <button type="button" class="btn sec wide" id="homeTit">3日分の血糖からインスリンを調整する</button>
+  <div class="hint" style="margin-top:10px">早見表（薬の一覧・低血糖時の対応）と出典は下のタブから開けます。</div>
+</section>
 
-  <details class="card" open>
-    <summary>① 基本情報</summary>
-    <div class="body">
-      <div class="row">
-        <span class="lbl">病型</span>
-        <div class="seg">
-          <label><input type="radio" name="type" value="t2" checked><span>2型</span></label>
-          <label><input type="radio" name="type" value="t1"><span>1型</span></label>
-          <label><input type="radio" name="type" value="other"><span>膵性・その他</span></label>
-          <label><input type="radio" name="type" value="new"><span>未診断の高血糖</span></label>
-        </div>
-      </div>
-      <div class="grid3 row">
-        <div><span class="lbl">年齢</span><input type="number" id="age" inputmode="numeric" placeholder="歳"></div>
-        <div><span class="lbl">身長 cm</span><input type="number" id="ht" inputmode="decimal"></div>
-        <div><span class="lbl">体重 kg</span><input type="number" id="wt" inputmode="decimal"></div>
-      </div>
-      <div id="bmiOut" class="calc hidden"></div>
-      <div class="row" style="margin-top:10px">
-        <span class="lbl">性別（eGFR計算用）</span>
-        <div class="seg">
-          <label><input type="radio" name="sex" value="m" checked><span>男性</span></label>
-          <label><input type="radio" name="sex" value="f"><span>女性</span></label>
-        </div>
+<!-- ============ 場面ごとの入力 ============ -->
+<section id="v-input" class="view">
+  <div class="scbar"><button type="button" class="back" data-go="v-home">‹ 場面</button><b id="scTitle"></b></div>
+  <div id="scLead" class="hint" style="margin:-4px 0 10px"></div>
+  <div class="card"><div class="body" id="scMain"></div></div>
+  <details class="card" id="scOpt"><summary><span>その他の項目（任意）<small id="optCnt"></small></span></summary><div class="body" id="scOptBody"></div></details>
+  <div class="btns">
+    <button class="btn pri" id="runBtn">判定する</button>
+    <button class="btn ghost" id="clrBtn">クリア</button>
+  </div>
+  <button type="button" class="btn sec wide hidden" id="scTit">3日分の血糖からインスリンを調整する</button>
+
+  <!-- 入力欄の置き場（場面ごとに上の2か所へ移す） -->
+  <div id="fieldPool" hidden>
+    <div class="fld" data-f="type">
+      <span class="lbl">病型</span>
+      <div class="seg">
+        <label><input type="radio" name="type" value="t2" checked><span>2型</span></label>
+        <label><input type="radio" name="type" value="t1"><span>1型</span></label>
+        <label><input type="radio" name="type" value="other"><span>膵性・その他</span></label>
+        <label><input type="radio" name="type" value="new"><span>未診断の高血糖</span></label>
       </div>
     </div>
-  </details>
-
-  <details class="card" open>
-    <summary>② 血糖・検査値</summary>
-    <div class="body">
-      <div class="grid2 row">
-        <div><span class="lbl">HbA1c %</span><input type="number" id="a1c" inputmode="decimal" step="0.1"></div>
-        <div><span class="lbl">最近24時間の最高血糖 mg/dL</span><input type="number" id="bg" inputmode="numeric"></div>
+    <div class="fld" data-f="body">
+      <div class="grid3">
+        <div><span class="lbl">年齢</span><input type="number" id="age" inputmode="numeric" placeholder="歳"></div>
+        <div><span class="lbl">体重 kg</span><input type="number" id="wt" inputmode="decimal"></div>
+        <div><span class="lbl">身長 cm</span><input type="number" id="ht" inputmode="decimal"></div>
       </div>
-      <div class="chk row">
+      <div id="bmiOut" class="calc hidden"></div>
+    </div>
+    <div class="fld" data-f="glu">
+      <div class="grid2">
+        <div><span class="lbl">HbA1c %</span><input type="number" id="a1c" inputmode="decimal" step="0.1"></div>
+        <div><span class="lbl">24時間の最高血糖 mg/dL</span><input type="number" id="bg" inputmode="numeric"></div>
+      </div>
+      <div class="chk" style="margin-top:8px">
         <label><input type="checkbox" id="bg180x2">最近24時間で血糖 ≥180 mg/dL が2回以上</label>
         <label><input type="checkbox" id="hypoNow">最近24時間で血糖 &lt;70 mg/dL があった</label>
       </div>
-      <div class="grid2 row">
+    </div>
+    <div class="fld" data-f="renal">
+      <div class="grid2">
+        <div><span class="lbl">eGFR（直接入力）</span><input type="number" id="egfr" inputmode="decimal" placeholder="または Cr から"></div>
         <div><span class="lbl">血清Cr mg/dL</span><input type="number" id="cr" inputmode="decimal" step="0.01"></div>
-        <div><span class="lbl">eGFR（直接入力も可）</span><input type="number" id="egfr" inputmode="decimal" placeholder="自動計算"></div>
       </div>
       <div id="egfrOut" class="calc hidden"></div>
-      <div class="grid2 row" style="margin-top:10px">
-        <div><span class="lbl">空腹時CPR ng/mL（任意）</span><input type="number" id="cpr" inputmode="decimal" step="0.01"></div>
-        <div><span class="lbl">同時の血糖 mg/dL（任意）</span><input type="number" id="cprbg" inputmode="numeric"></div>
+      <div class="seg" style="margin-top:8px">
+        <label><input type="radio" name="sex" value="m" checked><span>男性</span></label>
+        <label><input type="radio" name="sex" value="f"><span>女性</span></label>
       </div>
-      <div id="cpiOut" class="calc hidden"></div>
-      <div class="row" style="margin-top:10px">
-        <span class="lbl">肝機能</span>
-        <div class="seg">
-          <label><input type="radio" name="liver" value="0" checked><span>問題なし</span></label>
-          <label><input type="radio" name="liver" value="1"><span>軽〜中等度障害</span></label>
-          <label><input type="radio" name="liver" value="2"><span>重度・肝硬変</span></label>
-        </div>
-      </div>
-      <div class="chk row">
-        <label><input type="checkbox" id="ketone">尿／血中ケトン陽性・アシドーシス所見あり</label>
-        <label><input type="checkbox" id="hhs">著明な脱水・意識障害・血漿浸透圧上昇（HHS疑い）</label>
-      </div>
+      <div class="hint">性別は Cr から eGFR を計算するときだけ使います。</div>
     </div>
-  </details>
-
-  <details class="card" open>
-    <summary>③ 入院の状況</summary>
-    <div class="body">
-      <div class="row">
-        <span class="lbl">病棟区分</span>
-        <div class="seg">
-          <label><input type="radio" name="ward" value="gen" checked><span>一般病棟</span></label>
-          <label><input type="radio" name="ward" value="icu"><span>ICU・重症</span></label>
-        </div>
-      </div>
-      <div class="row">
-        <span class="lbl">栄養</span>
-        <select id="nutr">
-          <option value="eat">経口摂取 良好（ほぼ全量）</option>
-          <option value="poor">経口摂取 不安定（半量以下のことがある）</option>
-          <option value="npo">絶食（検査・手術・嚥下評価待ちなど）</option>
-          <option value="tfc">経管栄養 持続投与</option>
-          <option value="tfb">経管栄養 間欠（ボーラス）投与</option>
-          <option value="tpn">中心静脈栄養（TPN）</option>
-        </select>
-      </div>
-      <div class="row">
-        <span class="lbl">脳卒中</span>
-        <select id="stroke">
-          <option value="none">該当なし</option>
-          <option value="tpa">超急性期（rt-PA・血栓回収を検討中）</option>
-          <option value="acute">脳卒中急性期（発症後数日以内）</option>
-        </select>
-      </div>
-      <div class="row">
-        <span class="lbl">ステロイド</span>
-        <select id="ster">
-          <option value="none">使用なし</option>
-          <option value="psl">PSL（プレドニゾロン）1日1回・朝</option>
-          <option value="psl2">PSL 1日2回以上に分割</option>
-          <option value="mpsl">mPSLパルス（500〜1000 mg/日）</option>
-          <option value="dex">デキサメタゾン</option>
-        </select>
-        <div id="pslWrap" class="hidden" style="margin-top:8px">
-          <span class="lbl">PSL換算 1日量 mg</span>
-          <input type="number" id="psl" inputmode="numeric">
-          <div class="hint">換算目安：PSL 5 mg ＝ mPSL 4 mg ＝ デキサメタゾン 0.75 mg</div>
-        </div>
-      </div>
-      <div class="chk row">
+    <div class="fld" data-f="nutr">
+      <span class="lbl">食事の状況</span>
+      <select id="nutr">
+        <option value="eat">経口摂取 良好（ほぼ全量）</option>
+        <option value="poor">経口摂取 不安定（半量以下のことがある）</option>
+        <option value="npo">絶食（検査・手術・嚥下評価待ちなど）</option>
+        <option value="tfc">経管栄養 持続投与</option>
+        <option value="tfb">経管栄養 間欠（ボーラス）投与</option>
+        <option value="tpn">中心静脈栄養（TPN）</option>
+      </select>
+      <div class="hint hidden" id="nutrHint"></div>
+    </div>
+    <div class="fld" data-f="events">
+      <span class="lbl">予定</span>
+      <div class="chk">
         <label><input type="checkbox" id="surg">手術・全身麻酔の予定がある</label>
         <label><input type="checkbox" id="contrast">ヨード造影剤を使う検査・治療の予定がある</label>
-        <label><input type="checkbox" id="infect">重症感染症・重度外傷がある</label>
-        <label><input type="checkbox" id="dysph">嚥下障害・嘔気嘔吐・消化器症状がある</label>
       </div>
     </div>
-  </details>
-
-  <details class="card">
-    <summary>④ 併存症・患者背景</summary>
-    <div class="body">
-      <div class="chk row">
-        <label><input type="checkbox" id="ascvd">動脈硬化性心血管疾患（脳梗塞・冠動脈疾患・末梢動脈疾患）</label>
-        <label><input type="checkbox" id="hf">心不全</label>
-        <label><input type="checkbox" id="alb">アルブミン尿・蛋白尿（CKD）</label>
-        <label><input type="checkbox" id="masld">脂肪肝（MASLD）</label>
-        <label><input type="checkbox" id="pdr">増殖網膜症・未治療の網膜症／眼底未評価</label>
-        <label><input type="checkbox" id="panc">膵炎の既往</label>
-        <label><input type="checkbox" id="mtc">甲状腺髄様癌・MEN2の既往／家族歴</label>
-        <label><input type="checkbox" id="uti">尿路・性器感染症の反復</label>
-        <label><input type="checkbox" id="osteo">骨粗鬆症・骨折リスクが高い</label>
-        <label><input type="checkbox" id="ileus">腸閉塞の既往・開腹手術歴</label>
-        <label><input type="checkbox" id="sevhypo">重症低血糖の既往・低血糖を繰り返す</label>
-        <label><input type="checkbox" id="preg">妊娠中・妊娠を計画している</label>
-        <label><input type="checkbox" id="pump">インスリンポンプ・CGMを使用している</label>
-        <label><input type="checkbox" id="selfinj">自己注射・服薬管理が難しい（独居・認知機能低下など）</label>
-        <label><input type="checkbox" id="wtloss">最近の体重減少・口渇多飲多尿</label>
-      </div>
-      <div class="row" id="catWrap">
-        <span class="lbl">高齢者（65歳以上）のカテゴリー</span>
-        <select id="cat">
-          <option value="1">I：認知機能正常 かつ ADL自立</option>
-          <option value="2">II：軽度認知障害〜軽度認知症、または手段的ADL低下</option>
-          <option value="3">III：中等度以上の認知症、基本的ADL低下、または多くの併存疾患・機能障害</option>
-        </select>
-        <div class="hint">高齢者糖尿病診療ガイドライン2023の区分</div>
+    <div class="fld" data-f="ster">
+      <span class="lbl">ステロイド</span>
+      <select id="ster">
+        <option value="none">使用なし</option>
+        <option value="psl">PSL（プレドニゾロン）1日1回・朝</option>
+        <option value="psl2">PSL 1日2回以上に分割</option>
+        <option value="mpsl">mPSLパルス（500〜1000 mg/日）</option>
+        <option value="dex">デキサメタゾン</option>
+      </select>
+      <div id="pslWrap" class="hidden" style="margin-top:8px">
+        <span class="lbl">PSL換算 1日量 mg</span>
+        <input type="number" id="psl" inputmode="numeric">
+        <div class="hint">換算目安：PSL 5 mg ＝ mPSL 4 mg ＝ デキサメタゾン 0.75 mg</div>
       </div>
     </div>
-  </details>
-
-  <details class="card">
-    <summary>⑤ 現在の糖尿病治療薬</summary>
-    <div class="body">
-      <div class="chk row">
+    <div class="fld" data-f="meds">
+      <span class="lbl">いま使っている糖尿病の薬</span>
+      <div class="chk">
         <label><input type="checkbox" class="med" value="met">メトホルミン（メトグルコ）</label>
         <label><input type="checkbox" class="med" value="dpp4">DPP-4阻害薬（シタグリプチン〈ジャヌビア・グラクティブ〉、ビルダグリプチン〈エクア〉、リナグリプチン〈トラゼンタ〉、テネリグリプチン〈テネリア〉など）</label>
         <label><input type="checkbox" class="med" value="sglt2">SGLT2阻害薬（エンパグリフロジン〈ジャディアンス〉、ダパグリフロジン〈フォシーガ〉、カナグリフロジン〈カナグル〉、イプラグリフロジン〈スーグラ〉など）</label>
@@ -322,22 +299,98 @@ table.bgt tr.sep td{height:4px}
         <label><input type="checkbox" class="med" value="imeg">イメグリミン（ツイミーグ）</label>
         <label><input type="checkbox" class="med" value="ins">インスリン（配合注のゾルトファイ・ソリクアを含む）</label>
       </div>
-      <div id="insWrap" class="hidden">
+      <div id="insWrap" class="hidden" style="margin-top:8px">
         <span class="lbl">自宅でのインスリン1日総量（単位）</span>
         <input type="number" id="instdd" inputmode="numeric">
       </div>
     </div>
-  </details>
-
-  <div class="btns">
-    <button class="btn pri" id="runBtn">判定する</button>
-    <button class="btn ghost" id="clrBtn">クリア</button>
+    <div class="fld" data-f="comor1">
+      <span class="lbl">併存症・背景（主なもの）</span>
+      <div class="chk">
+        <label><input type="checkbox" id="ascvd">動脈硬化性心血管疾患（脳梗塞・冠動脈疾患・末梢動脈疾患）</label>
+        <label><input type="checkbox" id="hf">心不全</label>
+        <label><input type="checkbox" id="alb">アルブミン尿・蛋白尿（CKD）</label>
+        <label><input type="checkbox" id="sevhypo">重症低血糖の既往・低血糖を繰り返す</label>
+        <label><input type="checkbox" id="selfinj">自己注射・服薬管理が難しい（独居・認知機能低下など）</label>
+      </div>
+    </div>
+    <div class="fld" data-f="cat">
+      <div id="catWrap">
+        <span class="lbl">高齢者（65歳以上）のカテゴリー</span>
+        <select id="cat">
+          <option value="1">I：認知機能正常 かつ ADL自立</option>
+          <option value="2">II：軽度認知障害〜軽度認知症、または手段的ADL低下</option>
+          <option value="3">III：中等度以上の認知症、基本的ADL低下、または多くの併存疾患・機能障害</option>
+        </select>
+        <div class="hint">高齢者糖尿病診療ガイドライン2023の区分</div>
+      </div>
+    </div>
+    <div class="fld" data-f="crisis">
+      <span class="lbl">高血糖緊急症の所見</span>
+      <div class="chk">
+        <label><input type="checkbox" id="ketone">尿／血中ケトン陽性・アシドーシス所見あり</label>
+        <label><input type="checkbox" id="hhs">著明な脱水・意識障害・血漿浸透圧上昇（HHS疑い）</label>
+      </div>
+    </div>
+    <div class="fld" data-f="sick">
+      <span class="lbl">全身状態</span>
+      <div class="chk">
+        <label><input type="checkbox" id="infect">重症感染症・重度外傷がある</label>
+        <label><input type="checkbox" id="dysph">嚥下障害・嘔気嘔吐・消化器症状がある</label>
+      </div>
+    </div>
+    <div class="fld" data-f="ward">
+      <span class="lbl">病棟区分</span>
+      <div class="seg">
+        <label><input type="radio" name="ward" value="gen" checked><span>一般病棟</span></label>
+        <label><input type="radio" name="ward" value="icu"><span>ICU・重症</span></label>
+      </div>
+    </div>
+    <div class="fld" data-f="stroke">
+      <span class="lbl">脳卒中</span>
+      <select id="stroke">
+        <option value="none">該当なし</option>
+        <option value="tpa">超急性期（rt-PA・血栓回収を検討中）</option>
+        <option value="acute">脳卒中急性期（発症後数日以内）</option>
+      </select>
+    </div>
+    <div class="fld" data-f="liver">
+      <span class="lbl">肝機能</span>
+      <div class="seg">
+        <label><input type="radio" name="liver" value="0" checked><span>問題なし</span></label>
+        <label><input type="radio" name="liver" value="1"><span>軽〜中等度障害</span></label>
+        <label><input type="radio" name="liver" value="2"><span>重度・肝硬変</span></label>
+      </div>
+    </div>
+    <div class="fld" data-f="cpr">
+      <div class="grid2">
+        <div><span class="lbl">空腹時CPR ng/mL</span><input type="number" id="cpr" inputmode="decimal" step="0.01"></div>
+        <div><span class="lbl">同時の血糖 mg/dL</span><input type="number" id="cprbg" inputmode="numeric"></div>
+      </div>
+      <div id="cpiOut" class="calc hidden"></div>
+    </div>
+    <div class="fld" data-f="comor2">
+      <span class="lbl">その他の併存症・背景</span>
+      <div class="chk">
+        <label><input type="checkbox" id="masld">脂肪肝（MASLD）</label>
+        <label><input type="checkbox" id="pdr">増殖網膜症・未治療の網膜症／眼底未評価</label>
+        <label><input type="checkbox" id="panc">膵炎の既往</label>
+        <label><input type="checkbox" id="mtc">甲状腺髄様癌・MEN2の既往／家族歴</label>
+        <label><input type="checkbox" id="uti">尿路・性器感染症の反復</label>
+        <label><input type="checkbox" id="osteo">骨粗鬆症・骨折リスクが高い</label>
+        <label><input type="checkbox" id="ileus">腸閉塞の既往・開腹手術歴</label>
+        <label><input type="checkbox" id="preg">妊娠中・妊娠を計画している</label>
+        <label><input type="checkbox" id="pump">インスリンポンプ・CGMを使用している</label>
+        <label><input type="checkbox" id="wtloss">最近の体重減少・口渇多飲多尿</label>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- ============ インスリン調整 ============ -->
 <section id="v-tit" class="view">
-  <div class="notice">直近3日の血糖と、いま使っているインスリンの量を入れると、責任インスリンの考え方で翌日の量と種類を提案します。年齢・体重・eGFR・ステロイド・栄養は「入力」タブの内容を使います。</div>
+  <div class="scbar"><button type="button" class="back" id="titBack">‹ 場面</button><b>3日分の血糖からインスリン調整</b></div>
+  <div class="notice">直近3日の血糖と、いま使っているインスリンの量を入れると、責任インスリンの考え方で翌日の量と種類を提案します。年齢・体重・eGFR・ステロイド・栄養は場面の入力の内容を使います<span id="titUses"></span>。</div>
   <div class="card hidden" id="photoCard"><h2>📷 写真から読み込む（オンライン時のみ）</h2><div class="body">
     <div class="alert warn" style="margin-bottom:10px"><b>患者氏名・IDが写らないように撮影してください</b>血糖とインスリン量の欄だけを写すか、撮影後に切り取ってから選んでください。画像は読み取りのためにClaudeへ送られます。</div>
     <div class="photo-btns">
@@ -365,7 +418,7 @@ table.bgt tr.sep td{height:4px}
 
 <!-- ============ 結果 ============ -->
 <section id="v-result" class="view">
-  <div id="result"><div class="empty">「入力」タブで項目を入れて「判定する」を押してください。</div></div>
+  <div id="result"><div class="empty">場面を選んで「判定する」を押してください。</div></div>
 </section>
 
 <!-- ============ 早見表 ============ -->
@@ -376,9 +429,8 @@ table.bgt tr.sep td{height:4px}
 </main>
 
 <nav class="tabs">
-  <button data-v="v-input" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>入力</button>
+  <button data-v="v-home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>場面</button>
   <button data-v="v-tit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/></svg>調整</button>
-  <button data-v="v-result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>推奨</button>
   <button data-v="v-table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>早見表</button>
   <button data-v="v-ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>出典</button>
 </nav>
@@ -412,10 +464,10 @@ function cite(){ var a=[].slice.call(arguments); return '<div class="src">出典
 var tabBtns = document.querySelectorAll("nav.tabs button");
 function show(v){
   document.querySelectorAll(".view").forEach(function(s){s.classList.toggle("active", s.id===v);});
-  tabBtns.forEach(function(b){b.classList.toggle("on", b.dataset.v===v);});
+  tabBtns.forEach(function(b){b.classList.toggle("on", b.dataset.v===v || (b.dataset.v==="v-home" && (v==="v-input"||v==="v-result")));});
   try{ window.scrollTo(0,0); }catch(e){}
 }
-tabBtns.forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.v); }); });
+tabBtns.forEach(function(b){ b.addEventListener("click", function(){ if(b.dataset.v==="v-tit") openTit(); else show(b.dataset.v); }); });
 
 function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){t.classList.remove("show");},1600); }
 
@@ -489,8 +541,8 @@ function clearAll(){
   ["type","sex","liver","ward"].forEach(function(n){ var f=document.querySelector('input[name="'+n+'"]'); if(f) f.checked=true; });
   ["nutr","stroke","ster","cat"].forEach(function(id){ $(id).selectedIndex=0; });
   try{ localStorage.removeItem(KEY); }catch(err){}
-  $("result").innerHTML='<div class="empty">「入力」タブで項目を入れて「判定する」を押してください。</div>';
-  liveCalc(); toast("入力をクリアしました");
+  $("result").innerHTML='<div class="empty">場面を選んで「判定する」を押してください。</div>';
+  liveCalc(); if(typeof optCount==="function") optCount(); toast("入力をクリアしました");
 }
 
 /* ---------- 判定ロジック ---------- */
@@ -498,7 +550,7 @@ function fmt(n,d){ return (n===null||n===undefined)?"—":(+n).toFixed(d||0); }
 function r5(x){ return Math.max(1, Math.round(x)); }
 
 function judge(p){
-  var out={alerts:[], target:null, a1cTarget:null, insIndic:null, plan:[], meds:[], cands:[], consults:[], tests:[], copy:[]};
+  var out={alerts:[], target:null, a1cTarget:null, insIndic:null, plan:[], meds:[], cands:[], consults:[], tests:[], copy:[], dose:null, scale:null};
   var E=p.egfr, age=p.age, elderly=(age!==null&&age>=65);
   var poorIntake=(p.nutr==="poor"||p.nutr==="npo");
   var t1=(p.type==="t1");
@@ -577,8 +629,10 @@ function judge(p){
   var scaleName = sens?"感受性が高い":resis?"抵抗性":"標準";
 
   if(p.ward==="icu"){
+    out.dose={mode:"iv"};
     plan.push(["持続静注インスリン","重症例で血糖 ≥180 mg/dLが続く場合は、院内プロトコルに従って持続静注インスリンを開始し、1〜2時間ごとに血糖を測る。目標 140〜180 mg/dL。病態が安定して経口摂取が始まったら皮下注へ移行（移行時は静注量の約60〜80%を基礎インスリンに）。"+cite("ADA16")]);
   } else if(!needSched){
+    out.dose={mode:"scale"};
     plan.push(["補正インスリン（スライディングスケール）単独で開始してよい","血糖が概ね180 mg/dL未満で、自宅でインスリンを使っていない場合。補正のみで ≥180 mg/dLが24時間に2回以上出たら定時インスリンを追加する。DPP-4阻害薬は軽度の高血糖なら継続してよい。"+cite("ES22","ADA16")]);
   } else {
     var tdd=null, basis="";
@@ -591,6 +645,8 @@ function judge(p){
     }
     if(tdd){
       var basal=tdd*0.5, bolus=tdd*0.5/3;
+      /* 結果の要約・カルテ文用（計算は下の表示と同じ値） */
+      out.dose={mode:p.nutr, tdd:r5(tdd), basal:r5(p.nutr==="npo"?(t1?basal:basal*0.8):p.nutr==="tfc"?basal*0.8:basal), bolus:r5(bolus), basis:basis.replace(/<[^>]+>/g,"").replace(/&gt;/g,">").replace(/&lt;/g,"<")};
       if(p.nutr==="eat"){
         plan.push(["基礎・追加・補正（basal-bolus）","1日総量の目安 <b>"+r5(tdd)+" 単位</b>（"+basis+"）。<br>基礎インスリン（持効型：トレシーバ、ランタス／グラルギンBS など）<b>"+r5(basal)+" 単位</b> 1日1回 ＋ 追加インスリン（超速効型：ノボラピッド、ヒューマログ、フィアスプ、ルムジェブ など）<b>各食前 "+r5(bolus)+" 単位</b> ＋ 補正。<br>食事摂取が半分未満なら追加分は減量または食後に摂取量に合わせて打つ。"+cite("ADA16","ES22")]);
       } else if(p.nutr==="poor"){
@@ -606,6 +662,7 @@ function judge(p){
         plan.push(["中心静脈栄養","速効型インスリン（ヒューマリンR、ノボリンR）をTPNバッグに混注（目安：ブドウ糖10 gあたり1単位から）または持続静注で調整。補正インスリンを併用し、混注量は前日の補正量の約2/3を上乗せして調整する。"+cite("ADA16")]);
       }
     } else {
+      out.dose={mode:"needwt"};
       plan.push(["定時インスリンの適応あり","体重（または自宅のインスリン量）を入れると開始量の目安を表示します。"]);
     }
   }
@@ -613,9 +670,11 @@ function judge(p){
   /* ステロイド */
   if(p.ster!=="none" && p.ward!=="icu"){
     var pslD=p.psl;
+    out.sterDose={kind:p.ster, nph:null, sens:sens};
     if(p.ster==="psl" && pslD && w){
       var nph=Math.min(0.1*pslD/10, 0.4)*w;
       var nphAdj = sens? nph*0.75 : nph;
+      out.sterDose.nph=r5(nphAdj);
       plan.push(["ステロイド高血糖：PSL朝1回投与","PSLの作用は昼〜夕に強く、翌朝には軽くなる。<b>朝のPSLと同時に中間型（NPH）インスリン（ヒューマリンN）</b>を追加する。<br>目安：PSL 10 mgあたり 0.1 単位/kg（上限 0.4 単位/kg）→ <b>"+r5(nphAdj)+" 単位</b>"+(sens?"（高齢・腎障害などで約75%に減量）":"")+"。<br>夕食前〜就寝前の血糖を必ず測る。PSL減量時はNPHも同じ割合で減らす。"+cite("GC","ES22")]);
     } else if(p.ster==="psl"){
       plan.push(["ステロイド高血糖：PSL朝1回投与","朝のPSLと同時に中間型（NPH）インスリンを追加（PSL 10 mgあたり 0.1 単位/kg、上限 0.4 単位/kg）。PSL量と体重を入れると単位数を表示します。"+cite("GC","ES22")]);
@@ -634,6 +693,7 @@ function judge(p){
   /* 補正スケール */
   if(p.ward!=="icu"){
     var sc = sens?[1,2,3,4,5]:resis?[4,6,8,10,12]:[2,4,6,8,10];
+    out.scale={name:scaleName, sc:sc};
     plan.push(["補正インスリン（超速効型：ノボラピッド、ヒューマログなど）の例："+scaleName+"スケール",
       '<table class="sc"><tr><th>血糖 mg/dL</th><th>151–200</th><th>201–250</th><th>251–300</th><th>301–350</th><th>351–400</th></tr><tr><td>単位</td><td>'+sc.join("</td><td>")+'</td></tr></table>'+
       '<div class="hint">&gt;400 mg/dLは医師へ報告。就寝前は補正しないか半量。院内の標準プロトコルがあればそちらを優先。食事を食べた場合は食前の追加インスリンに上乗せする。補正が連日必要なら、前日の補正量を翌日の定時量に振り替える。</div>'+cite("ADA16","ES22")]);
@@ -886,17 +946,240 @@ function render(p,o){
     h.push('<div class="card"><h2>🔬 追加で確認したい検査</h2><div class="body"><ul class="tight">'+o.tests.map(function(t){return"<li>"+t+"</li>";}).join("")+'</ul></div></div>');
   }
 
-  h.push('<div class="btns"><button class="btn sec" id="copyBtn">カルテ用メモをコピー</button></div><textarea class="copy" id="copyArea" readonly></textarea>');
   h.push('<div class="notice">本アプリはガイドラインの要点と一般的な開始量の目安を示す補助ツールです。用量は院内プロトコル・添付文書・患者の状態を優先し、最終判断は担当医が行ってください。</div>');
 
-  $("result").innerHTML=h.join("");
-  var txt=copy.join("\n");
-  $("copyBtn").addEventListener("click", function(){
-    var area=$("copyArea"); area.value=txt;
-    try{
-      navigator.clipboard.writeText(txt).then(function(){toast("コピーしました");}, function(){ area.style.display="block"; area.select(); toast("下の欄から手動でコピーしてください"); });
-    }catch(e){ area.style.display="block"; area.select(); toast("下の欄から手動でコピーしてください"); }
+  return h.join("");
+}
+
+/* ---------- 場面（入力欄の出し分け・結果の要約・カルテ文） ---------- */
+var APPVER="ver2_2026-12-10a";
+var SKEY="dmWardNavi.scene.v1";
+var SCENES={
+  a:{t:"入院時の内服整理", lead:"入院時に、いまの糖尿病の薬を続けるか・止めるか・インスリンに切り替えるかを決めます。",
+     main:["type","body","glu","renal","nutr","meds","events"], tit:true},
+  b:{t:"絶食・周術期", lead:"絶食・手術・造影検査の前後で、休薬する薬と絶食中のインスリンを決めます。",
+     main:["type","body","nutr","events","glu","renal","meds"], tit:false},
+  c:{t:"ステロイド投与中の高血糖", lead:"ステロイドの種類と量から、追加するインスリンの種類と量を決めます。",
+     main:["type","body","ster","glu","renal","nutr","meds"], tit:true},
+  d:{t:"退院前の調整", lead:"退院後の薬（併存症に合わせた選択）、HbA1c目標、インスリンを続けるかを決めます。",
+     main:["type","body","glu","renal","comor1","cat","meds"], tit:true}
+};
+var OPT_ORDER=["crisis","sick","nutr","events","ster","ward","stroke","liver","cpr","comor1","comor2","cat","glu","renal","meds"];
+var curScene=null;
+function fieldEl(f){ return document.querySelector('.fld[data-f="'+f+'"]'); }
+function setScene(sc, keepView){
+  var S=SCENES[sc]; if(!S) return;
+  curScene=sc;
+  try{ localStorage.setItem(SKEY, sc); }catch(e){}
+  $("scTitle").textContent=S.t; $("scLead").textContent=S.lead;
+  var main=$("scMain"), opt=$("scOptBody");
+  S.main.forEach(function(f){ main.appendChild(fieldEl(f)); });
+  OPT_ORDER.forEach(function(f){ if(S.main.indexOf(f)<0) opt.appendChild(fieldEl(f)); });
+  $("scTit").classList.toggle("hidden", !S.tit);
+  // 絶食・周術期：食事が「経口摂取 良好」のままなら「絶食」にしておく（変更可）
+  var nh=$("nutrHint");
+  if(sc==="b" && $("nutr").value==="eat"){ $("nutr").value="npo"; nh.textContent="絶食の場面なので「絶食」にしました。手術前で食事を摂れている場合などは変えてください。"; nh.classList.remove("hidden"); save(); }
+  else nh.classList.add("hidden");
+  $("scOpt").open=false;
+  liveCalc(); optCount();
+  if(!keepView) show("v-input");
+}
+/* 「その他の項目」に入っている入力の数（既定から変わっているもの）。あれば開いておく */
+function optCount(){
+  var n=0;
+  $("scOptBody").querySelectorAll("input,select").forEach(function(e){
+    if(e.type==="radio"){ if(e.checked!==e.defaultChecked && e.checked) n++; }
+    else if(e.type==="checkbox"){ if(e.checked) n++; }
+    else if(e.tagName==="SELECT"){ if(e.selectedIndex>0 && e.id!=="cat") n++; }
+    else if(e.value!=="") n++;
   });
+  $("optCnt").textContent=n?("入力あり "+n+"項目（判定に使います）"):"";
+  if(n) $("scOpt").open=true;
+}
+
+function strip(x){ return String(x==null?"":x).replace(/<div class="src">[\s\S]*?<\/div>/g,"").replace(/<span class="step">[^<]*<\/span>/g,"").replace(/<br>/g," ").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&"); }
+function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+var INSN={
+  basal:"持効型（インスリン デグルデク〈トレシーバ〉、インスリン グラルギン〈ランタス、グラルギンBS〉）",
+  rapid:"超速効型（インスリン アスパルト〈ノボラピッド、フィアスプ〉、インスリン リスプロ〈ヒューマログ、ルムジェブ〉）",
+  reg:"速効型（ヒトインスリン〈ヒューマリンR、ノボリンR〉）",
+  nph:"中間型（ヒトイソフェンインスリン〈ヒューマリンN〉）"
+};
+var INSS={
+  basal:"持効型：デグルデク〈トレシーバ〉、グラルギン〈ランタス、グラルギンBS〉",
+  rapid:"超速効型：アスパルト〈ノボラピッド〉、リスプロ〈ヒューマログ〉",
+  reg:"速効型：ヒトインスリン〈ヒューマリンR、ノボリンR〉",
+  nph:"中間型：ヒトイソフェンインスリン〈ヒューマリンN〉"
+};
+var NUTRN={eat:"経口摂取 良好",poor:"経口摂取 不安定",npo:"絶食",tfc:"経管栄養（持続）",tfb:"経管栄養（間欠）",tpn:"中心静脈栄養"};
+var STERN={psl:"PSL 1日1回・朝",psl2:"PSL 分割投与",mpsl:"mPSLパルス",dex:"デキサメタゾン"};
+
+/* インスリンの要約：[{h:画面用HTML, t:カルテ用テキスト}] */
+function insSummary(p,o){
+  var d=o.dose||{}, L=[], sc=o.scale;
+  var scT=sc?("補正："+INSN.rapid.replace(/（.*$/,"")+" "+sc.name+"スケール（151〜200：" +sc.sc[0]+"、201〜250："+sc.sc[1]+"、251〜300："+sc.sc[2]+"、301〜350："+sc.sc[3]+"、351〜400："+sc.sc[4]+"単位、>400は医師へ報告）"):"";
+  function add(h,t){ L.push({h:h,t:t||strip(h)}); }
+  if(d.mode==="iv") add('<span class="dose">持続静注インスリン</span><span class="sm">院内プロトコルで開始、1〜2時間ごとに血糖測定（目標140〜180 mg/dL）</span>',"持続静注インスリン（院内プロトコル、1〜2時間ごとに血糖測定、目標140〜180mg/dL）");
+  else if(d.mode==="scale") add('<span class="dose">定時インスリンは不要</span><span class="sm">補正インスリンのみ。≥180 mg/dL が24時間に2回以上なら定時インスリンを追加</span>',"定時インスリンは不要。補正インスリンのみで開始し、180mg/dL以上が24時間に2回以上なら定時インスリンを追加");
+  else if(d.mode==="needwt") add('<span class="dose">定時インスリンの適応あり</span><span class="sm">体重（または自宅のインスリン量）を入れると量を表示します</span>',"定時インスリンの適応あり（量は体重から計算）");
+  else if(d.mode){
+    var base="1日総量の目安 "+d.tdd+"単位＝"+d.basis;
+    if(d.mode==="eat"){
+      add('<span class="dose">基礎 '+d.basal+'単位 1日1回 ＋ 追加 各食前 '+d.bolus+'単位</span><span class="sm">'+INSS.basal+'／'+INSS.rapid+'。'+esc(base)+'</span>',
+          "基礎："+INSN.basal+" "+d.basal+"単位 1日1回、追加："+INSN.rapid+" 各食前 "+d.bolus+"単位。"+base);
+    } else if(d.mode==="poor"){
+      add('<span class="dose">基礎 '+d.basal+'単位 1日1回 ＋ 追加は食後打ち（全量で '+d.bolus+'単位）</span><span class="sm">'+INSS.basal+'／'+INSS.rapid+'（半量なら半分、少量なら打たない）。'+esc(base)+'</span>',
+          "基礎："+INSN.basal+" "+d.basal+"単位 1日1回、追加："+INSN.rapid+" 食後に摂取量を見て（全量 "+d.bolus+"単位、半量なら半分、少量なら打たない）。"+base);
+    } else if(d.mode==="npo"){
+      add('<span class="dose">基礎 '+d.basal+'単位 1日1回（追加は中止）</span><span class="sm">'+INSS.basal+'＋4〜6時間ごとの補正。'+(p.type==="t1"?"<b>1型は基礎を止めず、ブドウ糖入り輸液を併用。</b>":"通常量の約80%。")+'</span>',
+          "絶食中：基礎 "+INSN.basal+" "+d.basal+"単位 1日1回、追加は中止、4〜6時間ごとに補正"+(p.type==="t1"?"（1型のため基礎は止めず、ブドウ糖入り輸液を併用）":""));
+    } else if(d.mode==="tfc"){
+      add('<span class="dose">基礎 約'+d.basal+'単位 ＋ 栄養分 ＋ 補正</span><span class="sm">'+INSS.basal+'／栄養分は'+INSS.reg+'または超速効型を4〜6時間ごと、あるいは'+INSS.nph+'を8〜12時間ごと。経管が中断したら栄養分は止める。</span>',
+          "経管栄養（持続）：基礎 "+INSN.basal+" 約"+d.basal+"単位＋栄養分（"+INSN.reg+"または超速効型を4〜6時間ごと、あるいは"+INSN.nph+"を8〜12時間ごと）＋補正。経管中断時は栄養分を止める");
+    } else if(d.mode==="tfb"){
+      add('<span class="dose">基礎 約'+d.basal+'単位 ＋ 各注入直前に '+d.bolus+'単位/回から</span><span class="sm">'+INSS.basal+'／注入前は'+INSS.rapid+'。注入を中止・減量した回は打たない。</span>',
+          "経管栄養（間欠）：基礎 "+INSN.basal+" 約"+d.basal+"単位＋各注入直前に"+INSN.rapid+" "+d.bolus+"単位/回から＋補正");
+    } else if(d.mode==="tpn"){
+      add('<span class="dose">TPNバッグに速効型を混注</span><span class="sm">'+INSS.reg+'：ブドウ糖10 gあたり1単位から、または持続静注。補正を併用し、前日の補正量の約2/3を上乗せ。</span>',
+          "TPN："+INSN.reg+"をバッグに混注（ブドウ糖10gあたり1単位から）または持続静注、補正併用");
+    }
+  }
+  var S=o.sterDose;
+  if(S){
+    if(S.kind==="psl"){
+      if(S.nph) add('<span class="dose">＋ 朝PSLと同時に 中間型 '+S.nph+'単位</span><span class="sm">'+INSS.nph+'。PSL 10 mgあたり0.1単位/kg（上限0.4単位/kg）'+(S.sens?"、高齢・腎障害などで75%":"")+'。PSL減量時は同じ割合で減らす。</span>',
+          "ステロイド：朝PSLと同時に"+INSN.nph+" "+S.nph+"単位（PSL "+p.psl+"mg、体重 "+p.wt+"kg、PSL10mgあたり0.1単位/kg、上限0.4単位/kg"+(S.sens?"、高齢・腎障害などで75%":"")+"）。PSL減量時は同じ割合で減量");
+      else add('<span class="dose">＋ 朝PSLと同時に 中間型</span><span class="sm">'+INSS.nph+'。PSL量と体重を入れると単位数を表示します。</span>',"ステロイド：朝PSLと同時に"+INSN.nph+"を追加（PSL10mgあたり0.1単位/kg、上限0.4単位/kg）");
+    } else {
+      var how={psl2:"基礎（持効型）＋各食前の追加で調整（夕食前を多めにすることが多い）",mpsl:"昼・夕食前の追加と補正を強める（抵抗性スケール）。パルス終了後は追加分を速やかに減らす",dex:"持効型の基礎インスリンを中心に、追加＋補正で調整"}[S.kind];
+      add('<span class="dose">'+STERN[S.kind]+'：'+how+'</span><div class="stop">このナビの計算式は PSL 朝1回投与のみです。'+STERN[S.kind]+'の単位数は出しません（「根拠と出典」に方針の記載あり）。</div>',
+          "ステロイド（"+STERN[S.kind]+"）："+how+"。単位数は血糖を見て個別に決める");
+    }
+  }
+  if(scT) L.push({h:'<span class="sm">'+esc(scT)+'</span>', t:scT});
+  return L;
+}
+
+function sceneResult(sc,p,o){
+  var S=SCENES[sc], H=[], T=[], i;
+  /* ---- 評価（カルテ文） ---- */
+  var ev=[];
+  ev.push({t2:"2型糖尿病",t1:"1型糖尿病",other:"膵性・その他の糖尿病",new:"未診断の高血糖"}[p.type]);
+  var vals=[];
+  if(p.age!==null) vals.push(p.age+"歳");
+  if(p.wt!==null) vals.push("体重 "+p.wt+"kg");
+  if(p.bmi) vals.push("BMI "+p.bmi.toFixed(1));
+  if(p.a1c!==null) vals.push("HbA1c "+p.a1c+"%");
+  if(p.egfr!==null) vals.push("eGFR "+p.egfr.toFixed(0));
+  if(p.bg!==null) vals.push("24時間の最高血糖 "+p.bg+"mg/dL");
+  if(p.bg180x2) vals.push("180mg/dL以上が24時間に2回以上");
+  if(p.hypoNow) vals.push("24時間以内に70mg/dL未満あり");
+  T.push("【評価】");
+  T.push(ev[0]+(vals.length?"。"+vals.join("、"):"")+"。");
+  var st=["食事："+NUTRN[p.nutr]];
+  if(p.ster!=="none") st.push("ステロイド："+STERN[p.ster]+(p.psl?"（PSL換算 "+p.psl+"mg/日）":""));
+  if(p.surg) st.push("手術予定あり"); if(p.contrast) st.push("ヨード造影剤の予定あり");
+  if(p.ward==="icu") st.push("ICU・重症");
+  T.push(st.join("、")+"。");
+  var ia=o.insIndic;
+  var iaT=ia.abs.length?"インスリンの絶対的適応あり（"+strip(ia.abs.join("、"))+"）":ia.rel.length?"インスリンの相対的適応あり（"+strip(ia.rel.join("、"))+"）":"インスリンの絶対的・相対的適応は入力上なし";
+  T.push(iaT+"。");
+  o.alerts.forEach(function(a){ if(a[0]==="ng") T.push("※"+a[1]); });
+
+  /* ---- 画面：要約カード ---- */
+  H.push('<div class="sum"><h2>'+esc(S.t)+'：結論</h2>');
+  o.alerts.forEach(function(a){ if(a[0]==="ng"||a[0]==="warn") H.push('<div class="alertl'+(a[0]==="warn"?" warn":"")+'">'+(a[0]==="ng"?"⚠ ":"")+a[1]+'</div>'); });
+
+  var P=[];   // 方針（カルテ文）
+  /* 推奨薬 */
+  var drugH="";
+  if(sc==="d"){
+    var cd=o.cands;
+    if(cd.t1){ drugH='<div class="ml">強化インスリン療法（基礎＋追加）またはポンプ。経口薬の選択は対象外。</div>'; P.push("退院後の治療：1型のため強化インスリン療法（経口薬の選択は対象外）"); }
+    else if(cd.preg){ drugH='<div class="ml">インスリンで管理する（経口薬・GLP-1受容体作動薬は使わない）。</div>'; P.push("退院後の治療：妊娠のためインスリンで管理"); }
+    else {
+      var rec=cd.list.filter(function(c){return c.lvl==="rec"||c.lvl==="rec-cau";}), ok=cd.list.filter(function(c){return c.lvl==="ok";});
+      function nm(k){ var x=cd.names[k], m=x.match(/^(.*?)<small>（(.*)）<\/small>/); return m?{g:m[1],b:m[2]}:{g:strip(x),b:""}; }
+      if(cd.insFirst) drugH+='<div class="ml sm">まずインスリンで糖毒性を解除し、下の薬へ移行・併用する。</div>';
+      if(!cd.bmiKnown) drugH+='<div class="ml sm">身長・体重を入れると肥満／非肥満（Step1）が反映されます。</div>';
+      rec.forEach(function(c){ var n=nm(c.k); drugH+='<div class="ml"><span class="tag t-rec">◎</span> <b>'+n.g+'</b><small>'+n.b+'</small></div>'; });
+      ok.forEach(function(c){ var n=nm(c.k); drugH+='<div class="ml"><span class="tag t-ok">○</span> '+n.g+'<small>'+n.b+'</small></div>'; });
+      if(!rec.length&&!ok.length) drugH+='<div class="ml">候補になる経口薬・注射薬がない（△・×のみ）。詳細を確認。</div>';
+      if(rec.length) P.push("退院後の薬（併存症に対し優先）："+rec.map(function(c){var n=nm(c.k);return n.g+"（"+n.b+"）";}).join("、"));
+      if(ok.length) P.push("退院後の薬（候補）："+ok.map(function(c){var n=nm(c.k);return n.g+"（"+n.b+"）";}).join("、"));
+      if(cd.insFirst) P.push("まずインスリンで糖毒性を解除し、血糖が落ち着いたら上記へ移行・併用する");
+    }
+    H.push('<dl class="sr"><dt>退院後の推奨薬</dt><dd>'+drugH+'</dd></dl>');
+  } else {
+    var M=o.meds;
+    if(M.length){
+      M.forEach(function(x){ var mv=MV[x[1]]; drugH+='<div class="ml"><span class="tag '+mv[1]+'">'+mv[0]+'</span> '+x[0]+(x[1]!=="ok"?'<small>'+strip(x[2][0])+'</small>':'')+'</div>'; });
+      P.push("内服・注射薬：");
+      M.forEach(function(x){ P.push("　"+strip(x[0])+"：" +MV[x[1]][0]+"（"+strip(x[2].join("／"))+"）"); });
+    } else {
+      drugH='<div class="ml sm">使用中の糖尿病の薬は入力なし</div>';
+    }
+    H.push('<dl class="sr"><dt>使用中の薬</dt><dd>'+drugH+'</dd></dl>');
+  }
+  /* インスリン */
+  var insL;
+  if(sc==="d"){
+    var dh, dt;
+    if(p.type==="t1"){ dh="強化インスリン療法を継続"; }
+    else if(ia.abs.length){ dh="インスリンを継続（絶対的適応あり）"; }
+    else if(ia.rel.length){ dh="インスリンを考える（相対的適応あり）。血糖が落ち着けば減量・離脱を検討"; }
+    else if(p.meds.ins){ dh="インスリン使用中（適応は入力上なし）。経口薬・GLP-1受容体作動薬への移行を検討"; }
+    else { dh="インスリンの適応は入力上なし"; }
+    var needQty = p.type==="t1"||ia.abs.length||ia.rel.length||p.meds.ins;
+    insL=[{h:'<span class="dose">'+dh+'</span>'+(needQty?'<span class="sm">退院時の量は入院中の3日分の血糖から決める（下のボタン）。</span>':''), t:"インスリン："+dh+(needQty?"。退院時の量は入院中の血糖から調整":"")}];
+  } else insL=insSummary(p,o);
+  H.push('<dl class="sr"><dt>インスリン</dt><dd>'+insL.map(function(x){return '<div class="ml">'+x.h+'</div>';}).join("")+'</dd></dl>');
+  insL.forEach(function(x,j){ P.push((j===0?"インスリン：":"　")+x.t.replace(/^インスリン：/,"")); });
+  /* コンサルト */
+  var lvN={1:"至急",2:"推奨"};
+  var need=o.consults.filter(function(c){return c[0]<=2;});
+  var ch;
+  if(need.length){
+    ch='<span class="yes">要</span> '+need.map(function(c){return '<div class="ml"><span class="tag '+(c[0]===1?"pri-1":"pri-2")+'">'+lvN[c[0]]+'</span> '+c[1]+'<small>'+c[2]+'</small></div>';}).join("");
+    P.push("コンサルト：要");
+    need.forEach(function(c){ P.push("　"+c[1]+(c[1].indexOf("（"+lvN[c[0]]+"）")>=0?"":"（"+lvN[c[0]]+"）")+"："+strip(c[2])); });
+  } else {
+    var cons3=o.consults.filter(function(c){return c[0]===3;}).map(function(c){return c[1];});
+    ch='<span class="no">不要</span><span class="sm">必須のコンサルトはなし（考慮：'+cons3.join("、")+'）</span>';
+    P.push("コンサルト：必須なし（考慮："+cons3.join("、")+"）");
+  }
+  H.push('<dl class="sr"><dt>コンサルト</dt><dd>'+ch+'</dd></dl>');
+  /* 目標 */
+  var tg='入院中 <b>'+o.target.v+'</b>'+(sc==="d"?'／HbA1c <b>'+o.a1cTarget.v+'</b>':'');
+  H.push('<dl class="sr"><dt>血糖目標</dt><dd>'+tg+'</dd></dl>');
+  P.push("血糖目標：入院中 "+o.target.v+(sc==="d"?"、HbA1c "+strip(o.a1cTarget.v):""));
+  H.push('</div>');
+
+  T.push("【方針】");
+  P.forEach(function(x){ T.push(/^　/.test(x)?x:"・"+x); });
+  T.push("（糖尿病治療ナビ "+APPVER+"・"+S.t+"による補助判定。最終判断は担当医）");
+  return {html:H.join(""), text:("【評価・方針】糖尿病："+S.t+"\n"+T.join("\n"))};
+}
+
+function runScene(){
+  var sc=curScene||"a";
+  if(sc==="c" && $("ster").value==="none"){ toast("ステロイドの種類を選んでください"); $("ster").focus(); return; }
+  var p=collect(), o=judge(p), r=sceneResult(sc,p,o);
+  var h=[r.html];
+  h.push('<div class="copyrow"><button type="button" class="btn pri" id="karteCopy">カルテ用にコピー</button><button type="button" class="btn ghost" id="rsBack">‹ 入力に戻る</button></div>');
+  if(SCENES[sc].tit) h.push('<button type="button" class="btn sec wide" id="rsTit" style="margin:0 0 12px">3日分の血糖からインスリンを調整する</button>');
+  h.push('<details class="card detail"><summary>根拠・詳細と出典</summary><div class="body">'+render(p,o)+'</div></details>');
+  $("result").innerHTML=h.join("");
+  window.__dmLast=r;
+  $("karteCopy").addEventListener("click", function(){ WardCopy.copy(r.text,{button:this}); });
+  $("rsBack").addEventListener("click", function(){ show("v-input"); });
+  if($("rsTit")) $("rsTit").addEventListener("click", function(){ openTit(); });
+  save(); show("v-result");
+}
+function openTit(){
+  $("titUses").textContent = curScene?("（いまの場面："+SCENES[curScene].t+"）"):"";
+  show("v-tit");
 }
 
 /* ---------- 早見表 ---------- */
@@ -1176,7 +1459,7 @@ function titrate(){
     TSL.filter(function(c){return R[c[0]].n;}).map(function(c){ var r=R[c[0]]; return '<tr><td>'+c[1]+'</td><td>'+Math.round(r.mean)+'</td><td>'+r.min+'</td><td>'+r.hi+'</td><td'+(r.hypo?' style="color:var(--ng);font-weight:700"':'')+'>'+r.vals.filter(function(x){return x.v<70;}).length+'</td></tr>'; }).join("")+
     '</table><div class="hint">担当（責任インスリン）：朝食前＝基礎（持効型）／昼食前＝朝の追加／夕食前＝昼の追加（PSL朝投与時は朝NPH）／眠前＝夕の追加。混合型は朝→昼・夕食前、夕→眠前・翌朝食前。</div></div></div>');
   if(notes.length) h.push('<div class="card"><h2>📝 調整のルール</h2><div class="body"><ul class="tight">'+notes.map(function(x){return"<li>"+x+"</li>";}).join("")+'</ul></div></div>');
-  h.push('<div class="btns"><button class="btn sec" id="titCopy">カルテ用メモをコピー</button></div><textarea class="copy" id="titArea" readonly></textarea>');
+  h.push('<div class="btns"><button class="btn sec" id="titCopy">カルテ用にコピー</button></div>');
   h.push('<div class="notice">目標 100〜180 mg/dL（重症・脳卒中急性期 140〜180）で、10〜20%ずつ調整する一般的な方法に基づく提案です。院内プロトコル・患者の状態を優先し、最終判断は担当医が行ってください。</div>');
   $("titResult").innerHTML=h.join("");
 
@@ -1185,7 +1468,7 @@ function titrate(){
   props.forEach(function(x){ txt.push(x.label.replace(/（.*?）/g,"")+"："+(x.k==="new"?"新規 ":x.cur+"→")+(x.nv===null?"—":x.nv)+"単位（"+({up:"増量",down:"減量",keep:"維持",new:"新規"})[x.k]+"）"); });
   warn.forEach(function(x){ txt.push("注意："+x.replace(/<[^>]+>/g,"").replace(/&lt;/g,"<")); });
   var t=txt.join("\n");
-  var cb=$("titCopy"); cb.addEventListener("click", function(){ var a=$("titArea"); a.value=t; try{ navigator.clipboard.writeText(t).then(function(){toast("コピーしました");},function(){a.style.display="block";a.select();}); }catch(e){ a.style.display="block"; a.select(); } });
+  var cb=$("titCopy"); cb.addEventListener("click", function(){ WardCopy.copy(t,{button:cb}); });
   var ab=$("applyBtn");
   if(ab) ab.addEventListener("click", function(){
     props.forEach(function(x){
@@ -1343,9 +1626,15 @@ document.querySelectorAll("#v-input input, #v-input select").forEach(function(e)
   e.addEventListener("input", function(){ liveCalc(); save(); });
   e.addEventListener("change", function(){ liveCalc(); save(); });
 });
-$("runBtn").addEventListener("click", function(){
-  var p=collect(); var o=judge(p); render(p,o); save(); show("v-result");
-});
+$("runBtn").addEventListener("click", runScene);
+document.querySelectorAll(".scene").forEach(function(b){ b.addEventListener("click", function(){ setScene(b.dataset.sc); }); });
+document.querySelectorAll("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.go); }); });
+$("homeTit").addEventListener("click", openTit);
+$("scTit").addEventListener("click", openTit);
+$("titBack").addEventListener("click", function(){ show(curScene?"v-input":"v-home"); });
+$("scOptBody").addEventListener("change", optCount);
+$("scOptBody").addEventListener("input", optCount);
+(function(){ var sc=null; try{ sc=localStorage.getItem(SKEY); }catch(e){} setScene(SCENES[sc]?sc:"a", true); if(!SCENES[sc]) curScene=null; show("v-home"); })();
 $("clrBtn").addEventListener("click", clearAll);
 renderTable(); renderRefs();
 })();
@@ -1377,7 +1666,7 @@ renderTable(); renderRefs();
 <div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
 <script>
 (function(){
-  var KEYS=["dmWardNavi.v1", "dmWardNavi.tit.v1"];
+  var KEYS=["dmWardNavi.v1", "dmWardNavi.tit.v1", "dmWardNavi.scene.v1"];
   try{document.querySelectorAll("body>header h1, body>header .sub").forEach(function(e){e.setAttribute("data-wc-pad","");if(false)e.setAttribute("data-wc-hs","");});}catch(e){}
   var btn=document.getElementById("wcClrBtn"),dlg=document.getElementById("wcClrDlg");
   function close(){dlg.classList.remove("on");}
@@ -1412,6 +1701,7 @@ renderTable(); renderRefs();
 })();
 </script>
 <!-- wc-clear:end -->
+<script src="../karte-copy.js"></script>
 <script src="../share.js" defer></script>
 </body>
 </html>
