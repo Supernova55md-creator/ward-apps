@@ -38,6 +38,12 @@ EXTRA = {
     "htn": [["[data-mode]:first-of-type, .scene .chip:first-child"]],
     "dementia": [[f"#tabs a[data-v={v}]"] for v in ("flow", "dx", "list", "cdr", "abeta", "ref")],
     "updrs": [[f"#nav button[data-t={v}]"] for v in ("p1", "p2", "p3", "res")],
+    "ltr": [["#goQ, #nextBtn, #skipBtn"], ["#goQ, #nextBtn, #skipBtn", ".opt[data-k]"],
+            ["button[data-m=vas]", "#goQ, #nextBtn, #skipBtn", ".opt[data-k]", ".opt[data-t]"],
+            ["button[data-m=eye]", "#goQ, #nextBtn, #skipBtn", ".opt[data-k]"], ["nav.tabs [data-v=v-s]"]],
+    "pnt": [["#goQ, #nextBtn, #skipBtn"], ["#goQ, #nextBtn, #skipBtn", "#fbox ~ * .opt, .opt[data-k]"],
+            ["#goQ, #nextBtn, #skipBtn", ".seg [data-t=s]"], ["#goQ, #nextBtn, #skipBtn", ".seg [data-t=r]"], ["nav.tabs [data-v=v-s]"]],
+    "sign": [["#tabs [data-v=list]", "button.it"], ["#tabs [data-v=list]", "#cats .chip:nth-child(2)"]],
 }
 
 MEASURE_JS = r"""
