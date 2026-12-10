@@ -140,6 +140,7 @@ ward-apps/
   - data属性：`data-wp="項目" data-wp-v="コード[,コード]"`（radio・checkbox・option・ボタン）、`<select data-wp>`、`<input data-wp="weight">`、`data-wp-show="項目:コード"`、`data-wp-ro`（書き戻さない）、`data-wp-host`（帯を置く場所）。詳しくは profile.js 冒頭のコメント。
   - 入力クリア（wc-clear）の確認ダイアログに「患者プロファイルも消す」が自動で付く（wc-clear ブロック自体の変更は不要）。
 - **結果の固定表示（wc-sum）**：`blocks/wc-sum.html` を貼る。`.verdict` など画面に見えている最初の要素の要約（`.big` と `.pill`）をヘッダー下に表示し、入力のたびに更新。タップで元の場所へ。アプリから `wcSum.set("文",{tone:"crit",pill:"レッド"})` でも指定できる。
+- **カルテ用コピー（karte-copy.js、2026-12-10〜）**：`</body>` 直前に `<script src="../karte-copy.js"></script>`。`WardCopy.copy(文, {button: ボタン})` でプレーンテキストにしてクリップボードに入れ「コピーしました」と表示（ボタンの文字も一時的に変わる）。改行は Windows で CRLF、それ以外は LF。HTMLタグを外し、Shift_JIS（CP932）で化ける記号（〜 − — ≥ ≤ ⚠ 下付き数字・絵文字など）を置き換える。クリップボードが使えないときは選択済みの欄を開く。送信はしない。`WardCopy.plain(文)` は整形だけ。カルテ端末版では tools/karte.py がインライン化する。使用中：dm。
 - **入口**：検索（名前・キーワード。キーワードは index.html の KW か li の data-kw）、☆お気に入り（`ward-fav`）、よく使う＝最近開いた5件（`ward-recent`、share.js が各アプリを開いたときに記録）。
 - 連動済み：aed（性別・体重・Child-Pugh・妊娠）、atn（体重・性別・抗凝固薬）、htn（年齢・性別・腎機能・妊娠）、lipid（性別・年齢区分・腎機能・肝機能・妊娠授乳・抗凝固薬。年齢の数値・eGFRを入れると区分を書き戻す。結果は wc-sum に固定表示）。、inf（性別・体重・腎機能〈CrClを計算すると区分を書き戻す。Crが無いときは区分だけで表17Aの該当行を出し、区分内で分かれる薬は両方表示〉。妊娠授乳・Child-Pugh B/C は表8A・18A未収載の注意を表示。起因菌不明フローの推奨を wc-sum に固定表示）
 
