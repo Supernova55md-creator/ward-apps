@@ -7,6 +7,7 @@
 
 やること:
   - ../profile.js をインライン化（患者プロファイルの帯はそのまま動く。保存先はその端末のブラウザ）
+  - ../copy.js（共通のカルテ用コピー）を使っていればインライン化
   - ../share.js（QR）を外す（カルテ端末では公開URLのQRは不要）
   - アイコンを data URI にする（ファイル1つで完結させる）
   - service worker の登録は file:// では元のガードで動かないので、そのまま残す
@@ -30,6 +31,8 @@ def build(slug, outdir):
         return "<script>\n/* inlined: " + name + " */\n" + js + "\n</script>"
 
     html = re.sub(r'<script src="\.\./profile\.js"[^>]*></script>', lambda m: inline_js("profile.js"), html)
+    # 共通のカルテ用コピー（copy.js）を使うアプリはそれもインライン化する
+    html = re.sub(r'<script src="\.\./copy\.js"[^>]*></script>', lambda m: inline_js("copy.js"), html)
     html = re.sub(r'<script src="\.\./share\.js"[^>]*></script>\s*', "", html)
 
     ic = os.path.join(app, "icon-192.png")

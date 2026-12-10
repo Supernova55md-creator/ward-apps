@@ -74,8 +74,8 @@ input[type=number]:focus,select:focus,button:focus-visible,.chk:focus-within{out
 .btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:10px 14px;cursor:pointer;min-height:44px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#1B1200;font-weight:700}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav.tabs button{font:inherit;font-size:13px;border:0;background:none;color:var(--muted);padding:10px 0 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{font:inherit;font-size:11.5px;border:0;background:none;color:var(--muted);padding:10px 0 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button b{font-size:16px;font-family:var(--font-display)}
 nav.tabs button[aria-selected="true"]{color:var(--accent-strong)}
 nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
@@ -121,6 +121,54 @@ details summary{cursor:pointer;font-weight:700;font-size:14px}
 .score{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin-top:6px}
 .score .t{font-weight:700;border-top:1px solid var(--line);padding-top:4px}
 .empty{color:var(--muted);font-size:14px}
+/* ---- 場面・結論・コピー（ver2） ---- */
+.scenes{display:flex;flex-direction:column;gap:10px}
+.scene{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:14px 14px;cursor:pointer;min-height:64px}
+.scene b{font-size:17px;font-family:var(--font-display)}
+.scene span{font-size:13px;color:var(--muted)}
+.scene[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.scenebar{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.scenebar .sb-l{flex:1;min-width:0}
+.scenebar .k,.concl .k{display:block;font-size:11px;color:var(--muted)}
+.scenebar b{font-size:15px}
+.fl{font-size:13px;color:var(--muted)}
+.sub{font-size:13px;font-weight:700;margin:6px 0 0;color:var(--muted)}
+.card>.f+.f,.card>.f+.grid2,.card>.grid2+.f,.card>.chks+.f,.card>.f+.chks,.card>.chks+.grid2,.card>.grid2+.chks{margin-top:10px}
+details.opt{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:12px}
+details.opt>summary{font-size:15px}
+details.opt .cnt{font-size:12px;font-weight:400;color:var(--accent-strong);margin-left:6px}
+details.opt>.f,details.opt>.chks,details.opt>.grid2,details.opt>.hint,details.opt>.sub{margin-top:10px}
+.concl{border:2px solid var(--accent);padding:8px 12px;margin-bottom:8px}
+body.on-result #wcSum{display:none!important}
+.concl .scn{font-size:12px;color:var(--muted);margin-bottom:0}
+.concl .row{padding:5px 0;border-top:1px solid var(--line);line-height:1.45}
+.concl .row:first-of-type{border-top:0;padding-top:2px}
+.concl .big{font-size:22px;font-weight:900;font-family:var(--font-display);line-height:1.2}
+.concl .nh{font-size:13px;color:var(--muted);margin-left:4px}
+.concl .now{font-size:13.5px;margin:1px 0 0}
+.concl .now.ok{color:var(--ok)} .concl .now.ng{color:var(--warn)}
+.concl ul{margin:1px 0 0;padding-left:18px;font-size:14px}
+.concl li{margin:1px 0}
+.concl li small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+.concl .cs small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.concl .row>.k{display:inline-block;margin-right:6px}
+.concl .yn{font-weight:900}
+.concl .yn.need{color:var(--crit)} .concl .yn.cons{color:var(--warn)} .concl .yn.no{color:var(--ok)}
+.concl .st{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;border:1px solid currentColor}
+.st.s-cont{color:var(--ok)} .st.s-stop{color:var(--crit)} .st.s-hold{color:var(--warn)} .st.s-chk{color:var(--accent-strong)}
+.gap{border:1.5px dashed var(--accent-strong);border-radius:9px;padding:8px 10px;margin-top:8px;font-size:13.5px;background:var(--accent-soft)}
+.gap b{display:block}
+.copyrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.copyrow .btn{flex:1;min-width:200px;font-size:16px}
+#copyMsg{font-size:14px;font-weight:700}
+#copyMsg.wcp-ok{color:var(--ok)} #copyMsg.wcp-ng{color:var(--crit)}
+#copyBox textarea{width:100%;min-height:160px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px}
+.dethead{font-size:14px;color:var(--muted);margin:4px 0 6px}
+details.why-d{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin:0 0 8px}
+details.why-d>summary{font-size:14.5px}
+details.why-d>.card{border:0;padding:8px 0 0;margin:0;background:none}
+details.why-d>.card>h2{display:none}
+.ver{font-size:11px;color:var(--muted);text-align:center;margin:8px 0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -130,32 +178,47 @@ details summary{cursor:pointer;font-weight:700;font-size:14px}
   <div class="brand"><span class="drop" aria-hidden="true"></span><h1>脂質異常症治療ナビ</h1><small>JAS2022準拠＋国際GL参照</small></div>
 </header>
 
+<!-- ===================== SCENE ===================== -->
+<section class="view active" id="v-scene" aria-label="場面">
+  <div class="card">
+    <h2>場面を選ぶ</h2>
+    <div class="scenes">
+      <button type="button" class="scene" data-scene="sec"><b>脳梗塞・TIA後の二次予防</b><span>病型から LDL-C の管理目標と薬を決める</span></button>
+      <button type="button" class="scene" data-scene="adm"><b>入院時の内服整理</b><span>脂質低下薬の継続・中止と相互作用</span></button>
+      <button type="button" class="scene" data-scene="step"><b>目標未達・スタチン不耐</b><span>エゼチミブ・ベムペド酸・PCSK9阻害薬の追加や変更</span></button>
+      <button type="button" class="scene" data-scene="tg"><b>高TG血症</b><span>TGの重症度と薬の選び方</span></button>
+    </div>
+    <p class="hint">入力はこの端末のブラウザ内にのみ保存されます（場面を変えても残ります）。消すときは右上の「入力クリア」。患者氏名・IDは入力しないでください。</p>
+  </div>
+</section>
+
 <!-- ===================== INPUT ===================== -->
-<section class="view active" id="v-input" aria-label="入力">
+<section class="view" id="v-input" aria-label="入力">
+  <div class="card scenebar">
+    <div class="sb-l"><span class="k">場面</span><b id="sceneName">—</b></div>
+    <button class="btn" id="btnScene" type="button">場面を変える</button>
+    <button class="btn primary" id="btnGoTop" type="button">結果 →</button>
+  </div>
+  <div id="formHost"></div>
   <div class="card">
     <div class="row-btn">
       <button class="btn" id="btnExample" type="button">例を読み込む</button>
-      <button class="btn primary" id="btnGo" type="button">結果を見る →</button>
+      <button class="btn primary" id="btnGo" type="button" style="flex:1">結果を見る →</button>
     </div>
-    <p class="hint" id="saveNote">入力はこの端末のブラウザ内にのみ自動保存されます。消すときは右上の「入力クリア」。患者氏名・IDは入力しないでください。</p>
+    <p class="hint" id="saveNote">入力はこの端末のブラウザ内にのみ自動保存されます。患者氏名・IDは入力しないでください。</p>
   </div>
 
-  <div class="card">
-    <h2><span class="n">1</span>患者背景</h2>
-    <div class="grid2">
-      <label class="f" for="age">年齢（歳）<input type="number" id="age" inputmode="numeric" min="18" max="110"></label>
-      <div class="f"><span style="font-size:13px;color:var(--muted)">性別</span>
-        <div class="seg" id="sex" role="group" aria-label="性別"><button type="button" data-v="M" data-wp="sex" data-wp-v="m" aria-pressed="false">男性</button><button type="button" data-v="F" data-wp="sex" data-wp-v="f" aria-pressed="false">女性</button></div>
-      </div>
-      <label class="f" for="sbp">収縮期血圧（mmHg）<input type="number" id="sbp" inputmode="numeric"></label>
-      <label class="f" for="egfr">eGFR（mL/分/1.73m²）<input type="number" id="egfr" inputmode="decimal"></label>
+  <!-- 入力項目の置き場（場面ごとに必要なものだけを上の formHost に並べる。ここに残った項目は判定に使わない） -->
+  <div id="pool" hidden>
+    <label class="f" data-k="age" data-cond="primary" for="age">年齢（歳）<input type="number" id="age" inputmode="numeric" min="18" max="110"></label>
+    <div class="f" data-k="sex" data-cond="primary"><span class="fl">性別</span>
+      <div class="seg" id="sex" role="group" aria-label="性別"><button type="button" data-v="M" data-wp="sex" data-wp-v="m" aria-pressed="false">男性</button><button type="button" data-v="F" data-wp="sex" data-wp-v="f" aria-pressed="false">女性</button></div>
     </div>
-    <p class="hint" id="profHint">性別・年齢区分・腎機能・妊娠授乳・抗凝固薬は、全アプリ共通の患者プロファイル（ヘッダー下の帯）と連動します。久山町スコアには年齢の数値が必要です。</p>
-  </div>
+    <label class="f" data-k="sbp" data-cond="primary" for="sbp">収縮期血圧（mmHg）<input type="number" id="sbp" inputmode="numeric"></label>
+    <label class="f" data-k="egfr" for="egfr">eGFR（mL/分/1.73m²）<input type="number" id="egfr" inputmode="decimal"></label>
+    <p class="hint" data-k="profHint" data-cond="primary" id="profHint">性別・年齢区分・腎機能・妊娠授乳・抗凝固薬は、全アプリ共通の患者プロファイル（ヘッダー下の帯）と連動します。久山町スコアには年齢の数値が必要です。</p>
 
-  <div class="card">
-    <h2><span class="n">2</span>脳梗塞・動脈硬化性疾患</h2>
-    <label class="f" for="stroke">脳梗塞／TIA の病型
+    <label class="f" data-k="stroke" for="stroke">脳梗塞／TIA の病型
       <select id="stroke">
         <option value="none">なし</option>
         <option value="athero">アテローム血栓性脳梗塞</option>
@@ -167,59 +230,38 @@ details summary{cursor:pointer;font-weight:700;font-size:14px}
         <option value="tia">TIA（アテローム性病変なし／不明）</option>
       </select>
     </label>
-    <div class="chks" style="margin-top:10px">
-      <label class="chk"><input type="checkbox" id="cad"><span>冠動脈疾患（心筋梗塞・狭心症・PCI/CABG後）</span></label>
-      <label class="chk"><input type="checkbox" id="acs"><span>急性冠症候群（ACS）の既往</span></label>
-      <label class="chk"><input type="checkbox" id="recurrent"><span>スタチン治療中の2年以内の血管イベント再発<em>ESC/EASの「extreme risk」判定に使用</em></span></label>
-      <label class="chk"><input type="checkbox" id="pad"><span>末梢動脈疾患（PAD）</span></label>
-      <label class="chk"><input type="checkbox" id="ich"><span>脳出血の既往</span></label>
-    </div>
-  </div>
+    <label class="chk" data-k="cad"><input type="checkbox" id="cad"><span>冠動脈疾患（心筋梗塞・狭心症・PCI/CABG後）</span></label>
+    <label class="chk" data-k="acs"><input type="checkbox" id="acs"><span>急性冠症候群（ACS）の既往</span></label>
+    <label class="chk" data-k="recurrent"><input type="checkbox" id="recurrent"><span>スタチン治療中の2年以内の血管イベント再発<em>ESC/EASの「extreme risk」判定に使用</em></span></label>
+    <label class="chk" data-k="pad"><input type="checkbox" id="pad"><span>末梢動脈疾患（PAD）</span></label>
+    <label class="chk" data-k="ich"><input type="checkbox" id="ich"><span>脳出血の既往</span></label>
 
-  <div class="card">
-    <h2><span class="n">3</span>危険因子・合併症</h2>
-    <div class="chks">
-      <label class="chk"><input type="checkbox" id="dm"><span>糖尿病</span></label>
-      <label class="chk"><input type="checkbox" id="dmMicro"><span>糖尿病の細小血管症（網膜症・腎症・神経障害）</span></label>
-      <label class="chk"><input type="checkbox" id="igt"><span>糖代謝異常（境界型：IFG/IGT、糖尿病は含まない）<em>久山町スコアで使用</em></span></label>
-      <label class="chk"><input type="checkbox" id="ckd"><span>慢性腎臓病（CKD）</span></label>
-      <label class="chk"><input type="checkbox" id="smoke"><span>現在喫煙</span></label>
-      <label class="chk"><input type="checkbox" id="fh"><span>家族性高コレステロール血症（FH）と診断済み</span></label>
-    </div>
-    <details>
-      <summary>FHのスクリーニング項目</summary>
-      <div class="chks" style="margin-top:8px">
-        <label class="chk"><input type="checkbox" id="xan"><span>腱黄色腫（手背・肘・膝など）またはアキレス腱肥厚、皮膚結節性黄色腫</span></label>
-        <label class="chk"><input type="checkbox" id="famhx"><span>FH または早発性冠動脈疾患の家族歴（2親等以内）</span></label>
-      </div>
-      <label class="f" for="ldlMax" style="margin-top:8px">未治療時のLDL-C（mg/dL、わかれば）<input type="number" id="ldlMax" inputmode="numeric"></label>
-    </details>
-  </div>
+    <label class="chk" data-k="dm"><input type="checkbox" id="dm"><span>糖尿病</span></label>
+    <label class="chk" data-k="dmMicro" data-cond="dm"><input type="checkbox" id="dmMicro"><span>糖尿病の細小血管症（網膜症・腎症・神経障害）</span></label>
+    <label class="chk" data-k="igt" data-cond="primary"><input type="checkbox" id="igt"><span>糖代謝異常（境界型：IFG/IGT、糖尿病は含まない）<em>久山町スコアで使用</em></span></label>
+    <label class="chk" data-k="ckd"><input type="checkbox" id="ckd"><span>慢性腎臓病（CKD）</span></label>
+    <label class="chk" data-k="smoke" data-cond="primary|dm"><input type="checkbox" id="smoke"><span>現在喫煙</span></label>
+    <label class="chk" data-k="fh"><input type="checkbox" id="fh"><span>家族性高コレステロール血症（FH）と診断済み</span></label>
+    <p class="sub" data-k="fhHead">FHのスクリーニング項目</p>
+    <label class="chk" data-k="xan"><input type="checkbox" id="xan"><span>腱黄色腫（手背・肘・膝など）またはアキレス腱肥厚、皮膚結節性黄色腫</span></label>
+    <label class="chk" data-k="famhx"><input type="checkbox" id="famhx"><span>FH または早発性冠動脈疾患の家族歴（2親等以内）</span></label>
+    <label class="f" data-k="ldlMax" for="ldlMax">未治療時のLDL-C（mg/dL、わかれば）<input type="number" id="ldlMax" inputmode="numeric"></label>
 
-  <div class="card">
-    <h2><span class="n">4</span>検査値</h2>
-    <div class="f" style="margin-bottom:10px"><span style="font-size:13px;color:var(--muted)">採血条件</span>
+    <div class="f" data-k="fasting"><span class="fl">採血条件</span>
       <div class="seg" id="fasting" role="group" aria-label="採血条件"><button type="button" data-v="1" aria-pressed="false">空腹時（10時間以上）</button><button type="button" data-v="0" aria-pressed="false">随時</button></div>
     </div>
-    <div class="grid2">
-      <label class="f" for="tc">総コレステロール<input type="number" id="tc" inputmode="numeric"></label>
-      <label class="f" for="tg">トリグリセライド<input type="number" id="tg" inputmode="numeric"></label>
-      <label class="f" for="hdl">HDL-C<input type="number" id="hdl" inputmode="numeric"></label>
-      <label class="f" for="ldl">LDL-C（直接法、任意）<input type="number" id="ldl" inputmode="numeric"></label>
-    </div>
-    <p class="hint" id="ldlCalcNote">LDL-C未入力時は、空腹時かつTG&lt;400でFriedewald式（TC−HDL−TG/5）を用います。</p>
-    <div class="grid3" style="margin-top:6px">
-      <label class="f" for="lpa">Lp(a) mg/dL<input type="number" id="lpa" inputmode="decimal"></label>
-      <label class="f" for="ck">CK U/L<input type="number" id="ck" inputmode="numeric"></label>
-      <label class="f" for="ckUln">CK基準上限<input type="number" id="ckUln" inputmode="numeric" placeholder="例 200"></label>
-      <label class="f" for="alt">ALT U/L<input type="number" id="alt" inputmode="numeric"></label>
-      <label class="f" for="altUln">ALT基準上限<input type="number" id="altUln" inputmode="numeric" placeholder="例 40"></label>
-    </div>
-  </div>
+    <label class="f" data-k="ldl" for="ldl">LDL-C（直接法）<input type="number" id="ldl" inputmode="numeric"></label>
+    <label class="f" data-k="tg" for="tg">トリグリセライド<input type="number" id="tg" inputmode="numeric"></label>
+    <label class="f" data-k="hdl" for="hdl">HDL-C<input type="number" id="hdl" inputmode="numeric"></label>
+    <label class="f" data-k="tc" for="tc">総コレステロール<input type="number" id="tc" inputmode="numeric"></label>
+    <p class="hint" data-k="ldlNote" id="ldlCalcNote">LDL-C未入力時は、空腹時かつTG&lt;400でFriedewald式（TC−HDL−TG/5）を用います。</p>
+    <label class="f" data-k="lpa" for="lpa">Lp(a) mg/dL<input type="number" id="lpa" inputmode="decimal"></label>
+    <label class="f" data-k="ck" for="ck">CK U/L<input type="number" id="ck" inputmode="numeric"></label>
+    <label class="f" data-k="ckUln" for="ckUln">CK基準上限<input type="number" id="ckUln" inputmode="numeric" placeholder="例 200"></label>
+    <label class="f" data-k="alt" for="alt">ALT U/L<input type="number" id="alt" inputmode="numeric"></label>
+    <label class="f" data-k="altUln" for="altUln">ALT基準上限<input type="number" id="altUln" inputmode="numeric" placeholder="例 40"></label>
 
-  <div class="card">
-    <h2><span class="n">5</span>現在の脂質低下療法</h2>
-    <label class="f" for="statin">スタチン
+    <label class="f" data-k="statin" for="statin">スタチン
       <select id="statin">
         <option value="none">なし</option>
         <option value="std">スタンダードスタチン（プラバスタチン〈メバロチン〉・シンバスタチン〈リポバス〉・フルバスタチン〈ローコール〉）</option>
@@ -227,35 +269,26 @@ details summary{cursor:pointer;font-weight:700;font-size:14px}
         <option value="strongHigh">ストロングスタチン 高用量（アトルバ20以上・ロスバ10以上・ピタバ4mg）</option>
       </select>
     </label>
-    <div class="chks" style="margin-top:10px">
-      <label class="chk"><input type="checkbox" id="eze"><span>エゼチミブ（ゼチーア）</span></label>
-      <label class="chk"><input type="checkbox" id="bemp"><span>ベムペド酸（ネクセトール）</span></label>
-      <label class="chk"><input type="checkbox" id="pcsk9"><span>PCSK9抗体：エボロクマブ（レパーサ）、またはインクリシラン（レクビオ）</span></label>
-    </div>
-    <div class="f" style="margin-top:10px"><span style="font-size:13px;color:var(--muted)">スタチン不耐</span>
+    <label class="chk" data-k="eze"><input type="checkbox" id="eze"><span>エゼチミブ（ゼチーア）</span></label>
+    <label class="chk" data-k="bemp"><input type="checkbox" id="bemp"><span>ベムペド酸（ネクセトール）</span></label>
+    <label class="chk" data-k="pcsk9"><input type="checkbox" id="pcsk9"><span>PCSK9抗体：エボロクマブ（レパーサ）、またはインクリシラン（レクビオ）</span></label>
+    <div class="f" data-k="intol"><span class="fl">スタチン不耐</span>
       <div class="seg" id="intol" role="group" aria-label="スタチン不耐"><button type="button" data-v="none" aria-pressed="false">なし</button><button type="button" data-v="partial">部分的</button><button type="button" data-v="complete">完全</button></div>
     </div>
-    <p class="hint">部分的＝少量・隔日なら服用可。完全＝どのスタチンも服用できない。</p>
-  </div>
+    <p class="hint" data-k="intolHint">部分的＝少量・隔日なら服用可。完全＝どのスタチンも服用できない。</p>
 
-  <div class="card">
-    <h2><span class="n">6</span>安全性チェック</h2>
-    <div class="chks">
-      <label class="chk"><input type="checkbox" id="mg"><span>重症筋無力症</span></label>
-      <label class="chk"><input type="checkbox" id="cyclo"><span>シクロスポリン併用</span></label>
-      <label class="chk"><input type="checkbox" id="cyp"><span>強いCYP3A4阻害薬（アゾール系抗真菌薬、クラリスロマイシン、HIVプロテアーゼ阻害薬など）</span></label>
-      <label class="chk"><input type="checkbox" id="warf"><span>ワルファリン併用</span></label>
-      <label class="chk"><input type="checkbox" id="anticoag" data-wp="at" data-wp-v="ac,both" data-wp-ro><span>抗凝固薬併用（DOAC含む）</span></label>
-      <label class="chk"><input type="checkbox" id="preg" data-wp="preg" data-wp-v="preg,lact" data-wp-ro><span>妊娠中・妊娠希望・授乳中</span></label>
-      <label class="chk"><input type="checkbox" id="dysph"><span>嚥下障害（経口錠剤の内服が難しい）</span></label>
+    <label class="chk" data-k="mg"><input type="checkbox" id="mg"><span>重症筋無力症</span></label>
+    <label class="chk" data-k="cyclo"><input type="checkbox" id="cyclo"><span>シクロスポリン併用</span></label>
+    <label class="chk" data-k="cyp"><input type="checkbox" id="cyp"><span>強いCYP3A4阻害薬（アゾール系抗真菌薬、クラリスロマイシン、HIVプロテアーゼ阻害薬など）</span></label>
+    <label class="chk" data-k="warf"><input type="checkbox" id="warf"><span>ワルファリン併用</span></label>
+    <label class="chk" data-k="anticoag"><input type="checkbox" id="anticoag" data-wp="at" data-wp-v="ac,both" data-wp-ro><span>抗凝固薬併用（DOAC含む）</span></label>
+    <label class="chk" data-k="preg"><input type="checkbox" id="preg" data-wp="preg" data-wp-v="preg,lact" data-wp-ro><span>妊娠中・妊娠希望・授乳中</span></label>
+    <label class="chk" data-k="dysph"><input type="checkbox" id="dysph"><span>嚥下障害（経口錠剤の内服が難しい）</span></label>
+
+    <div class="f" data-k="mode"><span class="fl">採用する目標</span>
+      <div class="seg" id="mode" role="group" aria-label="目標の厳しさ"><button type="button" data-v="jas" aria-pressed="false">JAS2022準拠</button><button type="button" data-v="strict" aria-pressed="false">より厳格（TST・国際GL）</button></div>
     </div>
-  </div>
-
-  <div class="card">
-    <h2><span class="n">7</span>採用する目標</h2>
-    <div class="seg" id="mode" role="group" aria-label="目標の厳しさ"><button type="button" data-v="jas" aria-pressed="false">JAS2022準拠</button><button type="button" data-v="strict" aria-pressed="false">より厳格（TST・国際GL）</button></div>
-    <p class="hint">厳格：二次予防で LDL&lt;100→&lt;70、&lt;70→&lt;55 に引き下げて治療ステップを計算します。</p>
-    <button class="btn primary" id="btnGo2" type="button" style="width:100%;margin-top:10px">結果を見る →</button>
+    <p class="hint" data-k="modeHint">厳格：二次予防で LDL&lt;100→&lt;70、&lt;70→&lt;55 に引き下げて治療ステップを計算します。</p>
   </div>
 </section>
 
@@ -300,6 +333,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px}
     <h2>このアプリの判断ロジック</h2>
     <p style="font-size:14px;margin:0">管理区分・目標値は日本動脈硬化学会『動脈硬化性疾患予防ガイドライン2022年版』に準拠。一次予防は久山町スコア（冠動脈疾患＋アテローム血栓性脳梗塞の10年発症確率：&lt;2%低、2〜10%中、≥10%高）。脳卒中の病型別の扱いは脳卒中治療ガイドライン2021、TST、J-STARSを参照。ESC/EAS 2025・ACC/AHA 2026は「国際比較」として併記し、SCORE2やPREVENTの計算は行いません。治療ステップの推定LDLは各薬剤の平均的な低下率からの概算です。</p>
     <p class="hint">最終判断は原典・添付文書・院内規定に従ってください。本アプリは診断・処方を代替しません。</p>
+    <p class="hint">版：<span id="appVer"></span>（場面別の入口・結論カード・カルテ用コピーは ver2 で追加。判定基準は ver1 と同じ）</p>
   </div>
   <div class="card">
     <h2>ガイドライン</h2>
@@ -336,8 +370,9 @@ details summary{cursor:pointer;font-weight:700;font-size:14px}
 
 <nav class="tabs" aria-label="画面切替">
   <div class="in" role="tablist">
-    <button role="tab" data-view="v-input" aria-selected="true"><b>入力</b>患者情報</button>
-    <button role="tab" data-view="v-result" aria-selected="false"><b>結果</b>推奨・相談</button>
+    <button role="tab" data-view="v-scene" aria-selected="true"><b>場面</b>選ぶ</button>
+    <button role="tab" data-view="v-input" aria-selected="false"><b>入力</b>必要な項目</button>
+    <button role="tab" data-view="v-result" aria-selected="false"><b>結果</b>結論・コピー</button>
     <button role="tab" data-view="v-drugs" aria-selected="false"><b>薬剤</b>用量・注意</button>
     <button role="tab" data-view="v-src" aria-selected="false"><b>出典</b>GL・文献</button>
   </div>
@@ -347,6 +382,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px}
 (function(){
 "use strict";
 var KEY="lipidNavi.v2";
+var APP_VER="ver2_2026-12-10a";
 try{localStorage.removeItem("lipidNavi.v1");}catch(e){}
 var NUM=["age","sbp","egfr","ldlMax","tc","tg","hdl","ldl","lpa","ck","ckUln","alt","altUln"];
 var CHK=["cad","acs","recurrent","pad","ich","dm","dmMicro","igt","ckd","smoke","fh","xan","famhx","eze","bemp","pcsk9","mg","cyclo","cyp","warf","anticoag","preg","dysph"];
@@ -354,15 +390,95 @@ var SEG={sex:"",fasting:"",intol:"none",mode:"jas"};
 var SEL={stroke:"none",statin:"none"};
 var $=function(id){return document.getElementById(id);};
 
-/* ---------- state io ---------- */
-function read(){
-  var s={};
-  NUM.forEach(function(k){var v=$(k).value;s[k]=v===""?null:Number(v);});
-  CHK.forEach(function(k){s[k]=$(k).checked;});
-  Object.keys(SEG).forEach(function(k){var b=$(k).querySelector('[aria-pressed="true"]');s[k]=b?b.dataset.v:SEG[k];});
-  Object.keys(SEL).forEach(function(k){s[k]=$(k).value;});
-  return s;
+/* ---------- 場面（ver2）：場面ごとに必要な入力だけを並べる。並べなかった項目・条件で隠れた項目は判定に使わない ---------- */
+var SCENES={
+  sec:{name:"脳梗塞・TIA後の二次予防",short:"二次予防",cards:[
+    {t:"病型",f:["stroke"]},
+    {t:"脂質（mg/dL）",f:["fasting","ldl","tg","hdl","tc","ldlNote"]},
+    {t:"目標が変わる合併症",f:["cad","acs","dm","dmMicro","fh","ckd","pad","smoke"]},
+    {t:"一次予防の区分に必要（アテロームのない病型）",cond:"primary",f:["age","sex","sbp","igt","profHint"]},
+    {t:"現在の脂質低下薬",f:["statin","eze","bemp","pcsk9"]},
+    {t:"目標の厳しさ",f:["mode","modeHint"]}],
+    opt:["ich","dysph","egfr","ck","ckUln","alt","altUln","mg","cyclo","cyp","warf","anticoag","preg","intol","intolHint","lpa","recurrent","fhHead","xan","famhx","ldlMax"]},
+  adm:{name:"入院時の内服整理",short:"内服整理",cards:[
+    {t:"いま飲んでいる脂質低下薬",f:["statin","eze","bemp","pcsk9"]},
+    {t:"併用薬",f:["cyclo","cyp","warf","anticoag"]},
+    {t:"病態",f:["mg","preg","dysph"]},
+    {t:"検査値",f:["ck","ckUln","alt","altUln","egfr"]}],
+    opt:["stroke","fasting","ldl","tg","hdl","tc","ldlNote","cad","acs","dm","dmMicro","fh","ckd","pad","smoke","age","sex","sbp","igt","profHint","ich","intol","intolHint","mode","modeHint","lpa","recurrent","fhHead","xan","famhx","ldlMax"],
+    optTitle:"目標値も出す（脂質・背景、任意）"},
+  step:{name:"目標未達・スタチン不耐",short:"追加・変更",cards:[
+    {t:"脂質（mg/dL）",f:["fasting","ldl","tg","hdl","tc","ldlNote"]},
+    {t:"現在の脂質低下薬",f:["statin","eze","bemp","pcsk9","intol","intolHint"]},
+    {t:"背景（目標の決定）",f:["stroke","cad","acs","dm","dmMicro","fh","ckd","pad","smoke"]},
+    {t:"一次予防の区分に必要",cond:"primary",f:["age","sex","sbp","igt","profHint"]},
+    {t:"副作用の確認",f:["ck","ckUln","alt","altUln","mg"]},
+    {t:"目標の厳しさ",f:["mode","modeHint"]}],
+    opt:["egfr","cyclo","cyp","warf","anticoag","preg","dysph","ich","lpa","recurrent","fhHead","xan","famhx","ldlMax"]},
+  tg:{name:"高TG血症",short:"高TG",cards:[
+    {t:"脂質（mg/dL）",f:["fasting","tg","hdl","tc","ldl","ldlNote"]},
+    {t:"TG低下薬の選択に関わる",f:["egfr","cyclo","statin"]},
+    {t:"背景（LDL-C・non-HDL-C目標の決定）",f:["stroke","cad","acs","dm","dmMicro","fh","ckd","pad","smoke"]},
+    {t:"一次予防の区分に必要",cond:"primary",f:["age","sex","sbp","igt","profHint"]}],
+    opt:["eze","bemp","pcsk9","intol","intolHint","ck","ckUln","alt","altUln","mg","cyp","warf","anticoag","preg","dysph","ich","mode","modeHint","lpa","recurrent","fhHead","xan","famhx","ldlMax"]}
+};
+var scene=null;
+function W(k){return document.querySelector('[data-k="'+k+'"]');}
+function placed(k){var w=W(k);return !!w&&!$("pool").contains(w)&&!w.closest("[hidden]");}
+function kindOf(w){if(w.classList.contains("chk"))return "chk";if(w.querySelector&&w.querySelector('input[type=number]'))return "num";return "full";}
+function fill(box,keys){
+  var grp=null,gk="";
+  keys.forEach(function(k){var w=W(k);if(!w)return;var kd=kindOf(w);
+    if(kd==="full"){box.appendChild(w);grp=null;gk="";return;}
+    if(kd!==gk){grp=document.createElement("div");grp.className=kd==="chk"?"chks":"grid2";box.appendChild(grp);gk=kd;}
+    grp.appendChild(w);
+  });
 }
+function build(){
+  var host=$("formHost"),pool=$("pool");
+  // いったん全項目を置き場へ戻す
+  Array.prototype.forEach.call(host.querySelectorAll("[data-k]"),function(w){pool.appendChild(w);});
+  host.innerHTML="";
+  var S=SCENES[scene];if(!S)return;
+  S.cards.forEach(function(c,i){
+    var d=document.createElement("div");d.className="card";if(c.cond)d.setAttribute("data-cond",c.cond);
+    d.innerHTML='<h2><span class="n">'+(i+1)+'</span>'+esc(c.t)+'</h2>';fill(d,c.f);host.appendChild(d);
+  });
+  if(S.opt&&S.opt.length){
+    var o=document.createElement("details");o.className="opt";o.id="optBox";
+    o.innerHTML='<summary>'+esc(S.optTitle||"追加入力（任意）")+'<span class="cnt" id="optCnt"></span></summary>';
+    fill(o,S.opt);host.appendChild(o);
+  }
+  $("sceneName").textContent=S.name;
+  document.querySelectorAll(".scene").forEach(function(b){b.setAttribute("aria-current",b.dataset.scene===scene?"true":"false");});
+  cond();
+}
+/* 条件で出す項目：primary＝二次予防・FH・高リスク病態のいずれも無い（久山町スコアを使う）、dm＝糖尿病あり */
+function rawChk(k){return placed(k)&&$(k).checked;}
+function cond(){
+  var st=placed("stroke")?$("stroke").value:"none";
+  var ath=st==="athero"||st==="otherAthero";
+  var flags={dm:rawChk("dm"),primary:!(rawChk("cad")||rawChk("acs")||ath||rawChk("fh")||rawChk("dm")||rawChk("ckd")||rawChk("pad"))};
+  Array.prototype.forEach.call($("formHost").querySelectorAll("[data-cond]"),function(e){
+    var on=e.getAttribute("data-cond").split("|").some(function(c){return flags[c];});
+    e.hidden=!on;
+  });
+  var oc=$("optCnt");
+  if(oc&&scene){var n=0;SCENES[scene].opt.forEach(function(k){if(!placed(k))return;var v=val(k);if(v!==dflt(k)&&v!==null&&v!==false&&v!=="")n++;});oc.textContent=n?"入力済み "+n+" 項目":"";}
+}
+function dflt(k){if(NUM.indexOf(k)>=0)return null;if(CHK.indexOf(k)>=0)return false;if(k in SEG)return SEG[k];if(k in SEL)return SEL[k];return null;}
+function val(k){
+  if(NUM.indexOf(k)>=0){var v=$(k).value;return v===""?null:Number(v);}
+  if(CHK.indexOf(k)>=0)return $(k).checked;
+  if(k in SEG){var b=$(k).querySelector('[aria-pressed="true"]');return b?b.dataset.v:SEG[k];}
+  if(k in SEL)return $(k).value;
+  return null;
+}
+function allKeys(){return NUM.concat(CHK,Object.keys(SEG),Object.keys(SEL));}
+/* 画面の値をそのまま（保存用。場面を変えても残す） */
+function readRaw(){var s={};allKeys().forEach(function(k){s[k]=val(k);});s.scene=scene;return s;}
+/* 判定用：この場面で並べていない・条件で隠れた項目は既定値として扱う */
+function read(){var s={};allKeys().forEach(function(k){s[k]=placed(k)?val(k):dflt(k);});return s;}
 function write(s){
   NUM.forEach(function(k){$(k).value=(s[k]==null?"":s[k]);});
   CHK.forEach(function(k){$(k).checked=!!s[k];});
@@ -373,7 +489,13 @@ function setSeg(k,v){$(k).querySelectorAll("button").forEach(function(b){b.setAt
 function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){$("saveNote").textContent="このブラウザでは保存できません（入力は画面を閉じると消えます）。患者氏名・IDは入力しないでください。";}}
 function load(){try{var t=localStorage.getItem(KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
 
-var EXAMPLE={age:72,sex:"M",sbp:138,egfr:58,stroke:"athero",cad:false,acs:false,pad:false,dm:true,dmMicro:false,igt:false,ckd:false,smoke:false,fasting:"1",tc:212,tg:168,hdl:46,ldl:null,lpa:null,ck:120,ckUln:200,alt:22,altUln:40,statin:"none",intol:"none",mode:"jas",dysph:true};
+/* 場面ごとの例（動作確認・説明用の架空の値） */
+var EXAMPLES={
+  sec:{stroke:"athero",fasting:"1",tc:212,tg:168,hdl:46,dm:true,statin:"none",mode:"jas",dysph:true,egfr:58,ck:120,ckUln:200,alt:22,altUln:40},
+  adm:{statin:"strongLow",eze:true,cyp:true,anticoag:true,dysph:true,ck:350,ckUln:200,alt:25,altUln:40,egfr:45},
+  step:{stroke:"athero",cad:true,fasting:"1",ldl:130,tc:200,tg:120,hdl:48,statin:"strongLow",intol:"partial",mode:"jas",ck:180,ckUln:200,alt:30,altUln:40},
+  tg:{fasting:"1",tc:260,tg:620,hdl:32,ldl:120,dm:true,smoke:true,egfr:52,statin:"none"}
+};
 
 /* ---------- shared patient profile (../profile.js) ---------- */
 function prof(){try{return window.WardProfile?WardProfile.get():null;}catch(e){return null;}}
@@ -627,18 +749,214 @@ function intl(s,R){
   return {rows:rows,note:note};
 }
 
+/* ---------- 結論（ver2）：compute() の結果だけから、場面ごとに「目標・推奨薬・コンサルト」をまとめる。判定基準は変えない ---------- */
+var STATIN_NAME={std:"スタンダードスタチン（プラバスタチン〈メバロチン〉・シンバスタチン〈リポバス〉・フルバスタチン〈ローコール〉のいずれか）",strongLow:"ストロングスタチン 通常量（アトルバスタチン〈リピトール〉・ロスバスタチン〈クレストール〉・ピタバスタチン〈リバロ〉のいずれか）",strongHigh:"ストロングスタチン 高用量（アトルバスタチン〈リピトール〉・ロスバスタチン〈クレストール〉・ピタバスタチン〈リバロ〉のいずれか）"};
+/* 治療ステップの文を、一般名（商品名）を併記した形にする（中身は ladder() の文のまま） */
+function rxText(x){
+  var t=x.txt;
+  if(/再挑戦/.test(t))return {t:"忍容できる用量のスタチンを再挑戦",d:"ピタバスタチン（リバロ）・ロスバスタチン（クレストール）・プラバスタチン（メバロチン）を少量または隔日で"};
+  if(x.kind==="combo")return {t:"ストロングスタチン＋エゼチミブで開始",d:"ロスバスタチン（クレストール）5mg＋エゼチミブ（ゼチーア）＝配合剤ロスーゼット、またはアトルバスタチン（リピトール）10mg＋エゼチミブ＝配合剤アトーゼット"};
+  if(/ストロングスタチン開始/.test(t))return {t:"ストロングスタチン開始",d:"アトルバスタチン（リピトール）10mg／ロスバスタチン（クレストール）2.5〜5mg／ピタバスタチン（リバロ）2mg"};
+  if(/ストロングスタチンへ変更/.test(t))return {t:"ストロングスタチンへ変更",d:"アトルバスタチン（リピトール）／ロスバスタチン（クレストール）／ピタバスタチン（リバロ）"};
+  if(/増量/.test(t))return {t:"ストロングスタチンを増量",d:"アトルバスタチン（リピトール）20mg／ロスバスタチン（クレストール）10mg／ピタバスタチン（リバロ）4mg"};
+  if(/エゼチミブ/.test(t))return {t:"エゼチミブ（ゼチーア）10mg 追加",d:x.sub};
+  if(/ベムペド酸/.test(t))return {t:"ベムペド酸（ネクセトール）180mg 追加",d:x.sub};
+  if(x.kind==="inj")return {t:"PCSK9阻害薬：エボロクマブ（レパーサ）またはインクリシラン（レクビオ）",d:x.sub};
+  return {t:t,d:x.sub||""};
+}
+function ldlRx(s,R){
+  var a=[];
+  if(R.cur==null||R.tgt==null){a.push({t:"（LDL-C、または TC・HDL-C を入れると表示）",d:"",none:1});return a;}
+  var L=R.ladder;
+  if(L.stopped){a.push({t:L.steps[0].txt,d:L.steps[0].sub,st:"stop"});return a;}
+  if(L.ok){
+    var cur=[];if(s.statin!=="none")cur.push(STATIN_NAME[s.statin]);if(s.eze)cur.push("エゼチミブ（ゼチーア）");if(s.bemp)cur.push("ベムペド酸（ネクセトール）");if(s.pcsk9)cur.push("PCSK9阻害薬（レパーサ／レクビオ）");
+    a.push({t:"目標達成：現在の治療を継続",d:cur.length?cur.join("＋"):"（薬物療法なしで達成）",st:"cont"});return a;
+  }
+  for(var i=0;i<L.steps.length;i++){var x=L.steps[i],r=rxText(x);r.est=x.v;r.hit=x.hit;a.push(r);if(x.hit)break;}
+  if(L.alt){a.push({t:"注射が難しい場合：ベムペド酸（ネクセトール）180mg 追加",d:"推定 約"+L.alt.v+(L.alt.hit?"（目標達成）":"（目標未達）"),alt:1});}
+  return a;
+}
+function tgRx(s,R,lvl){
+  var a=[];
+  if(lvl==="crit"||lvl==="warn"){
+    if(lvl==="crit")a.push({t:"脂肪制限・禁酒",d:"空腹時で再検。腹痛があれば膵酵素を確認"});
+    a.push({t:"フィブラート系",d:"ベザフィブラート（ベザトールSR）・フェノフィブラート（リピディル、トライコア）、またはペマフィブラート（パルモディア）"+(lvl==="crit"?"を優先":"")});
+    if(lvl==="warn")a.push({t:"n-3系",d:"イコサペント酸エチル（エパデール）、オメガ-3脂肪酸エチル（ロトリガ）"});
+    if(s.cyclo)a.push({t:"シクロスポリン併用：ペマフィブラート（パルモディア）は併用禁忌",d:"",st:"stop"});
+    var rn=renalOf(s);if(rn&&(rn.c==="15-29"||rn.c==="lt15"))a.push({t:"eGFR<30：ベザフィブラート・フェノフィブラートは禁忌・減量規定あり",d:"",st:"hold"});
+    else if(rn&&rn.c==="30-59")a.push({t:"eGFR 30〜59：フィブラート系は用量・併用に注意",d:"",st:"chk"});
+    if(s.statin!=="none")a.push({t:"スタチン併用中：フィブラート併用は横紋筋融解症に注意",d:"",st:"chk"});
+  } else if(lvl==="info"){
+    ldlRx(s,R).forEach(function(x){if(!x.none)a.push(x);});
+    if(!a.length)a.push({t:"まず LDL-C 目標、次に non-HDL-C 目標を確認",d:"LDL-C・TC・HDL-C を入れると薬を表示"});
+    a.push({t:"高リスク・二次予防で LDL-C 達成後も TG 高値なら",d:"イコサペント酸エチル（エパデール）を検討（JELIS・REDUCE-IT）。ペマフィブラートはイベント抑制が示されていない（PROMINENT）"});
+  } else {
+    a.push({t:s.tg==null?"（TGを入れると表示）":"TGは基準内：TG低下薬は不要",d:"",none:s.tg==null?1:0});
+  }
+  return a;
+}
+function tgLevel(s){
+  if(s.tg==null)return "";
+  if(s.tg>=1000)return "crit";if(s.tg>=500)return "warn";
+  if((s.fasting==="1"&&s.tg>=150)||(s.fasting!=="1"&&s.tg>=175))return "info";
+  return "ok";
+}
+/* 入院時の内服整理：safety() と strokePanel() の記載から、薬ごとの扱いを並べる */
+function admList(s,R){
+  var out=[],pf=prof(),rn=renalOf(s),ckU=s.ckUln||200,altU=s.altUln||40;
+  var stroke=s.stroke!=="none";
+  if(s.statin!=="none"){
+    var st={t:"スタチン："+STATIN_NAME[s.statin],short:"スタチン（"+{std:"スタンダードスタチン",strongLow:"ストロングスタチン通常量",strongHigh:"ストロングスタチン高用量"}[s.statin]+"）",why:[]},lv="cont";
+    if(s.ck!=null&&s.ck>10*ckU){lv="stop";st.why.push("CK>10×基準上限：中止。腎機能・尿ミオグロビンを確認");}
+    else if(s.ck!=null&&s.ck>4*ckU){lv="hold";st.why.push("CK>4×基準上限：筋症状があれば中止・減量、なければ慎重に継続して再検");}
+    if(s.alt!=null&&s.alt>3*altU){if(lv==="cont")lv="hold";st.why.push("ALT>3×基準上限：開始・増量は保留し原因を評価");}
+    if(s.cyclo){if(lv==="cont")lv="chk";st.why.push("シクロスポリン併用：ロスバスタチン・ピタバスタチンは併用禁忌（薬剤名を確認）");}
+    if(s.cyp){if(lv==="cont")lv="chk";st.why.push("強いCYP3A4阻害薬：シンバスタチンは併用禁忌、アトルバスタチンは濃度上昇。期間中は休薬、またはピタバ／ロスバ／プラバへ");}
+    if(pf&&(pf.liver==="cpB"||pf.liver==="cpC")){if(lv==="cont")lv="chk";st.why.push("肝機能低下（Child-Pugh B/C）：添付文書と肝臓内科の判断を確認");}
+    if(s.preg){if(lv==="cont")lv="chk";st.why.push("妊娠中・妊娠希望・授乳中：添付文書の記載に従う");}
+    if(rn&&(rn.c==="15-29"||rn.c==="lt15")){if(lv==="cont")lv="chk";st.why.push("eGFR<30：ロスバスタチンは最大5mg");}
+    if(s.warf)st.why.push("ワルファリン併用：ロスバスタチン・フルバスタチンなどでINR上昇。変更後はINRを確認");
+    if(s.mg)st.why.push("重症筋無力症：眼瞼下垂・複視・球症状・筋力低下を観察。増悪時は中止し非スタチン薬へ");
+    if(s.dysph)st.why.push("嚥下障害：ロスバスタチンOD錠・ピタバスタチンOD錠、簡易懸濁の可否を薬剤部に確認");
+    if(lv==="cont")st.why.unshift(stroke?"もともと服用中のスタチンは急性期も中断しない":"入力した範囲で中止・変更の条件なし");
+    st.lv=lv;out.push(st);
+  }
+  if(s.eze){var e={t:"エゼチミブ（ゼチーア）",why:[],lv:"cont"};
+    if(pf&&(pf.liver==="cpB"||pf.liver==="cpC")&&s.statin!=="none"){e.lv="chk";e.why.push("スタチン併用時は重篤な肝障害で禁忌：肝臓内科の判断を確認");}
+    else e.why.push("入力した範囲で中止・変更の条件なし");out.push(e);}
+  if(s.bemp)out.push({t:"ベムペド酸（ネクセトール）",lv:"cont",why:["尿酸値上昇・痛風、胆石症、腱障害に注意"]});
+  if(s.pcsk9)out.push({t:"PCSK9阻害薬（エボロクマブ〈レパーサ〉／インクリシラン〈レクビオ〉）",lv:"cont",why:["入力した範囲で中止・変更の条件なし"]});
+  return out;
+}
+var LV={cont:"継続",stop:"中止",hold:"保留",chk:"要確認"};
+var TGH={crit:"TG≥1,000：急性膵炎のリスク",warn:"TG≥500：膵炎予防のためTG低下を優先",info:"高TG血症（"+"空腹時≥150／随時≥175"+"）",ok:"TGは基準内"};
+
+function conclude(s,R){
+  var C={scene:scene,sceneName:SCENES[scene].name,rx:[],consult:[],caution:[],gap:null,adm:null};
+  // 目標
+  C.tgtLdl=R.useLdl;C.jasLdl=R.t.ldl;C.cat=R.t.cat;C.cls=R.t.cls;C.strict=(s.mode==="strict"&&R.secondary&&R.useLdl!==R.t.ldl);
+  C.tgtNh=R.useNh;
+  // 推奨
+  if(scene==="adm"){C.adm=admList(s,R);if(R.cur!=null&&R.tgt!=null&&!R.ladder.ok)C.rx=ldlRx(s,R);}
+  else if(scene==="tg"){C.tgLv=tgLevel(s);C.rx=tgRx(s,R,C.tgLv);}
+  else C.rx=ldlRx(s,R);
+  // コンサルト（compute() のコンサルトと、各所見の本文にある相談先）
+  R.consults.forEach(function(c){C.consult.push({lv:c.c,to:c.to,why:c.why});});
+  if(s.tg!=null&&s.tg>=1000)C.consult.push({lv:"crit",to:"専門医（原発性高TG血症：家族性高カイロミクロン血症など）",why:"TG≥1,000 mg/dL"});
+  if(s.alt!=null&&s.alt>3*(s.altUln||40))C.consult.push({lv:"info",to:"消化器内科（考慮）",why:"ALT>3×基準上限の原因評価"});
+  var pf=prof();if(pf&&(pf.liver==="cpB"||pf.liver==="cpC"))C.consult.push({lv:"warn",to:"肝臓内科",why:"肝機能低下（Child-Pugh B/C）で脂質低下薬の可否を確認"});
+  C.need=C.consult.some(function(c){return c.lv==="crit"||c.lv==="warn";})?"need":C.consult.length?"cons":"no";
+  // 注意（安全性の見出し）
+  R.safety.forEach(function(x){if(x.c==="crit"||x.c==="warn")C.caution.push({lv:x.c,h:x.h});});
+  // ロジックにない判定（案を出して止まる）
+  if((scene==="sec"||scene==="step")&&(s.stroke==="lacunar"||s.stroke==="esus"||s.stroke==="tia")){
+    C.gap={h:"病型別の目標（このアプリの判定ロジックにはありません）",b:"この病型は JAS2022 の二次予防区分に入らないため、上の目標は一次予防の区分（久山町スコア／高リスク病態）で出しています。脳卒中治療ガイドライン2021は非心原性脳梗塞・TIAにスタチンを推奨し LDL-C<100 を目安としています。案：LDL-C<100 を併記の目標として表示する。判定・治療ステップには使っていません。",src:"脳卒中治療ガイドライン2021（改訂2025は原典で確認）、J-STARS",note:"脳卒中治療GL2021の目安 LDL-C<100（非心原性脳梗塞・TIA）"};
+  } else if((scene==="sec"||scene==="step")&&s.stroke==="tiaAthero"){
+    C.gap={h:"TIA＋アテロームの目標（このアプリの判定ロジックにはありません）",b:"TIA は JAS2022 の二次予防区分に含まれないため、上の目標は一次予防の区分で出しています。TST（アテロームを伴う脳梗塞・TIA）では LDL-C<70 で主要心血管イベントが減少。案：LDL-C<70 を併記の目標として表示する。判定・治療ステップには使っていません。",src:"TST（N Engl J Med 2020）、脳卒中治療ガイドライン2021",note:"TSTの目標 LDL-C<70（アテロームを伴う脳梗塞・TIA）"};
+  } else if(scene==="sec"&&s.stroke==="none"){
+    C.gap={h:"病型が未選択です",b:"「入力」の1で脳梗塞／TIAの病型を選ぶと、病型に応じた区分で目標を出します。",src:""};
+  }
+  return C;
+}
+function achieve(R,short){
+  if(R.cur==null||R.tgt==null)return null;
+  if(short)return R.cur<R.tgt?{ok:1,t:"現在 "+R.cur+"：達成"}:{ok:0,t:"現在 "+R.cur+"：未達（あと"+Math.ceil(R.need*100)+"%↓）"};
+  return R.cur<R.tgt?{ok:1,t:"現在 "+R.metric+" "+R.cur+"："+"達成"}:{ok:0,t:"現在 "+R.metric+" "+R.cur+"：未達（あと "+Math.ceil(R.need*100)+"% の低下が必要）"};
+}
+function conclHtml(s,R,C){
+  var h=['<div class="card concl" id="concl">'];
+  // 1 LDL目標
+  h.push('<div class="row"><span class="k">LDL-C の管理目標 ｜ '+esc(C.sceneName)+'</span>');
+  if(C.tgtLdl!=null){
+    h.push('<br><span class="big">&lt;'+C.tgtLdl+' mg/dL</span> <span class="pill '+C.cls+'">'+esc(C.cat)+'</span>'+(C.tgtNh!=null?'<span class="nh">non-HDL-C &lt;'+C.tgtNh+'</span>':''));
+    if(C.strict)h.push('<p class="now">JAS2022 では &lt;'+C.jasLdl+'。「より厳格」を選択して &lt;'+C.tgtLdl+'</p>');
+  } else {
+    h.push('<br><span class="big">—</span> <span class="pill '+C.cls+'">'+esc(C.cat)+'</span><p class="now" style="color:var(--muted)">'+esc(scene==="adm"&&C.cat==="入力不足"?"脂質と背景を「追加入力」に入れると目標を表示":(R.why[R.why.length-1]||""))+'</p>');
+  }
+  var A=achieve(R,1);if(A)h.push('<p class="now '+(A.ok?"ok":"ng")+'"><b>'+esc((R.metric!=="LDL-C"?R.metric+" ":"")+A.t)+'</b></p>');
+  h.push('</div>');
+  // 1b TG（高TG）
+  if(scene==="tg"&&C.tgLv){h.push('<div class="row"><span class="k">TG</span><b class="yn '+(C.tgLv==="crit"?"need":C.tgLv==="ok"?"no":"cons")+'">'+esc(TGH[C.tgLv])+'</b> <span style="font-size:13px">（'+s.tg+' mg/dL・'+(s.fasting==="1"?"空腹時":"随時")+'）</span></div>');}
+  // 2 内服の扱い
+  if(C.adm){
+    h.push('<div class="row"><span class="k">内服の扱い</span>');
+    if(!C.adm.length)h.push('<p class="now">脂質低下薬の内服なし（「入力」の1で選ぶと継続・中止を表示）</p>');
+    else h.push('<ul>'+C.adm.map(function(x){return '<li><span class="st s-'+x.lv+'">'+LV[x.lv]+'</span>'+esc(x.short||x.t)+'<small>'+esc(x.why.join("。"))+'</small></li>';}).join("")+'</ul>');
+    h.push('</div>');
+  }
+  // 3 推奨薬
+  if(!C.adm||C.rx.length){
+    h.push('<div class="row"><span class="k">'+(scene==="tg"?"推奨（TG）":C.adm?"LDL-C 目標に向けて（参考）":"推奨薬")+'</span><ul>');
+    h.push(C.rx.map(function(x){return '<li>'+(x.st?'<span class="st s-'+x.st+'">'+(x.st==="stop"?"不可":x.st==="hold"?"注意":x.st==="cont"?"継続":"確認")+'</span>':'')+esc(x.t)+(x.est!=null?' <b>→ 推定 約'+x.est+(x.hit?'（目標達成）':'')+'</b>':'')+(x.d&&!/（[^）]*[ァ-ヶ][^）]*）/.test(x.t)?'<small>'+esc(x.d)+'</small>':'')+'</li>';}).join(""));
+    h.push('</ul></div>');
+  }
+  // 4 コンサルト
+  h.push('<div class="row"><span class="k">コンサルト</span><b class="yn '+C.need+'">'+(C.need==="need"?"要":C.need==="cons"?"考慮":"不要")+'</b>');
+  if(C.consult.length)h.push('<ul class="cs">'+C.consult.map(function(c){return '<li>'+esc(c.to)+'<small>'+esc(c.why)+'</small></li>';}).join("")+'</ul>');
+  else h.push('<span style="font-size:13px">（現時点で必須の条件なし）</span>');
+  h.push('</div>');
+  // 5 注意
+  if(C.caution.length&&scene!=="adm")h.push('<div class="row"><span class="k">注意</span><ul>'+C.caution.map(function(c){return '<li>'+esc(c.h)+'</li>';}).join("")+'</ul></div>');
+  if(C.gap)h.push('<div class="gap"><b>'+esc(C.gap.h)+'</b>'+esc(C.gap.b)+(C.gap.src?'<br><small>出典：'+esc(C.gap.src)+'</small>':'')+'</div>');
+  h.push('</div>');
+  return h.join("");
+}
+/* カルテ用の「評価・方針」（プレーンテキスト） */
+var STROKE_NAME={none:"",athero:"アテローム血栓性脳梗塞",otherAthero:"脳梗塞（明らかなアテロームあり）",lacunar:"ラクナ梗塞",ce:"心原性脳塞栓症",esus:"ESUS・その他の脳梗塞",tiaAthero:"TIA（アテローム性病変あり）",tia:"TIA"};
+function chartText(s,R,C){
+  var L=[];
+  L.push("【脂質異常症 評価・方針】"+C.sceneName);
+  L.push("＜評価＞");
+  if(s.stroke!=="none")L.push("病型："+STROKE_NAME[s.stroke]);
+  var bg=[];if(s.cad)bg.push("冠動脈疾患");if(s.acs)bg.push("ACS既往");if(s.dm)bg.push("糖尿病");if(s.fh)bg.push("FH");if(s.ckd)bg.push("CKD");if(s.pad)bg.push("PAD");if(s.ich)bg.push("脳出血既往");if(s.mg)bg.push("重症筋無力症");
+  if(bg.length)L.push("併存："+bg.join("、"));
+  var lab=[];if(R.ldl!=null)lab.push("LDL-C "+R.ldl+(R.ldlSrc==="Friedewald式"?"（F式）":""));if(R.nonHDL!=null)lab.push("non-HDL-C "+R.nonHDL);if(s.tg!=null)lab.push("TG "+s.tg);if(s.hdl!=null)lab.push("HDL-C "+s.hdl);
+  if(lab.length)L.push("脂質："+lab.join("、")+" mg/dL"+(s.fasting==="1"?"（空腹時）":s.fasting==="0"?"（随時）":""));
+  var lb2=[];if(s.ck!=null)lb2.push("CK "+s.ck+(s.ckUln?"（上限"+s.ckUln+"）":""));if(s.alt!=null)lb2.push("ALT "+s.alt+(s.altUln?"（上限"+s.altUln+"）":""));if(s.egfr!=null)lb2.push("eGFR "+s.egfr);
+  if(lb2.length)L.push("検査："+lb2.join("、"));
+  var med=[];if(s.statin!=="none")med.push({std:"スタンダードスタチン",strongLow:"ストロングスタチン通常量",strongHigh:"ストロングスタチン高用量"}[s.statin]);if(s.eze)med.push("エゼチミブ");if(s.bemp)med.push("ベムペド酸");if(s.pcsk9)med.push("PCSK9阻害薬");
+  var co=[];if(s.cyclo)co.push("シクロスポリン");if(s.cyp)co.push("強いCYP3A4阻害薬");if(s.warf)co.push("ワルファリン");if(s.anticoag&&!s.warf)co.push("抗凝固薬");
+  if(med.length||scene!=="tg")L.push("脂質低下薬："+(med.length?med.join("＋"):"なし")+(s.intol!=="none"?"（スタチン不耐："+(s.intol==="complete"?"完全":"部分的")+"）":""));
+  if(co.length)L.push("併用注意薬："+co.join("、"));
+  if(C.tgtLdl!=null){
+    L.push("管理区分："+C.cat+"（JAS2022）");
+    L.push("LDL-C管理目標：<"+C.tgtLdl+" mg/dL"+(C.strict?"（JAS2022 <"+C.jasLdl+" をより厳格に）":"")+(C.tgtNh!=null?"、non-HDL-C <"+C.tgtNh:""));
+    var A=achieve(R);if(A)L.push(A.t.replace(/^現在 /,"現在値："));
+  } else if(R.t.cat!=="入力不足"||scene!=="adm"){
+    L.push("管理区分："+C.cat+"（"+(R.why[R.why.length-1]||"")+"）");
+  }
+  if(scene==="tg"&&C.tgLv)L.push("TG："+TGH[C.tgLv]);
+  L.push("＜方針＞");
+  if(C.adm){
+    if(!C.adm.length)L.push("・脂質低下薬の内服なし");
+    C.adm.forEach(function(x){L.push("・"+LV[x.lv]+"："+(x.short||x.t)+"。"+x.why.join("。"));});
+  }
+  C.rx.forEach(function(x){if(x.none)return;L.push("・"+(C.adm?"（参考）":"")+x.t+(x.d?"："+x.d:"")+(x.est!=null?"（推定 約"+x.est+(x.hit?"で目標達成":"")+"）":""));});
+  if(C.consult.length)C.consult.forEach(function(c){L.push("・コンサルト："+c.to+"（"+c.why.replace(/。$/,"")+"）");});
+  else L.push("・コンサルト：不要（現時点で必須の条件なし）");
+  if(scene!=="adm")C.caution.forEach(function(c){L.push("・注意："+c.h);});
+  if(C.gap&&C.gap.note)L.push("・参考（本ナビの判定外）："+C.gap.note);
+  L.push("・再検："+R.monitor);
+  L.push("（脂質異常症治療ナビ "+APP_VER+"・JAS2022に基づく補助判定）");
+  return L.join("\n");
+}
+
 /* ---------- render ---------- */
 function sumSet(t,o){try{if(window.wcSum)window.wcSum.set(t,o);else if(t)setTimeout(function(){if(window.wcSum)window.wcSum.set(t,o);},300);}catch(e){}}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+var lastText="";
 function render(){
-  var s=read();save(s);
+  if(scene)cond();
+  var s=read();save(readRaw());
+  if(!scene){$("resultArea").innerHTML='<p class="empty">「場面」で場面を選ぶと、必要な入力だけが出ます。</p>';sumSet(null);lastText="";return;}
   // LDL calc note
   var hasInput=NUM.some(function(k){return s[k]!=null;})||CHK.some(function(k){return s[k];})||s.stroke!=="none"||s.statin!=="none";
   if(!hasInput){
     sumSet(null);
     $("ldlCalcNote").textContent="LDL-C未入力時は、空腹時かつTG<400でFriedewald式（TC−HDL−TG/5）を用います。";
-    $("resultArea").innerHTML='<p class="empty">「入力」で年齢と検査値を入れると、ここに結果が出ます。</p>';
-    return;
+    $("resultArea").innerHTML='<p class="empty">「入力」で値を入れると、ここに結論が出ます（「例を読み込む」で動きを確認できます）。</p>';
+    lastText="";return;
   }
   var R=compute(s);
   var pf=prof(),ph=$("profHint"),base="性別・年齢区分・腎機能・妊娠授乳・抗凝固薬は、全アプリ共通の患者プロファイル（ヘッダー下の帯）と連動します。久山町スコアには年齢の数値が必要です。";
@@ -716,31 +1034,51 @@ function render(){
   if(I.note)h.push('<p class="hint">'+esc(I.note)+'</p>');
   h.push('<p class="src">出典：ESC/EAS 2025 Focused Update、2026 ACC/AHA Dyslipidemia Guideline（参考表示）</p></div>');
 
-  $("resultArea").innerHTML=h.join("");
+  // ver2：結論カード → カルテ用コピー → 根拠・出典（折りたたみ）
+  var C=conclude(s,R);
+  lastText=chartText(s,R,C);
+  var tmp=document.createElement("div");tmp.innerHTML=h.join("");
+  var area=$("resultArea");area.innerHTML=conclHtml(s,R,C)+
+    '<div class="copyrow"><button type="button" class="btn primary" id="btnCopy">カルテ用にコピー</button><span id="copyMsg"></span></div>'+
+    '<div id="copyBox" hidden><p class="hint">コピーできなかったときは、下の文を長押し（Ctrl+A）して選択してください。</p><textarea readonly></textarea></div>'+
+    '<p class="dethead">根拠・出典（タップで開く）</p>';
+  Array.prototype.forEach.call(tmp.children,function(card){
+    var h2=card.querySelector("h2"),d=document.createElement("details");d.className="why-d";
+    var sm=document.createElement("summary");sm.textContent=h2?h2.textContent.replace(/\s+/g," ").trim():"詳細";d.appendChild(sm);d.appendChild(card);area.appendChild(d);
+  });
+  area.insertAdjacentHTML("beforeend",'<p class="ver">脂質異常症治療ナビ '+APP_VER+'　出典の一覧は「出典」タブ</p>');
+  if(window.WardCopy)WardCopy.bind($("btnCopy"),function(){return lastText;},{status:$("copyMsg"),box:$("copyBox")});
+  else $("btnCopy").addEventListener("click",function(){var ok=false;try{var ta=$("copyBox").querySelector("textarea");$("copyBox").hidden=false;ta.value=lastText;ta.select();ok=document.execCommand("copy");}catch(e){}$("copyMsg").textContent=ok?"コピーしました":"コピーできませんでした";});
 }
 
 /* ---------- events ---------- */
 document.querySelectorAll(".seg").forEach(function(g){
   g.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;setSeg(g.id,b.dataset.v);render();});
 });
-document.querySelectorAll("input,select").forEach(function(el){el.addEventListener("input",render);el.addEventListener("change",render);});
+document.querySelectorAll("#pool input,#pool select").forEach(function(el){el.addEventListener("input",render);el.addEventListener("change",render);});
 function show(id){
+  if(id!=="v-scene"&&!scene)id="v-scene";
+  document.body.classList.toggle("on-result",id==="v-result");
   document.querySelectorAll("section.view").forEach(function(v){v.classList.toggle("active",v.id===id);});
   document.querySelectorAll("nav.tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===id?"true":"false");});
   window.scrollTo(0,0);
 }
+function setScene(sc){scene=sc;build();render();}
+document.querySelectorAll(".scene").forEach(function(b){b.addEventListener("click",function(){setScene(b.dataset.scene);show("v-input");});});
 document.querySelectorAll("nav.tabs button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.view);});});
-$("btnGo").addEventListener("click",function(){show("v-result");});
-$("btnGo2").addEventListener("click",function(){show("v-result");});
-$("btnExample").addEventListener("click",function(){write(Object.assign(blank(),EXAMPLE));render();});
+$("btnScene").addEventListener("click",function(){show("v-scene");});
+$("btnGo").addEventListener("click",function(){render();show("v-result");});
+$("btnGoTop").addEventListener("click",function(){render();show("v-result");});
+$("btnExample").addEventListener("click",function(){if(!scene)return;write(Object.assign(blank(),EXAMPLES[scene]));render();window.scrollTo(0,0);});
 function blank(){var s={};NUM.forEach(function(k){s[k]=null;});CHK.forEach(function(k){s[k]=false;});Object.keys(SEG).forEach(function(k){s[k]=SEG[k];});Object.keys(SEL).forEach(function(k){s[k]=SEL[k];});return s;}
 
 $("age").addEventListener("change",function(){var a=$("age").value;if(a===""||!window.WardProfile)return;a=Number(a);try{WardProfile.set({age:a<65?"lt65":a<75?"65-74":"ge75"});}catch(e){}});
 $("egfr").addEventListener("change",function(){var g=$("egfr").value;if(g===""||!window.WardProfile)return;g=Number(g);try{WardProfile.set({renal:g<15?"lt15":g<30?"15-29":g<60?"30-59":"ge60"});}catch(e){}});
 (function hookProfile(n){if(window.WardProfile){try{WardProfile.onChange(function(){setTimeout(render,0);});}catch(e){}render();}else if(n<25)setTimeout(function(){hookProfile(n+1);},200);})(0);
-write(Object.assign(blank(),load()||{}));
+(function(){var sv=load()||{};write(Object.assign(blank(),sv));if(sv.scene&&SCENES[sv.scene]){scene=sv.scene;build();}})();
 render();
-window.__lipid={compute:compute,hisayama:hisayama,blank:blank};
+$("appVer").textContent=APP_VER;
+window.__lipid={compute:compute,hisayama:hisayama,blank:blank,read:read,conclude:conclude,chartText:chartText,setScene:setScene,text:function(){return lastText;}};
 })();
 </script>
 <div id="swNote" role="status" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px">新しい版を取り込みました。次に開いたときに反映されます。</div>
@@ -885,6 +1223,7 @@ window.__lipid={compute:compute,hisayama:hisayama,blank:blank};
 })();
 </script>
 <!-- wc-clear:end -->
+<script src="../copy.js"></script>
 <script src="../profile.js" defer></script>
 <script src="../share.js" defer></script>
 </body>
