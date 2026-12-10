@@ -319,15 +319,15 @@ nav.tabs button{font-size:13px}
 </main>
 
 <button type="button" class="btn pri" id="jump">文面へ ↓</button>
-<nav class="tabs">
-  <button type="button" data-tab="make" class="on"><b>✎</b>作成</button>
-  <button type="button" data-tab="set"><b>⚙</b>設定・出典</button>
+<nav class="tabs" role="tablist">
+  <button type="button" data-tab="make" class="on" role="tab" aria-selected="true"><b>✎</b>作成</button>
+  <button type="button" data-tab="set" role="tab" aria-selected="false"><b>⚙</b>設定・出典</button>
 </nav>
 <div id="toast"></div>
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 const MODE=(location.protocol==="file:")?"karte":"pwa";
 const DKEY="shokai-draft-v1", SKEY="shokai-set-v1";
 const $=id=>document.getElementById(id);
@@ -966,7 +966,7 @@ $("setReset").addEventListener("click",()=>{SET=Object.assign({},SDEF);saveSet()
 
 /* ---------- タブ ---------- */
 document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
-  document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("nav.tabs button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b?"true":"false");});
   $("tab-make").classList.toggle("hide",b.dataset.tab!=="make");
   $("tab-set").classList.toggle("hide",b.dataset.tab!=="set");
   $("jump").classList.toggle("hide",b.dataset.tab!=="make");

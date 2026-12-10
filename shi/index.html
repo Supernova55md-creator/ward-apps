@@ -221,12 +221,12 @@ details>summary{min-height:44px}
 <header class="top">
   <div class="brand"><h1>肢体不自由 等級判定ナビ</h1><small>身障手帳 診断書・意見書（肢体不自由用・東京都様式）1枚目の下書き支援</small></div>
   <nav class="tabs" role="tablist">
-    <button data-tab="q">かんたん</button>
-    <button data-tab="dx">原疾患</button>
-    <button data-tab="fx">所見</button>
-    <button data-tab="jt">関節</button>
-    <button data-tab="rs">1枚目</button>
-    <button data-tab="ref">基準</button>
+    <button role="tab" data-tab="q">かんたん</button>
+    <button role="tab" data-tab="dx">原疾患</button>
+    <button role="tab" data-tab="fx">所見</button>
+    <button role="tab" data-tab="jt">関節</button>
+    <button role="tab" data-tab="rs">1枚目</button>
+    <button role="tab" data-tab="ref">基準</button>
   </nav>
 </header>
 
@@ -582,7 +582,7 @@ details>summary{min-height:44px}
 <div id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 const KEY="shi-nav-v1";
 const $=id=>document.getElementById(id);
 const IDX={1:18,2:11,3:7,4:4,5:2,6:1,7:0.5};

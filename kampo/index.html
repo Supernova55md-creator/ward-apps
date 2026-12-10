@@ -370,12 +370,12 @@ nav.tabs button{font-size:13px;white-space:nowrap;letter-spacing:-.06em;padding-
 </div>
 </main>
 
-<nav class="tabs" aria-label="画面切り替え">
-  <button type="button" data-v="v-sel" class="on"><span class="ic">選</span>選ぶ</button>
-  <button type="button" data-v="v-mix"><span class="ic">併</span>併用チェック</button>
-  <button type="button" data-v="v-db"><span class="ic">方</span>方剤</button>
-  <button type="button" data-v="v-way"><span class="ic">考</span>考え方</button>
-  <button type="button" data-v="v-ref"><span class="ic">典</span>出典</button>
+<nav class="tabs" role="tablist" aria-label="画面切り替え">
+  <button type="button" data-v="v-sel" class="on" role="tab" aria-selected="true"><span class="ic">選</span>選ぶ</button>
+  <button type="button" data-v="v-mix" role="tab" aria-selected="false"><span class="ic">併</span>併用チェック</button>
+  <button type="button" data-v="v-db" role="tab" aria-selected="false"><span class="ic">方</span>方剤</button>
+  <button type="button" data-v="v-way" role="tab" aria-selected="false"><span class="ic">考</span>考え方</button>
+  <button type="button" data-v="v-ref" role="tab" aria-selected="false"><span class="ic">典</span>出典</button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 
@@ -976,7 +976,7 @@ function safety(fid, c){
 }
 
 /* ======================= 選ぶ：入力 ======================= */
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 const MAIN_SCENES=['headache','dizzy','cramp','bpsd','insomnia','dysphagia','constip','anorexia','fatigue','numb'];
 function buildScenes(){
   const chip=(s,i)=>`<label class="chip"><input type="radio" name="scene" value="${s.id}"${i===0?' checked':''}><span>${esc(s.label)}</span></label>`;
@@ -1139,7 +1139,7 @@ function renderRefs(){
 
 /* ======================= イベント ======================= */
 $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
-  $$('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('nav.tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b?'true':'false');});
   $$('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.v));
   window.scrollTo({top:0});
   try{ localStorage.setItem('kampo.view', b.dataset.v); }catch(e){}

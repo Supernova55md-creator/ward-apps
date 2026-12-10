@@ -276,18 +276,18 @@ nav.bottom{gap:4px}
 </main>
 
 <nav class="bottom" role="tablist">
-  <button type="button" data-go="load" aria-selected="true">読み込み</button>
-  <button type="button" data-go="pick" aria-selected="false">症状から</button>
-  <button type="button" data-go="adv" aria-selected="false">アドバイス</button>
-  <button type="button" data-go="lib" aria-selected="false">早見表</button>
-  <button type="button" data-go="src" aria-selected="false">使い方</button>
+  <button role="tab" type="button" data-go="load" aria-selected="true">読み込み</button>
+  <button role="tab" type="button" data-go="pick" aria-selected="false">症状から</button>
+  <button role="tab" type="button" data-go="adv" aria-selected="false">アドバイス</button>
+  <button role="tab" type="button" data-go="lib" aria-selected="false">早見表</button>
+  <button role="tab" type="button" data-go="src" aria-selected="false">使い方</button>
 </nav>
 <div id="print"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 const LS="pdadv-v1";
 document.getElementById("appVer").textContent=APP_VER;
 function $(s,r){return (r||document).querySelector(s);}

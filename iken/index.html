@@ -104,9 +104,9 @@ details.help>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 <header class="top">
   <div class="brand" data-wc-hs><h1>意見書 自立度判定</h1><small>寝たきり度・認知症自立度（介護保険）</small></div>
   <nav class="tabs" role="tablist">
-    <button type="button" data-v="j" aria-selected="true">判定</button>
-    <button type="button" data-v="p" aria-selected="false">ポイント</button>
-    <button type="button" data-v="s" aria-selected="false">出典</button>
+    <button role="tab" type="button" data-v="j" aria-selected="true">判定</button>
+    <button role="tab" type="button" data-v="p" aria-selected="false">ポイント</button>
+    <button role="tab" type="button" data-v="s" aria-selected="false">出典</button>
   </nav>
 </header>
 
@@ -183,7 +183,7 @@ details.help>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 <div id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 var KEY="iken-nav-v2";
 var S={tab:"j",d:"",n:""};
 var F={d1:"",n1:"",n2:"",n3:""};

@@ -481,11 +481,11 @@ input[type=number],select{min-height:44px}
 <section id="v-ref" class="view"></section>
 </main>
 
-<nav class="tabs">
-  <button data-v="v-home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>場面</button>
-  <button data-v="v-tit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/></svg>調整</button>
-  <button data-v="v-table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>早見表</button>
-  <button data-v="v-ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>出典</button>
+<nav class="tabs" role="tablist">
+  <button data-v="v-home" class="on" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>場面</button>
+  <button data-v="v-tit" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/></svg>調整</button>
+  <button data-v="v-table" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg>早見表</button>
+  <button data-v="v-ref" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>出典</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -518,7 +518,7 @@ function cite(){ var a=[].slice.call(arguments); return '<div class="src">出典
 var tabBtns = document.querySelectorAll("nav.tabs button");
 function show(v){
   document.querySelectorAll(".view").forEach(function(s){s.classList.toggle("active", s.id===v);});
-  tabBtns.forEach(function(b){b.classList.toggle("on", b.dataset.v===v || (b.dataset.v==="v-home" && (v==="v-input"||v==="v-result")));});
+  tabBtns.forEach(function(b){var on=b.dataset.v===v || (b.dataset.v==="v-home" && (v==="v-input"||v==="v-result")); b.classList.toggle("on", on); b.setAttribute("aria-selected", on?"true":"false");});
   try{ window.scrollTo(0,0); }catch(e){}
 }
 tabBtns.forEach(function(b){ b.addEventListener("click", function(){ if(b.dataset.v==="v-tit") openTit(); else show(b.dataset.v); }); });
@@ -1012,7 +1012,7 @@ function render(p,o){
 }
 
 /* ---------- 場面（入力欄の出し分け・結果の要約・カルテ文） ---------- */
-const APP_VER="ver2_2026-12-11b";
+const APP_VER="ver2_2026-12-11c";
 var APPVER=APP_VER;
 var SKEY="dmWardNavi.scene.v1";
 var SCENES={
