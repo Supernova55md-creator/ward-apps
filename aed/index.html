@@ -34,8 +34,9 @@ header.top{background:var(--accent);color:var(--accent-ink);padding:calc(10px + 
 header.top .brand{max-width:760px;margin:0 auto}
 header.top h1{font-size:19px;margin:0;line-height:1.3}
 header.top small{font-size:12px;opacity:.9}
-nav.tabs{max-width:760px;margin:8px auto 0;display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
-nav.tabs button{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:8px;padding:6px 1px;background:rgba(255,255,255,.16);color:inherit;min-height:40px;cursor:pointer;line-height:1.2}
+nav.tabs{max-width:760px;margin:8px auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+nav.tabs button{font:inherit;font-size:11px;font-weight:700;border:0;border-radius:8px;padding:6px 0;background:rgba(255,255,255,.16);color:inherit;min-height:40px;cursor:pointer;line-height:1.2;white-space:nowrap;letter-spacing:-.05em;overflow:hidden}
+@media (min-width:360px){nav.tabs button{font-size:12px;letter-spacing:-.03em}}
 nav.tabs button[aria-selected="true"]{background:var(--accent-ink);color:var(--accent)}
 @media (prefers-color-scheme: dark){nav.tabs button{background:rgba(0,0,0,.2)}}
 main{max-width:760px;margin:0 auto;padding:12px calc(12px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px}
@@ -58,6 +59,7 @@ select{font-size:15px}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;padding:6px 0;cursor:pointer}
 .chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}
 .hidden{display:none!important}
+.view{display:flex;flex-direction:column;gap:12px}
 .verdict{border-radius:12px;padding:12px 14px;border:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .verdict.ok{background:var(--ok-soft);border-color:var(--ok)}
 .verdict.warn{background:var(--warn-soft);border-color:var(--warn)}
@@ -171,19 +173,28 @@ details.more[open]{padding-bottom:14px}
 .wtin{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px}
 .wtin>span:first-child{white-space:nowrap;font-weight:700}
 .wtin input{width:96px;font-size:16px;padding:6px 8px}
+/* 結論・カルテ用コピー */
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.kc-btn{flex:none;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kc-t{flex:1 1 150px;min-width:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.rwarn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border-radius:12px;padding:10px 12px;background:var(--crit);color:#fff;font-weight:800;font-size:16px}
+.rwarn small{font-weight:500;font-size:12.5px;flex:1 1 160px}
+.rwarn button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;background:#fff;color:var(--crit);padding:6px 12px;min-height:36px;cursor:pointer}
+@media (prefers-color-scheme: dark){.rwarn{color:#111}}
+.verdict .sub{font-size:14px}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>抗てんかん薬ナビ</h1><small>重積・第一選択・相互作用・切替・脳波</small></div>
+  <div class="brand"><h1>抗てんかん薬ナビ</h1><small>重積・開始・切替/内服へ・相互作用・資料</small></div>
   <nav class="tabs" role="tablist" aria-label="場面">
     <button type="button" role="tab" data-v="se" aria-selected="true">重積</button>
-    <button type="button" role="tab" data-v="sel" aria-selected="false">薬の<br>選択</button>
-    <button type="button" role="tab" data-v="ia" aria-selected="false">相互<br>作用</button>
-    <button type="button" role="tab" data-v="sw" aria-selected="false">切替</button>
-    <button type="button" role="tab" data-v="iv" aria-selected="false">静注<br>⇄内服</button>
-    <button type="button" role="tab" data-v="eeg" aria-selected="false">脳波</button>
-    <button type="button" role="tab" data-v="ev" aria-selected="false">根拠</button>
+    <button type="button" role="tab" data-v="sel" aria-selected="false">開始</button>
+    <button type="button" role="tab" data-v="sw" aria-selected="false" aria-label="切替・内服へ">切替・内服</button>
+    <button type="button" role="tab" data-v="ia" aria-selected="false">相互作用</button>
+    <button type="button" role="tab" data-v="ref" aria-selected="false">資料</button>
   </nav>
 </header>
 
@@ -224,6 +235,8 @@ details.more[open]{padding-bottom:14px}
 </div>
 <!-- ===================== 重積 ===================== -->
 <div id="v-se" class="view">
+  <div id="se-res" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="kc" id="se-kc"><button type="button" class="kc-btn" id="se-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="se-kct"></span></div>
   <section class="card">
     <h2>発作が始まってから</h2>
     <div class="stg" id="se-stg">
@@ -242,7 +255,7 @@ details.more[open]{padding-bottom:14px}
   <details class="more" id="se-more">
     <summary>詳しく：呼吸・血圧・内服薬・怠薬・原因</summary>
     <div class="q"><span class="lb">呼吸</span><div class="chips">
-      <label class="chip"><input type="radio" name="se-resp" value="ok" data-s checked><span>保たれている</span></label>
+      <label class="chip"><input type="radio" name="se-resp" value="ok" data-s><span>保たれている</span></label>
       <label class="chip"><input type="radio" name="se-resp" value="bad" data-s><span>不安定・SpO2低下</span></label>
       <label class="chip"><input type="radio" name="se-resp" value="intub" data-s><span>挿管・人工呼吸中</span></label>
     </div></div>
@@ -277,12 +290,14 @@ details.more[open]{padding-bottom:14px}
   <div class="profslot"></div>
 </div>
 
-<!-- ===================== 薬の選択 ===================== -->
+<!-- ===================== 開始（薬の選択） ===================== -->
 <div id="v-sel" class="view hidden">
+  <div class="verdict info" id="sel-v"><span class="pill" id="sel-vp">開始</span><div class="big" id="sel-vb">発作型を選ぶと候補が出ます</div><div class="sub" id="sel-vs"></div></div>
+  <div class="kc" id="sel-kc"><button type="button" class="kc-btn" id="sel-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sel-kct"></span></div>
   <section class="card">
     <h2>発作型</h2>
     <div class="q"><div class="chips">
-      <label class="chip"><input type="radio" name="p-type" value="focal" data-s checked><span>焦点起始（部分発作）</span></label>
+      <label class="chip"><input type="radio" name="p-type" value="focal" data-s><span>焦点起始（部分発作）</span></label>
       <label class="chip"><input type="radio" name="p-type" value="gtc" data-s><span>全般 強直間代</span></label>
       <label class="chip"><input type="radio" name="p-type" value="abs" data-s><span>欠神</span></label>
       <label class="chip"><input type="radio" name="p-type" value="myo" data-s><span>ミオクロニー</span></label>
@@ -295,6 +310,7 @@ details.more[open]{padding-bottom:14px}
     <div class="bgl" id="sel-bg"></div>
   </section>
 
+  <div id="sel-res" style="display:flex;flex-direction:column;gap:12px">
   <div class="sumline" id="sel-sum"></div>
   <section class="card">
     <h2>候補（上ほど優先）</h2>
@@ -304,32 +320,34 @@ details.more[open]{padding-bottom:14px}
     <h2>避ける・慎重にする薬</h2>
     <ul class="list" id="sel-av"></ul>
   </section>
+  </div>
   <div class="profslot"></div>
-  <section class="card">
-    <h2>背景別の要点</h2>
+  <details class="more" id="sel-more">
+    <summary>詳しく：背景別の要点・運転</summary>
+    <h3>背景別の要点</h3>
     <div id="sel-pts"></div>
-  </section>
-  <section class="card">
-    <h2>運転（講演より）</h2>
+    <h3>運転（講演より）</h3>
     <ul class="list">
       <li class="item note"><div class="t">普通免許は「過去2年間 発作なし」が基本</div><div class="d">ほかに、5年以上発作なし、単純部分発作のみ（1年観察）、睡眠中のみ（2年観察）の条件があります。服薬中であること自体は欠格事由ではありません。</div></li>
       <li class="item caution"><div class="t">発作があれば運転中止を明確に指導し、最終発作日とともに記録</div><div class="d">医師の公安委員会への届出は任意です。2026年3月に LEV・LCM など5成分の添付文書から運転の一律禁止が外れました。日本てんかん学会は、処方変更後は約6か月の観察を目安としています。</div><div class="src"><a href="https://jes-jp.org/pdf/20260317_info.pdf" target="_blank" rel="noopener">日本てんかん学会 2026</a><a href="https://jes-jp.org/jes/pdf/driveteigen2.pdf" target="_blank" rel="noopener">てんかんと運転に関する提言 2012</a></div></li>
     </ul>
-  </section>
+  </details>
 </div>
 
 <!-- ===================== 相互作用 ===================== -->
 <div id="v-ia" class="view hidden">
+  <div class="verdict info" id="ia-v"><span class="pill" id="ia-vp">判定</span><div class="big" id="ia-vb">薬を選ぶと判定が出ます</div></div>
+  <section class="card" id="ia-res">
+    <h2>判定</h2>
+    <ul class="list" id="ia-out"></ul>
+  </section>
+  <div class="kc" id="ia-kc"><button type="button" class="kc-btn" id="ia-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ia-kct"></span></div>
   <section class="card">
     <h2>使っている（使う予定の）抗てんかん薬</h2>
     <div class="chips" id="ia-aed"></div>
     <h3>併用薬</h3>
     <div class="chips" id="ia-co"></div>
-    <p class="hint">「薬の選択」タブで入れた併用薬も反映します。</p>
-  </section>
-  <section class="card">
-    <h2>判定</h2>
-    <ul class="list" id="ia-out"></ul>
+    <p class="hint">「開始」「重積」タブの「詳しく」で入れた併用薬も反映します。</p>
   </section>
   <section class="card">
     <h2>抗てんかん薬の相互作用の型</h2>
@@ -346,8 +364,16 @@ details.more[open]{padding-bottom:14px}
   </section>
 </div>
 
-<!-- ===================== 切替 ===================== -->
+<!-- ===================== 切替・内服へ ===================== -->
 <div id="v-sw" class="view hidden">
+  <div class="chips" id="sw-mode">
+    <label class="chip"><input type="radio" name="sw-md" value="sw" data-s checked><span>別の薬へ切替</span></label>
+    <label class="chip"><input type="radio" name="sw-md" value="iv" data-s><span>静注→内服</span></label>
+    <label class="chip"><input type="radio" name="sw-md" value="npo" data-s><span>内服できない</span></label>
+  </div>
+  <div class="verdict info" id="sw-v"><span class="pill" id="sw-vp">切替</span><div class="big" id="sw-vb">現在の薬・切替先・量を入れるとスケジュールが出ます</div><div class="sub" id="sw-vs"></div></div>
+  <div class="kc" id="sw-kc"><button type="button" class="kc-btn" id="sw-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sw-kct"></span></div>
+  <div id="md-sw" style="display:flex;flex-direction:column;gap:12px">
   <section class="card">
     <h2>切替の設定</h2>
     <div class="grid">
@@ -369,10 +395,10 @@ details.more[open]{padding-bottom:14px}
     <h2>スケジュール（1日量）</h2>
     <div class="wrapx"><table class="tl" id="sw-tbl"></table></div>
   </section>
-</div>
+  </div>
 
-<!-- ===================== 静注⇄内服 ===================== -->
-<div id="v-iv" class="view hidden">
+  <!-- 静注→内服 -->
+  <div id="md-iv" class="hidden" style="display:flex;flex-direction:column;gap:12px">
   <section class="card">
     <h2>静注から内服へ（同じ1日量でよい薬）</h2>
     <div class="wrapx"><table class="tl">
@@ -391,7 +417,7 @@ details.more[open]{padding-bottom:14px}
   <section class="card">
     <h2>重積でレベチラセタムを静注した後の維持量</h2>
     <div class="grid">
-      <label class="f">CCr（mL/分）<input type="number" id="iv-ccr" data-s inputmode="decimal" placeholder="選択タブから自動"></label>
+      <label class="f">CCr（mL/分）<input type="number" id="iv-ccr" data-s inputmode="decimal" placeholder="プロファイルから自動"></label>
     </div>
     <div id="iv-lev" style="margin-top:8px"></div>
   </section>
@@ -416,7 +442,10 @@ details.more[open]{padding-bottom:14px}
     <div id="iv-phtout" class="calc"></div>
     <p class="hint">Sheiner-Tozer式：補正値＝実測 ÷（0.2×Alb＋0.1）。高度腎障害では 0.1×Alb＋0.1。可能なら遊離型濃度を測ります。目標の総濃度は 10〜20μg/mL。</p>
   </section>
+  </div>
 
+  <!-- 内服できない -->
+  <div id="md-npo" class="hidden" style="display:flex;flex-direction:column;gap:12px">
   <section class="card">
     <h2>内服できないとき（絶食・経管）</h2>
     <div class="wrapx"><table class="tl">
@@ -434,10 +463,11 @@ details.more[open]{padding-bottom:14px}
       </tbody>
     </table></div>
   </section>
+  </div>
 </div>
 
-<!-- ===================== 脳波 ===================== -->
-<div id="v-eeg" class="view hidden">
+<!-- ===================== 資料（脳波・根拠） ===================== -->
+<div id="v-ref" class="view hidden">
   <section class="card">
     <h2>病棟で脳波を頼むとき</h2>
     <ul class="list">
@@ -509,24 +539,24 @@ details.more[open]{padding-bottom:14px}
       </tbody>
     </table></div>
   </section>
-</div>
 
-<!-- ===================== 根拠 ===================== -->
-<div id="v-ev" class="view hidden">
   <section class="card">
     <h2>参照した資料</h2>
     <ul class="list" id="ev-list"></ul>
   </section>
   <section class="card fine">
     <div class="ver">アプリの版：<b id="appVer"></b><button type="button" id="forceUpdate">最新版に更新</button></div>
+    <p>各場面の結論は上に出し、「カルテ用にコピー」で【評価・方針】の形にしてコピーできます。</p>
     <p>このアプリは自分用の診療判断の補助で、最終判断は診察と原典（添付文書・ガイドライン）で行います。用量は成人の添付文書・ガイドラインの目安で、最新の添付文書を確認して使います。入力内容は端末内にのみ保存されます。患者個人情報は入力しないでください。</p>
   </section>
 </div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="../karte-copy.js"></script>
 <script>
 "use strict";
+const APP_VER="ver2_2026-12-10b";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="aed-nav-v1";
@@ -573,7 +603,7 @@ function save(){
       const k=e.id||(e.name+":"+e.value)||"";
       if(e.type==="checkbox"||e.type==="radio")o.v[k]=e.checked;else o.v[k]=e.value;
     });
-    o.cb2=1; o.ia=iaSel; o.eg=EG; o.h2=H2; o.sest=SEST;
+    o.cb2=1; o.ty2=1; o.ia=iaSel; o.eg=EG; o.h2=H2; o.sest=SEST;
     localStorage.setItem(KEY,JSON.stringify(o));
   }catch(e){}
 }
@@ -582,10 +612,12 @@ let iaSel={aed:[],co:[]}, EG={}, H2={};
 function load(){
   try{
     const o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)return;
-    if(o.tab)curTab=o.tab;
+    if(o.tab)curTab=({iv:"sw",eeg:"ref",ev:"ref"})[o.tab]||o.tab;
+    if(o.tab==="iv"){const r=document.querySelector('input[name="sw-md"][value="iv"]');if(r)r.checked=true;o.v["sw-md:iv"]=true;o.v["sw-md:sw"]=false;}
     document.querySelectorAll("[data-s]").forEach(e=>{
       const k=keyOf(e);if(!(k in o.v))return;
       if(!o.cb2&&e.name==="p-cb")return; /* 2026-12-10：以前の既定（なし）を持ち越さない */
+      if(!o.ty2&&(e.name==="p-type"||e.name==="se-resp"))return; /* ver2_2026-12-10b：発作型・呼吸の既定（焦点起始・保たれている）を外した。更新後の初回だけ保存値を持ち越さない */
       if(e.type==="checkbox"||e.type==="radio")e.checked=!!o.v[k];else e.value=o.v[k];
     });
     if(o.ia)iaSel=o.ia; if(o.eg)EG=o.eg; if(o.h2)H2=o.h2; if(o.sest!=null)SEST=o.sest;
@@ -596,6 +628,7 @@ function load(){
 function setTab(v){
   curTab=v;
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v?"true":"false"));
+  if(!$("v-"+v)){v="se";curTab=v;document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v?"true":"false"));}
   document.querySelectorAll(".view").forEach(d=>d.classList.toggle("hidden",d.id!=="v-"+v));
   const slot=document.querySelector("#v-"+v+" .profslot"), pf=$("prof");
   if(slot){slot.appendChild(pf);pf.classList.remove("hidden")}else pf.classList.add("hidden");
@@ -718,7 +751,7 @@ function doseOf(k,p){
     o.mon="腎結石、代謝性アシドーシス、体重減少、喚語困難・認知。国内は併用療法での承認";break;}
   case "PHT":{
     o.st="200〜300mg/日（分2〜3）";o.ti="非線形 → 25〜50mgずつ";o.mt="血中濃度 10〜20μg/mL";o.mx="—";
-    o.adj.push("低アルブミンでは補正値で判断（静注⇄内服タブ）");
+    o.adj.push("低アルブミンでは補正値で判断（「切替・内服へ」の「静注→内服」）");
     o.mon="血中濃度、歯肉増殖、小脳失調、骨量低下、皮疹";break;}
   case "PB":{
     o.st="30〜60mg/日";o.ti="2週ごとに少量ずつ";o.mt="60〜200mg/日";o.mx="200mg/日";
@@ -806,6 +839,10 @@ function renderSel(){
   const p=pt();
   $("sel-bg").innerHTML=bgHtml(p,false);
   $("p-cbq").classList.toggle("hidden",p.sex==="m"||p.W.preg==="preg");
+  renderPts(p);
+  /* 発作型が未選択なら結論を出さない（ver2_2026-12-10b） */
+  $("sel-res").classList.toggle("hidden",!p.type);
+  if(!p.type){$("sel-v").className="verdict info";$("sel-vp").textContent="開始";$("sel-vb").textContent="発作型を選ぶと候補が出ます";$("sel-vs").innerHTML="";setKC("sel",null,"発作型を選ぶとコピーできます");return}
   const base=BASE[p.type]||BASE.focal, rules=selRules(p);
   const S={},why={},avoid={};
   Object.keys(base).forEach(k=>{S[k]=base[k];why[k]=[]});
@@ -840,7 +877,21 @@ function renderSel(){
     `<p class="hint">用量は成人の目安（添付文書・講演）。最新の添付文書で確認します。</p>`;
   const av=Object.keys(avoid);
   $("sel-av").innerHTML=av.length?av.map(k=>`<li class="item avoid"><div class="t">${nm(k)}</div><div class="d">${avoid[k].map(esc).join("／")}</div></li>`).join(""):`<li class="item do"><div class="d">入力した条件で、避けるべき薬は挙がっていません。</div></li>`;
-  renderPts(p);
+  /* 結論：候補の先頭と、避ける薬の先頭 */
+  const tl=document.querySelector('input[name="p-type"]:checked').nextElementSibling.textContent;
+  const k0=rank[0], d0=k0?doseOf(k0,p):null;
+  $("sel-v").className="verdict ok";$("sel-vp").textContent=tl;
+  $("sel-vb").textContent=k0?`第一候補：${nm(k0)}　開始 ${d0.st}`:"候補なし";
+  $("sel-vs").innerHTML=(rank.length>1?`次の候補：${rank.slice(1,3).map(k=>esc(DN[k])).join("、")}<br>`:"")+(av.length?`<b>避ける：${esc(nm(av[0]))}</b>（${avoid[av[0]].map(esc).join("／")}）${av.length>1?`ほか ${av.length-1}剤（下の一覧）`:""}`:"避ける薬：入力した条件では挙がっていません");
+  const W=p.W, chipTx=sel=>[...document.querySelectorAll(sel+" input:checked")].map(e=>e.nextElementSibling.textContent);
+  const cbv=radio("p-cb");
+  const preg=p.sex==="m"?"対象外（男性）":W.preg==="preg"?"妊娠中":cbv==="no"?"なし":cbv==="cb"?"妊娠可能年齢":"未入力（妊娠可能年齢として扱う）";
+  const cm=chipTx("#p-cm"), co=chipTx("#p-co");
+  setKC("sel",{subject:"てんかん：抗てんかん薬の開始",
+    ev:["発作型："+tl,"年齢："+(p.ageB?AGE_L[p.ageB]:"未設定"),"腎："+(p.hd?"血液透析中":p.ccr!=null?"CCr "+p.ccr+" mL/分":p.rb?REN_L[p.rb].replace("腎 ",""):"未設定"),
+      "肝："+(W.liver==="normal"?"正常":W.liver==="cpB"?"Child-Pugh B":W.liver==="cpC"?"Child-Pugh C":"未設定"),"妊娠の可能性："+preg+(p.lact?"（授乳中）":""),
+      cm.length?"併存症・状況："+cm.join("、"):"",co.length?"併用薬："+co.join("、"):"",(W.at==="ac"||W.at==="both")&&!co.length?"抗凝固薬あり（プロファイル）":""],
+    plan:rank.slice(0,3).map((k,i)=>{const d=doseOf(k,p);return `候補${i+1}：${nm(k)}　開始 ${d.st}、維持 ${d.mt}（最高 ${d.mx}）${d.adj.length?"。"+d.adj.join("／"):""}`}).concat(av.map(k=>`避ける：${nm(k)}（${avoid[k].join("／")}）`))});
 }
 function renderPts(p){
   const blocks=[];
@@ -909,7 +960,7 @@ const IA_AA=[
  {p:["IND","IND"],s:"caution",t:"誘導薬どうし：互いに濃度が動き予測しにくい",d:""},
  {p:["LCM","CBZ"],s:"note",t:"Na チャネル遮断薬の重ね：めまい・複視が出やすい",d:""},
  {p:["LCM","LTG"],s:"note",t:"Na チャネル遮断薬の重ね：めまい・複視が出やすい",d:""},
- {p:["LEV","BRV"],s:"avoid",t:"LEV＋BRV：同じ SV2A に作用し、併用の意味がない",d:"切替は即日（切替タブ）。"}
+ {p:["LEV","BRV"],s:"avoid",t:"LEV＋BRV：同じ SV2A に作用し、併用の意味がない",d:"切替は即日（「切替・内服へ」タブ）。"}
 ];
 function renderIaChips(){
   if(!$("ia-aed").dataset.done){
@@ -937,10 +988,19 @@ function renderIa(){
     });
   }
   const ord={avoid:0,caution:1,note:2,ok:3};out.sort((x,y)=>ord[x.s]-ord[y.s]);
-  if(!aed.length){$("ia-out").innerHTML=`<li class="item note"><div class="d">抗てんかん薬を選んでください。</div></li>`;return}
+  $("ia-res").classList.toggle("hidden",!aed.length);
+  if(!aed.length){$("ia-out").innerHTML=`<li class="item note"><div class="d">抗てんかん薬を選んでください。</div></li>`;$("ia-v").className="verdict info";$("ia-vp").textContent="判定";$("ia-vb").textContent="薬を選ぶと判定が出ます";setKC("ia",null,"薬を選ぶとコピーできます");return}
   const uniq=[];const seen=new Set();out.forEach(o=>{const k=o.h+o.t;if(!seen.has(k)){seen.add(k);uniq.push(o)}});
   $("ia-out").innerHTML=(uniq.length?uniq.map(o=>`<li class="item ${cls[o.s]}"><div class="t">【${lab[o.s]}】${esc(o.h)}</div><div class="d"><b>${esc(o.t)}</b>${o.d?"<br>"+esc(o.d):""}${o.ex?`<br><small>代表薬：${esc(o.ex)}</small>`:""}</div>${o.r.length?src(o.r):""}</li>`).join(""):`<li class="item do"><div class="d">選んだ組み合わせで、登録している相互作用はありません（すべてを網羅してはいません）。</div></li>`)
    +(aed.some(isInd)?`<li class="item caution"><div class="t">誘導薬を中止・減量するとき</div><div class="d">誘導が抜けるまで2〜4週かけて、併用薬（DOAC・ワルファリン・LTG・PER・スタチンなど）の濃度が上がります。</div></li>`:"");
+  /* 結論とカルテ用コピー */
+  const w=uniq[0], tn={avoid:"crit",caution:"warn",note:"info",ok:"ok"};
+  $("ia-v").className="verdict "+(w?tn[w.s]:"ok");$("ia-vp").textContent=w?lab[w.s]:"判定";
+  $("ia-vb").textContent=w?`${w.h}：${w.t}${uniq.length>1?`（ほか ${uniq.length-1}件）`:""}`:"登録している相互作用はありません";
+  const plan=uniq.map(o=>`【${lab[o.s]}】${o.h}：${o.t}${o.d?"。"+o.d:""}`);
+  if(!uniq.length)plan.push("選んだ組み合わせで、登録している相互作用はありません（すべてを網羅してはいません）");
+  if(aed.some(isInd))plan.push("誘導薬を中止・減量するとき：誘導が抜けるまで2〜4週かけて、併用薬（DOAC・ワルファリン・LTG・PER・スタチンなど）の濃度が上がる");
+  setKC("ia",{subject:"てんかん：抗てんかん薬の相互作用",ev:["使っている抗てんかん薬："+aed.map(k=>DN[k]).join("、"),"併用薬："+(co.size?[...co].map(k=>IA_CO[k]).join("、"):"なし（未選択）")],plan});
 }
 
 /* ============ 切替 ============ */
@@ -982,6 +1042,10 @@ function fmt(x){return x===0?"0（中止）":(Math.round(x*10)/10)+"mg"}
 function renderSw(){
   const sa=$("sw-a"),sb=$("sw-b");
   const A=sa.value,B=sb.value,m=radio("sw-m");
+  /* 薬と量がそろうまで結論を出さない（ver2_2026-12-10b） */
+  const ready=!!A&&num("sw-ad")!=null&&(m==="taper"||(!!B&&(m==="direct"||num("sw-bd")!=null)));
+  swVerdict(null);
+  if(!ready){$("sw-note").innerHTML="";$("sw-tbl").innerHTML="";return}
   const ad=num("sw-ad")||DEF[A], bd=num("sw-bd")||DEF[B];
   const ctx={slow:$("sw-slow").checked,vpa:A==="VPA",ind:false};
   const notes=[];
@@ -993,10 +1057,12 @@ function renderSw(){
     head=`<tr><th>日</th><th>${DN.LEV}</th><th>${DN.BRV}</th></tr>`;
     rows=[`<tr><td class="n">前日まで</td><td class="n">${fmt(ad)}</td><td class="n">—</td></tr>`,`<tr class="hl"><td class="n">当日から</td><td class="n">0（中止）</td><td class="n">${b}mg（分2）</td></tr>`];
     N("info",`LEV ${ad}mg/日 → BRV 約${b}mg/日（10〜15：1）`,"漸増・漸減なしの即日切替が海外で報告されています。LEV の精神症状が理由のときによく使います。国内の BRV は1日最高200mg。");
+    var sumV=(A==="LEV"&&B==="BRV")?`${DN.LEV} ${fmt(ad)}/日 → ${DN.BRV} 約${b}mg/日：即日切替`:"即日切替は LEV → BRV のみ想定しています",toneV=(A==="LEV"&&B==="BRV")?"ok":"warn";
   }else if(m==="taper"){
     const dn=downPlan(A,ad,ctx);
     head=`<tr><th>週</th><th>${DN[A]}</th></tr>`;
     rows=dn.map((d,i)=>`<tr${d===0?' class="hl"':""}><td class="n">${i+1}</td><td class="n">${fmt(d)}</td></tr>`);
+    var sumV=`${DN[A]} ${fmt(ad)}/日：中止のみ（漸減）、${dn.length}週目で中止`,toneV="ok";
     N("warn","急な中止は発作の増悪・重積を招きます","減量中は発作日誌をつけ、運転は控えるよう説明します（講演）。");
   }else{
     if(A===B){N("warn","現在の薬と切替先が同じです","");}
@@ -1011,6 +1077,7 @@ function renderSw(){
       rows.push(`<tr${a===0&&(i===startTaper+dn.length-1)?' class="hl"':""}><td class="n">${i+1}</td><td class="n">${fmt(a)}</td><td class="n">${fmt(b)}</td></tr>`);
       if(a===0&&i>=up.length)break;
     }
+    var sumV=A===B?"現在の薬と切替先が同じです":`${DN[A]} ${fmt(ad)}/日 → ${DN[B]} ${fmt(bd)}/日：上乗せしてから漸減、${DN[A]}は${startTaper+dn.length}週目で中止${rows.length!==startTaper+dn.length?`（表は${rows.length}週）`:""}`,toneV=A===B?"warn":"ok";
     N("info",`${DN[B]}を${fmt(bd)}まで増やし、有効量に達して2週後から${DN[A]}を減らします`,"上乗せ中は副作用（眠気・ふらつき）が重なりやすい。発作が続くときは減量を止めます。");
     if(B==="LTG"&&A==="VPA")N("warn","VPA 併用中の LTG 漸増を使っています","VPA を減らすと LTG の濃度は約半分に下がります。VPA 中止後に LTG の増量が必要になることがあります。");
     if(B==="LTG"&&IND.has(A))N("warn","誘導薬を外すと LTG の濃度が上がります","標準の漸増で進め、誘導薬の中止後に副作用（めまい・複視）と効果を確認します。");
@@ -1022,6 +1089,19 @@ function renderSw(){
   }
   $("sw-note").innerHTML=notes.join("");
   $("sw-tbl").innerHTML=`<thead>${head}</thead><tbody>${rows.join("")}</tbody>`;
+  /* 結論とカルテ用コピー */
+  const ml=document.querySelector('input[name="sw-m"]:checked').nextElementSibling.textContent;
+  const th=[...$("sw-tbl").querySelectorAll("thead th")].map(x=>x.textContent);
+  const trs=[...$("sw-tbl").querySelectorAll("tbody tr")].map(tr=>{const c=[...tr.children].map(x=>x.textContent);return (m==="direct"?c[0]:c[0]+"週")+"："+c.slice(1).map((x,i)=>th[i+1]+" "+x).join("／");});
+  swVerdict({tone:toneV,pill:"切替",big:sumV,sub:"",kc:{subject:"てんかん：抗てんかん薬の切替",
+    ev:["現在の薬："+nm(A)+" "+fmt(ad)+"/日",m==="taper"?"":"切替先："+nm(B)+(m==="direct"?"":"　目標 "+fmt(bd)+"/日"),"方法："+ml+($("sw-slow").checked?"（高齢・副作用が心配：ゆっくり進める）":"")],
+    plan:trs.concat([...$("sw-note").querySelectorAll(".verdict")].map(x=>{const bg=x.querySelector(".big"),dt=bg.nextElementSibling;return "注意："+bg.textContent+(dt?"（"+dt.textContent+"）":"");}))}});
+}
+/* 切替・内服へ：上の結論欄（場面ごとに中身を入れ替える） */
+function swVerdict(o){
+  const v=$("sw-v");
+  if(!o){v.className="verdict info";$("sw-vp").textContent="切替";$("sw-vb").textContent="現在の薬・切替先・量を入れるとスケジュールが出ます";$("sw-vs").innerHTML="";setKC("sw",null,"薬と量を入れるとコピーできます");return}
+  v.className="verdict "+o.tone;$("sw-vp").textContent=o.pill;$("sw-vb").textContent=o.big;$("sw-vs").innerHTML=o.sub||"";setKC("sw",o.kc,o.hint);
 }
 
 /* ============ 静注⇄内服 ============ */
@@ -1041,12 +1121,22 @@ function renderIv(){
     const cl=cv<10?"warn":cv>20?"crit":"ok";
     $("iv-phtout").innerHTML=`<span>補正濃度</span><span class="out" style="color:var(--${cl})">${r1(cv)}</span><span>μg/mL</span><span class="hint" style="margin:0">（${cv<10?"低め":cv>20?"中毒域の可能性":"治療域"}）</span>`;}
   else $("iv-phtout").innerHTML="";
+  /* 結論とカルテ用コピー：入力のある計算だけ */
+  const ev=[],pl=[];
+  if(lt){ev.push(c!=null?`CCr ${c} mL/分`:p.hd?"血液透析中":"腎機能（プロファイル）："+(REN_L[p.rb]||"").replace("腎 ",""));pl.push("レベチラセタム静注後の維持量："+lt+"。重積の静注から約12時間後に開始");}
+  if(f!=null){ev.push(`ホスフェニトイン ${f}mg/日`);pl.push(`フェニトイン内服 ${r0(f/1.5)}mg/日（ホスフェニトイン1日量 ÷ 1.5）`);}
+  if(ph!=null){ev.push(`フェニトイン内服 ${ph}mg/日`);pl.push(`ホスフェニトイン ${r0(ph*1.5)}mg/日（内服1日量 ×1.5）`);}
+  if(pc!=null&&alb!=null){const k=$("iv-esrd").checked?0.1:0.2,cv=pc/(k*alb+0.1);ev.push(`フェニトイン実測 ${pc}μg/mL、Alb ${alb}g/dL${k===0.1?"（CCr 20未満・透析中）":""}`);pl.push(`フェニトイン補正濃度 ${r1(cv)}μg/mL（${cv<10?"低め":cv>20?"中毒域の可能性":"治療域"}）`);}
+  if(!pl.length){swVerdict({tone:"info",pill:"静注→内服",big:"下の計算に値を入れると結果が出ます",sub:"表（静注から内服へ）はそのまま使えます",kc:null,hint:"計算に値を入れるとコピーできます"});return}
+  swVerdict({tone:"info",pill:"静注→内服",big:pl[0],sub:pl.slice(1).map(esc).join("<br>"),kc:{subject:"てんかん：静注から内服へ",ev,plan:pl}});
 }
 
 /* ============ 重積：推奨エンジン ============ */
 function seP(){
   const p=pt();
-  p.kind=$("se-nc").checked?"ncse":"cse";p.stage=SEST==null?0:SEST;p.iv=$("se-noiv").checked?"no":"yes";p.resp=radio("se-resp");
+  p.kind=$("se-nc").checked?"ncse":"cse";p.stage=SEST==null?0:SEST;p.iv=$("se-noiv").checked?"no":"yes";
+  /* 呼吸が未選択のときは「不安定・SpO2低下」（保たれていない）と同じ扱いにする（ver2_2026-12-10b） */
+  const rv=radio("se-resp");p.respU=!rv;p.resp=rv||"bad";
   p.bp=$("se-bp").checked;p.home=new Set(checked("#se-home"));p.miss=$("se-miss").checked;p.cause=new Set(checked("#se-cause"));
   p.zone=egZone().z;return p;
 }
@@ -1163,10 +1253,11 @@ function topLine(list){const o=scoreOpts(list).ok[0];return o?`${shortName(o)} $
 function renderSe(){
   const p=seP(), nc=p.kind==="ncse", z=p.zone;
   document.querySelectorAll("#se-stg button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.stg===SEST)));
-  $("se-bg").innerHTML=bgHtml(p,true)+(p.resp!=="ok"?`<span class="tg">${p.resp==="bad"?"呼吸不安定":"挿管中"}</span>`:"")+(p.bp?'<span class="tg">低血圧</span>':"")+(p.cm.has("cond")?'<span class="tg">伝導障害</span>':"")+"";
+  $("se-bg").innerHTML=bgHtml(p,true)+(p.resp!=="ok"?`<span class="tg">${p.respU?"呼吸未確認":p.resp==="bad"?"呼吸不安定":"挿管中"}</span>`:"")+(p.bp?'<span class="tg">低血圧</span>':"")+(p.cm.has("cond")?'<span class="tg">伝導障害</span>':"")+"";
   $("se-wtq").classList.toggle("hidden",!!p.wt&&document.activeElement!==$("se-wt"));
   $("eg-hint").textContent=nc?"『はじめての脳波トリアージ』の発作リスク判定フロー（Salzburg 基準を参考に作成）。判定は上の手順に反映されます。":"上の「NCSE 疑い」を選ぶと、この判定が手順に反映されます。";
-  if(SEST==null){$("se-out").innerHTML=quickTable(p);return}
+  const rw=p.respU?`<div class="rwarn">呼吸を確認<small>未選択のため「不安定・SpO2低下」（保たれていない）と同じ扱いで表示しています</small><button type="button" data-resp-open>呼吸を選ぶ</button></div>`:"";
+  if(SEST==null){$("se-res").innerHTML=rw+`<div class="verdict info" id="se-top"><span class="pill">重積</span><div class="big">段階を選ぶと薬と量が出ます</div></div>`;$("se-out").innerHTML=quickTable(p);setKC("se",null,"段階を選ぶとコピーできます");return}
   const out=[];
   const st=[
     `<li class="item note"><div class="t"><span class="role ns">看護師</span>安全確保・回復体位、発作開始時刻を記録、可能なら動画</div><div class="d">押さえつけない。口に物を入れない。眼球偏位・左右差・始まった部位を観察。</div></li>`,
@@ -1189,13 +1280,24 @@ function renderSe(){
     else if(z==="crit")ncV=`<div class="verdict crit"><span class="pill">レッド</span><div class="big">NCSE として治療</div><div>BZD は少量から。第2段階は非鎮静の静注薬を重ね、麻酔は昏睡の NCSE で ICU 管理下に限ります。</div>${src(["TRI","GL18"])}</div>`;
     else ncV=`<div class="verdict info"><div class="big">NCSE：脳波所見を入れると推奨が変わります（下の「詳しく：脳波所見」）</div><div>すぐに脳波が取れず臨床的に強く疑うときは、BZD を少量から使い（診断的治療）、反応を見て第2段階へ。</div></div>`;
   }
-  if(nc&&z==="ok"){$("se-out").innerHTML=ncV+stabHtml;return}
+  const zl={ok:"グリーン",gray:"グレー",crit:"レッド"};
+  const respLine=p.respU?"呼吸：未確認（保たれていない場合の対応で表示）":"呼吸："+(document.querySelector('input[name="se-resp"]:checked').nextElementSibling.textContent);
+  const chipTx=sel=>[...document.querySelectorAll(sel+" input:checked")].map(e=>e.nextElementSibling.textContent);
+  const seEv=lab=>["てんかん重積","段階："+lab,p.iv==="no"?"静脈路なし":"",nc?"NCSE 疑い"+(z?`（脳波の判定：${zl[z]}）`:""):"",respLine,p.bp?"低血圧":"",p.wt?`体重 ${p.wt}kg`:"体重 未入力",
+    "内服中の抗てんかん薬："+(p.home.size?[...p.home].map(k=>`${DN[k]}（${k}）`).join("、"):"未入力"),p.miss?"怠薬・最近の減量や中止がある":"",
+    p.cause.size?"考えられる原因："+chipTx("#se-cause").join("、"):""];
+  const stLab=["発作中・5分","30分","難治・超難治"][SEST];
+  if(nc&&z==="ok"){$("se-res").innerHTML=rw+ncV;$("se-out").innerHTML=stabHtml;
+    setKC("se",{subject:"てんかん重積（NCSE 疑い）",ev:seEv(stLab),plan:["NCSE：グリーン　抗てんかん薬の開始・追加・強化は不要。意識障害の他の原因を探す","開始時刻：（記入）"]});return}
   const L1=stage1(p),L2=stage2(p),L3=stage3(p);
   const lab=["発作中・5分","30分","難治・超難治"][SEST];
   const cur=[L1,L2,L3][SEST];
   const nxt=SEST<2?topLine([L2,L3][SEST]):"";
-  const top=`<div class="verdict crit" id="se-top"><span class="pill">${lab}</span><div class="big">${esc(topLine(cur))}</div>${nxt?`<div>止まらなければ次：${esc(nxt)}</div>`:""}</div>`;
-  out.push(top);
+  const top=`<div class="verdict crit" id="se-top"><span class="pill">${lab}</span><div class="big">${esc(topLine(cur))}</div>${nxt?`<div>止まらなければ次：${esc(nxt)}</div>`:""}${p.wt?"":`<div class="sub"><b>体重未入力のため量は早見表を参照</b></div>`}</div>`;
+  $("se-res").innerHTML=rw+top;
+  const ncBig=ncV?(ncV.match(/<div class="big">(.*?)<\/div>/)||[])[1]:"";
+  setKC("se",{subject:"てんかん重積"+(nc?"（NCSE 疑い）":""),ev:seEv(lab),
+    plan:["今の段階（"+lab+"）："+topLine(cur),nxt?"止まらなければ次："+nxt:"",p.wt?"":"体重未入力のため量は早見表を参照",ncBig?"NCSE（"+(zl[z]||"脳波未入力")+"）："+ncBig:"","開始時刻：（記入）"]});
   if(ncV)out.push(ncV);
   const gray=nc&&z==="gray";
   if(SEST===0){
@@ -1214,8 +1316,9 @@ function renderSe(){
     mt.push(`<li class="item note"><div class="t">LEV を使ったとき</div><div class="d">${lt?esc(lt)+"。":"腎機能（上の帯）を入れると腎機能別の維持量を表示します。"}約12時間後から。</div></li>`);
     mt.push(`<li class="item note"><div class="t">ホスフェニトインを使ったとき</div><div class="d">12〜24時間後から 5〜7.5mg/kg/日${w?"（"+Math.round(5*w)+"〜"+Math.round(7.5*w)+"mg/日）":""}、速度は1mg/kg/分または75mg/分の低い方以下。血中濃度はアルブミンで補正。</div></li>`);
     mt.push(`<li class="item note"><div class="t">フェノバルビタールを使ったとき</div><div class="d">維持 2.5〜5mg/kg/日${w?"（"+Math.round(2.5*w)+"〜"+Math.round(5*w)+"mg/日）":""}。</div></li>`);
-    out.push(`<details class="more"><summary>止まったあと：維持量</summary><ul class="list">${mt.join("")}</ul><p class="hint">内服への移行は「静注⇄内服」、長期の薬は「薬の選択」タブで。</p></details>`);
+    out.push(`<details class="more"><summary>止まったあと：維持量</summary><ul class="list">${mt.join("")}</ul><p class="hint">内服への移行は「切替・内服へ」、長期の薬は「開始」タブで。</p></details>`);
   }
+  if(!p.wt)out.push(quickTable(p));
   $("se-out").innerHTML=out.join("");
 }
 
@@ -1270,11 +1373,28 @@ function renderAll(){
   if(curTab==="se"){renderEg();renderSe();}
   if(curTab==="sel")renderSel();
   if(curTab==="ia")renderIa();
-  if(curTab==="sw")renderSw();
-  if(curTab==="iv")renderIv();
-  if(curTab==="eeg")renderH2();
-  if(curTab==="ev")renderEv();
+  if(curTab==="sw"){
+    const md=radio("sw-md")||"sw";
+    ["sw","iv","npo"].forEach(k=>$("md-"+k).classList.toggle("hidden",k!==md));
+    $("sw-v").classList.toggle("hidden",md==="npo");$("sw-kc").classList.toggle("hidden",md==="npo");
+    if(md==="sw")renderSw();else if(md==="iv")renderIv();
+  }
+  if(curTab==="ref"){renderH2();renderEv();}
 }
+/* ============ カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ============ */
+const KC={};
+function setKC(k,o,hint){
+  KC[k]=o;const b=$(k+"-kcb");if(!b)return;
+  b.disabled=!o;b.setAttribute("aria-disabled",String(!o));
+  $(k+"-kct").textContent=o?"":(hint||"入力が足りません");
+}
+function karteText(k){
+  const o=KC[k];if(!o)return "";
+  return WardCopy.build({title:"評価・方針",subject:o.subject,
+    sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],
+    footer:"抗てんかん薬ナビ "+APP_VER+" の補助判定。最終判断は診察と原典で行う"});
+}
+["se","sel","sw","ia"].forEach(k=>WardCopy.bind($(k+"-kcb"),()=>karteText(k),{status:$(k+"-kct")}));
 document.addEventListener("input",e=>{if(e.target.closest("[data-ia]"))return;if(e.target.closest("main")){renderAll();save()}});
 document.addEventListener("change",e=>{
   const ia=e.target.closest("[data-ia]");
@@ -1282,7 +1402,8 @@ document.addEventListener("change",e=>{
   if(e.target.closest("main")){renderAll();save()}
 });
 document.addEventListener("click",e=>{
-  const sb=e.target.closest("[data-stg]");if(sb){const v=+sb.dataset.stg;SEST=(SEST===v?null:v);renderSe();save();if(SEST!=null)setTimeout(()=>{try{$("se-out").scrollIntoView({block:"start",behavior:"smooth"})}catch(x){}},30);return}
+  const sb=e.target.closest("[data-stg]");if(sb){const v=+sb.dataset.stg;SEST=(SEST===v?null:v);renderSe();save();if(SEST!=null)setTimeout(()=>{try{window.scrollTo({top:0,behavior:"smooth"})}catch(x){}},30);return}
+  if(e.target.closest("[data-resp-open]")){const m=$("se-more");m.open=true;setTimeout(()=>{try{m.scrollIntoView({block:"start",behavior:"smooth"})}catch(x){}},30);return}
   const wo=e.target.closest("[data-wpopen]");if(wo){try{WardProfile.open()}catch(x){}return}
   const g=e.target.closest("[data-eg]");if(g){const k=g.dataset.eg,a=+g.dataset.a;if(EG[k]===a)delete EG[k];else EG[k]=a;
     if(k==="pat"&&a===0)EGQ.forEach(x=>{if(x.k!=="pat")delete EG[x.k]});renderEg();renderSe();save();return}
@@ -1291,10 +1412,9 @@ document.addEventListener("click",e=>{
 });
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),3800)}
 
-$("sw-a").innerHTML=SW_D.map(k=>`<option value="${k}">${DN[k]}</option>`).join("");
-$("sw-b").innerHTML=SW_D.map(k=>`<option value="${k}">${DN[k]}</option>`).join("");
-$("sw-a").value="CBZ";$("sw-b").value="LEV";
-const APP_VER="2026-12-10a";
+$("sw-a").innerHTML='<option value="">選ぶ</option>'+SW_D.map(k=>`<option value="${k}">${DN[k]}</option>`).join("");
+$("sw-b").innerHTML='<option value="">選ぶ</option>'+SW_D.map(k=>`<option value="${k}">${DN[k]}</option>`).join("");
+$("sw-a").value="";$("sw-b").value="";
 $("appVer").textContent=APP_VER;
 $("forceUpdate").addEventListener("click",async()=>{
   toast("最新版を確認しています…");
@@ -1344,7 +1464,7 @@ setTab(curTab); renderAll();
 <script>
 (function(){
   /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
-  var SRC=["#se-top","#sel-rk article.rc .hd",".verdict"];
+  var SRC=["#se-top",".view:not(#v-ref) .verdict"];
   /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
   var HOST="header.top";
   var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");

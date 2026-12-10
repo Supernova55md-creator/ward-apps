@@ -36,8 +36,9 @@ header.top{background:var(--accent);color:var(--accent-ink);padding:calc(10px + 
 header.top .brand{max-width:760px;margin:0 auto}
 header.top h1{font-size:18px;margin:0;line-height:1.3}
 header.top small{font-size:12px;opacity:.9}
-nav.tabs{max-width:760px;margin:8px auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-nav.tabs button{font:inherit;font-size:12px;font-weight:700;border:0;border-radius:8px;padding:6px 2px;background:rgba(255,255,255,.16);color:inherit;min-height:40px;cursor:pointer;line-height:1.2}
+nav.tabs{max-width:760px;margin:8px auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+nav.tabs button{font:inherit;font-size:11px;font-weight:700;border:0;border-radius:8px;padding:6px 0;background:rgba(255,255,255,.16);color:inherit;min-height:40px;cursor:pointer;line-height:1.2;white-space:nowrap;letter-spacing:-.05em;overflow:hidden}
+@media (min-width:360px){nav.tabs button{font-size:12px;letter-spacing:-.03em}}
 nav.tabs button[aria-selected="true"]{background:var(--accent-ink);color:var(--accent)}
 @media (prefers-color-scheme: dark){nav.tabs button{background:rgba(0,0,0,.2)}}
 main{max-width:760px;margin:0 auto;padding:12px calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))}
@@ -104,6 +105,13 @@ a{color:var(--info)}
 .btnline{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .btn{font:inherit;font-size:14px;border:1.5px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:9px;padding:7px 12px;min-height:40px;cursor:pointer}
 .disc{font-size:12px;color:var(--muted);margin:8px 0 16px}
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:-4px 0 12px}
+.kc-btn{flex:none;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kc-t{flex:1 1 150px;min-width:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.verdict ul,.verdict ol{margin:6px 0 0;font-size:14px}
+.verdict .sub{font-size:14px;margin-top:4px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}
 #toast.on{opacity:.95}
 @media print{header.top{position:static}nav.tabs{display:none}}
@@ -111,13 +119,13 @@ a{color:var(--info)}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>PD薬剤調整ナビ</h1><small>LEDD・絶食/周術期・運動合併症・悪性症候群</small></div>
+  <div class="brand"><h1>PD薬剤調整ナビ</h1><small>入院時の内服・絶食/手術・症状の調整・急な悪化</small></div>
   <nav class="tabs" role="tablist" aria-label="場面">
-    <button type="button" data-v="led" aria-selected="true">LEDD<br>計算</button>
-    <button type="button" data-v="npo" aria-selected="false">絶食・<br>周術期</button>
-    <button type="button" data-v="mc" aria-selected="false">対処<br>の順</button>
-    <button type="button" data-v="nms" aria-selected="false">悪性症候<br>群・離脱</button>
-    <button type="button" data-v="ref" aria-selected="false">出典</button>
+    <button type="button" role="tab" data-v="led" aria-selected="true" aria-label="入院時の内服">入院時内服</button>
+    <button type="button" role="tab" data-v="npo" aria-selected="false">絶食・手術</button>
+    <button type="button" role="tab" data-v="mc" aria-selected="false">症状の調整</button>
+    <button type="button" role="tab" data-v="nms" aria-selected="false">急な悪化</button>
+    <button type="button" role="tab" data-v="ref" aria-selected="false">資料</button>
   </nav>
 </header>
 <main>
@@ -129,6 +137,7 @@ a{color:var(--info)}
     <div class="legend"><span><i style="background:var(--ld)"></i>L-dopa</span><span><i style="background:var(--en)"></i>COMT・MAO-B</span><span><i style="background:var(--da)"></i>DA</span><span><i style="background:var(--ot)"></i>その他</span></div>
     <div class="small" id="ledBreak"></div>
   </div>
+  <div class="kc"><button type="button" class="kc-btn" id="led-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="led-kct"></span></div>
   <div id="medList"></div>
   <div class="box warn" id="profWarn" hidden></div>
   <div class="card picker">
@@ -144,7 +153,8 @@ a{color:var(--info)}
 
 <!-- ===== 絶食・周術期 ===== -->
 <section class="pane" id="p-npo" hidden>
-  <div class="verdict info" id="npoV"><span class="pill" id="npoPill">周術期</span><span class="big" id="npoBig">LEDDタブで薬を入れると、置き換え量を計算します</span></div>
+  <div class="verdict info" id="npoV"><span class="pill" id="npoPill">周術期</span><span class="big" id="npoBig">「入院時内服」で薬を入れると、置き換え量を計算します</span><div class="sub" id="npoSub"></div></div>
+  <div class="kc"><button type="button" class="kc-btn" id="npo-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="npo-kct"></span></div>
   <div class="card">
     <div class="q">① 経口できない期間</div>
     <div class="seg" data-k="dur">
@@ -180,6 +190,8 @@ a{color:var(--info)}
 
 <!-- ===== 対処の順 ===== -->
 <section class="pane" id="p-mc" hidden>
+  <div class="verdict info" id="mcV"><span class="pill" id="mcPill">次の一手</span><span class="big" id="mcBig">症状を選ぶと次の一手が出ます</span><div class="sub" id="mcSub"></div></div>
+  <div class="kc"><button type="button" class="kc-btn" id="mc-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="mc-kct"></span></div>
   <div class="card">
     <div class="seg" data-k="mc">
       <button type="button" data-val="wo">wearing-off</button>
@@ -187,15 +199,23 @@ a{color:var(--info)}
       <button type="button" data-val="hal">幻覚・妄想</button>
       <button type="button" data-val="oth">その他（delayed-on・オフ時ジストニア）</button>
     </div>
-    <p class="muted">枠が濃い段階＝LEDDタブに入れた薬と関係する段階。「使用中」「済」の印は入力から自動で付きます。</p>
+    <p class="muted">枠が濃い段階＝「入院時内服」に入れた薬と関係する段階。「使用中」「済」の印は入力から自動で付きます。</p>
   </div>
   <div id="mcOut"></div>
 </section>
 
 <!-- ===== 悪性症候群・離脱 ===== -->
 <section class="pane" id="p-nms" hidden>
-  <div class="verdict crit"><span class="pill">疑ったら</span><span class="big">止めた薬をすぐ戻す＋冷却・補液・CK・腎機能。重症は ICU</span></div>
   <div class="card">
+    <div class="q" style="margin-top:0">疑っているもの</div>
+    <div class="seg" data-k="nmsk">
+      <button type="button" data-val="nms">悪性症候群を疑う</button>
+      <button type="button" data-val="daws">DAWS を疑う</button>
+    </div>
+  </div>
+  <div class="verdict crit" id="nmsV"><span class="pill" id="nmsPill">疑ったら</span><span class="big" id="nmsBig">止めた薬をすぐ戻す＋冷却・補液・CK・腎機能。重症は ICU</span><div class="sub" id="nmsSub"></div></div>
+  <div class="kc"><button type="button" class="kc-btn" id="nms-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="nms-kct"></span></div>
+  <div class="card" id="nmsCard">
     <h2>悪性症候群（parkinsonism-hyperpyrexia syndrome）</h2>
     <h3>疑う所見</h3>
     <table>
@@ -207,20 +227,20 @@ a{color:var(--info)}
     <h3>初期対応（並行して行う）</h3>
     <ol class="steps">
       <li><b>止めた薬を戻す</b>：原則として発症前の量。経口・経管が無理なら L-dopa 注。
-        <div class="s" id="nmsDose">LEDDタブで薬を入れると、発症前の量から L-dopa 注の目安を出します。</div></li>
+        <div class="s" id="nmsDose">「入院時内服」で薬を入れると、発症前の量から L-dopa 注の目安を出します。</div></li>
       <li><b>全身管理</b>：十分な補液と電解質補正、全身冷却（解熱薬は効きにくい）。CK・腎機能・ミオグロビン尿・凝固を追う。意識障害・バイタル不安定は ICU、なければ転送。</li>
       <li><b>ダントロレン</b>（ダントリウム静注用 20mg）：初回 40mg 静注、改善しなければ 20mg ずつ追加、1日総量 200mg まで、通常7日以内。経口に移れるときはダントリウムカプセル 25mg を1回25〜50mg、1日3回。肝機能を定期的に確認。<span class="tag v">添付文書照合</span></li>
       <li><b>ドパミン作動薬の追加</b>：ブロモクリプチン（パーロデル）15〜22.5mg/日 分3 経管が挙げられている<span class="tag u">成書の処方例・未照合</span>。</li>
       <li><b>D2 遮断薬を止める</b>（抗精神病薬・メトクロプラミドなど）。誤嚥・深部静脈血栓・横紋筋融解による腎障害に備える。</li>
     </ol>
   </div>
-  <div class="card">
+  <div class="card" id="dawsCard">
     <h2>DA 離脱症候群（DAWS）</h2>
     <p>DA の減量・中止で、抑うつ、疲労、不安、不眠、パニック発作、全身痛、自律神経症状（多汗・めまい・悪心・顔面紅潮）、薬物渇望などが出る。衝動制御障害（ICD）を合併している人で起こりやすい。</p>
     <ul>
       <li>対応は DA の再開・増量。L-dopa では代わりになりにくい。</li>
       <li>減量はゆっくり。副作用と思い込んでさらに急に減らす・向精神薬を足すと運動症状が急に悪化する。</li>
-      <li>絶食時は DA をロチゴチン貼付（ニュープロ）に置き換えて DAWS を防ぐ（「絶食・周術期」タブ）。</li>
+      <li>絶食時は DA をロチゴチン貼付（ニュープロ）に置き換えて DAWS を防ぐ（「絶食・手術」タブ）。</li>
     </ul>
   </div>
   <div class="card">
@@ -237,9 +257,9 @@ a{color:var(--info)}
 <section class="pane" id="p-ref" hidden>
   <div class="card">
     <h2>このアプリについて</h2>
-    <p class="small">病棟で今の抗パーキンソン病薬を入れて、LEDD・絶食時の置き換え・運動合併症と幻覚の対処順・悪性症候群の初期対応を確認するための補助ツール。入力はこの端末にだけ保存し、送信しない。患者を特定できる情報は入れない。</p>
+    <p class="small">病棟で今の抗パーキンソン病薬を入れて、LEDD・絶食時の置き換え・運動合併症と幻覚の対処順・悪性症候群の初期対応を確認するための補助ツール。各場面の結論は上に出し、「カルテ用にコピー」で【評価・方針】の形にしてコピーできる。入力はこの端末にだけ保存し、送信しない。患者を特定できる情報は入れない。</p>
     <p class="small"><b>数値の扱い</b>：<span class="tag v">添付文書照合</span>は PMDA の添付文書と照らした数値、<span class="tag u">未照合</span>は成書・海外資料などの目安。LEDD は研究用の換算で、薬を切り替える量そのものではない。最終判断は診察と原典で行う。</p>
-    <p>アプリの版：<b id="appVer">2026-11-14</b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+    <p>アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
   </div>
   <div class="card">
     <h2>出典</h2>
@@ -268,8 +288,10 @@ a{color:var(--info)}
 </main>
 <div id="toast" role="status"></div>
 
+<script src="../karte-copy.js"></script>
 <script>
 "use strict";
+const APP_VER="ver2_2026-12-10a";
 const $=id=>document.getElementById(id);
 const KEY="pdnav-v1";
 /* ---------- 薬の定義 ----------
@@ -308,7 +330,7 @@ const CLS_LB={ld:"L-dopa",comt:"COMT阻害薬",maob:"MAO-B阻害薬",da:"DA",oth
 const CLS_COL={ld:"ld",comt:"en",maob:"en",da:"da",oth:"ot"};
 
 /* ---------- 状態 ---------- */
-let S={meds:[],tab:"led",dur:null,gut:null,del:null,mc:"wo"};
+let S={meds:[],tab:"led",dur:null,gut:null,del:null,mc:null,nmsk:null};
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)S=Object.assign(S,o);}catch(e){}
   S.meds=(S.meds||[]).filter(m=>DM[m.id]);
   S.meds.forEach(m=>{const d=DM[m.id];if(d.mode==="pd"&&!Array.isArray(m.list)){m.list=(m.d&&m.n)?Array(m.n).fill(m.d):[];delete m.d;delete m.n;}
@@ -406,7 +428,26 @@ function renderLed(){
   // プロファイルからの注意
   const w=profWarnings();$("profWarn").hidden=!w.length;$("profWarn").innerHTML=w.map(x=>"・"+x).join("<br>");
   renderFactorTable();
+  ledKC(r);
   return r;
+}
+/* 入院時の内服：カルテ用コピーの中身 */
+function medStr(m){const d=DM[m.id],dd=daily(m);if(!(dd>0))return null;
+  const br=d.br.split("（")[0];
+  if(d.mode==="num")return `${d.nm}（${br}）${fmt(dd,3)} ${d.unit}`;
+  let t=`${d.nm}（${br}）${fmt(dd,3)}mg/日`;
+  if(d.mode==="pd"){const L=list(m);t+=L.every(x=>x===L[0])?`（1回${L[0]}mg×${L.length}回）`:`（${L.join("・")}mg）`;}
+  if(d.id==="ent"){const n=entDoses().filter(x=>!(m.off||[]).includes(x.k)).length;t+=`（1回${m.d}mg、L-dopa と一緒に${n}回）`;}
+  return t;}
+function medLines(){return S.meds.map(medStr).filter(Boolean);}
+const UNV={ldo:"レボドパ単剤 ×0.2（未照合）",ropt:"ロピニロール貼付 ×5（換算は推定）"};
+function ledKC(r){
+  const has=S.meds.some(m=>daily(m)>0);
+  if(!has){setKC("led",null,S.meds.length?"用量を選ぶとコピーできます":"薬を選ぶとコピーできます");return;}
+  const unv=S.meds.filter(m=>daily(m)>0&&UNV[m.id]).map(m=>UNV[m.id]);
+  setKC("led",{subject:"パーキンソン病：入院時の内服",
+    ev:medLines().concat([`LEDD 合計 ${fmt(r.total)}mg/日（${$("ledBreak").textContent}）`],unv.length?["換算係数に未照合・推定のものを含む："+unv.join("、")]:[]),
+    plan:["急に止めない（中止・減量・置換で悪性症候群・DAWS が起こりうる）","絶食・手術となる場合は、置き換えを「絶食・手術」で確認する"]});
 }
 function prof(){try{return WardProfile.get()||{};}catch(e){return{};}}
 function profWarnings(){
@@ -463,27 +504,29 @@ function renderNpo(r){
   ["dur","gut","del"].forEach(k=>document.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(b=>b.setAttribute("aria-pressed",S[k]===b.dataset.val)));
   const p=prof();$("delHint").textContent=p.age==="ge75"?"プロファイル：75歳以上 →「高い」として扱うのが安全。":"";
   const has=S.meds.some(m=>daily(m)>0);
-  const out=[];let big="",pill="周術期",tone="info";
+  const out=[];let big="",pill="周術期",tone="info",sub="",kp=null;
   const ids=new Set(S.meds.filter(m=>daily(m)>0).map(m=>m.id));
   const dur=S.dur,gut=S.gut,hi=S.del==="hi";
-  if(!has){big="LEDDタブで今の薬を入れると、置き換え量を計算します";}
-  else if(!dur){big="① 経口できない期間を選んでください";}
+  const miss=[["dur","① 経口できない期間"],["gut","② 胃管・胃瘻"],["del","③ せん妄リスク"]].filter(([k])=>!S[k]).map(x=>x[1]);
+  if(!has){big="「入院時内服」で今の薬を入れると、置き換え量を計算します";}
+  else if(miss.length){big=miss.join("・")+"を選ぶと置き換えが出ます";}
   else if(dur==="short"){
     pill="検査・処置";tone="ok";big="内服はそのまま続ける（当日朝も少量の水で）";
+    kp=["検査・処置（数時間の絶食）：内服はそのまま続ける（当日朝も少量の水で）","終わったら次の内服時刻を待たずに再開。遅れた回は1回分として飲む"];
     out.push(`<div class="card"><h2>検査・処置（数時間の絶食）</h2><ul>
       <li>内視鏡の朝絶食でも抗パーキンソン病薬は検査の妨げにならないため継続（成書）。服用してよいか事前に担当医と確認しておく。</li>
       <li>胃透視は造影剤の分布に影響しうる。断薬が難しい人は内視鏡を選ぶ。</li>
       <li>終わったら次の内服時刻を待たずに再開。遅れた回は1回分として飲む。</li>
       <li>軽症なら数日の断薬で問題が出ないことが多いが、避けられるなら断薬しない方が安全（成書）。</li></ul></div>`);
   }
-  else if(!gut){big="② 胃管・胃瘻から入れられるかを選んでください";}
   else if(gut==="ng"){
     pill="胃管から";tone="ok";big=(ids.has("prmla")||ids.has("ropcr"))?"同じ薬を胃管から続ける（徐放錠は速放錠に置き換え）":"同じ薬を胃管から続ける";
     const lines=S.meds.filter(m=>daily(m)>0).map(m=>{const d=DM[m.id];let t=d.ng;
       if(d.id==="prmla")t=`<b>→ ビ・シフロール ${fmt(daily(m),3)}mg/日 を1日${daily(m)<1.5?2:3}回に分けて</b>（同じ成分・同じ1日量）。`;
       if(d.id==="ropcr")t=`<b>→ レキップ ${fmt(daily(m),2)}mg/日 を1日3回に分けて</b>（目安）。`;
-      return `<li><b>${d.nm}</b>（${d.br.split("（")[0]}）：${t}</li>`;}).join("");
-    out.push(`<div class="card"><h2>胃管・胃瘻からの投与</h2><ul>${lines}</ul>
+      return `<li><b>${d.nm}</b>（${d.br.split("（")[0]}）：${t}</li>`;});
+    kp=["胃管・胃瘻から同じ薬を続ける"].concat(lines.map(x=>({raw:"・"+x.replace(/<\/?li>/g,"")})),["簡易懸濁・粉砕の可否は製剤ごとに薬剤部で確認"]);
+    out.push(`<div class="card"><h2>胃管・胃瘻からの投与</h2><ul>${lines.join("")}</ul>
       <p class="muted">簡易懸濁・粉砕の可否は製剤ごとに薬剤部で確認（このアプリでは未照合の項目あり）。</p>
       <div class="box info">経腸栄養のたんぱく質は L-dopa の吸収と競合する。L-dopa の前後は栄養をしばらく止める、持続注入なら投与時刻をそろえるなど工夫する<span class="tag u">未照合・一般的な目安</span>。</div></div>`);
     if(dur==="long")out.push(`<div class="card"><h2>長期になりそうなら</h2><ul><li>嚥下障害自体も L-dopa で改善しうる。肺炎の改善を待つだけでなく、発症前の LEDD に近いドパミン補充を目指す（成書）。</li><li>経口再開に不安が残れば胃瘻も検討（経口摂取がまったくできなくなるわけではないと説明する）。</li></ul></div>`);
@@ -505,6 +548,9 @@ function renderNpo(r){
     const rstr=rotTotal>0?`ニュープロ ${fmt(hi?rotStart:rotTotal,2)}mg`:"";
     big=[lstr,rstr].filter(Boolean).join("＋")||"DA はロチゴチン貼付へ";
     if(!ldIV&&!rotTotal)big="L-dopa・DA を内服していなければ、他の薬は一時中止でよい";
+    else big="案1（基本）："+big;
+    const b2=`ニュープロ ${fmt(B.jp,2)}mg/日${hi?`（せん妄リスクが高いので ${fmt(bStart,2)}mg から）`:""}`;
+    if(ldIV||rotTotal)sub="案2（貼付だけ）："+b2;
     const others=S.meds.filter(m=>daily(m)>0&&["comt","maob","oth"].includes(DM[m.id].cls)&&m.id!=="ama").map(m=>DM[m.id].nm);const hasAma=ids.has("ama");
     out.push(`<div class="card"><h2>案1：L-dopa 注＋ロチゴチン貼付（DA 分）<span class="tag use">基本</span></h2>
       ${ldIV>0?`<div class="plan"><h4>L-dopa → ドパストン静注（L-dopa 25mg・50mg）</h4>
@@ -525,10 +571,25 @@ function renderNpo(r){
       <ul class="small"><li>静脈路が取れない・短期間の手術などで使う。0.55 は錯乱・幻覚を避けるための補正（英国 OPTIMAL・Parkinson's UK の資料）。</li>
       <li>放出量は 2mg 刻み・上限 16mg/24h（＝日本表示 36mg）。${B.capped?"<b>補正後 350mg を超える：上限量でも足りない可能性。専門医と相談し、L-dopa 注やアポモルヒネを併用。</b>":"補正後 350mg を超えるときは上限量でも足りず、専門医と相談。"}</li>
       <li>こわばり・動きにくさが増えたら増量、錯乱・幻覚が増えたら減量。毎日見直す。</li></ul></div>`);
+    const p1=[];
+    if(ldIV>0)p1.push(`案1（基本）L-dopa → ドパストン静注 ${ivLo}〜${ivHi}mg/日（経口 L-dopa〈配合剤換算〉${fmt(ldIV)}mg/日から）。1日の量を2〜4回に分け、それぞれ30分〜1時間（〜3時間）で点滴`+(hi?"。せん妄リスクが高い：一時的な断薬なら少なめ（例 1回50mgを1日2回）でもよい":""));
+    if(daLed>0)p1.push(`案1（基本）DA → ニュープロ ${fmt(rotAdd,2)}mg/日（経口 DA の LED ${fmt(daLed)}mg から${curRot?`。今の ${curRot}mg に追加 → 計 ${fmt(rotTotal,2)}mg`:""}）`+(hi?`。せん妄リスクが高い：まず ${fmt(rotStart,2)}mg から`:""));
+    if(keepPatch.length)p1.push(`貼付剤（${keepPatch.map(x=>DM[x.id].br.split("（")[0]).join("、")}）はそのまま継続`);
+    if(!ldIV&&!rotTotal)p1.push("L-dopa・DA を内服していなければ、他の薬は一時中止でよい");
+    if(others.length)p1.push(`一時中止でよいもの：${others.join("、")}（注射剤がない）`);
+    if(hasAma)p1.push("アマンタジン：注射剤がない。中止中は意識・体温・筋強剛を観察し、胃管が使えるようになり次第再開");
+    if(ldIV||rotTotal)p1.push(`案2（貼付だけ、Brennan & Genever の式）：（L-dopa ${fmt(B.A)}${B.comt?"（COMT併用で×1.3）":""} ＋ DA ${fmt(B.B)}）×0.55 ＝ ${fmt(B.adj)} → `+b2);
+    kp=p1;
     if(dur==="long")out.push(`<div class="card"><h2>長期の経口不可</h2><ul><li>静注を続けるか、さらに長くなるなら腸瘻・胃瘻を検討（成書）。</li><li>経口・経管を再開したら、元の内服を戻し、L-dopa 注は数日かけて漸減・中止。貼付剤はそのまま続けてもよい（成書の症例）。</li><li>意識障害で幻覚・せん妄を伴う例を除き、できるだけ発症前の LEDD 近くまで補充する（成書）。</li></ul></div>`);
   }
   $("npoBig").textContent=big;$("npoPill").textContent=pill;$("npoV").className="verdict "+tone;
+  $("npoSub").textContent=sub;
   $("npoOut").innerHTML=out.join("");
+  if(!kp){setKC("npo",null,!has?"薬を入れるとコピーできます":"①〜③を選ぶとコピーできます");return;}
+  const lb=k=>{const b=document.querySelector(`.seg[data-k="${k}"] button[data-val="${S[k]}"]`);return b?b.textContent:"";};
+  setKC("npo",{subject:"パーキンソン病：絶食・手術時の抗パーキンソン病薬",
+    ev:[`経口できない期間：${lb("dur")}`,`胃管・胃瘻から：${lb("gut")}`,`せん妄・幻覚のリスク：${lb("del")}`,`元の LEDD ${fmt(r.total)}mg/日（${$("ledBreak").textContent}）`],
+    plan:kp.concat(["急に止めない（中止・減量・置換で悪性症候群・DAWS が起こりうる）"])});
 }
 
 /* ---------- 対処の順 ---------- */
@@ -587,18 +648,74 @@ function renderMc(r){
     <p class="small">オン時のジストニアは peak-dose ジスキネジアに準じて治療する。</p></div>`);
   }
   $("mcOut").innerHTML=o.join("");
+  mcVerdict();
+}
+/* 症状の調整：結論（「使用中」「済」の印がまだ付いていない最初の段階）。印の意味が「次に試す」と言えるのは wearing-off の順だけなので、他は「下の順に確認」 */
+const MC_LB={wo:"wearing-off",dk:"ジスキネジア",hal:"幻覚・妄想",oth:"その他（delayed-on・オフ時ジストニア）"};
+function stepText(li){const c=li.cloneNode(true);c.querySelectorAll(".s,.tag").forEach(x=>x.remove());return c.textContent.replace(/\s+/g," ").trim();}
+function mcVerdict(){
+  const v=$("mcV");
+  if(!S.mc){$("mcBig").textContent="症状を選ぶと次の一手が出ます";$("mcSub").textContent="";$("mcPill").textContent="次の一手";v.className="verdict info";setKC("mc",null,"症状を選ぶとコピーできます");return;}
+  const lis=[...$("mcOut").querySelectorAll("ol.steps")].flatMap(ol=>[...ol.children]);
+  const has=S.meds.some(m=>daily(m)>0);
+  let nx=null;
+  /* 1段階目は「L-dopa を分ける、または DA を開始・増量」なので、「済」（L-dopa 1日4回以上）のときだけ済んだとみなす。2段階目以降は「使用中」で済んだとみなす */
+  const used=(li,i)=>!!li.querySelector(".tag.done")||(i>0&&[...li.querySelectorAll(".tag.use")].some(t=>/^使用中/.test(t.textContent)));
+  if(S.mc==="wo"&&has){const i=lis.findIndex((li,j)=>!used(li,j));if(i>=0)nx={n:i+1,t:stepText(lis[i])};}
+  $("mcPill").textContent=MC_LB[S.mc];
+  if(nx){$("mcBig").textContent=`次の一手（GL2018 の順）：${nx.n}. ${nx.t}`;$("mcSub").textContent="下の段階で「使用中」「済」の印がまだない最初の段階。";v.className="verdict ok";}
+  else{$("mcBig").textContent="下の順に確認";$("mcSub").textContent=S.mc==="wo"?(has?"すべての段階に「使用中」「済」の印があります。":"「入院時内服」で薬を入れると、印から次の一手を出します。"):"";v.className="verdict info";}
+  const plan=nx?[`次の一手（GL2018 の順）：${nx.t}`]:["GL2018 の順に確認"].concat(lis.map((li,i)=>({raw:`${i+1}) ${stepText(li)}`})));
+  setKC("mc",{subject:"パーキンソン病：症状の調整",ev:[`症状：${MC_LB[S.mc]}`].concat(medLines().length?["入っている薬："+medLines().join("、")]:["入っている薬：未入力"]),plan});
 }
 
 /* ---------- 悪性症候群タブの用量 ---------- */
 function renderNms(r){
+  renderNmsDose(r);nmsVerdict(r);
+}
+const NMS_LB={nms:"悪性症候群",daws:"DAWS"};
+function liText(li){const c=li.cloneNode(true);c.querySelectorAll(".tag").forEach(x=>x.replaceWith("（"+x.textContent+"）"));return c.textContent.replace(/\s+/g," ").trim();}
+function nmsVerdict(r){
+  document.querySelectorAll('.seg[data-k="nmsk"] button').forEach(b=>b.setAttribute("aria-pressed",S.nmsk===b.dataset.val));
+  const k=S.nmsk,v=$("nmsV");
+  if(!k){$("nmsPill").textContent="疑ったら";$("nmsBig").textContent="止めた薬をすぐ戻す＋冷却・補液・CK・腎機能。重症は ICU";$("nmsSub").innerHTML="";v.className="verdict crit";setKC("nms",null,"疑っているものを選ぶとコピーできます");return;}
+  const card=$(k==="nms"?"nmsCard":"dawsCard");
+  const items=[...card.querySelectorAll(k==="nms"?"ol.steps>li":"ul>li")];
+  $("nmsPill").textContent=NMS_LB[k]+"を疑う";
+  $("nmsBig").textContent=k==="nms"?"止めた薬をすぐ戻す＋冷却・補液・CK・腎機能。重症は ICU":"DA の再開・増量（L-dopa では代わりになりにくい）";
+  $("nmsSub").innerHTML="<ol>"+items.map(li=>{const b=li.querySelector("b");return `<li>${b?b.outerHTML:""}${b?"":esc(liText(li))}</li>`;}).join("")+"</ol>";
+  if(k==="daws")$("nmsSub").innerHTML="<ul>"+items.map(li=>`<li>${esc(liText(li))}</li>`).join("")+"</ul>";
+  v.className="verdict crit";
+  const ml=medLines();
+  setKC("nms",{subject:"パーキンソン病：急な悪化（"+NMS_LB[k]+"の疑い）",
+    ev:[NMS_LB[k]+"の疑い","入っている薬："+(ml.length?ml.join("、"):"未入力")].concat(ml.length?[`発症前 LEDD ${fmt(r.total)}mg/日`]:[]),
+    plan:items.map(liText)});
+}
+function renderNmsDose(r){
   const has=S.meds.some(m=>daily(m)>0);
-  if(!has){$("nmsDose").textContent="LEDDタブで発症前の薬を入れると、L-dopa 注の目安を出します。";return;}
+  if(!has){$("nmsDose").textContent="「入院時内服」で発症前の薬を入れると、L-dopa 注の目安を出します。";return;}
   const ld=r.ldOral;const da=r.daRows.filter(x=>x.id!=="rot"&&x.id!=="ropt"&&x.id!=="apo").reduce((a,x)=>a+x.led,0);
   let t=`発症前 LEDD ${fmt(r.total)}mg（L-dopa ${fmt(ld)}）。`;
   if(ld>0)t+=`経口不可なら ドパストン静注 ${r5(ld*0.5)}mg/日（不足なら ${r5(ld)}mg/日）を1日3〜4回に分け、1回を1〜3時間で点滴（GL2018・成書）。`;
   if(da>0)t+=`DA 分（LED ${fmt(da)}）はニュープロ ${fmt(roundRotJP(ROT_JP(da)),2)}mg/日 で再開できる。`;
   $("nmsDose").textContent=t;
 }
+
+/* ---------- カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ---------- */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KC={};
+function setKC(k,o,hint){
+  KC[k]=o;const b=$(k+"-kcb");if(!b)return;
+  b.disabled=!o;b.setAttribute("aria-disabled",String(!o));
+  $(k+"-kct").textContent=o?"":(hint||"入力が足りません");
+}
+function karteText(k){
+  const o=KC[k];if(!o)return "";
+  return WardCopy.build({title:"評価・方針",subject:o.subject,
+    sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],
+    footer:"PD薬剤調整ナビ "+APP_VER+" の補助判定。最終判断は診察と原典で行う"});
+}
+["led","npo","mc","nms"].forEach(k=>WardCopy.bind($(k+"-kcb"),()=>karteText(k),{status:$(k+"-kct")}));
 
 /* ---------- まとめ ---------- */
 function renderAll(){
@@ -625,7 +742,7 @@ document.addEventListener("click",e=>{
     else if(b.dataset.tog){const o=(m.off||[]).slice(),k=b.dataset.tog,j=o.indexOf(k);if(j>=0)o.splice(j,1);else o.push(k);m.off=o;}
     else m[b.dataset.f]=parseFloat(b.dataset.x);
     save();renderAll();return;}
-  const s=e.target.closest(".seg[data-k] button");if(s){const k=s.closest(".seg").dataset.k;S[k]=(S[k]===s.dataset.val&&k!=="mc")?null:s.dataset.val;save();renderAll();return;}
+  const s=e.target.closest(".seg[data-k] button");if(s){const k=s.closest(".seg").dataset.k;S[k]=(S[k]===s.dataset.val)?null:s.dataset.val;save();renderAll();return;}
   if(e.target.id==="forceUpdate"){(async()=>{toast("最新版を確認しています…");
     try{if("serviceWorker" in navigator){const rg=await navigator.serviceWorker.getRegistration("../");if(rg)await rg.update();}}catch(x){}
     try{await fetch(location.href,{cache:"reload"});}catch(x){toast("通信できないため更新を確認できません");return;}
@@ -634,10 +751,11 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{const t=e.target.closest("input[data-i]");if(!t)return;const m=S.meds[+t.dataset.i];if(!m)return;m.v=t.value;save();
   const r=calc();// 入力中はフォーカスを保つため一覧は描き直さない
   const box=t.closest(".med");if(box)box.querySelector(".led").textContent=(parseFloat(t.value)>0?fmt(r.rows[m.id]||0)+" mg":"—");
-  $("ledBig").textContent=r.total>0?`LEDD 合計 ${fmt(r.total)} mg/日`:"用量を選ぶと合計が出ます";});
+  $("ledBig").textContent=r.total>0?`LEDD 合計 ${fmt(r.total)} mg/日`:"用量を選ぶと合計が出ます";ledKC(r);});
 document.addEventListener("change",e=>{if(e.target.closest("input[data-i]"))renderAll();});
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2500);}
 window.addEventListener("load",()=>{try{WardProfile.onChange(()=>renderAll());}catch(e){}renderAll();});
+$("appVer").textContent=APP_VER;
 load();setTab(S.tab||"led");
 </script>
 <script>
