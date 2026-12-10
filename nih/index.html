@@ -72,6 +72,11 @@ select,input[type="datetime-local"],input[type="text"]{font:inherit;font-size:15
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .btn:focus-visible,.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+/* カルテ用コピー（上端の合計点の帯、合計点の右。15項目そろうまで押せない） */
+.kc-btn{flex:none;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.kc-btn:disabled{opacity:.45;cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+@media (prefers-color-scheme:dark){.kc-btn{color:#0b1416}}
 
 .notice{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 12px;border-radius:6px;font-size:14px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .notice[hidden]{display:none}
@@ -148,12 +153,14 @@ textarea{font-size:16px}
 footer.foot{font-size:13px}
 footer .ver button{margin-left:8px}
 </style>
+<script src="../karte-copy.js"></script>
 </head>
 <body>
 
 <div class="bar" role="region" aria-label="合計スコア">
   <div class="bar-in">
     <div class="total"><span class="big num" id="total">0</span><span class="of">/ 42（実質40）</span></div>
+    <button class="kc-btn" id="copyNow" type="button" disabled>カルテ用にコピー</button>
     <span class="sev" id="sev">入力中（0/15）</span>
     <span class="delta" id="delta"></span>
     <div class="meta">
@@ -208,7 +215,6 @@ footer .ver button{margin-left:8px}
 
   <div class="controls" style="margin-top:18px">
     <button class="btn primary" id="save" type="button">この評価を保存</button>
-    <button class="btn" id="copyNow" type="button">カルテ用にコピー</button>
     <button class="btn" id="clearForm" type="button">入力をクリア</button>
   </div>
 
@@ -225,8 +231,10 @@ footer .ver button{margin-left:8px}
       <button class="btn" id="confirmYes" type="button">消去する</button>
       <button class="btn" id="confirmNo" type="button">やめる</button>
     </div>
+    <div id="outBox" hidden>
     <label class="field" for="out">コピー内容（コピーできない環境ではここから選択してください）</label>
     <textarea id="out" readonly></textarea>
+    </div>
   </section>
 
   <footer class="foot">
@@ -241,7 +249,7 @@ footer .ver button{margin-left:8px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-11c";
 const ITEMS = [
   {id:"1a", name:"意識水準", how:"どの強さの刺激で覚醒するかをみる（観察→声かけ→強い刺激の順）。",
    opts:[[0,"完全に覚醒（声をかける前から開眼し、こちらを見る）"],[1,"簡単な刺激（声かけ）で覚醒する。「眠そう」程度でも1点"],[2,"繰り返し・強い刺激（体をゆする、痛み刺激）でようやく覚醒する"],[3,"痛み刺激にも反射以外の反応がない（除脳・除皮質硬直を含む）"]],
@@ -405,6 +413,7 @@ function update(){
   } else { dEl.textContent=""; dEl.className="delta"; }
   document.getElementById("comaNote").hidden = scores["1a"]!==3;
   document.getElementById("save").disabled = doneOf(scores)<15;
+  document.getElementById("copyNow").disabled = doneOf(scores)<15;
   persist();
 }
 
@@ -417,7 +426,7 @@ function lineFor(s){
 }
 function textFor(r){
   const un = unOf(r.scores);
-  return "NIHSS "+r.total+"点（"+fmt(r.t)+" "+r.label+(r.rater?"、評価者 "+r.rater:"")+"）\n"+lineFor(r.scores)+(un.length?"\n※UN："+un.join("・")+"（合計に含めず）":"");
+  return "NIHSS "+r.total+"点（"+fmt(r.t)+" "+r.label+(r.rater?"、評価者 "+r.rater:"")+"）\n"+lineFor(r.scores)+(un.length?"\n※UN："+un.join("・")+"（合計に含めず）":"")+"\n（NIHSS評価 "+APP_VER+" 参照）";
 }
 function current(){
   return {t:document.getElementById("when").value||nowLocal(), label:document.getElementById("label").value, rater:document.getElementById("rater").value.trim(), scores:{...scores}, total:totalOf(scores)};
@@ -425,11 +434,9 @@ function current(){
 
 let toastTimer;
 function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),1800); }
-function copy(text){
-  const out=document.getElementById("out"); out.value=text;
-  try{
-    navigator.clipboard.writeText(text).then(()=>toast("コピーしました"),()=>{ out.select(); toast("下の欄から選択してコピーしてください"); });
-  }catch(e){ out.select(); toast("下の欄から選択してコピーしてください"); }
+/* コピーは共通の ../karte-copy.js（WardCopy.copy）。自動でコピーできない端末では #out（outBox）に文を出して選択する */
+function copy(text,opt){
+  return WardCopy.copy(text,Object.assign({box:document.getElementById("outBox")},opt||{}));
 }
 
 function renderRecords(){
@@ -504,14 +511,14 @@ document.getElementById("allZero").addEventListener("click",()=>{ const n=ORDER.
 document.getElementById("clearForm").addEventListener("click",()=>{ scores={}; update(); document.getElementById("when").value=nowLocal(); });
 document.getElementById("save").addEventListener("click",()=>{
   const r=current(); records.push(r); records.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
-  persist(); renderRecords(); update(); copy(textFor(r)); toast("保存してコピーしました");
+  persist(); renderRecords(); update(); copy(textFor(r),{done:"保存してコピーしました"});
   document.getElementById("when").value=nowLocal();
 });
-document.getElementById("copyNow").addEventListener("click",()=>copy(textFor(current())));
-document.getElementById("copyAll").addEventListener("click",()=>{
+document.getElementById("copyNow").addEventListener("click",e=>{ if(doneOf(scores)<15) return; copy(textFor(current()),{button:e.currentTarget}); });
+document.getElementById("copyAll").addEventListener("click",e=>{ const btn=e.currentTarget;
   if(!records.length){ toast("保存した評価がありません"); return; }
   const base=records[0].total;
-  copy("NIHSS 経過\n"+records.map((r,i)=>fmt(r.t)+" "+r.label+"："+r.total+"点"+(i?"（基準比 "+((r.total-base)>0?"+":"")+(r.total-base)+"）":"（基準）")).join("\n"));
+  copy("NIHSS 経過\n"+records.map((r,i)=>fmt(r.t)+" "+r.label+"："+r.total+"点"+(i?"（基準比 "+((r.total-base)>0?"+":"")+(r.total-base)+"）":"（基準）")).join("\n"),{button:btn});
 });
 document.getElementById("newPt").addEventListener("click",()=>{ document.getElementById("confirmNew").hidden=false; });
 document.getElementById("confirmNo").addEventListener("click",()=>{ document.getElementById("confirmNew").hidden=true; });

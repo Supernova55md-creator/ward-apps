@@ -114,6 +114,11 @@ details.sc>summary .sv{font-family:var(--num);color:var(--muted);font-weight:700
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer;text-align:left}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+/* カルテ用コピー（結論のすぐ下。結論がないときは押せない） */
+.kc{display:flex;margin:0 0 10px}
+.kc-btn{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.kc-btn:disabled{opacity:.45;cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
 .result{border-radius:10px;padding:10px 12px;margin:8px 0 10px;font-size:15px}
 .result .big{font-size:17px;font-weight:700;display:block;line-height:1.35}
 .result.ok{background:var(--ok-soft);color:var(--ok)}
@@ -172,6 +177,7 @@ label.f{font-size:16px}
 .disc{font-size:13px;color:var(--muted)}
 select{min-height:44px}
 </style>
+<script src="../karte-copy.js"></script>
 </head>
 <body>
 <header class="top">
@@ -232,6 +238,7 @@ select{min-height:44px}
       </div>
       <p class="hint">投与量を入れると流量、流量を入れると投与量を出します。目安：<span id="infRange"></span></p>
       <div id="infOut" class="result info" hidden></div>
+      <div class="kc"><button type="button" class="kc-btn" id="infKc" disabled>カルテ用にコピー</button></div>
       <div class="seg" id="infQuick" style="margin-top:4px"></div>
       <p class="hint">濃度は施設の調製法に合わせて書き換えてください（書き換えた値は薬剤ごとに残ります）。</p>
     </section>
@@ -598,9 +605,9 @@ const C = [
  red:["高K：心電図変化（テント状T・QRS幅拡大・徐脈）・K 6.5以上","低Na：けいれん・意識障害・嘔吐（重症症状）","高Ca：意識障害・脱水・腎障害（悪性腫瘍・副甲状腺・ビタミンD）","低K：筋力低下・不整脈（Mgも補正）"],
  first:["高K：偽性（溶血）を除外、心電図。変化があればCa静注→インスリン＋ブドウ糖→体外排出（K吸着薬〈ロケルマ、カリメート〉・利尿薬〈フロセミド＝ラシックス〉・透析）","低Na重症症状：3%食塩液 100〜150mLを10〜20分、改善まで最大3回（Na 4〜6上昇で止める）","低Na補正の上限：24時間で8〜10mEq/L（浸透圧性脱髄のリスクが高い例は8まで）","高Ca：生食で補液→エルカトニン→ビスホスホネート（ゾレドロン酸〈ゾメタ〉）","原因検索（薬剤・腎・内分泌）"],
  tests:["心電図","血液ガス・電解質・Mg・P・腎機能・血糖","血清・尿浸透圧、尿Na（低Na）","intact PTH・PTHrP・ビタミンD（高Ca）","TSH・コルチゾール"],
- rx:[["注射","グルコン酸カルシウム（カルチコール注射液8.5% 10mL）","1回10 mL（1A）を10分かけて静注。心電図が戻らなければ繰り返す。","高K（心筋保護）。ジギタリス内服中は緩徐に"],
+ rx:[["注射","グルコン酸カルシウム（カルチコール注射液8.5% 10mL）","1回10 mL（1A）を10分かけて静注。心電図が戻らなければ繰り返す。","高K（心筋保護）。ジギタリス内服中は緩徐に","照合済"],
      ["注射","速効型インスリン＋50%ブドウ糖","インスリン10単位＋50%ブドウ糖50mL（25g）静注","高K。血糖を1時間ごと（6時間まで）"],
-     ["内服","ジルコニウムシクロケイ酸ナトリウム（ロケルマ懸濁用散分包10g）","1回10 gを1日3回、2日間（血清Kと状態により最長3日間）→ 以後1回5 gを1日1回（最大15 g）。血液透析中は非透析日に1回5 g。","高K。浮腫・心不全で注意"],
+     ["内服","ジルコニウムシクロケイ酸ナトリウム（ロケルマ懸濁用散分包10g）","1回10 gを1日3回、2日間（血清Kと状態により最長3日間）→ 以後1回5 gを1日1回（最大15 g）。血液透析中は非透析日に1回5 g。","高K。浮腫・心不全で注意","照合済"],
      ["内服","ポリスチレンスルホン酸カルシウム（カリメート散／アーガメイト20%ゼリー）","1回5〜10g 1日2〜3回","効果発現が遅い。便秘"],
      ["注射","炭酸水素ナトリウム（メイロン静注7%）","アシドーシスを伴う高Kで","単独の効果は弱い"],
      ["注射","3%食塩液（生食500mLから100mL除き10%食塩液20mLを6A＝計約520mL）","100〜150mL を10〜20分","重症症状を伴う低Na。2時間ごとにNa測定"],
@@ -747,7 +754,8 @@ const REFS = [
  ["頭痛の診療ガイドライン2021（日本神経学会/日本頭痛学会）","頭痛",""],
  ["Inoue M, et al. Standard-dose tenecteplase vs low-dose alteplase for acute ischemic stroke from large-vessel occlusion (T-FLAVOR). JAMA Neurol 2026;83:769-777","テネクテプラーゼは国内未承認","https://doi.org/10.1001/jamaneurol.2026.1590"],
  ["ロケルマ懸濁用散分包：電子添文の用法・用量で照合","PMDA（ジルコニウムシクロケイ酸ナトリウム）","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/670227_2190040B1020_1_05"],
- ["カルチコール注射液8.5%：電子添文の投与速度（本剤毎分1.7〜3.5 mL）、MHRA 2023（10%30 mLを10分で）","PMDA 医療用医薬品 情報検索（グルコン酸カルシウム水和物）","https://www.pmda.go.jp/PmdaSearch/iyakuSearch/"],
+ ["カルチコール注射液8.5%：電子添文の投与速度（本剤毎分1.7〜3.5 mL）、MHRA 2023（10%30 mLを10分で）","PMDA（グルコン酸カルシウム水和物）","https://www.pmda.go.jp/PmdaSearch/iyakuDetail/530169_3213400A2047_2_04"],
+ ["MHRA Drug Safety Update (2023): Calcium chloride, calcium gluconate: potential risk of underdosing with calcium gluconate in severe hyperkalaemia","高K のカルシウム静注量（10%30 mLを10分で）","https://www.gov.uk/drug-safety-update/calcium-chloride-calcium-gluconate-potential-risk-of-underdosing-with-calcium-gluconate-in-severe-hyperkalaemia"],
  ["用量の照合状況","ミダゾラム（ミダフレッサ）・ホスフェニトイン（ホストイン）・レベチラセタム（イーケプラ）は添付文書（PMDA）と照合済み（抗てんかん薬ナビ）。それ以外は成書・ガイドラインに基づく目安で、添付文書とは未照合",""]
 ];
 
@@ -755,7 +763,7 @@ const REFS = [
 <script>
 (function(){
 "use strict";
-var APP_VER="ver1_2026-12-11b";
+var APP_VER="ver1_2026-12-11c";
 var KEY="er-nav-v1";
 var st={tab:"cc",cid:null,q:"",g:"",rq:"",rg:"",sc:"heart",scv:{},inf:{i:0,d:"",r:"",last:"d"},infc:{},recent:[]};
 try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(var k in o)st[k]=o[k];}catch(e){}
@@ -792,7 +800,7 @@ var RULES=[
  [/ヘパリン|バイアスピリン|エフィエント|プラビックス/,{at:"すでに抗血栓薬を内服中：重ねると出血リスク"}],
  [/グルトパ|アクチバシン/,{at:"抗凝固薬内服中：最終服用時刻・凝固検査で適応を慎重に（再開通療法適応チェッカー）"}]
 ];
-var CHECKED=/ミダフレッサ|ホストイン|イーケプラ/; /* 抗てんかん薬ナビで添付文書（PMDA）と照合済みの用量 */
+var CHECKED=/ミダフレッサ|ホストイン|イーケプラ/; /* 抗てんかん薬ナビで添付文書（PMDA）と照合済みの用量。ほかに行の5番目が "照合済" の行（高K のカルチコール・ロケルマ）にも印を付ける */
 var INI_PO=/バイアスピリン|エフィエント|プラビックス|薬用炭|アセチルシステイン|ロケルマ|カリメート|ブドウ糖10g/;
 function flags(r,p){
   var out=[],name=r[1];
@@ -861,7 +869,7 @@ function renderCC(){
 $("ccQ").addEventListener("input",function(e){st.q=e.target.value;save();renderCC();});
 function li(a,tag){return "<"+tag+' class="lst">'+a.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</"+tag+">";}
 function rxHTML(r,src){
-  var p=P(),w=p.weight,h='<div class="rx" data-c="'+esc(r[0])+'"><div class="nm"><span class="tag" data-c="'+esc(r[0])+'">'+esc(r[0])+"</span>"+(CHECKED.test(r[1])?'<span class="tag chk">照合済</span>':"")+(src?'<span class="tag src">'+esc(src)+"</span>":"")+esc(r[1])+'</div><div class="ds">'+esc(r[2])+"</div>";
+  var p=P(),w=p.weight,h='<div class="rx" data-c="'+esc(r[0])+'"><div class="nm"><span class="tag" data-c="'+esc(r[0])+'">'+esc(r[0])+"</span>"+(CHECKED.test(r[1])||r[4]==="照合済"?'<span class="tag chk">照合済</span>':"")+(src?'<span class="tag src">'+esc(src)+"</span>":"")+esc(r[1])+'</div><div class="ds">'+esc(r[2])+"</div>";
   if(r[3])h+='<div class="nt">'+esc(r[3])+"</div>";
   var wc=wcalc(r[2],w,r[1]);if(wc)h+='<div class="wt">'+esc(wc)+"</div>";
   flags(r,p).forEach(function(f){h+='<div class="fl'+(f[1]?" ng":"")+'">⚠ '+esc(f[0])+"</div>";});
@@ -930,7 +938,7 @@ $("rxQ").addEventListener("input",function(e){st.rq=e.target.value;save();render
 function short(t){return t.replace(/[（(].*$/,"").trim();}
 function renderScore(k,box){
   var s=S[k];var v=st.scv[k]||(st.scv[k]={});
-  var h=(s.note?'<p class="hint">'+esc(s.note)+"</p>":"")+'<div class="res"></div>';
+  var h=(s.note?'<p class="hint">'+esc(s.note)+"</p>":"")+'<div class="res"></div><div class="kc"><button type="button" class="kc-btn" disabled>カルテ用にコピー</button></div>';
   s.items.forEach(function(it,i){
     if(it[0]==="chk")h+='<div class="item"><input type="checkbox" id="c_'+k+"_"+i+"_"+box.id+'" data-i="'+i+'"'+(v[i]?" checked":"")+'><label for="c_'+k+"_"+i+"_"+box.id+'">'+esc(it[1])+'</label><span class="pt">'+(it[2]>0?"+":"")+it[2]+"</span></div>";
     else h+='<div class="selrow"><span>'+esc(it[1])+'</span><div class="seg">'+it[2].map(function(op,j){return '<button type="button" data-i="'+i+'" data-j="'+j+'" aria-pressed="'+(v[i]===j?"true":"false")+'">'+esc(op[0])+" <small>("+op[1]+")</small></button>";}).join("")+"</div></div>";
@@ -941,13 +949,24 @@ function renderScore(k,box){
   box.querySelectorAll(".seg button").forEach(function(b){b.addEventListener("click",function(){var i=+b.dataset.i,j=+b.dataset.j;v[i]=(v[i]===j?undefined:j);v._t=1;save();
     b.parentNode.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",(+x.dataset.j===v[i])?"true":"false");});calc();});});
   box.querySelector(".rs").addEventListener("click",function(){st.scv[k]={};save();renderScore(k,box);});
+  var kcb=box.querySelector(".kc-btn");WardCopy.bind(kcb,function(){return scText(k);});
   calc();
   function calc(){var t=0;s.items.forEach(function(it,i){if(it[0]==="chk"){if(v[i])t+=it[2];}else if(v[i]!=null)t+=it[2][v[i]][1];});
     var out=box.querySelector(".res"),sv=document.getElementById("sv-"+k);
+    kcb.disabled=!v._t;
     if(!v._t){out.innerHTML='<p class="hint">該当する項目を押すと判定します（既定はすべて「なし」）。</p>';if(sv)sv.textContent="";return;}
     var r=s.rule(t),pa=r[0].split("："),sh=(pa[1]&&/点|^[\d〜]+(以下|以上|未満)?$/.test(pa[0]))?pa[1].split(/[（、。]/)[0]:pa[0];
     out.innerHTML='<div class="result '+r[1]+'"><span class="big">'+esc(short(s.t))+" "+t+"点："+esc(sh)+"</span><p>"+esc(r[0])+"</p></div>";
     if(sv)sv.textContent=t+"点";}
+}
+/* カルテ用コピー（共通の ../karte-copy.js）：評価＝合計点と点が入った項目、方針＝今の判定文 */
+function scText(k){
+  var s=S[k],v=st.scv[k]||{};if(!v._t)return "";
+  var t=0,parts=[];
+  s.items.forEach(function(it,i){var p=it[0]==="chk"?(v[i]?it[2]:0):(v[i]!=null?it[2][v[i]][1]:0);t+=p;if(p)parts.push(short(it[1])+" "+(p>0?"+":"")+p);});
+  return WardCopy.build({title:"評価・方針",subject:"救急："+short(s.t),
+    sections:[{h:"評価",lines:[short(s.t)+" "+t+"点",parts.join("、")]},{h:"方針",lines:[s.rule(t)[0]]}],
+    footer:"ER業務支援ナビ "+APP_VER+" 参照"});
 }
 var sel=$("scSel");Object.keys(S).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=S[k].t;sel.appendChild(o);});
 sel.addEventListener("change",function(){st.sc=sel.value;save();renderSC();});
@@ -965,14 +984,23 @@ function infSet(){
 function renderGroupsInf(){var el=$("infG");el.innerHTML="";INF.forEach(function(x,i){var b=document.createElement("button");b.type="button";b.textContent=x[0];b.setAttribute("aria-pressed",i===st.inf.i?"true":"false");
   b.addEventListener("click",function(){st.inf={i:i,d:"",r:"",last:"d"};save();infSet();});el.appendChild(b);});}
 function infCalc(){var x=infCur();var w=parseFloat($("infW").value),c=parseFloat($("infC").value),d=parseFloat($("infD").value),r=parseFloat($("infR").value);
-  var f=/分/.test(x[1])?60:1;var out=$("infOut");out.hidden=true;
+  var f=/分/.test(x[1])?60:1;var out=$("infOut");out.hidden=true;infRes=null;
   if(w>0&&c>0){
     if(st.inf.last==="d"&&isFinite(d)){var rr=d*w*f/c;$("infR").value=+rr.toFixed(2);st.inf.r=$("infR").value;
+      infRes={n:x[0],u:x[1],d:d,r:+rr.toFixed(2),w:w,c:c,cu:x[3]};
       out.hidden=false;out.innerHTML='<span class="big">'+esc(x[0])+" "+d+" "+esc(x[1])+" → "+(+rr.toFixed(2))+' mL/時</span><p>体重'+w+"kg、濃度"+c+" "+esc(x[3])+"</p>";}
     else if(st.inf.last==="r"&&isFinite(r)){var dd=r*c/(w*f);$("infD").value=+dd.toFixed(3);st.inf.d=$("infD").value;
+      infRes={n:x[0],u:x[1],d:+dd.toFixed(3),r:r,w:w,c:c,cu:x[3]};
       out.hidden=false;out.innerHTML='<span class="big">'+esc(x[0])+" "+r+" mL/時 → "+(+dd.toFixed(3))+" "+esc(x[1])+'</span><p>体重'+w+"kg、濃度"+c+" "+esc(x[3])+"</p>";}
   }
+  $("infKc").disabled=!infRes;
   save();}
+var infRes=null;
+function infText(){var o=infRes;if(!o)return "";
+  return WardCopy.build({title:"評価・方針",subject:"救急：持続静注",
+    sections:[{h:"評価",lines:["体重 "+o.w+" kg、濃度 "+o.c+" "+o.cu]},{h:"方針",lines:[o.n+" "+o.d+" "+o.u+" → "+o.r+" mL/時"]}],
+    footer:"ER業務支援ナビ "+APP_VER+" 参照"});}
+WardCopy.bind($("infKc"),infText);
 $("infW").addEventListener("input",infCalc);
 $("infC").addEventListener("input",function(e){var x=infCur();var n=parseFloat(e.target.value);if(isFinite(n)&&n!==x[2])st.infc[x[0]]=n;else delete st.infc[x[0]];infCalc();});
 $("infD").addEventListener("input",function(e){st.inf.d=e.target.value;st.inf.last="d";infCalc();});

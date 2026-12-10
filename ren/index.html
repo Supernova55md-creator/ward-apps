@@ -73,6 +73,15 @@ details.more>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--a
 .btn.pri{background:var(--accent);color:var(--accent-ink)}
 .btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:default}
+/* カルテ用コピー（結論のすぐ下。結論がないときは押せない）と、薬ごとの「コピーに入れる」 */
+.kc{display:flex;margin:8px 0 0}
+.kc-btn{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.kc-btn:disabled{opacity:.45;cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kcsel-w{padding:0 12px 10px}
+.tg.kcsel{font-size:16px}
+.tg.kcsel[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.tg.kcsel[aria-pressed=true] .bx{background:var(--accent);border-color:var(--accent)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 /* 判定（wc-sum の元） */
 .verdict{border-radius:12px;padding:10px 12px;margin:10px 0 0;border-left:6px solid var(--na);background:var(--na-soft)}
@@ -199,6 +208,7 @@ nav.tabs{column-gap:4px}
 nav.tabs button{font-size:13px}
 .disc{font-size:13px}
 </style>
+<script src="../karte-copy.js"></script>
 </head>
 <body>
 <header class="top">
@@ -224,6 +234,7 @@ nav.tabs button{font-size:13px}
       <button type="button" class="tg" id="hdBtn" aria-pressed="false"><span class="bx"></span>血液透析（HD）中 — 透析時の用量を表示</button>
     </div>
     <div id="vDose" class="verdict info"><span class="big"><span class="pill">未設定</span>腎機能を選ぶと、各薬の該当する用量が強調されます</span></div>
+    <div class="kc"><button type="button" class="kc-btn" id="kcDose" disabled>カルテ用にコピー（0剤）</button></div>
   </div>
 
   <div class="chips" id="chips" role="tablist" aria-label="薬の分類"></div>
@@ -268,6 +279,7 @@ nav.tabs button{font-size:13px}
       </label>
     </details>
     <div id="calcOut"></div>
+    <div class="kc"><button type="button" class="kc-btn" id="kcCalc" disabled>カルテ用にコピー</button></div>
     <div id="vCalc" class="verdict info"><span class="big"><span class="pill">計算</span>年齢・性別・体重・Cr を入れると計算します</span></div>
     <div class="btns">
       <button type="button" class="btn pri" id="wbCcr" disabled>CCr の区分をプロファイルへ</button>
@@ -328,7 +340,7 @@ nav.tabs button{font-size:13px}
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 const KEY="ren-nav-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -616,7 +628,7 @@ const D=[
 ];
 
 /* ---------- 状態 ---------- */
-let st={tab:"dose",age:"",cr:"",ht:"",cys:"",adj02:false,basis:"ccr",hd:false,cls:"all",q:"",onlyAdj:false,ignoreCalc:false};
+let st={tab:"dose",age:"",cr:"",ht:"",cys:"",adj02:false,basis:"ccr",hd:false,cls:"all",q:"",onlyAdj:false,ignoreCalc:false,kc:[]};
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s);}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 const WP=()=>window.WardProfile||null;
@@ -693,6 +705,7 @@ function renderCalc(){
     v.innerHTML=`<span class="big"><span class="pill">計算</span>入力が足りない：${esc(o.miss.join("・"))}</span>`;
   }
   $("wbCcr").disabled=o.ccr==null;$("wbEgfr").disabled=o.egfr==null;
+  $("kcCalc").disabled=o.ccr==null&&o.egfr==null;
   return o;
 }
 
@@ -797,6 +810,7 @@ function renderDose(o){
       <table class="rt${any||rs.mode==="hd"?" dim":""}"><thead><tr><th>${esc(d.basis)}</th><th>用量</th></tr></thead><tbody>${rows}</tbody></table>
       <details><summary>注意・根拠</summary><ul>${d.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></details>
       <div class="src">${vf}${d.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("／")}</div>
+      <div class="kcsel-w"><button type="button" class="tg kcsel" data-kcsel="${d.id}" aria-pressed="${st.kc.includes(d.id)}"><span class="bx"></span>コピーに入れる</button></div>
     </article>`;
   });
   $("list").innerHTML=h||`<div class="empty">該当する薬がありません</div>`;
@@ -812,6 +826,8 @@ function renderDose(o){
     v.className="verdict "+tone;
     v.innerHTML=`<span class="big"><span class="pill">${esc(pill)}</span>${esc(head)}：減量・間隔延長 ${nAdj}剤${nX?`／禁忌・避ける ${nX}剤`:""}${scope}</span>`;
   }
+  const n=kcSel().length,kd=$("kcDose");
+  kd.textContent=`カルテ用にコピー（${n}剤）`;kd.disabled=!(n&&rs.mode!=="none");
   const ig=$("ignCalc");if(ig)ig.onclick=()=>{st.ignoreCalc=true;
     const c=catOf(o.use);if(c){const r=document.querySelector(`input[name=renal][value="${c}"]`);if(r&&!profRenal())r.checked=true;}
     save();renderAll();};
@@ -826,6 +842,35 @@ function renderRefs(){
   D.forEach(d=>d.src.forEach(s=>items.push(`<li>${esc(d.g)}：<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`)));
   items.push(`<li>添付文書に具体的な量がない抗菌薬の目安（アンピシリン・タゾバクタム/ピペラシリン・セファゾリン、透析時の一部）：『サンフォード感染症治療ガイド』など成書の一般的な目安（未照合）。</li>`);
   $("refList").innerHTML=items.join("");
+}
+
+/* ---------- カルテ用コピー（共通の ../karte-copy.js） ----------
+   画面の計算値と、各薬の該当する用量の文から作る（新しい用量は作らない）。
+   薬は「一般名（商品名）」。商品名は KC_BRAND で切り替える（false で一般名だけ）。 */
+const KC_BRAND=true;
+const KC_FOOT=()=>"腎機能・用量調整ナビ "+APP_VER+" 参照";
+function brandOf(d){return /後発品/.test(d.b)?"":d.b.split(" ")[0];}
+function kbn(d){const b=brandOf(d);return KC_BRAND&&b?`${d.g}（${b}）`:d.g;}
+function kcSel(){return D.filter(d=>st.kc.includes(d.id));}
+function calcText(){
+  const o=calc();if(o.ccr==null&&o.egfr==null)return "";
+  const ev=[`${o.a}歳 ${o.s==="f"?"女性":"男性"}${o.w?` ${o.w}kg`:""} Cr ${o.cr}${st.adj02?"（CG式は Cr＋0.2 で計算）":""}`,o.cys!=null?`シスタチンC ${num(st.cys)}`:""];
+  const plan=[];
+  if(o.ccr!=null)plan.push(`CCr ${r0(o.ccr)} mL/分（Cockcroft-Gault）区分 ${CATL[catOf(o.ccr)]}`);
+  if(o.egfr!=null)plan.push(`eGFRcreat ${r0(o.egfr)} mL/分/1.73m²`);
+  if(o.ccrAbw!=null)plan.push(`調整体重 ${o.abw.toFixed(1)}kg の CCr ${r0(o.ccrAbw)} mL/分（未照合）`);
+  return WardCopy.build({title:"評価・方針",subject:"腎機能",sections:[{h:"評価",lines:ev},{h:"方針",lines:plan}],footer:KC_FOOT()});
+}
+function doseText(){
+  const o=lastO||calc(),rs=renalState(o),sel=kcSel();if(rs.mode==="none"||!sel.length)return "";
+  const src=rs.mode==="num"?`計算値：${rs.lbl}（区分 ${CATL[rs.cat]}）`:rs.mode==="cat"?`共通プロファイルの区分：${CATL[rs.cat]}`:"血液透析（HD）中";
+  const plan=sel.map(d=>{
+    let t;
+    if(rs.mode==="hd")t=d.hd?d.hd.replace(/^透析中：/,"透析中 "):"CCr に合わせて調整";
+    else{const r=d.rows.filter((_,i)=>hits(d,rs)[i]);t=r.length===1?r[0].t:"CCr に合わせて調整";}
+    return `${kbn(d)} ${t}${d.v!=="ok"?"（未照合）":""}`;
+  });
+  return WardCopy.build({title:"評価・方針",subject:"腎機能：用量調整",sections:[{h:"評価",lines:[src]},{h:"方針",lines:plan}],footer:KC_FOOT()});
 }
 
 let lastO=null;
@@ -860,6 +905,9 @@ function bindInputs(){
     if(e.target.name==="renal"){if(e.target.value!=="lt15")st.hd=false;if(e.isTrusted)st.ignoreCalc=true;save();renderAll();}
   });
   $("hdBtn").addEventListener("click",()=>{st.hd=!st.hd;save();renderAll();});
+  $("list").addEventListener("click",e=>{const b=e.target.closest("[data-kcsel]");if(!b)return;const id=b.dataset.kcsel;
+    st.kc=st.kc.includes(id)?st.kc.filter(x=>x!==id):st.kc.concat(id);save();renderDose(lastO||calc());});
+  WardCopy.bind($("kcCalc"),calcText);WardCopy.bind($("kcDose"),doseText);
   $("onlyAdj").addEventListener("click",()=>{st.onlyAdj=!st.onlyAdj;save();renderAll();});
   $("adj02").addEventListener("click",()=>{st.adj02=!st.adj02;save();renderAll();});
   $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-cls]");if(!b)return;st.cls=b.dataset.cls;save();renderChips();renderDose(lastO||calc());});

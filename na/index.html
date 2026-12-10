@@ -68,6 +68,11 @@ details.more{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;m
 details.more summary{font-size:14px;font-weight:700;color:var(--accent);cursor:pointer}
 details.more[open] summary{margin-bottom:8px}
 .hidden{display:none!important}
+/* カルテ用コピー（判定のすぐ下。結論がないときは押せない） */
+.kc{display:flex;margin:8px 0 2px}
+.kc-btn{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.kc-btn:disabled{opacity:.45;cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
 .verdict{border-radius:12px;padding:14px;border:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .verdict.ok{background:var(--ok-soft);border-color:var(--ok)}
 .verdict.warn{background:var(--warn-soft);border-color:var(--warn)}
@@ -124,6 +129,7 @@ details.more summary{min-height:44px;display:flex;align-items:center}
 input[type=number]{min-height:44px}
 .disc{font-size:13px;color:var(--muted)}
 </style>
+<script src="../karte-copy.js"></script>
 </head>
 <body>
 <header class="top">
@@ -373,7 +379,7 @@ input[type=number]{min-height:44px}
       <div><b>KDIGO カリウム異常の会議報告</b><small>Clase CM, et al. Potassium homeostasis and management of dyskalemia in kidney diseases. Kidney Int 2020;97:42-61.</small><a href="https://pubmed.ncbi.nlm.nih.gov/31706619/" target="_blank" rel="noopener">PubMed</a></div>
       <div><b>添付文書</b><small>サムスカOD錠（SIADHの用法・用量、警告）、ロケルマ懸濁用散分包（用法・用量）を PMDA で照合。</small><a href="https://www.pmda.go.jp/PmdaSearch/bookSearch/01/04987035378754" target="_blank" rel="noopener">サムスカ</a>　<a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/670227_2190040B1020_1_05" target="_blank" rel="noopener">ロケルマ</a></div>
       <div><b>ロケルマ懸濁用散分包：電子添文の用法・用量で照合</b><small>ジルコニウムシクロケイ酸ナトリウム。</small><a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/670227_2190040B1020_1_05" target="_blank" rel="noopener">PMDA</a></div>
-      <div><b>カルチコール注射液8.5%：電子添文の投与速度（本剤毎分1.7〜3.5 mL）、MHRA 2023（10%30 mLを10分で）</b><small>グルコン酸カルシウム水和物。</small><a href="https://www.pmda.go.jp/PmdaSearch/iyakuSearch/" target="_blank" rel="noopener">PMDA 医療用医薬品 情報検索</a></div>
+      <div><b>カルチコール注射液8.5%：電子添文の投与速度（本剤毎分1.7〜3.5 mL）、MHRA 2023（10%30 mLを10分で）</b><small>グルコン酸カルシウム水和物。</small><a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/530169_3213400A2047_2_04" target="_blank" rel="noopener">PMDA</a>　<a href="https://www.gov.uk/drug-safety-update/calcium-chloride-calcium-gluconate-potential-risk-of-underdosing-with-calcium-gluconate-in-severe-hyperkalaemia" target="_blank" rel="noopener">MHRA Drug Safety Update</a></div>
     </div>
   </section>
   <section class="card">
@@ -397,7 +403,7 @@ input[type=number]{min-height:44px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-11c";
 const KEY="na-nav-v1";
 const $=id=>document.getElementById(id);
 let tab="hypo", oth="hyperna";
@@ -610,7 +616,66 @@ function renderMG(){
 }
 
 /* ---------- 共通 ---------- */
-function renderAll(){renderHypo();renderCause();renderHN();renderLK();renderHK();renderMG();sumOverride()}
+function renderAll(){renderHypo();renderCause();renderHN();renderLK();renderHK();renderMG();kcInject();sumOverride()}
+
+/* ---------- カルテ用コピー（共通の ../karte-copy.js） ----------
+   画面の判定・計算の文と値から作る。評価＝判断を変えた入力、方針＝判定の見出し（.big）と量・上限。
+   未照合の数値（出典タブ「数値の照合状況」で未照合のもの：インスリン・ブドウ糖の量、KCL・Mg の速度と量）は行末に（未照合）。 */
+const KC_FOOT=()=>"低Na・電解質補正ナビ "+APP_VER+" 参照";
+const KC_OUT={h:"h-out",c:"c-out",hn:"hn-out",lk:"lk-out",hk:"hk-out",mg:"mg-out"};
+const KC_UN=/インスリン|ブドウ糖|mEq\/時|硫酸Mg/;
+function tx(e){return e?e.textContent.replace(/\s+/g," ").trim():"";}
+function bigOf(v){return v?tx(v.querySelector(".big")):"";}
+function chkLbl(id){const e=$(id);if(!e||!e.checked)return "";const sp=e.parentNode.querySelector("span");return sp?tx(sp.firstChild):"";}
+function un(line){return line&&/\d/.test(line)&&KC_UN.test(line)?line+"（未照合）":line;}
+function firstDo(out){const d=out.querySelector("li.item.do");if(!d)return "";
+  const t=tx(d.querySelector(".t")).replace(/^[①-⑳]\s*/,""),dd=d.querySelector(".d");
+  const s1=dd?tx(dd).split("。")[0]:"";return un(t+(s1?"："+s1:""));}
+function kcInject(){
+  Object.keys(KC_OUT).forEach(k=>{
+    const out=$(KC_OUT[k]);if(!out)return;const v=out.querySelector(".verdict");if(!v)return;
+    v.insertAdjacentHTML("afterend",'<div class="kc"><button type="button" class="kc-btn" data-kc="'+k+'">カルテ用にコピー</button></div>');
+    const b=out.querySelector('[data-kc="'+k+'"]');b.disabled=!kcText(k);
+  });
+}
+function kb(t,ev,plan){return WardCopy.build({title:"評価・方針",subject:t,sections:[{h:"評価",lines:ev},{h:"方針",lines:plan}],footer:KC_FOOT()});}
+function kcText(k){
+  const out=$(KC_OUT[k]);const v=out&&out.querySelector(".verdict");if(!v)return "";
+  if(k==="h"){
+    const c=hypoCtx();if(c.na==null)return "";
+    const normal=c.cna>=135;
+    if(!normal&&(!c.sym||!c.on))return "";
+    const cls=normal?"正常範囲":c.cna>=130?"軽度":c.cna>=125?"中等度":"高度";
+    const SY={none:"症状 なし・軽い",mod:"症状 中等度",sev:"症状 重度"},ON={acute:"発症 48時間以内",chronic:"発症 48時間超・不明"};
+    const ev=["Na "+fmt(c.na)+"（"+cls+"）"+(c.gnote?"、血糖補正Na "+fmt(c.cna):""),
+      [SY[c.sym],ON[c.on],c.rk.length?"ODS高リスク："+c.rk.join("・"):""].filter(Boolean).join("、")];
+    const plan=[bigOf(v)];
+    if(!normal){
+      const w=wt();
+      if(w&&(c.sym==="sev"||c.sym==="mod"||(c.sym==="none"&&c.acute)))plan.push("3%食塩水 1回 "+r10(2*w)+" mL（2 mL/kg）");
+      const cl=x=>x>=140?"正常化まで":"Na "+fmt(x)+" まで";
+      plan.push("上限：24時間 +"+c.lim24+"（"+cl(c.na+c.lim24)+"）、48時間 +"+c.lim48);
+      const oc=document.querySelector("#rc-out .verdict.crit");if(oc)plan.push("過補正："+bigOf(oc).split("。")[0]);
+    }
+    return kb("低Na血症：補正",ev,plan);
+  }
+  if(k==="c"){
+    const uo=rv("uo"),un_=rv("un"),ecf=rv("ecf");
+    const ev=[["尿浸透圧 "+(uo==="lo"?"100以下":"100超"),uo==="hi"&&un_?"尿Na "+(un_==="lo"?"30以下":"30超"):"",
+      uo==="hi"&&ecf?"細胞外液量 "+({low:"減少",norm:"正常",high:"増加"}[ecf]):"",ck("diu")?"利尿薬使用中":""].filter(Boolean).join("、")];
+    const big=bigOf(v),pill=tx(v.querySelector(".pill")),li=tx(v.querySelector(".pl li"));
+    const plan=[big==="考えられる原因"?pill:pill+"："+big,li?(uo==="hi"?"考えられる原因：":"")+li:""];
+    return kb("低Na血症：原因",ev,plan);
+  }
+  const T={hn:"高Na血症",lk:"低K血症",hk:"高K血症",mg:"低Mg血症"}[k];
+  let ev=[];
+  if(k==="hn"){const on=rv("hnon");ev=[["Na "+fmt(num("hn")),on?"発症 "+(on==="acute"?"48時間以内":"48時間超・不明"):""].filter(Boolean).join("、")];}
+  if(k==="lk")ev=[["K "+fmt(num("lk"))].concat(["lk-ecg","lk-wk","lk-pp","lk-dig"].map(chkLbl)).filter(Boolean).join("、")];
+  if(k==="hk")ev=[["K "+fmt(num("hk"))].concat(["hk-ecg","hk-acid","hk-dig"].map(chkLbl)).filter(Boolean).join("、")];
+  if(k==="mg")ev=[["Mg "+fmt(num("mg"))+" mg/dL"].concat(["mg-tdp","mg-sz"].map(chkLbl)).filter(Boolean).join("、")];
+  return kb(T,ev,[un(bigOf(v)),firstDo(out)]);
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".kc-btn[data-kc]");if(!b||b.disabled)return;WardCopy.copy(kcText(b.dataset.kc),{button:b});});
 function sumOverride(){
   try{if(!window.wcSum)return;
     if(tab==="hypo"){const v=document.querySelector("#rc-out .verdict.crit");if(v){wcSum.set("過補正："+v.querySelector(".big").textContent,{tone:"crit",pill:"過補正"});return;}}
@@ -651,7 +716,8 @@ function setOth(t){
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b){setTab(b.dataset.v);save();window.scrollTo({top:0});}});
 document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(b){setOth(b.dataset.o);save();}});
 document.addEventListener("input",e=>{if(e.target.closest("main")){renderAll();save()}});
-document.addEventListener("change",e=>{if(e.target.closest("main")){renderAll();save()}});
+/* 数値・文字の欄は input で描き直し済み。change（欄を離れたとき）でも描き直すと、直後に押したボタン（カルテ用コピーなど）が差し替わって押せないため飛ばす */
+document.addEventListener("change",e=>{if(e.target.closest("main")&&!/^(number|text|search)$/.test(e.target.type)){renderAll();save()}});
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),3500)}
 $("ver").textContent=APP_VER;
 $("forceUpdate").addEventListener("click",async()=>{toast("最新版を確認しています…");try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(e){}try{await fetch(location.href,{cache:"reload"});}catch(e){toast("通信できないため更新を確認できません");return;}setTimeout(()=>location.reload(),800);});
