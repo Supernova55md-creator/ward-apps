@@ -44,6 +44,8 @@ EXTRA = {
     "pnt": [["#goQ, #nextBtn, #skipBtn"], ["#goQ, #nextBtn, #skipBtn", "#fbox ~ * .opt, .opt[data-k]"],
             ["#goQ, #nextBtn, #skipBtn", ".seg [data-t=s]"], ["#goQ, #nextBtn, #skipBtn", ".seg [data-t=r]"], ["nav.tabs [data-v=v-s]"]],
     "sign": [["#tabs [data-v=list]", "button.it"], ["#tabs [data-v=list]", "#cats .chip:nth-child(2)"]],
+    "shokai": [["#tab-make .chips[data-k=mode] .chip:nth-child(2)"], ["#tab-make .chips[data-k=mode] .chip:nth-child(3)"]],
+    "referral": [["#dsel button:nth-child(3)", "#hsel button:nth-child(2)"], ["#addr", "text=西荻北3"]],
 }
 
 MEASURE_JS = r"""
