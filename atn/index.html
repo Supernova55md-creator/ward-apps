@@ -404,7 +404,7 @@ button.go{font-size:16px;min-height:44px}
 
 <script src="../karte-copy.js"></script>
 <script>
-const APP_VER="ver2_2026-12-11a";
+const APP_VER="ver2_2026-12-11b";
 try{document.getElementById("appVer").textContent=APP_VER;}catch(e){}
 /* カルテ用コピーの薬名：「一般名（商品名）」。false で一般名だけ */
 const KC_BRAND=true;
@@ -454,12 +454,12 @@ const R={
  TPA3:{s:"rt-PA指針 第三版",t:"日本脳卒中学会 脳卒中医療向上・社会保険委員会. 静注血栓溶解（rt-PA）療法 適正治療指針 第三版（2019年3月）. 脳卒中 2019;41:205-246",u:"https://cir.nii.ac.jp/crid/1390564238094194432"},
  TPA23:{s:"rt-PA指針 2023追補",t:"静注血栓溶解（rt-PA）療法 適正治療指針 第三版 2023年9月追補（抗アミロイド抗体薬・ARIA）",u:"https://dementia-japan.org/wp-content/uploads/2024/05/rt_pa.pdf"},
  L_alteplase:{s:"グルトパ添付文書",t:"グルトパ注600万/1200万/2400万 添付文書（用法・用量、併用禁忌）",u:"https://www.pmda.go.jp/PmdaSearch/bookSearch/01/04987128911660"},
- KYUYAKU:{s:"休薬早見",t:"抗血栓薬 休薬早見（2026年11月5日、原本照合済み）",u:"https://claude.ai/artifact/HFTbq8sfLyrvEn6SSeEeHy"}
+ KYUYAKU:{s:"休薬早見",t:"抗血栓薬 休薬早見（2026年11月5日、原本照合済み。本人作成の非公開資料）",u:""}
 };
 const STL={ok:"原本で確認",sec:"二次資料のみ",na:"未確認"};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function src(keys,st){
-  const a=(keys||[]).filter(k=>R[k]).map(k=>`<a href="${esc(R[k].u)}" target="_blank" rel="noopener" title="${esc(R[k].t)}">${esc(R[k].s)}</a>`).join("");
+  const a=(keys||[]).filter(k=>R[k]).map(k=>R[k].u?`<a href="${esc(R[k].u)}" target="_blank" rel="noopener" title="${esc(R[k].t)}">${esc(R[k].s)}</a>`:`<span title="${esc(R[k].t)}">${esc(R[k].s)}</span>`).join("");
   return `<div class="src">${st?`<span class="st ${st}">${STL[st]}</span>`:""}${a}</div>`;
 }
 function item(cls,t,d,keys,st){return `<li class="item ${cls}"><div class="t">${t}</div>${d?`<div class="d">${d}</div>`:""}${keys||st?src(keys,st):""}</li>`}

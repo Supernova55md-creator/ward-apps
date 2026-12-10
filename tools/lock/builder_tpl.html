@@ -20,7 +20,7 @@ code{background:#F1EEF7;padding:1px 5px;border-radius:4px}
 <p>MRC『末梢神経と筋のみかた』の図を内蔵したMMTナビを、パスワードで暗号化した1つのHTMLにします。パスワードはこのMacの中だけで使い、どこにも送りません。</p>
 <ul>
 <li>パスワードは12文字以上。忘れると開けません（作り直しはこのページでできます）。</li>
-<li>保存先は <code>Dropbox/20_武蔵野日赤/院内申請（USB持ち込み）/2_USBに入れるファイル</code>、ファイル名は <code>__FNAME__</code> にしてください。</li>
+<li>保存先は使う人が選びます。ファイル名は <code>__FNAME__</code> にしてください。</li>
 <li>このページ自体は図が暗号化されていない元データです。院内には持ち込まないでください。</li>
 </ul>
 <label>パスワード<input type="password" id="p1" autocomplete="new-password"></label>
@@ -53,7 +53,7 @@ document.getElementById("go").addEventListener("click",async()=>{
       catch(e){if(e&&e.name==="AbortError"){msg("保存を取り消しました。");go.disabled=false;return;}}
     }
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=FNAME;document.body.appendChild(a);a.click();
-    msg("ダウンロードしました（"+(blob.size/1048576).toFixed(1)+"MB）。ダウンロードフォルダから 2_USBに入れるファイル に移してください。");go.disabled=false;
+    msg("ダウンロードしました（"+(blob.size/1048576).toFixed(1)+"MB）。ダウンロードフォルダから、使う人が決めた保存先に移してください。");go.disabled=false;
   }catch(e){msg("作成できませんでした："+(e&&e.message||e));go.disabled=false;}
 });
 </script>

@@ -120,7 +120,7 @@ nav.tabs button{font-size:13px}
   <!-- サマリーから -->
   <div class="card only-s">
     <h2><span class="n">1</span>退院サマリーを貼る</h2>
-    <textarea class="paste" data-k="sumRaw" style="min-height:190px" placeholder="ユビーAIで作った退院サマリーを、そのまま全部貼る。病型・既往・抗血栓薬を読み取り、再発予防のお願いを付けます。"></textarea>
+    <textarea class="paste" data-k="sumRaw" style="min-height:190px" placeholder="退院サマリーを、そのまま全部貼る。病型・既往・抗血栓薬を読み取り、再発予防のお願いを付けます。"></textarea>
     <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:6px"><input type="checkbox" id="stripId"> 氏名・ID・生年月日の行は文面から除く</label>
     <div class="lbl">文面に入れるサマリーの項目（見出しごとに抜き出して整えます）</div>
     <div class="chips" data-k="secs" data-multi="1" data-opts="secs"></div>
@@ -293,7 +293,7 @@ nav.tabs button{font-size:13px}
   <div class="card">
     <h2>使い方</h2>
     <ol style="margin:0;padding-left:20px;font-size:14px">
-      <li>ふだんは「サマリーから（逆紹介）」：ユビーAIで作った退院サマリーを丸ごと貼る → 読み取った病型・既往・抗血栓薬を確かめる → 2剤併用の終了日と当科の今後を選ぶ → コピー。</li>
+      <li>ふだんは「サマリーから（逆紹介）」：退院サマリーを丸ごと貼る → 読み取った病型・既往・抗血栓薬を確かめる → 2剤併用の終了日と当科の今後を選ぶ → コピー。</li>
       <li>サマリーがないときは「逆紹介（詳しく入力）」、紹介元への報告は「返書」を選ぶ。</li>
       <li>病型・経過・退院時の状態をボタンで選ぶ。</li>
       <li>カルテから、画像レポート・検査結果・処方をそれぞれの欄に貼る。</li>
@@ -327,7 +327,7 @@ nav.tabs button{font-size:13px}
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-11c";
 const MODE=(location.protocol==="file:")?"karte":"pwa";
 const DKEY="shokai-draft-v1", SKEY="shokai-set-v1";
 const $=id=>document.getElementById(id);

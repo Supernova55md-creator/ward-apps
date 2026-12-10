@@ -73,10 +73,7 @@ li a{min-height:44px;box-sizing:border-box;line-height:1.5}
 <section id="setup" hidden>
 <div class="su-head"><b>新しい端末の準備（データの取り込み）</b><button type="button" id="setupClose" aria-label="閉じる">×</button></div>
 <div class="su-where">
-<div>ファイルの置き場所（非公開）</div>
-<div class="su-path">Dropbox › 20_武蔵野日赤 › 病棟アプリ_取り込みファイル</div>
-<div class="su-btns"><a class="su-b" href="https://www.dropbox.com/home/20_%E6%AD%A6%E8%94%B5%E9%87%8E%E6%97%A5%E8%B5%A4/%E7%97%85%E6%A3%9F%E3%82%A2%E3%83%97%E3%83%AA_%E5%8F%96%E3%82%8A%E8%BE%BC%E3%81%BF%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB" target="_blank" rel="noopener">Dropboxでフォルダを開く</a><button type="button" class="su-b" id="suCopy">場所をコピー</button></div>
-<div class="su-tip">アプリの「ファイルを選ぶ」で、iPhone は「ブラウズ」→ Dropbox（ファイルアプリに Dropbox を表示しておく）、Android は左上のメニュー → Dropbox からこのフォルダを開いて選びます。</div>
+<div class="su-tip">取り込みファイルは各自の保存場所から選びます（アプリの「ファイルを選ぶ」で、端末のファイルアプリやクラウドの保存場所から開きます）。</div>
 </div>
 <ol id="suList"></ol>
 <div class="su-where" id="suPw">
@@ -125,7 +122,7 @@ li a{min-height:44px;box-sizing:border-box;line-height:1.5}
 <li><a href="dementia/"><img src="dementia/icon-192.png" alt="">認知症外来ナビ</a></li>
 <li><a href="updrs/"><img src="updrs/icon-192.png" alt="">MDS-UPDRS 評価ツール</a></li>
 <li><a href="pd/"><img src="pd/icon-192.png" alt="">PD薬剤調整ナビ（LEDD・絶食/周術期・運動合併症・悪性症候群）</a></li>
-<li data-kw="パーキンソン 非運動症状 NMSQ UPDRS CSV ExChart 生活指導 説明用紙 便秘 起立性低血圧 幻覚"><a href="pdadv/"><img src="pdadv/icon-192.png" alt="">PD生活アドバイスナビ（NMSQ・MDS-UPDRSのCSV→患者用紙）</a></li>
+<li data-kw="パーキンソン 非運動症状 NMSQ UPDRS CSV 生活指導 説明用紙 便秘 起立性低血圧 幻覚"><a href="pdadv/"><img src="pdadv/icon-192.png" alt="">PD生活アドバイスナビ（NMSQ・MDS-UPDRSのCSV→患者用紙）</a></li>
 <li data-kw="自律神経 便秘 排尿障害 神経因性膀胱 過活動膀胱 残尿 尿閉 間欠導尿 夜間頻尿 起立性低血圧 臥位高血圧 失神 下剤 β3 α1遮断 ミドドリン ドロキシドパ 抗コリン"><a href="ans/"><img src="ans/icon-192.png" alt="">自律神経症状ナビ（便秘・排尿障害・起立性低血圧、薬の影響を横断）</a></li>
 <li><a href="preg/"><img src="preg/icon-192.png" alt="">妊娠・授乳と神経疾患薬ナビ</a></li>
 <li data-kw="開始前 スクリーニング 定期検査 HBV B型肝炎 再活性化 結核 IGRA ワクチン 髄膜炎菌 JCV PML ARIA MRI NUDT15 HLA CYP2C9 生ワクチン 免疫抑制 モニタリング"><a href="scr/"><img src="scr/icon-192.png" alt="">治療開始前スクリーニング・定期検査ナビ（薬ごとの開始前検査と予定日）</a></li>
@@ -346,7 +343,6 @@ li a{min-height:44px;box-sizing:border-box;line-height:1.5}
     var ok=function(){var o=btn.textContent;btn.textContent="コピーしました";setTimeout(function(){btn.textContent=o;},1500);};
     try{navigator.clipboard.writeText(t).then(ok,function(){prompt("コピーしてください",t);});}catch(e){prompt("コピーしてください",t);}
   }
-  document.getElementById("suCopy").addEventListener("click",function(){copy("Dropbox/20_武蔵野日赤/病棟アプリ_取り込みファイル",this);});
   list.addEventListener("click",function(e){var b=e.target.closest("[data-cp]");if(b)copy(b.getAttribute("data-cp"),b);});
   list.addEventListener("change",function(e){var c=e.target.closest("[data-skip]");if(!c)return;var s=c.getAttribute("data-skip"),sk=getSkip(),i=sk.indexOf(s);
     if(c.checked&&i<0)sk.push(s);if(!c.checked&&i>=0)sk.splice(i,1);setSkip(sk);render();});

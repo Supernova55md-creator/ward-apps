@@ -613,7 +613,7 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 <script src="../karte-copy.js"></script>
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-11a";
+const APP_VER="ver2_2026-12-11b";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="aed-nav-v1";
@@ -627,10 +627,10 @@ let curTab="se";
 const R={
  GL18:{t:"日本神経学会 てんかん診療ガイドライン2018（追補版2022）",u:"https://www.neurology-jp.org/guidelinem/tenkan_2018.html"},
  LEC:{t:"一條真彦. 見逃されやすいてんかん（武蔵野医師会 勉強会 2027年2月18日 講演スライド）",u:""},
- TRI:{t:"『はじめての脳波トリアージ』（Dropbox 教科書フォルダ）— 発作リスク判定フロー・IIC・BZDトライアル",u:""},
- ICU:{t:"『見えない発作を見逃さない！ICUでの脳波モニタリング』（Dropbox 教科書フォルダ）— 重積の段階治療・2HELPS2B",u:""},
+ TRI:{t:"『はじめての脳波トリアージ』— 発作リスク判定フロー・IIC・BZDトライアル",u:""},
+ ICU:{t:"『見えない発作を見逃さない！ICUでの脳波モニタリング』— 重積の段階治療・2HELPS2B",u:""},
  KYU:{t:"飛松省三. 脳波判読のポイント（九州大学, 2006）— 偽性てんかん波・FIRDA/PPDA/PLEDs",u:""},
- MAS:{t:"『新規抗てんかん薬マスターブック』（Dropbox 教科書フォルダ）",u:""},
+ MAS:{t:"『新規抗てんかん薬マスターブック』",u:""},
  LEViv:{t:"イーケプラ点滴静注 添付文書（PMDA）— 重積 1回1000〜3000mg、腎機能別用量",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/820110_1139402A1025_1_15"},
  LCMiv:{t:"ビムパット点滴静注 添付文書（PMDA）— 重度肝障害は禁忌",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/820110_1139404A1024_1_10"},
  BRV:{t:"ブリィビアクト錠 添付文書（PMDA）— 1日50mg分2開始、最高200mg",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/820110_1139017F1026_1_02"},
