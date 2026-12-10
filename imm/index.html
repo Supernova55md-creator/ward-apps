@@ -243,8 +243,8 @@ table.kv td{padding:4px 0;border-top:1px solid var(--bd)}
     <h3>結核</h3>
     <ul>
       <li>開始前にIGRA（T-SPOT／QFT）と胸部画像。結核の既往・接触歴を問診</li>
-      <li>潜在性結核ならLTBI治療（イソニアジド6〜9ヵ月など）。生物学的製剤はLTBI治療開始後3週を目安に開始</li>
-      <li>PSL 15 mg/日以上の長期使用で発症リスクが上がる</li>
+      <li>潜在性結核ならLTBI治療（イソニアジド6〜9ヵ月、使えなければリファンピシン4ヵ月など）。生物学的製剤は、LTBI治療をその開始の3週間前から始めておく（日本結核病学会 潜在性結核感染症治療指針 2013）</li>
+      <li>PSL 15 mg/日（または同等量）以上を1ヵ月以上で発病リスクが上がる（同指針）</li>
     </ul>
   </div>
 
@@ -717,7 +717,7 @@ function renderSter(){
     else{
       if(!dna) k=`<div class="warn">既往感染（HBc抗体 and/or HBs抗体陽性）→ <b>HBV-DNAを測定</b>。</div>`;
       else if(dna==="hi") k=`<div class="warn"><b>HBV-DNA 20 IU/mL以上</b> → 核酸アナログ（エンテカビル〈バラクルード〉、テノホビル アラフェナミド〈ベムリディ〉など）を開始（肝臓専門医と相談）。</div>`;
-      else k=`<div class="note"><b>HBV-DNA 20 IU/mL未満</b> → 治療中と終了後少なくとも12ヵ月は、月1回を目安にHBV-DNAとAST/ALTをモニタリング。20 IU/mL以上になったら直ちに核酸アナログ。B細胞除去薬（リツキシマブ・イネビリズマブ）や高用量ステロイドでは特に厳格に。</div>`;
+      else k=`<div class="note"><b>HBV-DNA 20 IU/mL未満</b> → HBV-DNAとAST/ALTをモニタリングし、20 IU/mL以上になったら直ちに核酸アナログ。間隔は治療の種類で異なる（日本肝臓学会ガイドライン 注5）：<br>・リツキシマブ（＋ステロイド）など：治療中と終了後少なくとも12ヵ月は月1回<br>・通常の化学療法・免疫作用のある分子標的薬：1〜3ヵ月毎<br>・ステロイド・免疫抑制薬などの免疫抑制療法：開始後と治療内容の変更後（中止を含む）少なくとも6ヵ月は月1回、以後1〜3ヵ月毎</div>`;
     }
   }
   $("#hbvOut").innerHTML=k;
@@ -744,7 +744,9 @@ const REFS=[
  ["GL","日本神経学会 多発性硬化症・視神経脊髄炎スペクトラム障害診療ガイドライン2023（医学書院）",""],
  ["GL","日本神経学会 慢性炎症性脱髄性多発根ニューロパチー，多巣性運動ニューロパチー診療ガイドライン2024（南江堂）",""],
  ["GL","日本骨代謝学会 グルココルチコイド誘発性骨粗鬆症の管理と治療のガイドライン2023",""],
- ["GL","日本肝臓学会 B型肝炎治療ガイドライン（免疫抑制・化学療法により発症するB型肝炎対策ガイドライン）",""]
+ ["GL","日本肝臓学会 資料3 免疫抑制・化学療法により発症するB型肝炎対策ガイドライン — 注5のモニタリング間隔、20 IU/mL","https://www.jsh.or.jp/lib/files/medical/guidelines/jsh_guidlines/B_document-3_v2.pdf"],
+ ["GL","日本結核病学会予防委員会・治療委員会 潜在性結核感染症治療指針（2013年3月、結核 88巻5号。自治体掲載の写し）","https://www.city.funabashi.lg.jp/kenkou/kansenshou/003/p004605_d/fil/kekkaku10.pdf"],
+ ["GL","日本結核病学会 潜在性結核感染症治療レジメンの見直し（2019年9月、厚生労働省掲載）","https://www.mhlw.go.jp/content/10906000/000814559.pdf"]
 ];
 $("#refList").innerHTML=REFS.map(r=>`<div class="ref"><span class="cls">${r[0]}</span> ${esc(r[1])}${r[2]?`<br><a href="${r[2]}" target="_blank" rel="noopener">${r[2]}</a>`:""}</div>`).join("");
 
