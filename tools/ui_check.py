@@ -37,6 +37,7 @@ SKIP = {"mac", "study", "tools", "blocks"}
 EXTRA = {
     "htn": [["[data-mode]:first-of-type, .scene .chip:first-child"]],
     "dementia": [[f"#tabs a[data-v={v}]"] for v in ("flow", "dx", "list", "cdr", "abeta", "ref")],
+    "updrs": [[f"#nav button[data-t={v}]"] for v in ("p1", "p2", "p3", "res")],
 }
 
 MEASURE_JS = r"""
