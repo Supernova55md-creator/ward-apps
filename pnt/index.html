@@ -745,7 +745,7 @@ var PAIRS=[
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2026-11-14a";
+var APP_VERSION="2026-12-10a";
 var KEY="pnt-v1";
 var byId={};LES.forEach(function(s){byId[s.id]=s;});
 var MUSI={};["up","lo"].forEach(function(l){MUS[l].forEach(function(m,i){MUSI[m[0]]={id:m[0],n:m[1],a:m[2],nv:m[3],r:m[4],p:m[5],limb:l,i:i};});});
@@ -822,8 +822,8 @@ function makeCase(id,fixed){
   var les=byId[id],hard=st.set.diff===2;
   var side=fixed&&fixed.side||(Math.random()<.5?"L":"R");
   var opts=fixed&&fixed.o?fixed.o.slice():buildOptions(les);
-  var m,s,rf;
-  if(fixed&&fixed.m){m=fixed.m;s=fixed.s;rf=fixed.rf;}
+  var m,s,rf,rfs=true;
+  if(fixed&&fixed.m){m=fixed.m;s=fixed.s;rf=fixed.rf;rfs=fixed.rfs!==false;}
   else{
     var limbM=MUS[les.limb].map(function(x){return x[0];});
     var want={};
@@ -840,14 +840,14 @@ function makeCase(id,fixed){
     s=Math.random()<les.sp?les.sens.slice():[];
     /* 筋で区別できない選択肢があれば、感覚所見は必ず出す */
     if(!s.length&&les.sens.length&&opts.some(function(oid){return oid!==id&&!m.some(function(x){return discr(les,byId[oid],x[0]);});}))s=les.sens.slice();
-    rf={};var showR=Math.random()<les.rp;
+    rf={};var showR=Math.random()<les.rp;rfs=showR;
     REFL[les.limb].forEach(function(r){rf[r[0]]=showR&&les.refl[r[0]]?les.refl[r[0]]:0;});
   }
   var gen=les.limb==="up"?["{S}上肢の力が入りにくいと訴えて受診。","数週間前から{S}手の使いにくさとしびれがある。","{S}腕の脱力で紹介された。"]:["{S}下肢の脱力で受診。","{S}足がしびれて歩きにくい。","数週間前から{S}脚の力が入りにくい。"];
   var hx=fixed&&fixed.hx||((!hard&&les.hx)?les.hx:pick(gen));
   var age=fixed&&fixed.age||(25+rnd(55)),sex=fixed&&fixed.sex||(Math.random()<.5?"男性":"女性");
   if(/若年女性/.test(hx)){sex="女性";age=20+rnd(12);}
-  return {id:id,side:side,m:m,s:s,rf:rf,o:shuffle(opts),hx:hx,age:age,sex:sex,tab:"m",hint:false,ans:null,reveal:!st.set.hide,no:st.cnt+1};
+  return {id:id,side:side,m:m,s:s,rf:rf,rfs:rfs,o:shuffle(opts),hx:hx,age:age,sex:sex,tab:"m",hint:false,ans:null,reveal:!st.set.hide,no:st.cnt+1};
 }
 function newQ(id,fixed){
   var sid=id||pickLesion();
@@ -921,7 +921,7 @@ function renderQ(){
   h+='<div class="seg" role="tablist">'+
     '<button type="button" role="tab" data-t="m" aria-selected="'+(q.tab==="m")+'">筋<small>低下 '+weakN+'</small></button>'+
     '<button type="button" role="tab" data-t="s" aria-selected="'+(q.tab==="s")+'">感覚<small>'+(sensN?'低下あり':'障害なし')+'</small></button>'+
-    '<button type="button" role="tab" data-t="r" aria-selected="'+(q.tab==="r")+'">反射<small>'+(rfN?'変化あり':'左右差なし')+'</small></button></div>';
+    '<button type="button" role="tab" data-t="r" aria-selected="'+(q.tab==="r")+'">反射<small>'+(q.rfs===false?'提示なし':rfN?'変化あり':'左右差なし')+'</small></button></div>';
   h+='<div id="fbox">'+findings(q)+'</div>';
   h+='<p class="ask">病変部位はどこか？</p>';
   if(!q.reveal&&!q.ans){
@@ -954,9 +954,10 @@ function findings(q){
     h+='<p class="hint">'+(q.s.length?'網掛け：'+SIDE[side]+'側の触覚・痛覚の低下（しびれ）。':'感覚障害はない。')+'図は模式図で、境界には個人差・重なりがある。健側は正常。</p>';
   }else{
     h+='<table class="mm rf"><tr><th>腱反射</th><th>'+SIDE[side]+'</th><th>健側</th></tr>';
+    var rfNo=q.rfs===false; /* 反射を出さない回：表は「提示なし」（健側も） */
     REFL[les.limb].forEach(function(r){var v=q.rf[r[0]]||0;
-      h+='<tr><td>'+esc(r[1])+(q.ans?'<small class="hint" style="display:block;margin:0">'+esc(r[2])+'</small>':'')+'</td><td class="rv r'+v+'">'+RLAB[v]+'</td><td class="rv r0">正常（2+）</td></tr>';});
-    h+='</table><p class="hint">病的反射はない。</p>';
+      h+='<tr><td>'+esc(r[1])+(q.ans?'<small class="hint" style="display:block;margin:0">'+esc(r[2])+'</small>':'')+'</td>'+(rfNo?'<td class="rv">提示なし</td><td class="rv">提示なし</td>':'<td class="rv r'+v+'">'+RLAB[v]+'</td><td class="rv r0">正常（2+）</td>')+'</tr>';});
+    h+='</table><p class="hint">'+(rfNo?'この回は腱反射の所見を提示しない。':'病的反射はない。')+'</p>';
   }
   return h;
 }
@@ -980,7 +981,7 @@ function answer(k){
   var r=st.st[q.id]||(st.st[q.id]={n:0,c:0});r.n++;if(ok)r.c++;
   st.cnt++;st.streak=ok?st.streak+1:0;
   if(!ok&&k>=0){var ck=q.id+">"+q.o[k];st.conf[ck]=(st.conf[ck]||0)+1;}
-  st.hist.unshift({id:q.id,side:q.side,m:q.m,s:q.s,rf:q.rf,o:q.o,hx:q.hx,age:q.age,sex:q.sex,ok:ok,pk:k>=0?q.o[k]:null,t:Date.now()});
+  st.hist.unshift({id:q.id,side:q.side,m:q.m,s:q.s,rf:q.rf,rfs:q.rfs,o:q.o,hx:q.hx,age:q.age,sex:q.sex,ok:ok,pk:k>=0?q.o[k]:null,t:Date.now()});
   if(st.hist.length>60)st.hist.length=60;
   save();renderQ();renderTop();
   setTimeout(function(){var e=document.getElementById("exCard");if(e)try{e.scrollIntoView({behavior:"smooth",block:"start"});}catch(x){}},60);
@@ -998,7 +999,7 @@ function diffs(q,d){
   });
   if(q.s.length&&!sameSet(q.s,d.sens))out.push("感覚：この症例は「"+regLabs(q.s)+"」。"+d.name+"なら"+(d.sens.length?"「"+regLabs(d.sens)+"」":"感覚障害は出ない"));
   else if(!q.s.length&&d.sens.length&&d.sp>=.9)out.push("感覚障害がない ← "+d.name+"なら「"+regLabs(d.sens)+"」が低下しやすい");
-  REFL[les.limb].forEach(function(r){var a=q.rf[r[0]]||0,b=d.refl[r[0]]||0;
+  if(q.rfs!==false)REFL[les.limb].forEach(function(r){var a=q.rf[r[0]]||0,b=d.refl[r[0]]||0;
     if(a&&!b)out.push(r[1]+"が低下 ← "+d.name+"では保たれる");
     else if(!a&&b&&d.rp>=.8)out.push(r[1]+"は正常 ← "+d.name+"なら低下しやすい");});
   return out.slice(0,4);
@@ -1017,7 +1018,7 @@ function explain(q){
   h+='<h3>感覚・反射</h3><ul class="why"><li><span class="f">'+(q.s.length?"感覚低下："+esc(regLabs(q.s)):"感覚障害なし"+(les.sens.length?"（この部位でも感覚障害が目立たないことがある。典型は「"+esc(regLabs(les.sens))+"」）":""))+'</span></li>';
   var rch=REFL[les.limb].filter(function(r){return q.rf[r[0]];}).map(function(r){return r[1]+(q.rf[r[0]]===2?"消失":"低下");});
   var rexp=REFL[les.limb].filter(function(r){return les.refl[r[0]];}).map(function(r){return r[1];});
-  h+='<li><span class="f">'+(rch.length?esc(rch.join("、")):"腱反射の左右差なし"+(rexp.length?"（"+esc(rexp.join("・"))+"が低下することがある）":""))+'</span></li></ul>';
+  h+='<li><span class="f">'+(q.rfs===false?"腱反射：この回は提示なし"+(rexp.length?"（この部位では"+esc(rexp.join("・"))+"が低下することがある）":""):rch.length?esc(rch.join("、")):"腱反射の左右差なし"+(rexp.length?"（"+esc(rexp.join("・"))+"が低下することがある）":""))+'</span></li></ul>';
   var others=q.o.filter(function(o){return o!==q.id;});
   if(others.length){
     h+='<h3>ほかの選択肢との違い</h3><ul class="why">'+others.map(function(oid){var d=byId[oid],df=diffs(q,d);

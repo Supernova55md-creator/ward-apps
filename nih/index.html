@@ -132,7 +132,7 @@ footer a{color:var(--accent)}
 <div class="bar" role="region" aria-label="合計スコア">
   <div class="bar-in">
     <div class="total"><span class="big num" id="total">0</span><span class="of">/ 42（実質40）</span></div>
-    <span class="sev" id="sev">症状なし</span>
+    <span class="sev" id="sev">入力中（0/15）</span>
     <span class="delta" id="delta"></span>
     <div class="meta">
       <span>入力 <b class="num" id="done">0</b> / 15 項目</span>
@@ -157,7 +157,7 @@ footer a{color:var(--accent)}
       </select>
     </div>
     <div class="field"><label for="when">評価時刻</label><input type="datetime-local" id="when"></div>
-    <div class="field"><label for="rater">評価者</label><input type="text" id="rater" placeholder="例：Dr. 一條" size="12"></div>
+    <div class="field"><label for="rater">評価者</label><input type="text" id="rater" placeholder="例：Dr. A" size="12"></div>
     <button class="btn" id="allZero" type="button">未入力を0点で埋める</button>
     <button class="btn" id="openTips" type="button">コツをすべて開く</button>
   </div>
@@ -366,7 +366,8 @@ function update(){
   }
   const t = totalOf(scores);
   document.getElementById("total").textContent = t;
-  const [sl,sc] = severity(t);
+  const nd = doneOf(scores);
+  const [sl,sc] = nd<ORDER.length ? ["入力中（"+nd+"/"+ORDER.length+"）","s0"] : severity(t);
   const sev=document.getElementById("sev"); sev.textContent=sl; sev.className="sev "+sc;
   document.getElementById("done").textContent = doneOf(scores);
   const un = unOf(scores);
@@ -474,7 +475,7 @@ document.getElementById("openTips").addEventListener("click",(e)=>{
   ds.forEach(d=>d.open=open);
   e.currentTarget.textContent = open ? "コツをすべて閉じる" : "コツをすべて開く";
 });
-document.getElementById("allZero").addEventListener("click",()=>{ ORDER.forEach(k=>{ if(scores[k]===undefined) scores[k]=0; }); update(); });
+document.getElementById("allZero").addEventListener("click",()=>{ const n=ORDER.filter(k=>scores[k]===undefined).length; if(!n) return; if(!confirm("未入力の"+n+"項目を0点にします")) return; ORDER.forEach(k=>{ if(scores[k]===undefined) scores[k]=0; }); update(); });
 document.getElementById("clearForm").addEventListener("click",()=>{ scores={}; update(); document.getElementById("when").value=nowLocal(); });
 document.getElementById("save").addEventListener("click",()=>{
   const r=current(); records.push(r); records.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);

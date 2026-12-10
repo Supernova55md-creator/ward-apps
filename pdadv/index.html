@@ -186,7 +186,7 @@ figure.ill{flex:1 1 260px}
     <label class="row small"><input type="checkbox" id="optIll" checked> イラストを入れる</label>
     <label class="row small"><input type="checkbox" id="optShort"> 各項目は要点だけ（先頭の3つ）にする</label>
     <h3>主治医から（用紙の最後に入ります）</h3>
-    <textarea id="drNote" placeholder="例：次回までに便秘の記録をつけてきてください"></textarea>
+    <textarea id="drNote" autocomplete="off" placeholder="例：次回までに便秘の記録をつけてきてください"></textarea>
     <div class="row" style="margin-top:8px"><button type="button" class="btn pri" id="printBtn">印刷する</button><button type="button" class="btn" id="prevBtn">用紙の文面を確認</button></div>
     <div id="prevBox" hidden style="margin-top:10px"></div>
   </section>
@@ -260,7 +260,7 @@ figure.ill{flex:1 1 260px}
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-11-27a";
+const APP_VER="ver1_2026-12-10a";
 const LS="pdadv-v1";
 document.getElementById("ver").textContent=APP_VER;
 function $(s,r){return (r||document).querySelector(s);}
@@ -703,7 +703,7 @@ fileIn.addEventListener("change",()=>{readFiles(Array.from(fileIn.files));fileIn
 ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("on");}));
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("on");}));
 drop.addEventListener("drop",e=>{if(e.dataTransfer&&e.dataTransfer.files)readFiles(Array.from(e.dataTransfer.files));});
-$("#unloadBtn").addEventListener("click",()=>{FILES=[];RECS=[];CUR=null;if(MODE==="csv")INC={};$("#pid").value="";$("#dateSel").innerHTML="";renderFiles();renderAdv();toast("閉じました");});
+$("#unloadBtn").addEventListener("click",()=>{FILES=[];RECS=[];CUR=null;LAST_PID=null;if(MODE==="csv")INC={};$("#pid").value="";$("#dateSel").innerHTML="";renderFiles();renderAdv();clearDrNote();toast("閉じました");});
 
 /* サンプル（架空のデータ） */
 $("#sampleBtn").addEventListener("click",()=>{
@@ -728,9 +728,14 @@ $("#sampleBtn").addEventListener("click",()=>{
 
 /* ---------- 患者の選択 ---------- */
 const FORMS=[["N","NMSQ"],["U1","Part Ⅰ"],["U2","Part Ⅱ"],["U3","Part Ⅲ"]];
+let LAST_PID=null;
+/* 「主治医から」は患者ごと。別の患者に移るとき・CSVを閉じるときは空にする */
+function clearDrNote(){$("#drNote").value="";if(!$("#prevBox").hidden)$("#prevBox").innerHTML=buildPrint(true);}
 function selectPatient(){
   const id=normId($("#pid").value);
   if(!id){toast("患者IDを入れてください");return;}
+  if(LAST_PID!==null&&LAST_PID!==id)clearDrNote();
+  LAST_PID=id;
   const mine=RECS.filter(r=>r.id===id);
   if(!mine.length){CUR=null;$("#dateSel").innerHTML='<p class="warnbox">このIDの記録は読み込んだCSVにありません。</p>';renderAdv();return;}
   CUR={id,by:{},sel:{}};INC={};MODE="csv";

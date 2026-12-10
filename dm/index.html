@@ -245,7 +245,7 @@ details.card.detail > summary{background:#fff;color:var(--sub);font-size:14px}
       </div>
       <div id="egfrOut" class="calc hidden"></div>
       <div class="seg" style="margin-top:8px">
-        <label><input type="radio" name="sex" value="m" checked><span>男性</span></label>
+        <label><input type="radio" name="sex" value="m"><span>男性</span></label>
         <label><input type="radio" name="sex" value="f"><span>女性</span></label>
       </div>
       <div class="hint">性別は Cr から eGFR を計算するときだけ使います。</div>
@@ -480,7 +480,7 @@ function chk(id){ return $(id).checked; }
 function calcBMI(){ var h=num("ht"), w=num("wt"); if(h&&w&&h>50){ return w/Math.pow(h/100,2);} return null; }
 function calcEGFR(){
   var cr=num("cr"), age=num("age");
-  if(cr&&age&&cr>0&&age>=18){ var e=194*Math.pow(cr,-1.094)*Math.pow(age,-0.287); if(radio("sex")==="f") e*=0.739; return e; }
+  if(cr&&age&&cr>0&&age>=18&&radio("sex")){ var e=194*Math.pow(cr,-1.094)*Math.pow(age,-0.287); if(radio("sex")==="f") e*=0.739; return e; }
   return null;
 }
 function getEGFR(){ var d=num("egfr"); if(d!==null) return d; return calcEGFR(); }
@@ -490,7 +490,10 @@ function liveCalc(){
   var b=calcBMI(), o=$("bmiOut");
   if(b){ o.textContent="BMI "+b.toFixed(1)+(b>=25?"（肥満）":b<18.5?"（やせ）":"（非肥満）"); o.classList.remove("hidden"); } else o.classList.add("hidden");
   var e=calcEGFR(), eo=$("egfrOut");
-  if(e && num("egfr")===null){ eo.textContent="推算eGFR "+e.toFixed(0)+" mL/分/1.73m²（日本人式）"; eo.classList.remove("hidden"); } else eo.classList.add("hidden");
+  var crA=num("cr"), agA=num("age");
+  if(e && num("egfr")===null){ eo.textContent="推算eGFR "+e.toFixed(0)+" mL/分/1.73m²（日本人式）"; eo.classList.remove("hidden"); }
+  else if(num("egfr")===null && crA && crA>0 && agA && agA>=18 && !radio("sex")){ eo.textContent="性別を選ぶと eGFR を出します"; eo.classList.remove("hidden"); }
+  else eo.classList.add("hidden");
   var c=getCPI(), co=$("cpiOut");
   if(c!==null){ co.textContent="CPI "+c.toFixed(2)+(c<0.8?"（インスリン治療が必要な水準）":c<1.2?"（境界域）":"（経口薬で管理できる可能性）"); co.classList.remove("hidden"); } else co.classList.add("hidden");
   var age=num("age"); $("catWrap").style.display=(age!==null&&age<65)?"none":"";
@@ -523,6 +526,7 @@ function save(){
       else if(e.type==="checkbox"){ o[(e.id||("m:"+e.value))]=e.checked; }
       else if(e.id){ o[e.id]=e.value; }
     });
+    o.sx2=1;
     localStorage.setItem(KEY, JSON.stringify(o));
   }catch(err){}
 }
@@ -530,7 +534,7 @@ function load(){
   try{
     var s=localStorage.getItem(KEY); if(!s) return; var o=JSON.parse(s);
     document.querySelectorAll("#v-input input, #v-input select").forEach(function(e){
-      if(e.type==="radio"){ if(o["r:"+e.name]!==undefined) e.checked=(o["r:"+e.name]===e.value); }
+      if(e.type==="radio"){ if(e.name==="sex"&&!o.sx2) return; /* 2026-12-10：以前の既定（男性）を持ち越さない */ if(o["r:"+e.name]!==undefined) e.checked=(o["r:"+e.name]===e.value); }
       else if(e.type==="checkbox"){ var k=e.id||("m:"+e.value); if(o[k]!==undefined) e.checked=o[k]; }
       else if(e.id && o[e.id]!==undefined){ e.value=o[e.id]; }
     });
@@ -539,7 +543,8 @@ function load(){
 function clearAll(){
   document.querySelectorAll("#v-input input[type=number]").forEach(function(e){e.value="";});
   document.querySelectorAll("#v-input input[type=checkbox]").forEach(function(e){e.checked=false;});
-  ["type","sex","liver","ward"].forEach(function(n){ var f=document.querySelector('input[name="'+n+'"]'); if(f) f.checked=true; });
+  ["type","liver","ward"].forEach(function(n){ var f=document.querySelector('input[name="'+n+'"]'); if(f) f.checked=true; });
+  document.querySelectorAll('input[name="sex"]').forEach(function(f){ f.checked=false; });
   ["nutr","stroke","ster","cat"].forEach(function(id){ $(id).selectedIndex=0; });
   try{ localStorage.removeItem(KEY); }catch(err){}
   $("result").innerHTML='<div class="empty">場面を選んで「判定する」を押してください。</div>';
@@ -953,7 +958,7 @@ function render(p,o){
 }
 
 /* ---------- 場面（入力欄の出し分け・結果の要約・カルテ文） ---------- */
-var APPVER="ver2_2026-12-10b";
+var APPVER="ver2_2026-12-10c";
 var SKEY="dmWardNavi.scene.v1";
 var SCENES={
   a:{t:"入院時の内服整理", lead:"入院時に、いまの糖尿病の薬を続けるか・止めるか・インスリンに切り替えるかを決めます。",

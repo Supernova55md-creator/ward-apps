@@ -289,7 +289,7 @@ details.more[open]{padding-bottom:14px}
       <label class="chip"><input type="radio" name="p-type" value="unk" data-s><span>分類不能</span></label>
     </div></div>
     <div class="q" id="p-cbq"><span class="lb">妊娠の可能性（女性）</span><div class="chips">
-      <label class="chip"><input type="radio" name="p-cb" value="no" data-s checked><span>なし</span></label>
+      <label class="chip"><input type="radio" name="p-cb" value="no" data-s><span>なし</span></label>
       <label class="chip"><input type="radio" name="p-cb" value="cb" data-s><span>妊娠可能年齢</span></label>
     </div></div>
     <div class="bgl" id="sel-bg"></div>
@@ -573,7 +573,7 @@ function save(){
       const k=e.id||(e.name+":"+e.value)||"";
       if(e.type==="checkbox"||e.type==="radio")o.v[k]=e.checked;else o.v[k]=e.value;
     });
-    o.ia=iaSel; o.eg=EG; o.h2=H2; o.sest=SEST;
+    o.cb2=1; o.ia=iaSel; o.eg=EG; o.h2=H2; o.sest=SEST;
     localStorage.setItem(KEY,JSON.stringify(o));
   }catch(e){}
 }
@@ -585,6 +585,7 @@ function load(){
     if(o.tab)curTab=o.tab;
     document.querySelectorAll("[data-s]").forEach(e=>{
       const k=keyOf(e);if(!(k in o.v))return;
+      if(!o.cb2&&e.name==="p-cb")return; /* 2026-12-10：以前の既定（なし）を持ち越さない */
       if(e.type==="checkbox"||e.type==="radio")e.checked=!!o.v[k];else e.value=o.v[k];
     });
     if(o.ia)iaSel=o.ia; if(o.eg)EG=o.eg; if(o.h2)H2=o.h2; if(o.sest!=null)SEST=o.sest;
@@ -610,13 +611,16 @@ function pt(){
   const ccr=num("p-ccrn");
   const hd=$("p-hd").checked;
   const cp=W.liver==="cpB"?"B":W.liver==="cpC"?"C":"0";
-  const fem=W.preg==="preg"?"pg":(sex!=="m"&&radio("p-cb")==="cb"?"cb":"no");
+  const cbv=radio("p-cb");
+  /* 妊娠の可能性が未選択（男性以外）は、妊娠可能年齢と同じ扱いにする */
+  const femU=W.preg!=="preg"&&sex!=="m"&&!cbv;
+  const fem=W.preg==="preg"?"pg":(sex!=="m"&&(cbv==="cb"||!cbv)?"cb":"no");
   const cm=new Set(checked("#p-cm")), co=new Set(checked("#p-co"));
   if((W.at==="ac"||W.at==="both")&&!co.has("warf"))co.add("doac");
   const lt30=ccr!=null?ccr<30:(rb==="15-29"||rb==="lt15");
   const lt50=ccr!=null?ccr<50:(rb==="30-59"||lt30);
   const lt70=ccr!=null?ccr<70:(rb!=null&&rb!=="ge60");
-  return {W,ageB,sex,wt,ccr,rb,hd,cp,fem,type:radio("p-type"),eld:ageB==="65-74"||ageB==="ge75",cm,co,lt30,lt50,lt70,
+  return {W,ageB,sex,wt,ccr,rb,hd,cp,fem,femU,type:radio("p-type"),eld:ageB==="65-74"||ageB==="ge75",cm,co,lt30,lt50,lt70,
     renKnown:ccr!=null||rb!=null||hd, lact:W.preg==="lact"};
 }
 function bgTags(p){
@@ -817,7 +821,7 @@ function renderSel(){
   const rank=Object.keys(S).filter(k=>!avoid[k]).sort((a,b)=>S[b]-S[a]);
   const sum=[];
   if(p.fem==="cb")sum.push("妊娠可能年齢");
-  $("sel-sum").textContent=(sum.length?sum.join("・")+"　":"")+TYPE_NOTE[p.type];
+  $("sel-sum").innerHTML=esc((sum.length?sum.join("・")+"　":"")+TYPE_NOTE[p.type])+(p.femU?'<br><b id="sel-femu">妊娠の可能性が未入力のため、妊娠可能年齢として表示</b>':"");
   $("sel-rk").innerHTML=(info.length?`<div class="verdict info"><div>${info.map(esc).join("<br>")}</div>${src(["GL18","MAS"])}</div>`:"")+
     rank.slice(0,6).map((k,i)=>{
       const d=doseOf(k,p);
@@ -1290,7 +1294,7 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clear
 $("sw-a").innerHTML=SW_D.map(k=>`<option value="${k}">${DN[k]}</option>`).join("");
 $("sw-b").innerHTML=SW_D.map(k=>`<option value="${k}">${DN[k]}</option>`).join("");
 $("sw-a").value="CBZ";$("sw-b").value="LEV";
-const APP_VER="2026-11-14b";
+const APP_VER="2026-12-10a";
 $("appVer").textContent=APP_VER;
 $("forceUpdate").addEventListener("click",async()=>{
   toast("最新版を確認しています…");

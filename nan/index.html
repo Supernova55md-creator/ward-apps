@@ -286,7 +286,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 const $=id=>document.getElementById(id);
 const MH="https://www.mhlw.go.jp/content/10905000/";
 const KEY="nan-nav-v2";
-const APP_VERSION="nan-2026-11-14a";
+const APP_VERSION="nan-2026-12-10a";
 const WP=()=>window.WardProfile||null;
 
 /* ---------- 尺度（厚労省個票の文言。[値, 短い名前, 定義]） ---------- */
@@ -491,7 +491,9 @@ function renderDoc(){
   const out=$("dOut");if(!S.dDiag||!S.dAppl){out.innerHTML="";return}
   const dg=new Date(S.dDiag+"T00:00:00"),ap=new Date(S.dAppl+"T00:00:00");
   if(dg>ap){out.innerHTML=`<div class="verdict warn"><span class="pill">確認</span><div class="big">診断年月日が申請日より後です</div></div>`;return}
-  const lim=new Date(ap);lim.setMonth(lim.getMonth()-(S.dUnav?3:1));
+  /* n か月前の同じ日。その月に同じ日がなければ月末にそろえる（3/31の1か月前→2/28） */
+  const mb=S.dUnav?3:1, lim=new Date(ap.getFullYear(),ap.getMonth()-mb,1);
+  lim.setDate(Math.min(ap.getDate(),new Date(lim.getFullYear(),lim.getMonth()+1,0).getDate()));
   const st=dg>lim?dg:lim,lost=dg<lim;
   const f=x=>`${x.getFullYear()}年${x.getMonth()+1}月${x.getDate()}日`;
   out.innerHTML=`<div class="verdict ${lost?"warn":"ok"}"><span class="pill">${lost?"遡り上限で打ち切り":"診断年月日から助成"}</span><div class="big">助成開始日：${f(st)}</div><ul><li>遡りの上限（申請日の${S.dUnav?3:1}か月前）：${f(lim)}</li>${lost?`<li>${f(dg)}〜${f(st)}の前日は助成の対象外</li>`:""}</ul></div>`;

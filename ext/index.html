@@ -240,8 +240,9 @@ function prep(obj){
 
 function hl(text,terms){
   let h=esc(text);if(!terms.length||!text)return h;
-  // 正規化前の文字列でも一致すれば強調（数字・漢字の部分一致）
-  terms.forEach(t=>{const raw=t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");if(!raw)return;try{h=h.replace(new RegExp("("+raw+")","gi"),"<mark>$1</mark>");}catch(e){}});
+  // 正規化前の文字列でも一致すれば強調（数字・漢字の部分一致）。lab と同じく (?![^<]*>) でタグの中を除き、&amp; などの実体参照の中も除く
+  const inEnt=(str,i)=>{const a=str.lastIndexOf("&",i);if(a<0)return false;const m=/^&[#\w]+;/.exec(str.slice(a));return !!m&&a<i&&i<a+m[0].length;};
+  terms.forEach(t=>{const raw=esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");if(!raw)return;try{h=h.replace(new RegExp("("+raw+")(?![^<]*>)","gi"),(m0,g,off,str)=>inEnt(str,off)?m0:"<mark>"+g+"</mark>");}catch(e){}});
   return h;
 }
 function itemHTML(r,terms,fav){

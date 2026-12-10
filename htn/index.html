@@ -495,9 +495,9 @@ body.has-dock{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   <details class="card" id="saveBox">
     <summary>この端末に保存</summary>
     <div class="in">
-      <p class="hint" style="margin:0">保存先はこのブラウザ内だけです。患者氏名・IDは入れず、「5A-12」など自分にわかる符号を付けてください。</p>
+      <p class="hint" style="margin:0">保存先はこのブラウザ内だけです。患者氏名・ID・病室は入れないでください。「術後3日目」「入院時」など場面がわかる言葉を付けてください。</p>
       <div class="btnrow">
-        <input type="text" id="saveLabel" placeholder="ラベル（例：5A-12 術後）" maxlength="30" style="flex:1;min-width:160px" aria-label="保存ラベル">
+        <input type="text" id="saveLabel" placeholder="ラベル（例：術後3日目、入院時）" maxlength="30" style="flex:1;min-width:160px" aria-label="保存ラベル">
         <button type="button" id="saveBtn">保存</button>
       </div>
     </div>
@@ -549,7 +549,7 @@ const CLS = {
 
 
 /* ======================= 入力の読み取り（場面 → 今の判定ロジックの scene に対応づけ） ======================= */
-const APP_VER='ver2_2026-12-10b';
+const APP_VER='ver2_2026-12-10c';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const num = id => { const v = parseFloat($('#'+id).value); return isNaN(v) ? null : v; };
@@ -1317,10 +1317,10 @@ show('home', false);
 @media print{#wcClrBtn,#wcClrDlg{display:none!important}}
 </style>
 <button type="button" id="wcClrBtn" aria-label="入力をすべてクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>入力クリア</button>
-<div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
+<div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。保存した記録も消えます。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
 <script>
 (function(){
-  var KEYS=["htnnavi.draft"];
+  var KEYS=["htnnavi.draft","htnnavi.records"];
   try{document.querySelectorAll("body>header>.row").forEach(function(e){e.setAttribute("data-wc-pad","");if(false)e.setAttribute("data-wc-hs","");});}catch(e){}
   var btn=document.getElementById("wcClrBtn"),dlg=document.getElementById("wcClrDlg");
   function close(){dlg.classList.remove("on");}

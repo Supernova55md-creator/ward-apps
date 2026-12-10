@@ -203,7 +203,7 @@ textarea.out{width:100%;min-height:150px;font:13px/1.55 var(--num);border:1px so
 <section class="card">
   <h2>③ 画像</h2>
   <div class="grid">
-    <label class="f"><span>頭蓋内出血</span><select id="ich"><option value="">未評価</option><option value="no" selected>なし</option><option value="yes">あり</option></select></label>
+    <label class="f"><span>頭蓋内出血</span><select id="ich"><option value="">未評価</option><option value="no">なし</option><option value="yes">あり</option></select></label>
     <label class="f"><span>閉塞血管（CTA/MRA）</span><select id="vessel">
       <option value="">未評価</option>
       <option value="none">主幹動脈閉塞なし</option>
@@ -729,9 +729,10 @@ function renderAll(){
 /* ---------- 保存 ---------- */
 const FIELDS=["tLkw","tDisc","tNow","delay","hLkwD","hDiscD","age","mrs","nihss","wt","ich","vessel","asp","aspm","pcasp","dwiflair","core","hypo","sbp","dbp","glu","plt","inr","ac","doacH","aab"];
 function save(){try{const o={tab:curTab,ck:CK,f:{},onset:document.querySelector('input[name=onset]:checked').value,dis:$("disabling").checked,salv:$("salv").checked};
-  FIELDS.forEach(f=>o.f[f]=$(f).value);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+  FIELDS.forEach(f=>o.f[f]=$(f).value);o.ich2=1;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)return;
-  if(o.f)FIELDS.forEach(f=>{if(o.f[f]!=null)$(f).value=o.f[f]});
+  /* 2026-12-10：頭蓋内出血の既定を「なし」→「未評価」に。以前の既定値は持ち越さない */
+  if(o.f)FIELDS.forEach(f=>{if(f==="ich"&&!o.ich2)return;if(o.f[f]!=null)$(f).value=o.f[f]});
   if(o.ck)CK=o.ck; if(o.tab)curTab=o.tab;
   if(o.onset){const r=document.querySelector('input[name=onset][value="'+o.onset+'"]');if(r)r.checked=true}
   $("disabling").checked=!!o.dis;$("salv").checked=!!o.salv;}catch(e){}}

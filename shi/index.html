@@ -381,7 +381,7 @@ details.card>summary{color:var(--ink)}
   <section class="card">
     <div class="seg" id="sideSeg"><button type="button" data-s="R">右</button><button type="button" data-s="L">左</button></div>
     <h2 id="jtTitle">右上肢</h2>
-    <table class="jt" id="jtU"></table>
+    <div class="wrapx"><table class="jt" id="jtU"></table></div>
     <h3>手指</h3>
     <label class="f"><select id="finSel"></select></label>
     <div class="grid" style="margin-top:10px">
@@ -400,7 +400,7 @@ details.card>summary{color:var(--ink)}
 
   <section class="card">
     <h2 id="jtTitleL">右下肢</h2>
-    <table class="jt" id="jtL"></table>
+    <div class="wrapx"><table class="jt" id="jtL"></table></div>
     <div class="grid" style="margin-top:10px">
       <label class="f">足指
         <select id="toeSel"><option value="">—</option><option value="loss">すべての指の機能を全廃（下駄・草履が履けない）</option><option value="sev">すべての指の機能の著しい障害（特別の工夫で履ける）</option></select></label>
@@ -513,7 +513,7 @@ details.card>summary{color:var(--ink)}
   </section>
   <section class="card">
     <h2>出典（2026年11月12日に確認）</h2>
-    <p>アプリの版：<b>2026-11-14</b>　<button type="button" class="cp" id="forceUpdate">最新版に更新</button></p>
+    <p>アプリの版：<b>2026-12-10</b>　<button type="button" class="cp" id="forceUpdate">最新版に更新</button></p>
     <ul class="src">
       <li><a href="https://www.fukushi.metro.tokyo.lg.jp/documents/d/fukushi/shitai2023-1" target="_blank" rel="noopener">東京都：身体障害者診断書・意見書（肢体不自由用）様式</a></li>
       <li><a href="https://www.fukushi.metro.tokyo.lg.jp/documents/d/fukushi/2026-03-18-114130-426" target="_blank" rel="noopener">東京都心身障害者福祉センター：令和7年度 第15条指定医講習会資料（肢体不自由編）</a></li>
@@ -618,7 +618,7 @@ function gIdx(g){return g?IDX[g]:0}
 function sides(){return S.side==="B"?["R","L"]:S.side?[S.side]:[]}
 function gaitMode(){return S.gait||dxObj().gait||"limb"}
 function monthsBetween(a,b){if(!a||!b)return null;const x=new Date(a),y=new Date(b);return (y-x)/(1000*60*60*24*30.44)}
-function jpDate(s){if(!s)return"　　年　　月　　日";const d=new Date(s);const y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate();let w="";if(y>=2019)w="令和"+(y-2018===1?"元":(y-2018))+"年";else if(y>=1989)w="平成"+(y-1988)+"年";else w="昭和"+(y-1925)+"年";return w+m+"月"+dd+"日"}
+function jpDate(s){if(!s)return"　　年　　月　　日";const mt=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);const d=mt?new Date(+mt[1],+mt[2]-1,+mt[3]):new Date(s);const y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate(),ymd=y*10000+m*100+dd;let w="";/* 元号は年月日で判定：2019/5/1〜令和、1989/1/8〜2019/4/30 平成、それより前は昭和 */if(ymd>=20190501)w="令和"+(y-2018===1?"元":(y-2018))+"年";else if(ymd>=19890108)w="平成"+(y-1988)+"年";else w="昭和"+(y-1925)+"年";return w+m+"月"+dd+"日"}
 
 /* ---------- 判定 ---------- */
 function jointEval(key,j){

@@ -99,7 +99,7 @@ table.kv td{padding:4px 0;border-top:1px solid var(--bd)}
       <label class="q">年齢</label>
       <div class="seg" data-k="mg_age"><button data-v="ad" class="on">18歳以上</button><button data-v="ado">12〜17歳</button><button data-v="ch">12歳未満</button></div>
       <label class="q">ステロイド・免疫抑制薬で十分な効果なし（保険上の前提）</label>
-      <div class="seg" data-k="mg_ref"><button data-v="y" class="on">はい</button><button data-v="n">いいえ／未治療</button></div>
+      <div class="seg" data-k="mg_ref" data-unset="1"><button data-v="y">はい</button><button data-v="n">いいえ／未治療</button></div>
       <label class="q">胸腺腫</label>
       <div class="seg" data-k="mg_thy"><button data-v="n" class="on">なし</button><button data-v="y">あり・既往</button></div>
     </div>
@@ -214,7 +214,7 @@ table.kv td{padding:4px 0;border-top:1px solid var(--bd)}
     <label class="q">既存骨折（脆弱性骨折）</label>
     <div class="seg" data-k="g_fx"><button data-v="n" class="on">なし</button><button data-v="y">あり</button></div>
     <label class="q">腰椎骨密度 %YAM</label>
-    <div class="seg" data-k="g_bmd"><button data-v="80" class="on">80%以上</button><button data-v="70">70〜80%未満</button><button data-v="0">70%未満</button><button data-v="u">未測定</button></div>
+    <div class="seg" data-k="g_bmd" data-unset="1"><button data-v="80">80%以上</button><button data-v="70">70〜80%未満</button><button data-v="0">70%未満</button><button data-v="u">未測定</button></div>
     <div id="giopOut" class="res"></div>
   </div>
 
@@ -291,6 +291,8 @@ table.kv td{padding:4px 0;border-top:1px solid var(--bd)}
 const KEY="immnav_v1";
 let S={};
 try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){S={};}
+/* 2026-12-10：保険上の前提・%YAMの既定（はい・80%以上）をやめた。以前の既定値が残らないよう一度だけ未選択に戻す */
+if(!S._unset1){ delete S.mg_ref; delete S.g_bmd; S._unset1=1; }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
@@ -384,7 +386,7 @@ function initSeg(el){
   const k=el.dataset.k, multi=el.dataset.multi==="1";
   if(!k) return;
   const btns=Array.from(el.querySelectorAll("button"));
-  if(S[k]===undefined){ S[k]= multi? [] : (btns.find(b=>b.classList.contains("on"))||btns[0]).dataset.v; }
+  if(S[k]===undefined){ S[k]= multi? [] : el.dataset.unset==="1" ? null : (btns.find(b=>b.classList.contains("on"))||btns[0]).dataset.v; }
   const paint=()=>btns.forEach(b=>b.classList.toggle("on", multi? S[k].includes(b.dataset.v) : S[k]===b.dataset.v));
   paint();
   btns.forEach(b=>b.addEventListener("click",()=>{
@@ -413,7 +415,7 @@ $$("#tabs button").forEach(b=>b.addEventListener("click",()=>{
 if(S.tab && $("#"+S.tab)){ const b=$$("#tabs button").find(x=>x.dataset.p===S.tab); if(b) b.click(); }
 
 const has=(k,v)=>(S[k]||[]).includes(v);
-const badge=st=>st==="ok"?'<span class="badge b-ok">適格</span>':st==="cd"?'<span class="badge b-cd">条件付き</span>':st==="ng"?'<span class="badge b-ng">対象外</span>':'<span class="badge b-in">参考</span>';
+const badge=st=>st==="ok"?'<span class="badge b-ok">適格</span>':st==="cd"?'<span class="badge b-cd">条件付き</span>':st==="cu"?'<span class="badge b-cd">条件付き（保険上の前提が未確認）</span>':st==="ng"?'<span class="badge b-ng">対象外</span>':'<span class="badge b-in">参考</span>';
 const D=id=>DRUGS.find(d=>d.id===id);
 
 function drugRow(id,st,why,fits){
@@ -448,9 +450,12 @@ const worse=(a,b)=>{const r={ok:0,cd:1,ng:2};return r[a]>=r[b]?a:b;};
 
 /* ---------- MG ---------- */
 function navMG(){
-  const ab=S.mg_ab, age=S.mg_age, ref=S.mg_ref==="y";
+  const ab=S.mg_ab, age=S.mg_age, ref=S.mg_ref==="y", refU=S.mg_ref!=="y"&&S.mg_ref!=="n";
   let h="";
-  if(!ref){
+  if(refU){
+    h+=`<div class="warn">「ステロイド・免疫抑制薬で十分な効果なし（保険上の前提）」が未選択のため、分子標的薬は「条件付き（保険上の前提が未確認）」として表示しています。</div>`;
+  }
+  else if(!ref){
     h+=`<div class="warn">分子標的薬（補体・FcRn・CD19）はいずれも保険上「ステロイド剤又はステロイド剤以外の免疫抑制剤が十分に奏効しない場合」に限られる。</div>
     <div class="card"><h3 style="margin-top:0">まず行う治療（MG/LEMS診療ガイドライン2022の考え方）</h3><ul>
     <li>治療目標：<b>MM-5mg</b>（PSL 5 mg/日以下で軽微症状）を早く達成する</li>
@@ -499,9 +504,10 @@ function navMG(){
     if(ab==="musk") why.push("MuSK陽性も試験に組入れ（26週評価）");
     why.push("効果発現は数ヵ月単位 → 増悪期はEFTを併用");
     st=worse(st,commonFlags(id,why)); rows.push([id,st,why]); }
-  if(!ref) rows.forEach(r=>{ r[1]="ng"; r[2].unshift("保険上の前提（ステロイド・免疫抑制剤で効果不十分）を満たさない"); });
+  if(refU) rows.forEach(r=>{ if(r[1]!=="ng"){ r[1]="cu"; } r[2].unshift("保険上の前提（ステロイド・免疫抑制剤で効果不十分）が未確認"); });
+  else if(!ref) rows.forEach(r=>{ r[1]="ng"; r[2].unshift("保険上の前提（ステロイド・免疫抑制剤で効果不十分）を満たさない"); });
 
-  const order={ok:0,cd:1,ng:2};
+  const order={ok:0,cd:1,cu:1,ng:2};
   rows.sort((a,b)=>order[a[1]]-order[b[1]]);
   h+=`<div class="card"><h3 style="margin-top:0">分子標的薬の適格性</h3>${rows.map(r=>drugRow(r[0],r[1],r[2],fitsOf(r[0]))).join("")}</div>`;
   h+=`<div class="card"><h3 style="margin-top:0">使い分けの目安</h3><ul>
@@ -671,6 +677,7 @@ function renderSter(){
   const age=parseFloat($("#g_age").value), psl=parseFloat($("#g_psl").value);
   let h="";
   if(isNaN(age)||isNaN(psl)){ h=`<p class="mut">年齢とPSL換算量を入れるとスコアを計算します。</p>`; }
+  else if(!S.g_bmd){ h=`<p class="mut">%YAMを選んでください（未測定なら「未測定」）。</p>`; }
   else{
     let sc=0, det=[];
     const fx=S.g_fx==="y"?7:0; sc+=fx; det.push(`既存骨折 ${fx}`);

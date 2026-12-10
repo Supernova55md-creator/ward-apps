@@ -571,7 +571,7 @@ const $=id=>document.getElementById(id);
 const val=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:""};
 const num=id=>{const e=$(id);let v;if(e)v=parseFloat(e.value);else v=parseFloat(val(id));return isNaN(v)?null:v};
 const lab=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?(e.dataset.l||""):""};
-const APP_VERSION="ha-2026-11-14b";
+const APP_VERSION="ha-2026-12-10a";
 const ck=id=>{const e=$(id);return !!(e&&e.checked)};
 
 /* ============ タブ ============ */
@@ -1188,7 +1188,7 @@ document.addEventListener("change",e=>{if(e.target.closest("main")){renderAll();
 document.addEventListener("click",e=>{
   const t=e.target.closest("nav.tabs button");if(t){setTab(t.dataset.v);save();window.scrollTo({top:0});return}
   const x=e.target.closest("[data-x]");if(x){const k=x.dataset.x;if(XF[k]===1){if(Object.values(XF).some(v=>v===0))XF[k]=0;else delete XF[k];}else XF[k]=1;renderDx();save();return}
-  const bk=e.target.closest("[data-bulk]");if(bk){const a=+bk.dataset.a;FLAGS.forEach(f=>{if(a<0)delete XF[f.k];else XF[f.k]=a});renderDx();save();return}
+  const bk=e.target.closest("[data-bulk]");if(bk){const a=+bk.dataset.a;FLAGS.forEach(f=>{if(a<0)delete XF[f.k];else if(XF[f.k]===undefined)XF[f.k]=a});renderDx();save();return}
   const d=e.target.closest("[data-d]");if(d){dDrug=d.dataset.d;renderDr();save();return}
   const nn=e.target.closest("[data-none]");if(nn){const id=nn.dataset.none;$(id).querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);NONE[id]=1;renderAll();save();return}
   const mc=e.target.closest("[data-mclr]");if(mc){["m-trip","m-comb","m-simp","m-erg","m-opi","m-new","m-tot"].forEach(n=>document.querySelectorAll(`input[name="${n}"]`).forEach(r=>r.checked=false));renderAll();save();return}
