@@ -282,12 +282,13 @@ details.card > .in,details.more .in{padding-top:6px}
     <h2>病型 <span class="need" id="stypeNeed">選んでください</span></h2>
     <div class="scene stype">
       <label class="chip"><input type="radio" name="stype" value="isNone"><span>脳梗塞<small>再灌流なし</small></span></label>
-      <label class="chip"><input type="radio" name="stype" value="ivtPre"><span>rt-PA/TNK<small>投与前</small></span></label>
-      <label class="chip"><input type="radio" name="stype" value="ivtPost"><span>rt-PA/TNK<small>投与後24時間</small></span></label>
+      <label class="chip"><input type="radio" name="stype" value="ivtPre"><span>rt-PA<small>投与前</small></span></label>
+      <label class="chip"><input type="radio" name="stype" value="ivtPost"><span>rt-PA<small>投与後24時間</small></span></label>
       <label class="chip"><input type="radio" name="stype" value="evt"><span>血栓回収<small>治療後</small></span></label>
       <label class="chip"><input type="radio" name="stype" value="ich"><span>脳出血<small>急性期</small></span></label>
       <label class="chip"><input type="radio" name="stype" value="sah"><span>くも膜下出血<small>動脈瘤未処置</small></span></label>
     </div>
+    <p class="hint">テネクテプラーゼ（TNK）は国内未承認（2026年12月時点）。</p>
     <div id="evtOpt" class="reveal hidden">
       <div class="chips">
         <label class="chip"><input type="checkbox" id="evtWithIvt"><span>静注血栓溶解も併用</span></label>
@@ -581,7 +582,7 @@ const CLS = {
 
 
 /* ======================= 入力の読み取り（場面 → 今の判定ロジックの scene に対応づけ） ======================= */
-const APP_VER='ver2_2026-12-11a';
+const APP_VER='ver2_2026-12-11b';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const num = id => { const v = parseFloat($('#'+id).value); return isNaN(v) ? null : v; };

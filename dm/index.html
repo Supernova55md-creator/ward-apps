@@ -956,8 +956,9 @@ function render(p,o){
   var ia=o.insIndic, ih="";
   if(ia.abs.length) ih+='<div class="alert ng"><b>インスリンの絶対的適応</b><ul class="tight">'+ia.abs.map(function(s){return"<li>"+s+"</li>";}).join("")+'</ul></div>';
   if(ia.rel.length) ih+='<div class="alert warn"><b>インスリンの相対的適応</b><ul class="tight">'+ia.rel.map(function(s){return"<li>"+s+"</li>";}).join("")+'</ul></div>';
-  if(!ih) ih='<div class="alert ok"><b>インスリンの絶対的・相対的適応は入力上なし</b>経口薬・GLP-1受容体作動薬を中心に組み立てられる。</div>';
-  h.push('<div class="card"><h2>💉 インスリンの適応</h2><div class="body">'+ih+cite("JDSgl","JDSalg")+'</div></div>');
+  if(!ih) ih=(o.dose&&o.dose.mode==="scale")?'<div class="alert ok"><b>インスリンの絶対的・相対的適応は入力上なし</b>経口薬・GLP-1受容体作動薬を中心に組み立てられる。</div>'
+    :'<div class="alert ok"><b>長期の治療としてのインスリンの絶対的・相対的適応は入力上なし。</b>入院中の血糖は『入院中の血糖管理』のとおりインスリンで管理する。退院後の治療は経口薬・GLP-1受容体作動薬を中心に組み立てられる。</div>';
+  h.push('<div class="card"><h2>💉 インスリンの適応（長期の治療）</h2><div class="body">'+ih+cite("JDSgl","JDSalg")+'</div></div>');
   if(ia.abs.length) copy.push("インスリン絶対的適応："+ia.abs.join("、").replace(/<[^>]+>|&lt;/g,""));
   if(ia.rel.length) copy.push("インスリン相対的適応："+ia.rel.join("、").replace(/<[^>]+>|&lt;/g,""));
 
@@ -1011,7 +1012,7 @@ function render(p,o){
 }
 
 /* ---------- 場面（入力欄の出し分け・結果の要約・カルテ文） ---------- */
-const APP_VER="ver2_2026-12-11a";
+const APP_VER="ver2_2026-12-11b";
 var APPVER=APP_VER;
 var SKEY="dmWardNavi.scene.v1";
 var SCENES={

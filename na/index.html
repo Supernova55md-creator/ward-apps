@@ -372,6 +372,8 @@ input[type=number]{min-height:44px}
       <div><b>英国腎臓学会（UKKA）急性高K血症ガイドライン 2023</b><small>Clinical Practice Guidelines: Treatment of Acute Hyperkalaemia in Adults. UK Kidney Association, October 2023.</small><a href="https://www.renal.org/sites/renal.org/files/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20191223.pdf" target="_blank" rel="noopener">PDF</a></div>
       <div><b>KDIGO カリウム異常の会議報告</b><small>Clase CM, et al. Potassium homeostasis and management of dyskalemia in kidney diseases. Kidney Int 2020;97:42-61.</small><a href="https://pubmed.ncbi.nlm.nih.gov/31706619/" target="_blank" rel="noopener">PubMed</a></div>
       <div><b>添付文書</b><small>サムスカOD錠（SIADHの用法・用量、警告）、ロケルマ懸濁用散分包（用法・用量）を PMDA で照合。</small><a href="https://www.pmda.go.jp/PmdaSearch/bookSearch/01/04987035378754" target="_blank" rel="noopener">サムスカ</a>　<a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/670227_2190040B1020_1_05" target="_blank" rel="noopener">ロケルマ</a></div>
+      <div><b>ロケルマ懸濁用散分包：電子添文の用法・用量で照合</b><small>ジルコニウムシクロケイ酸ナトリウム。</small><a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/670227_2190040B1020_1_05" target="_blank" rel="noopener">PMDA</a></div>
+      <div><b>カルチコール注射液8.5%：電子添文の投与速度（本剤毎分1.7〜3.5 mL）、MHRA 2023（10%30 mLを10分で）</b><small>グルコン酸カルシウム水和物。</small><a href="https://www.pmda.go.jp/PmdaSearch/iyakuSearch/" target="_blank" rel="noopener">PMDA 医療用医薬品 情報検索</a></div>
     </div>
   </section>
   <section class="card">
@@ -381,8 +383,8 @@ input[type=number]{min-height:44px}
       <tr><td>3%食塩水 150 mL×最大3回（欧州）、2 mL/kg（SALSA）、初日+10の上限</td><td><span class="tag v">原典で確認</span></td></tr>
       <tr><td>高リスク+8/24時間、48時間+18、最低+4〜8（米国）</td><td><span class="tag v">原典で確認</span></td></tr>
       <tr><td>再検のタイミング、戻し方（10 mL/kg・デスモプレシン 2 μg）</td><td><span class="tag x">欧州・SALSAの記載</span></td></tr>
-      <tr><td>トルバプタン、ロケルマの用法・用量</td><td><span class="tag v">添付文書照合</span></td></tr>
-      <tr><td>カルチコール・インスリン・ブドウ糖の量、KCL・Mgの投与速度と量、TBW係数</td><td><span class="tag u">未照合（成書・一般的な目安）</span></td></tr>
+      <tr><td>トルバプタン、ロケルマの用法・用量、カルチコールの量・投与速度</td><td><span class="tag v">添付文書照合</span></td></tr>
+      <tr><td>インスリン・ブドウ糖の量、KCL・Mgの投与速度と量、TBW係数</td><td><span class="tag u">未照合（成書・一般的な目安）</span></td></tr>
     </table>
   </section>
   <section class="card fine">
@@ -395,7 +397,7 @@ input[type=number]{min-height:44px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 const KEY="na-nav-v1";
 const $=id=>document.getElementById(id);
 let tab="hypo", oth="hyperna";
@@ -587,11 +589,11 @@ function renderHK(){
   const cls=ecg||k>=6.5?"crit":k>=6.0?"warn":"info";
   const big=ecg?"心電図変化あり：まずグルコン酸Ca静注、続けてインスリン＋ブドウ糖":k>=6.0?"インスリン＋ブドウ糖でKを細胞内へ、並行して原因を除く":"原因を除き、Kを下げる薬を見直す";
   const it=[];
-  if(ecg)it.push(I("do","① 心筋保護","グルコン酸カルシウム（カルチコール注射液8.5% 10 mL）を10分かけて静注。心電図が戻らなければ5〜10分ごとに繰り返す。UKKAの量（10% 30 mL＝Ca 6.8 mmol）はカルチコールで約35 mLに相当し、10 mL 1本では少ない。"+(ck("hk-dig")?"ジゴキシン内服中：ゆっくり（20〜30分）入れる。":"")+'<span class="tag u">換算は計算値</span>'));
+  if(ecg)it.push(I("do","① 心筋保護","グルコン酸カルシウム（カルチコール注射液8.5% 10 mL）：1回10 mL（1A）を10分かけて静注。心電図が戻らなければ繰り返す。UKKAの量（10% 30 mL＝Ca 6.8 mmol）はカルチコールで約35 mLに相当し、10 mL 1本では少ない。"+(ck("hk-dig")?"ジゴキシン内服中：ゆっくり（20〜30分）入れる。":"")+'<span class="tag u">換算は計算値</span>'));
   if(ecg||k>=6.0)it.push(I("do",(ecg?"② ":"① ")+"細胞内へ移す","速効型インスリン10単位（ヒューマリンR注）＋ブドウ糖25 g（50%ブドウ糖液50 mL）を15分で静注。投与前の血糖が126 mg/dL（7 mmol/L）未満なら、続けて10%ブドウ糖液を50 mL/時で5時間（UKKA）。血糖は6時間測る。効果は15〜30分で出て4〜6時間続く。"));
   if(k>=6.5)it.push(I("do","補助","サルブタモール吸入 10〜20 mg（国内はベネトリン吸入液0.5%、高K血症には適応外）。単独では使わない。"));
   if(ck("hk-acid"))it.push(I("do","アシドーシス","炭酸水素ナトリウム（メイロン静注）を考慮（UKKAは代謝性アシドーシスのあるときに限る）。"));
-  it.push(I("do","体外へ出す","ジルコニウムシクロケイ酸ナトリウム（ロケルマ懸濁用散分包5 g・10 g）：1回10 gを1日3回、2日間（最長3日）→ 1回5 gを1日1回（最大15 g）。透析中は非透析日に5 g。<span class=\"tag v\">添付文書照合</span><br>ループ利尿薬（ラシックス注）、難治・腎不全・横紋筋融解では透析。ポリスチレンスルホン酸Ca（カリメート）は効果が遅く、急性期には向かない。"));
+  it.push(I("do","体外へ出す","ジルコニウムシクロケイ酸ナトリウム（ロケルマ懸濁用散分包5 g・10 g）：1回10 gを1日3回、2日間（血清Kと状態により最長3日間）→ 以後1回5 gを1日1回（最大15 g）。血液透析中は非透析日に1回5 g。<span class=\"tag v\">添付文書照合</span><br>ループ利尿薬（ラシックス注）、難治・腎不全・横紋筋融解では透析。ポリスチレンスルホン酸Ca（カリメート）は効果が遅く、急性期には向かない。"));
   it.push(I("note","再検","Kは1・2・4・6・24時間後（UKKA）。原因の薬（RAS阻害薬・MRA・ST合剤・NSAIDsなど）を止める。"));
   $("hk-out").innerHTML=V(cls,sev+(ecg?"・心電図変化":""),big)+'<ul class="list" style="margin-top:10px">'+it.join("")+'</ul>';
 }
