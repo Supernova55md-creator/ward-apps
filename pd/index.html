@@ -53,6 +53,7 @@ ul,ol{margin:6px 0;padding-left:1.3em}
 li{margin:3px 0}
 .q{margin:10px 0 4px;font-weight:700;font-size:14.5px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
+.planpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0}.planpick .pp-l{font-size:13px;color:var(--sub,#666);font-weight:700}
 .seg button,.chip{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
 .picker h3{margin:10px 0 4px;font-size:13px;color:var(--muted)}
@@ -154,6 +155,7 @@ a{color:var(--info)}
 <!-- ===== 絶食・周術期 ===== -->
 <section class="pane" id="p-npo" hidden>
   <div class="verdict info" id="npoV"><span class="pill" id="npoPill">周術期</span><span class="big" id="npoBig">「入院時内服」で薬を入れると、置き換え量を計算します</span><div class="sub" id="npoSub"></div></div>
+  <div class="planpick" id="npoPlan" hidden><span class="pp-l">カルテに入れる案</span><div class="seg" data-k="npoplan" role="group" aria-label="カルテに入れる案"><button type="button" data-val="1">案1（基本）</button><button type="button" data-val="2">案2（貼付だけ）</button></div></div>
   <div class="kc"><button type="button" class="kc-btn" id="npo-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="npo-kct"></span></div>
   <div class="card">
     <div class="q">① 経口できない期間</div>
@@ -291,7 +293,7 @@ a{color:var(--info)}
 <script src="../karte-copy.js"></script>
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-10a";
+const APP_VER="ver2_2026-12-10b";
 const $=id=>document.getElementById(id);
 const KEY="pdnav-v1";
 /* ---------- 薬の定義 ----------
@@ -431,23 +433,24 @@ function renderLed(){
   ledKC(r);
   return r;
 }
-/* 入院時の内服：カルテ用コピーの中身 */
+/* 入院時の内服：カルテ用コピーの中身（薬の書き方は下の「カルテ用コピー」の kn） */
 function medStr(m){const d=DM[m.id],dd=daily(m);if(!(dd>0))return null;
-  const br=d.br.split("（")[0];
-  if(d.mode==="num")return `${d.nm}（${br}）${fmt(dd,3)} ${d.unit}`;
-  let t=`${d.nm}（${br}）${fmt(dd,3)}mg/日`;
-  if(d.mode==="pd"){const L=list(m);t+=L.every(x=>x===L[0])?`（1回${L[0]}mg×${L.length}回）`:`（${L.join("・")}mg）`;}
-  if(d.id==="ent"){const n=entDoses().filter(x=>!(m.off||[]).includes(x.k)).length;t+=`（1回${m.d}mg、L-dopa と一緒に${n}回）`;}
+  if(d.mode==="num")return `${kn(m.id)} ${d.id==="fos"?"ホスレボドパ":"L-dopa"} ${fmt(dd,3)}mg/日`;
+  let t=`${kn(m.id)} ${fmt(dd,3)}mg/日`;
+  if(d.mode==="pd"){const L=list(m);t+=L.every(x=>x===L[0])?`（${L[0]}mg×${L.length}回）`:`（${L.join("・")}mg）`;}
+  if(d.id==="ent"){const n=entDoses().filter(x=>!(m.off||[]).includes(x.k)).length;t+=`（${m.d}mg×${n}回、L-dopa と同時）`;}
   return t;}
 function medLines(){return S.meds.map(medStr).filter(Boolean);}
-const UNV={ldo:"レボドパ単剤 ×0.2（未照合）",ropt:"ロピニロール貼付 ×5（換算は推定）"};
+function leddStr(r){const p=[["L-dopa",r.ld],["COMT",r.comt],["MAO-B",r.maob],["DA",r.da],["その他",r.oth]].filter(x=>x[1]>0).map(x=>x[0]+" "+fmt(x[1]));
+  return `LEDD ${fmt(r.total)}mg/日`+(p.length>1?`（${p.join("、")}）`:"");}
+const UNV={ldo:"レボドパ単剤",ropt:"ロピニロール貼付"};
 function ledKC(r){
   const has=S.meds.some(m=>daily(m)>0);
   if(!has){setKC("led",null,S.meds.length?"用量を選ぶとコピーできます":"薬を選ぶとコピーできます");return;}
   const unv=S.meds.filter(m=>daily(m)>0&&UNV[m.id]).map(m=>UNV[m.id]);
   setKC("led",{subject:"パーキンソン病：入院時の内服",
-    ev:medLines().concat([`LEDD 合計 ${fmt(r.total)}mg/日（${$("ledBreak").textContent}）`],unv.length?["換算係数に未照合・推定のものを含む："+unv.join("、")]:[]),
-    plan:["急に止めない（中止・減量・置換で悪性症候群・DAWS が起こりうる）","絶食・手術となる場合は、置き換えを「絶食・手術」で確認する"]});
+    ev:medLines().concat([leddStr(r)+(unv.length?"（"+unv.join("・")+"の換算は未照合）":"")]),
+    plan:["中止せず継続"]});
 }
 function prof(){try{return WardProfile.get()||{};}catch(e){return{};}}
 function profWarnings(){
@@ -506,13 +509,14 @@ function renderNpo(r){
   const has=S.meds.some(m=>daily(m)>0);
   const out=[];let big="",pill="周術期",tone="info",sub="",kp=null;
   const ids=new Set(S.meds.filter(m=>daily(m)>0).map(m=>m.id));
-  const dur=S.dur,gut=S.gut,hi=S.del==="hi";
+  const dur=S.dur,gut=S.gut,hi=S.del==="hi";let npoKC=null,hasPlan2=false;
+  const DUR_K={short:"検査・処置で数時間絶食",days:"手術で数日経口不可",long:"長期に経口不可"};
   const miss=[["dur","① 経口できない期間"],["gut","② 胃管・胃瘻"],["del","③ せん妄リスク"]].filter(([k])=>!S[k]).map(x=>x[1]);
   if(!has){big="「入院時内服」で今の薬を入れると、置き換え量を計算します";}
   else if(miss.length){big=miss.join("・")+"を選ぶと置き換えが出ます";}
   else if(dur==="short"){
     pill="検査・処置";tone="ok";big="内服はそのまま続ける（当日朝も少量の水で）";
-    kp=["検査・処置（数時間の絶食）：内服はそのまま続ける（当日朝も少量の水で）","終わったら次の内服時刻を待たずに再開。遅れた回は1回分として飲む"];
+    kp=1;npoKC={ev:[DUR_K.short],plan:["内服は継続（当日朝も少量の水で）","終了後は次の時刻を待たずに再開"]};
     out.push(`<div class="card"><h2>検査・処置（数時間の絶食）</h2><ul>
       <li>内視鏡の朝絶食でも抗パーキンソン病薬は検査の妨げにならないため継続（成書）。服用してよいか事前に担当医と確認しておく。</li>
       <li>胃透視は造影剤の分布に影響しうる。断薬が難しい人は内視鏡を選ぶ。</li>
@@ -525,7 +529,8 @@ function renderNpo(r){
       if(d.id==="prmla")t=`<b>→ ビ・シフロール ${fmt(daily(m),3)}mg/日 を1日${daily(m)<1.5?2:3}回に分けて</b>（同じ成分・同じ1日量）。`;
       if(d.id==="ropcr")t=`<b>→ レキップ ${fmt(daily(m),2)}mg/日 を1日3回に分けて</b>（目安）。`;
       return `<li><b>${d.nm}</b>（${d.br.split("（")[0]}）：${t}</li>`;});
-    kp=["胃管・胃瘻から同じ薬を続ける"].concat(lines.map(x=>({raw:"・"+x.replace(/<\/?li>/g,"")})),["簡易懸濁・粉砕の可否は製剤ごとに薬剤部で確認"]);
+    kp=1;npoKC={ev:[DUR_K[dur]+"、胃管・胃瘻から投与可"],plan:["同じ薬を胃管から継続（簡易懸濁の可否は薬剤部に確認）"].concat(
+      S.meds.filter(m=>daily(m)>0&&(m.id==="prmla"||m.id==="ropcr")).map(m=>m.id==="prmla"?`${kn("prmla")} → ${kn("prm")} ${fmt(daily(m),3)}mg/日を${daily(m)<1.5?2:3}回に分けて`:`${kn("ropcr")} → ${kn("rop")} ${fmt(daily(m),2)}mg/日を3回に分けて`))};
     out.push(`<div class="card"><h2>胃管・胃瘻からの投与</h2><ul>${lines.join("")}</ul>
       <p class="muted">簡易懸濁・粉砕の可否は製剤ごとに薬剤部で確認（このアプリでは未照合の項目あり）。</p>
       <div class="box info">経腸栄養のたんぱく質は L-dopa の吸収と競合する。L-dopa の前後は栄養をしばらく止める、持続注入なら投与時刻をそろえるなど工夫する<span class="tag u">未照合・一般的な目安</span>。</div></div>`);
@@ -571,25 +576,32 @@ function renderNpo(r){
       <ul class="small"><li>静脈路が取れない・短期間の手術などで使う。0.55 は錯乱・幻覚を避けるための補正（英国 OPTIMAL・Parkinson's UK の資料）。</li>
       <li>放出量は 2mg 刻み・上限 16mg/24h（＝日本表示 36mg）。${B.capped?"<b>補正後 350mg を超える：上限量でも足りない可能性。専門医と相談し、L-dopa 注やアポモルヒネを併用。</b>":"補正後 350mg を超えるときは上限量でも足りず、専門医と相談。"}</li>
       <li>こわばり・動きにくさが増えたら増量、錯乱・幻覚が増えたら減量。毎日見直す。</li></ul></div>`);
+    const IV=kb("レボドパ静注","ドパストン"),RT=kb("ロチゴチン貼付","ニュープロパッチ");
+    const tail=[];
+    if(others.length)tail.push("一時中止："+S.meds.filter(m=>daily(m)>0&&["comt","maob","oth"].includes(DM[m.id].cls)&&m.id!=="ama").map(m=>kn(m.id)).join("、"));
+    if(hasAma)tail.push(kn("ama")+"は一時中止、意識・体温・筋強剛を観察");
     const p1=[];
-    if(ldIV>0)p1.push(`案1（基本）L-dopa → ドパストン静注 ${ivLo}〜${ivHi}mg/日（経口 L-dopa〈配合剤換算〉${fmt(ldIV)}mg/日から）。1日の量を2〜4回に分け、それぞれ30分〜1時間（〜3時間）で点滴`+(hi?"。せん妄リスクが高い：一時的な断薬なら少なめ（例 1回50mgを1日2回）でもよい":""));
-    if(daLed>0)p1.push(`案1（基本）DA → ニュープロ ${fmt(rotAdd,2)}mg/日（経口 DA の LED ${fmt(daLed)}mg から${curRot?`。今の ${curRot}mg に追加 → 計 ${fmt(rotTotal,2)}mg`:""}）`+(hi?`。せん妄リスクが高い：まず ${fmt(rotStart,2)}mg から`:""));
-    if(keepPatch.length)p1.push(`貼付剤（${keepPatch.map(x=>DM[x.id].br.split("（")[0]).join("、")}）はそのまま継続`);
-    if(!ldIV&&!rotTotal)p1.push("L-dopa・DA を内服していなければ、他の薬は一時中止でよい");
-    if(others.length)p1.push(`一時中止でよいもの：${others.join("、")}（注射剤がない）`);
-    if(hasAma)p1.push("アマンタジン：注射剤がない。中止中は意識・体温・筋強剛を観察し、胃管が使えるようになり次第再開");
-    if(ldIV||rotTotal)p1.push(`案2（貼付だけ、Brennan & Genever の式）：（L-dopa ${fmt(B.A)}${B.comt?"（COMT併用で×1.3）":""} ＋ DA ${fmt(B.B)}）×0.55 ＝ ${fmt(B.adj)} → `+b2);
-    kp=p1;
+    if(ldIV>0)p1.push(hi?`${IV} 1回50mg 1日2回から（${ivLo}〜${ivHi}mg/日を2〜4回に分けて点滴）`:`${IV} ${ivLo}〜${ivHi}mg/日を2〜4回に分けて点滴`);
+    if(daLed>0)p1.push(curRot?(hi?`${RT} 計${fmt(rotStart,2)}mg/日から（今の${curRot}mgに追加、換算 計${fmt(rotTotal,2)}mg/日）`:`${RT} 計${fmt(rotTotal,2)}mg/日（今の${curRot}mgに追加）`)
+      :(hi?`${RT} ${fmt(rotStart,2)}mg/日から（換算 ${fmt(rotAdd,2)}mg/日）`:`${RT} ${fmt(rotAdd,2)}mg/日`));
+    const kpch=keepPatch.filter(x=>!(x.id==="rot"&&daLed>0));
+    if(kpch.length)p1.push(kpch.map(x=>kn(x.id)).join("、")+"は継続");
+    if(!ldIV&&!rotTotal)p1.push("L-dopa・DA の内服なし、他の抗PD薬は一時中止");
+    const p2=[hi?`${RT}のみ ${fmt(bStart,2)}mg/日から（換算 ${fmt(B.jp,2)}mg/日）`:`${RT}のみ ${fmt(B.jp,2)}mg/日（Brennan の式）`];
+    if(B.capped)p2.push("上限量でも不足の可能性、専門医と相談");
+    hasPlan2=!!(ldIV||rotTotal);
+    const use2=hasPlan2&&S.npoplan==="2";
+    npoKC={ev:[DUR_K[dur]+"、胃管・胃瘻も使えない",(hi?"せん妄リスク高い、":"")+"元の LEDD "+fmt(r.total)+"mg/日"],plan:(use2?p2:p1).concat(tail)};
+    kp=1;
     if(dur==="long")out.push(`<div class="card"><h2>長期の経口不可</h2><ul><li>静注を続けるか、さらに長くなるなら腸瘻・胃瘻を検討（成書）。</li><li>経口・経管を再開したら、元の内服を戻し、L-dopa 注は数日かけて漸減・中止。貼付剤はそのまま続けてもよい（成書の症例）。</li><li>意識障害で幻覚・せん妄を伴う例を除き、できるだけ発症前の LEDD 近くまで補充する（成書）。</li></ul></div>`);
   }
   $("npoBig").textContent=big;$("npoPill").textContent=pill;$("npoV").className="verdict "+tone;
   $("npoSub").textContent=sub;
   $("npoOut").innerHTML=out.join("");
+  $("npoPlan").hidden=!hasPlan2;
+  document.querySelectorAll('.seg[data-k="npoplan"] button').forEach(b=>b.setAttribute("aria-pressed",String((S.npoplan==="2"?"2":"1")===b.dataset.val)));
   if(!kp){setKC("npo",null,!has?"薬を入れるとコピーできます":"①〜③を選ぶとコピーできます");return;}
-  const lb=k=>{const b=document.querySelector(`.seg[data-k="${k}"] button[data-val="${S[k]}"]`);return b?b.textContent:"";};
-  setKC("npo",{subject:"パーキンソン病：絶食・手術時の抗パーキンソン病薬",
-    ev:[`経口できない期間：${lb("dur")}`,`胃管・胃瘻から：${lb("gut")}`,`せん妄・幻覚のリスク：${lb("del")}`,`元の LEDD ${fmt(r.total)}mg/日（${$("ledBreak").textContent}）`],
-    plan:kp.concat(["急に止めない（中止・減量・置換で悪性症候群・DAWS が起こりうる）"])});
+  setKC("npo",{subject:"パーキンソン病：絶食・手術",ev:npoKC.ev,plan:npoKC.plan});
 }
 
 /* ---------- 対処の順 ---------- */
@@ -665,8 +677,7 @@ function mcVerdict(){
   $("mcPill").textContent=MC_LB[S.mc];
   if(nx){$("mcBig").textContent=`次の一手（GL2018 の順）：${nx.n}. ${nx.t}`;$("mcSub").textContent="下の段階で「使用中」「済」の印がまだない最初の段階。";v.className="verdict ok";}
   else{$("mcBig").textContent="下の順に確認";$("mcSub").textContent=S.mc==="wo"?(has?"すべての段階に「使用中」「済」の印があります。":"「入院時内服」で薬を入れると、印から次の一手を出します。"):"";v.className="verdict info";}
-  const plan=nx?[`次の一手（GL2018 の順）：${nx.t}`]:["GL2018 の順に確認"].concat(lis.map((li,i)=>({raw:`${i+1}) ${stepText(li)}`})));
-  setKC("mc",{subject:"パーキンソン病：症状の調整",ev:[`症状：${MC_LB[S.mc]}`].concat(medLines().length?["入っている薬："+medLines().join("、")]:["入っている薬：未入力"]),plan});
+  setKC("mc",{subject:"パーキンソン病："+MC_KC[S.mc],ev:medLines(),plan:mcPlan(nx,has)});
 }
 
 /* ---------- 悪性症候群タブの用量 ---------- */
@@ -686,10 +697,7 @@ function nmsVerdict(r){
   $("nmsSub").innerHTML="<ol>"+items.map(li=>{const b=li.querySelector("b");return `<li>${b?b.outerHTML:""}${b?"":esc(liText(li))}</li>`;}).join("")+"</ol>";
   if(k==="daws")$("nmsSub").innerHTML="<ul>"+items.map(li=>`<li>${esc(liText(li))}</li>`).join("")+"</ul>";
   v.className="verdict crit";
-  const ml=medLines();
-  setKC("nms",{subject:"パーキンソン病：急な悪化（"+NMS_LB[k]+"の疑い）",
-    ev:[NMS_LB[k]+"の疑い","入っている薬："+(ml.length?ml.join("、"):"未入力")].concat(ml.length?[`発症前 LEDD ${fmt(r.total)}mg/日`]:[]),
-    plan:items.map(liText)});
+  setKC("nms",nmsKC(k,r));
 }
 function renderNmsDose(r){
   const has=S.meds.some(m=>daily(m)>0);
@@ -701,7 +709,45 @@ function renderNmsDose(r){
   $("nmsDose").textContent=t;
 }
 
-/* ---------- カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ---------- */
+/* ---------- カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ----------
+   文は「医師が書く程度」：見出し1行＋評価（判断を変えた入力だけ）＋方針（選んだ1案だけ）＋「（… 参照）」。
+   薬は「一般名（商品名） 1日量（1回量×回数）」。商品名は KC_BRAND で切り替える（false で一般名だけ）。 */
+const KC_BRAND=true;
+const KB={lc:"ネオドパストン",lb:"マドパー",st:"スタレボ",ldo:"ドパストン",lcig:"デュオドーパ",fos:"ヴィアレブ",ent:"コムタン",opi:"オンジェンティス",sel:"エフピー",ras:"アジレクト",saf:"エクフィナ",prm:"ビ・シフロール",prmla:"ミラペックスLA",rop:"レキップ",ropcr:"レキップCR",ropt:"ハルロピテープ",rot:"ニュープロパッチ",apo:"アポカイン",cab:"カバサール",bro:"パーロデル",ama:"シンメトレル",zns:"トレリーフ",ist:"ノウリアスト",thp:"アーテン"};
+const KG={prm:"プラミペキソール",prmla:"プラミペキソール徐放",rop:"ロピニロール",ropcr:"ロピニロール徐放",apo:"アポモルヒネ皮下注",lcig:"レボドパ・カルビドパ経腸用液",fos:"ホスレボドパ・ホスカルビドパ持続皮下注"};
+function kb(g,b){return KC_BRAND&&b?`${g}（${b}）`:g;}
+function kn(id){return kb(KG[id]||DM[id].nm,KB[id]);}
+/* 症状の調整：見出しの場面名と方針 */
+const MC_KC={wo:"wearing-off",dk:"ジスキネジア",hal:"幻覚・妄想",oth:"delayed-on・オフ時ジストニア"};
+const DAIDS=["prm","prmla","rop","ropcr","ropt","rot","apo","cab","bro","per"];
+function mcPlan(nx,has){
+  const da=S.meds.some(m=>daily(m)>0&&DAIDS.includes(m.id));
+  if(S.mc==="wo"){
+    const WO=[da?"L-dopa を1日4〜5回に分ける、または DA を増量・変更":"L-dopa を1日4〜5回に分ける、または DA を開始",
+      "COMT・MAO-B 阻害薬、イストラデフィリン、ゾニサミドを追加","L-dopa をさらに頻回に・DA の増量や変更・"+kb("アポモルヒネ皮下注","アポカイン"),"デバイス補助療法（DBS・L-dopa 持続療法）を検討"];
+    if(nx)return [(WO[nx.n-1]||nx.t)+"（GL2018）"];
+    return has?["GL2018 の段階はいずれも使用・実施済み","次の一手：（記入）"]:["L-dopa を1日4〜5回に分ける、または DA を開始・増量・変更（GL2018）"];
+  }
+  if(S.mc==="hal")return ["促進要因（感染・脱水・便秘・最近加えた薬）を確認し是正","改善しなければ抗コリン薬から順に減量・中止（GL2018）","次の一手：（記入）"];
+  if(S.mc==="dk")return ["L-dopa の1回量を減らし回数を増やす（GL2018）","次の一手：（記入）"];
+  return ["delayed-on：食前・水に溶かして服用、便秘を治す","オフ時ジストニア：まず wearing-off を治療（GL2018）","次の一手：（記入）"];
+}
+/* 急な悪化 */
+function nmsKC(k,r){
+  const has=S.meds.some(m=>daily(m)>0);
+  if(k==="nms"){
+    const ld=r.ldOral,da=r.daRows.filter(x=>x.id!=="rot"&&x.id!=="ropt"&&x.id!=="apo").reduce((a,x)=>a+x.led,0);
+    const alt=[ld>0?`${kb("レボドパ静注","ドパストン")} ${r5(ld*0.5)}mg/日から`:"",da>0?`${kb("ロチゴチン貼付","ニュープロパッチ")} ${fmt(roundRotJP(ROT_JP(da)),2)}mg/日`:""].filter(Boolean).join("、");
+    return {subject:"パーキンソン病：急な悪化",
+      ev:["悪性症候群の疑い"+(has?`、発症前 LEDD ${fmt(r.total)}mg/日${ld>0?`（L-dopa ${fmt(ld)}）`:""}`:"")],
+      plan:["抗PD薬を発症前の量で再開（経口不可なら"+(alt||kb("レボドパ静注","ドパストン"))+"）","補液・冷却、CK・腎機能を追跡、D2 遮断薬を中止",kb("ダントロレン","ダントリウム")+"：（記入）"]};
+  }
+  const das=S.meds.filter(m=>daily(m)>0&&DAIDS.includes(m.id)).map(medStr);
+  return {subject:"パーキンソン病：急な悪化",
+    ev:["DAWS の疑い"+(das.length?"、"+das.join("、"):""),"減量・中止の経過：（記入）"],
+    plan:["DA を再開・増量","減量はゆっくり"]};
+}
+
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KC={};
 function setKC(k,o,hint){
@@ -713,7 +759,7 @@ function karteText(k){
   const o=KC[k];if(!o)return "";
   return WardCopy.build({title:"評価・方針",subject:o.subject,
     sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],
-    footer:"PD薬剤調整ナビ "+APP_VER+" の補助判定。最終判断は診察と原典で行う"});
+    footer:"PD薬剤調整ナビ "+APP_VER+" 参照"});
 }
 ["led","npo","mc","nms"].forEach(k=>WardCopy.bind($(k+"-kcb"),()=>karteText(k),{status:$(k+"-kct")}));
 

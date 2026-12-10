@@ -402,7 +402,7 @@ details.why-d>.card>h2{display:none}
 (function(){
 "use strict";
 var KEY="lipidNavi.v2";
-var APP_VER="ver2_2026-12-10b";
+var APP_VER="ver2_2026-12-10c";
 try{localStorage.removeItem("lipidNavi.v1");}catch(e){}
 var NUM=["age","sbp","egfr","ldlMax","tc","tg","hdl","ldl","lpa","ck","ckUln","alt","altUln"];
 var CHK=["cad","acs","recurrent","pad","ich","dm","dmMicro","igt","ckd","smoke","fh","xan","famhx","eze","bemp","pcsk9","mg","cyclo","cyp","warf","anticoag","preg","dysph"];
@@ -924,42 +924,37 @@ function conclHtml(s,R,C){
 }
 /* カルテ用の「評価・方針」（プレーンテキスト） */
 var STROKE_NAME={none:"",athero:"アテローム血栓性脳梗塞",otherAthero:"脳梗塞（明らかなアテロームあり）",lacunar:"ラクナ梗塞",ce:"心原性脳塞栓症",esus:"ESUS・その他の脳梗塞",tiaAthero:"TIA（アテローム性病変あり）",tia:"TIA"};
+/* 文は「医師が書く程度」：見出し1行＋評価（判断を変えた入力だけ）＋方針＋「（… 参照）」。
+   薬の理由・一般論の注意・再検の決まり文句は入れない。商品名は KC_BRAND で切り替える（false で一般名だけ）。 */
+var KC_BRAND=true;
+function kcBr(t){ return KC_BRAND? String(t).replace(/（([^（）、]*[ァ-ヶ][^（）、]*)、[^（）]*）/g,"（$1）") : String(t).replace(/（[^（）]*[ァ-ヶ][^（）]*）/g,"").replace(/〈[^〈〉]*〉/g,""); }
 function chartText(s,R,C){
-  var L=[];
-  L.push("【脂質異常症 評価・方針】"+C.sceneName);
-  L.push("＜評価＞");
-  if(s.stroke!=="none")L.push("病型："+STROKE_NAME[s.stroke]);
-  var bg=[];if(s.cad)bg.push("冠動脈疾患");if(s.acs)bg.push("ACS既往");if(s.dm)bg.push("糖尿病");if(s.fh)bg.push("FH");if(s.ckd)bg.push("CKD");if(s.pad)bg.push("PAD");if(s.ich)bg.push("脳出血既往");if(s.mg)bg.push("重症筋無力症");
-  if(bg.length)L.push("併存："+bg.join("、"));
+  var E=[],P=[];
+  var bg=[];if(s.stroke!=="none")bg.push(STROKE_NAME[s.stroke]);if(s.cad)bg.push("冠動脈疾患");if(s.acs)bg.push("ACS既往");if(s.dm)bg.push("糖尿病");if(s.fh)bg.push("FH");if(s.ckd)bg.push("CKD");if(s.pad)bg.push("PAD");if(s.ich)bg.push("脳出血既往");if(s.mg)bg.push("重症筋無力症");
   var lab=[];if(R.ldl!=null)lab.push("LDL-C "+R.ldl+(R.ldlSrc==="Friedewald式"?"（F式）":""));if(R.nonHDL!=null)lab.push("non-HDL-C "+R.nonHDL);if(s.tg!=null)lab.push("TG "+s.tg);if(s.hdl!=null)lab.push("HDL-C "+s.hdl);
-  if(lab.length)L.push("脂質："+lab.join("、")+" mg/dL"+(s.fasting==="1"?"（空腹時）":s.fasting==="0"?"（随時）":""));
-  var lb2=[];if(s.ck!=null)lb2.push("CK "+s.ck+(s.ckUln?"（上限"+s.ckUln+"）":""));if(s.alt!=null)lb2.push("ALT "+s.alt+(s.altUln?"（上限"+s.altUln+"）":""));if(s.egfr!=null)lb2.push("eGFR "+s.egfr);
-  if(lb2.length)L.push("検査："+lb2.join("、"));
+  var lb2=[];if(s.ck!=null&&s.ckUln&&s.ck>s.ckUln)lb2.push("CK "+s.ck+"（上限"+s.ckUln+"）");if(s.alt!=null&&s.altUln&&s.alt>s.altUln)lb2.push("ALT "+s.alt+"（上限"+s.altUln+"）");if(s.egfr!=null&&s.egfr<60)lb2.push("eGFR "+s.egfr);
+  if(lab.length||lb2.length)E.push(lab.join("、")+(lab.length?(s.fasting==="1"?"（空腹時）":s.fasting==="0"?"（随時）":""):"")+(lab.length&&lb2.length?"、":"")+lb2.join("、"));
   var med=[];if(s.statin!=="none")med.push({std:"スタンダードスタチン",strongLow:"ストロングスタチン通常量",strongHigh:"ストロングスタチン高用量"}[s.statin]);if(s.eze)med.push("エゼチミブ");if(s.bemp)med.push("ベムペド酸");if(s.pcsk9)med.push("PCSK9阻害薬");
   var co=[];if(s.cyclo)co.push("シクロスポリン");if(s.cyp)co.push("強いCYP3A4阻害薬");if(s.warf)co.push("ワルファリン");if(s.anticoag&&!s.warf)co.push("抗凝固薬");
-  if(med.length||scene!=="tg")L.push("脂質低下薬："+(med.length?med.join("＋"):"なし")+(s.intol!=="none"?"（スタチン不耐："+(s.intol==="complete"?"完全":"部分的")+"）":""));
-  if(co.length)L.push("併用注意薬："+co.join("、"));
+  if(med.length||co.length||bg.length)E.unshift(bg.concat(med.length||co.length?[(med.length?med.join("＋")+"内服中"+(s.intol!=="none"?"（スタチン不耐："+(s.intol==="complete"?"完全":"部分的")+"）":""):"")+(med.length&&co.length?"、":"")+(co.length?"併用："+co.join("、"):"")]:[]).join("、"));
   if(C.tgtLdl!=null){
-    L.push("管理区分："+C.cat+"（JAS2022）");
-    L.push("LDL-C管理目標：<"+C.tgtLdl+" mg/dL"+(C.strict?"（JAS2022 <"+C.jasLdl+" をより厳格に）":"")+(C.tgtNh!=null?"、non-HDL-C <"+C.tgtNh:""));
-    var A=achieve(R);if(A)L.push(A.t.replace(/^現在 /,"現在値："));
-  } else if(R.t.cat!=="入力不足"||scene!=="adm"){
-    L.push("管理区分："+C.cat+"（"+(R.why[R.why.length-1]||"")+"）");
+    var A=achieve(R);
+    P.push("LDL-C <"+C.tgtLdl+(C.tgtNh!=null?"・non-HDL-C <"+C.tgtNh:"")+"（"+C.cat+"、"+(C.strict?"より厳格":"JAS2022")+"）"+(A?(A.ok?"、達成":"、未達"):""));
   }
-  if(scene==="tg"&&C.tgLv)L.push("TG："+TGH[C.tgLv]);
-  L.push("＜方針＞");
+  if(scene==="tg"&&C.tgLv){if(P.length)P[0]+="、"+TGH[C.tgLv];else P.push(TGH[C.tgLv]);}
   if(C.adm){
-    if(!C.adm.length)L.push("・脂質低下薬の内服なし");
-    C.adm.forEach(function(x){L.push("・"+LV[x.lv]+"："+(x.short||x.t)+"。"+x.why.join("。"));});
+    if(C.adm.length)P.push(C.adm.map(function(x){return LV[x.lv]+"："+kcBr(x.short||x.t);}).join("／"));
+    var ck=C.adm.filter(function(x){return x.lv!=="cont"&&x.why.length;})[0];
+    if(ck)P.push("注意："+String(ck.why[0]).split("。")[0]);
+  } else {
+    C.rx.forEach(function(x){if(x.none)return;
+      var d=x.d&&!/（[^）]*[ァ-ヶ][^）]*）/.test(x.t)?"："+x.d:"";
+      P.push(kcBr(x.t+d)+(x.est!=null?"（推定 約"+x.est+(x.hit?"で目標達成":"")+"・未照合）":""));});
+    var cr=C.caution.filter(function(c){return c.lv==="crit";})[0];
+    if(cr)P.push("注意："+cr.h);
   }
-  C.rx.forEach(function(x){if(x.none)return;L.push("・"+(C.adm?"（参考）":"")+x.t+(x.d?"："+x.d:"")+(x.est!=null?"（推定 約"+x.est+(x.hit?"で目標達成":"")+"）":""));});
-  if(C.consult.length)C.consult.forEach(function(c){L.push("・コンサルト："+c.to+"（"+c.why.replace(/。$/,"")+"）");});
-  else L.push("・コンサルト：不要（現時点で必須の条件なし）");
-  if(scene!=="adm")C.caution.forEach(function(c){L.push("・注意："+c.h);});
-  if(C.gap&&C.gap.note)L.push("・参考（本ナビの判定外）："+C.gap.note);
-  L.push("・再検："+R.monitor);
-  L.push("（脂質異常症治療ナビ "+APP_VER+"・JAS2022に基づく補助判定）");
-  return L.join("\n");
+  if(C.need==="need")P.push("コンサルト："+C.consult.map(function(c){return c.to;}).join("、"));
+  return WardCopy.build({title:"評価・方針",subject:"脂質異常症："+C.sceneName,sections:[{h:"評価",lines:E},{h:"方針",lines:P}],footer:"脂質異常症治療ナビ "+APP_VER+" 参照"});
 }
 
 /* ---------- render ---------- */

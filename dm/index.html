@@ -958,7 +958,7 @@ function render(p,o){
 }
 
 /* ---------- 場面（入力欄の出し分け・結果の要約・カルテ文） ---------- */
-var APPVER="ver2_2026-12-10c";
+var APPVER="ver2_2026-12-10d";
 var SKEY="dmWardNavi.scene.v1";
 var SCENES={
   a:{t:"入院時の内服整理", lead:"入院時に、いまの糖尿病の薬を続けるか・止めるか・インスリンに切り替えるかを決めます。",
@@ -1006,6 +1006,32 @@ function optCount(){
 function strip(x){ return String(x==null?"":x).replace(/<div class="src">[\s\S]*?<\/div>/g,"").replace(/<span class="step">[^<]*<\/span>/g,"").replace(/<br>/g," ").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&"); }
 function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
+/* ---- カルテ用コピーの部品：文は「医師が書く程度」。商品名は KC_BRAND で切り替える（false で一般名だけ） ---- */
+var KC_BRAND=true;
+function kcb(g,b){ return KC_BRAND&&b? g+"（"+b+"）" : g; }
+/* 使用中の薬の名前：「一般名（商品名）」はそのまま、薬効分類（〈〉で例を並べたもの）は分類名だけ */
+function kcMed(x){ var t=strip(x), m=t.match(/^(.*?)（(.*)）$/); if(!m) return t; return /〈|など|、/.test(m[2])? m[1] : kcb(m[1],m[2]); }
+/* インスリンの方針（量は1つ。種類は代表の商品名を1つ） */
+var KIN={basal:["持効型","トレシーバ"],rapid:["超速効型","ノボラピッド"],reg:["速効型","ヒューマリンR"],nph:["中間型","ヒューマリンN"]};
+function kin(k){ return kcb(KIN[k][0],KIN[k][1]); }
+function kcIns(p,o){
+  var d=o.dose||{}, L=[], sc=o.scale, S=o.sterDose;
+  if(d.mode==="iv") L.push("持続静注インスリン（目標140〜180mg/dL）");
+  else if(d.mode==="scale") L.push("定時インスリンは不要、補正のみ");
+  else if(d.mode==="needwt") L.push("定時インスリンの適応あり：（記入）");
+  else if(d.mode==="eat") L.push("インスリン："+kin("basal")+" "+d.basal+"単位 1日1回、"+kin("rapid")+" 各食前 "+d.bolus+"単位");
+  else if(d.mode==="poor") L.push("インスリン："+kin("basal")+" "+d.basal+"単位 1日1回、"+kin("rapid")+" 食後に摂取量を見て（全量 "+d.bolus+"単位）");
+  else if(d.mode==="npo") L.push("絶食中："+kin("basal")+" "+d.basal+"単位 1日1回、追加は中止"+(p.type==="t1"?"（1型のため基礎は止めない）":""));
+  else if(d.mode==="tfc") L.push("経管（持続）："+kin("basal")+" 約"+d.basal+"単位＋栄養分＋補正");
+  else if(d.mode==="tfb") L.push("経管（間欠）："+kin("basal")+" 約"+d.basal+"単位＋各注入直前に"+kin("rapid")+" "+d.bolus+"単位");
+  else if(d.mode==="tpn") L.push("TPN："+kin("reg")+"をバッグに混注（ブドウ糖10gあたり1単位から）");
+  if(S){
+    if(S.kind==="psl") L.push(S.nph? "朝PSLと同時に"+kin("nph")+" "+S.nph+"単位、PSL減量時は同じ割合で減量" : "朝PSLと同時に"+kin("nph")+"：（記入）");
+    else L.push("ステロイド（"+STERN[S.kind]+"）："+{psl2:"基礎＋各食前の追加で調整",mpsl:"昼・夕食前の追加と補正を強める",dex:"持効型を中心に追加＋補正で調整"}[S.kind]);
+  }
+  if(sc){ if(L.length) L[0]+="、補正は"+sc.name+"スケール"; else L.push("補正：超速効型 "+sc.name+"スケール"); }
+  return L;
+}
 var INSN={
   basal:"持効型（インスリン デグルデク〈トレシーバ〉、インスリン グラルギン〈ランタス、グラルギンBS〉）",
   rapid:"超速効型（インスリン アスパルト〈ノボラピッド、フィアスプ〉、インスリン リスプロ〈ヒューマログ、ルムジェブ〉）",
@@ -1078,20 +1104,18 @@ function sceneResult(sc,p,o){
   if(p.bmi) vals.push("BMI "+p.bmi.toFixed(1));
   if(p.a1c!==null) vals.push("HbA1c "+p.a1c+"%");
   if(p.egfr!==null) vals.push("eGFR "+p.egfr.toFixed(0));
-  if(p.bg!==null) vals.push("24時間の最高血糖 "+p.bg+"mg/dL");
+  if(p.bg!==null) vals.push("最高血糖 "+p.bg+"mg/dL");
   if(p.bg180x2) vals.push("180mg/dL以上が24時間に2回以上");
   if(p.hypoNow) vals.push("24時間以内に70mg/dL未満あり");
-  T.push("【評価】");
-  T.push(ev[0]+(vals.length?"。"+vals.join("、"):"")+"。");
-  var st=["食事："+NUTRN[p.nutr]];
+  var KE=[ev[0]+(vals.length?"、"+vals.join("、"):"")];
+  var st=[p.nutr!=="eat"?"食事："+NUTRN[p.nutr]:""];
   if(p.ster!=="none") st.push("ステロイド："+STERN[p.ster]+(p.psl?"（PSL換算 "+p.psl+"mg/日）":""));
   if(p.surg) st.push("手術予定あり"); if(p.contrast) st.push("ヨード造影剤の予定あり");
   if(p.ward==="icu") st.push("ICU・重症");
-  T.push(st.join("、")+"。");
-  var ia=o.insIndic;
-  var iaT=ia.abs.length?"インスリンの絶対的適応あり（"+strip(ia.abs.join("、"))+"）":ia.rel.length?"インスリンの相対的適応あり（"+strip(ia.rel.join("、"))+"）":"インスリンの絶対的・相対的適応は入力上なし";
-  T.push(iaT+"。");
-  o.alerts.forEach(function(a){ if(a[0]==="ng") T.push("※"+a[1]); });
+  st=st.filter(Boolean); if(st.length) KE.push(st.join("、"));
+  var ia=o.insIndic;   /* インスリンの適応は判定の結果なので評価には書かない（方針のインスリンに出る） */
+  /* 禁忌・中止に当たるアラートは方針の最後に「注意：」の1行で */
+  var KNG=o.alerts.filter(function(a){return a[0]==="ng";}).map(function(a){return strip(a[1]).replace(/。$/,"");});
 
   /* ---- 画面：要約カード ---- */
   H.push('<div class="sum"><h2>'+esc(S.t)+'：結論</h2>');
@@ -1112,17 +1136,18 @@ function sceneResult(sc,p,o){
       rec.forEach(function(c){ var n=nm(c.k); drugH+='<div class="ml"><span class="tag t-rec">◎</span> <b>'+n.g+'</b><small>'+n.b+'</small></div>'; });
       ok.forEach(function(c){ var n=nm(c.k); drugH+='<div class="ml"><span class="tag t-ok">○</span> '+n.g+'<small>'+n.b+'</small></div>'; });
       if(!rec.length&&!ok.length) drugH+='<div class="ml">候補になる経口薬・注射薬がない（△・×のみ）。詳細を確認。</div>';
-      if(rec.length) P.push("退院後の薬（併存症に対し優先）："+rec.map(function(c){var n=nm(c.k);return n.g+"（"+n.b+"）";}).join("、"));
-      if(ok.length) P.push("退院後の薬（候補）："+ok.map(function(c){var n=nm(c.k);return n.g+"（"+n.b+"）";}).join("、"));
-      if(cd.insFirst) P.push("まずインスリンで糖毒性を解除し、血糖が落ち着いたら上記へ移行・併用する");
+      if(rec.length) P.push("退院後の薬："+rec.map(function(c){return strip(nm(c.k).g);}).join("、")+"を優先");
+      else if(ok.length) P.push("退院後の薬（候補）："+ok.map(function(c){return strip(nm(c.k).g);}).join("、"));
+      if(cd.insFirst) P.push("まずインスリンで糖毒性を解除し、上記へ移行");
     }
     H.push('<dl class="sr"><dt>退院後の推奨薬</dt><dd>'+drugH+'</dd></dl>');
   } else {
     var M=o.meds;
     if(M.length){
       M.forEach(function(x){ var mv=MV[x[1]]; drugH+='<div class="ml"><span class="tag '+mv[1]+'">'+mv[0]+'</span> '+x[0]+(x[1]!=="ok"?'<small>'+strip(x[2][0])+'</small>':'')+'</div>'; });
-      P.push("内服・注射薬：");
-      M.forEach(function(x){ P.push("　"+strip(x[0])+"：" +MV[x[1]][0]+"（"+strip(x[2].join("／"))+"）"); });
+      var MG={ok:[],cau:[],ng:[]};
+      M.forEach(function(x){ MG[x[1]].push(kcMed(x[0])); });
+      P.push([["ok","継続"],["cau","注意して継続"],["ng","中止・休薬"]].filter(function(g){return MG[g[0]].length;}).map(function(g){ return g[1]+"："+MG[g[0]].join("、"); }).join("／"));
     } else {
       drugH='<div class="ml sm">使用中の糖尿病の薬は入力なし</div>';
     }
@@ -1141,31 +1166,32 @@ function sceneResult(sc,p,o){
     insL=[{h:'<span class="dose">'+dh+'</span>'+(needQty?'<span class="sm">退院時の量は入院中の3日分の血糖から決める（下のボタン）。</span>':''), t:"インスリン："+dh+(needQty?"。退院時の量は入院中の血糖から調整":"")}];
   } else insL=insSummary(p,o);
   H.push('<dl class="sr"><dt>インスリン</dt><dd>'+insL.map(function(x){return '<div class="ml">'+x.h+'</div>';}).join("")+'</dd></dl>');
-  insL.forEach(function(x,j){ P.push((j===0?"インスリン：":"　")+x.t.replace(/^インスリン：/,"")); });
+  if(sc==="d"){ var dk=p.type==="t1"?"強化インスリン療法を継続":ia.abs.length?"インスリンを継続（絶対的適応あり）":ia.rel.length?"インスリンを考慮（相対的適応）、落ち着けば減量・離脱":p.meds.ins?"インスリンから経口薬・GLP-1受容体作動薬への移行を検討":"";
+    if(dk) P.push(dk+(needQty?"（退院時の量は入院中の血糖から）":"")); }
+  else kcIns(p,o).forEach(function(x){ P.push(x); });
   /* コンサルト */
   var lvN={1:"至急",2:"推奨"};
   var need=o.consults.filter(function(c){return c[0]<=2;});
   var ch;
   if(need.length){
     ch='<span class="yes">要</span> '+need.map(function(c){return '<div class="ml"><span class="tag '+(c[0]===1?"pri-1":"pri-2")+'">'+lvN[c[0]]+'</span> '+c[1]+'<small>'+c[2]+'</small></div>';}).join("");
-    P.push("コンサルト：要");
-    need.forEach(function(c){ P.push("　"+c[1]+(c[1].indexOf("（"+lvN[c[0]]+"）")>=0?"":"（"+lvN[c[0]]+"）")+"："+strip(c[2])); });
+    P.push("コンサルト："+need.map(function(c){ return strip(c[1]).replace(/（(至急|推奨)）/,"")+(c[0]===1?"（至急）":""); }).join("、"));
   } else {
     var cons3=o.consults.filter(function(c){return c[0]===3;}).map(function(c){return c[1];});
     ch='<span class="no">不要</span><span class="sm">必須のコンサルトはなし（考慮：'+cons3.join("、")+'）</span>';
-    P.push("コンサルト：必須なし（考慮："+cons3.join("、")+"）");
+
   }
   H.push('<dl class="sr"><dt>コンサルト</dt><dd>'+ch+'</dd></dl>');
   /* 目標 */
   var tg='入院中 <b>'+o.target.v+'</b>'+(sc==="d"?'／HbA1c <b>'+o.a1cTarget.v+'</b>':'');
   H.push('<dl class="sr"><dt>血糖目標</dt><dd>'+tg+'</dd></dl>');
-  P.push("血糖目標：入院中 "+o.target.v+(sc==="d"?"、HbA1c "+strip(o.a1cTarget.v):""));
+  P.unshift("血糖目標：入院中 "+o.target.v+(sc==="d"?"、HbA1c "+strip(o.a1cTarget.v):""));
+  if(KNG.length) P.push("注意："+KNG.join("／"));
   H.push('</div>');
 
-  T.push("【方針】");
-  P.forEach(function(x){ T.push(/^　/.test(x)?x:"・"+x); });
-  T.push("（糖尿病治療ナビ "+APPVER+"・"+S.t+"による補助判定。最終判断は担当医）");
-  return {html:H.join(""), text:("【評価・方針】糖尿病："+S.t+"\n"+T.join("\n"))};
+  var text=WardCopy.build({title:"評価・方針",subject:"糖尿病："+S.t,
+    sections:[{h:"評価",lines:KE},{h:"方針",lines:P}],footer:"糖尿病治療ナビ "+APPVER+" 参照"});
+  return {html:H.join(""), text:text};
 }
 
 function runScene(){
@@ -1469,11 +1495,15 @@ function titrate(){
   h.push('<div class="notice">目標 100〜180 mg/dL（重症・脳卒中急性期 140〜180）で、10〜20%ずつ調整する一般的な方法に基づく提案です。院内プロトコル・患者の状態を優先し、最終判断は担当医が行ってください。</div>');
   $("titResult").innerHTML=h.join("");
 
-  var txt=["【インスリン調整メモ】"];
-  TSL.forEach(function(c){ var r=R[c[0]]; if(r.n) txt.push(c[1]+"："+r.vals.map(function(x){return x.v;}).join("→")); });
-  props.forEach(function(x){ txt.push(x.label.replace(/（.*?）/g,"")+"："+(x.k==="new"?"新規 ":x.cur+"→")+(x.nv===null?"—":x.nv)+"単位（"+({up:"増量",down:"減量",keep:"維持",new:"新規"})[x.k]+"）"); });
-  warn.forEach(function(x){ txt.push("注意："+x.replace(/<[^>]+>/g,"").replace(/&lt;/g,"<")); });
-  var t=txt.join("\n");
+  var tev=[], tpl=[];
+  TSL.forEach(function(c){ var r=R[c[0]]; if(r.n) tev.push(c[1]+"："+r.vals.map(function(x){return x.v;}).join("→")); });
+  props.forEach(function(x){
+    var cls=x.type.split("：")[0], br=(x.type.split("：")[1]||"").split(/[、／（]/)[0];
+    var slot=x.label.replace(/（.*?）/g,"").replace(/を(各食[前後])に開始$/," $1").replace(/を開始$/,"").replace(/^(基礎|追加|中間型|混合型)\s*/,"").trim();
+    tpl.push(kcb(cls,br)+(slot?" "+slot:"")+"："+(x.k==="new"?"新規 ":x.cur+"→")+(x.nv===null?"（記入）":x.nv)+"単位");
+  });
+  if(warn.length) tpl.push("注意："+warn.map(function(x){return strip(x).replace(/。$/,"");}).join("／"));
+  var t=WardCopy.build({title:"評価・方針",subject:"糖尿病：インスリン調整",sections:[{h:"評価",lines:tev},{h:"方針",lines:tpl}],footer:"糖尿病治療ナビ "+APPVER+" 参照"});
   var cb=$("titCopy"); cb.addEventListener("click", function(){ WardCopy.copy(t,{button:cb}); });
   var ab=$("applyBtn");
   if(ab) ab.addEventListener("click", function(){

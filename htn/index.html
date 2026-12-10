@@ -549,7 +549,7 @@ const CLS = {
 
 
 /* ======================= 入力の読み取り（場面 → 今の判定ロジックの scene に対応づけ） ======================= */
-const APP_VER='ver2_2026-12-10c';
+const APP_VER='ver2_2026-12-10d';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const num = id => { const v = parseFloat($('#'+id).value); return isNaN(v) ? null : v; };
@@ -1177,11 +1177,24 @@ function renderRefs(){
 
 /* ======================= カルテ用テキスト（共通の ../karte-copy.js で組み立て・記号の置き換え・コピー） ======================= */
 const chipText = el => el && el.nextElementSibling ? el.nextElementSibling.textContent.replace(/\s+/g,' ').trim() : '';
+/* 文は「医師が書く程度」：見出し1行＋評価（判断を変えた入力だけ）＋方針＋「（… 参照）」。
+   商品名は KC_BRAND で切り替える（false で一般名だけ）。代表薬の例（「例：…」）は文に入れない。 */
+const KC_BRAND=true;
+/* 静注薬の行に商品名を添える：画面の代表薬（ex の「一般名（商品名）」）から拾う */
+function kcBrand(d,ex){
+  if(!KC_BRAND||!ex) return d;
+  let t=String(d);
+  for(const m of String(ex).matchAll(/([^\s（、／，,]+)（([^）]+)）/g)){
+    const g=m[1], b=m[2].split(/[・、]/)[0];
+    if(t.includes(g) && !t.includes(g+'（')) t=t.replace(g, g+'（'+b+'）');
+  }
+  return t;
+}
 function karteText(){
   if(!window._last) return '';
   const {d,R,S}=window._last;
   const acute=ACUTE.includes(d.sceneRaw);
-  const bp = d.sbp!=null&&d.dbp!=null ? `${d.sbp}/${d.dbp} mmHg` : '未入力';
+  const bp = d.sbp!=null&&d.dbp!=null ? `${d.sbp}/${d.dbp} mmHg` : '';
   const bg = [];
   $$('#major input:checked').forEach(e=>{ if(e.id==='mPreg' && d.sex==='m') return;
     let t=chipText(e);
@@ -1191,28 +1204,35 @@ function karteText(){
   $$('#comorb input:checked').forEach(e=>bg.push(chipText(e)));
   const lab = [];
   if(num('egfr')!=null) lab.push('eGFR '+num('egfr'));
-  else if(d.egfrBand) lab.push('eGFR '+$('#pRenal').selectedOptions[0].textContent+'（区分）');
+  else if(d.egfrBand) lab.push('eGFR '+$('#pRenal').selectedOptions[0].textContent);
   if(d.k!=null) lab.push('K '+d.k);
   const meds = d.meds.map(m=>CLS[m].name);
+  const grade = !acute&&d.sbp!=null&&d.dbp!=null ? bpGrade(d.sbp,d.dbp).label : '';
   const ev = [
-    '血圧 '+bp + (d.hr!=null?'、脈拍 '+d.hr+'/分':'') + (d.hsbp!=null&&d.hdbp!=null?'、家庭血圧 '+d.hsbp+'/'+d.hdbp:'') + (!acute&&d.sbp!=null&&d.dbp!=null?'（'+bpGrade(d.sbp,d.dbp).label+'）':''),
-    acute && d.sceneRaw==='evt' && (d.evtWithIvt||d.evtIncomplete) ? '治療：'+[d.evtWithIvt?'静注血栓溶解併用':'',d.evtIncomplete?'再開通不良':''].filter(Boolean).join('、') : '',
-    !acute ? (d.mode==='admit'?'入院前の降圧薬：':'現在の降圧薬：') + (meds.length?meds.join('、'):'なし') : '入院前の降圧薬：'+(d.preMed==='yes'?'あり':'なし')+'、経口摂取：'+({po:'可',tube:'経管のみ',npo:'不可'}[d.route]),
-    bg.length ? '背景：'+bg.join('、') : '',
-    lab.length ? '検査：'+lab.join('、') : '',
+    [(bp?'血圧 '+bp:'血圧 未入力') + (d.hr!=null?'、脈拍 '+d.hr+'/分':'') + (d.hsbp!=null&&d.hdbp!=null?'、家庭血圧 '+d.hsbp+'/'+d.hdbp:'') + (grade?'（'+grade+'）':''), bg.join('、'), lab.join('、')].filter(Boolean).join('、'),
+    acute && d.sceneRaw==='evt' && (d.evtWithIvt||d.evtIncomplete) ? [d.evtWithIvt?'静注血栓溶解併用':'',d.evtIncomplete?'再開通不良':''].filter(Boolean).join('、') : '',
+    !acute ? (meds.length ? (d.mode==='admit'?'入院前の降圧薬：':'降圧薬：')+meds.join('、') : '')
+           : [d.preMed==='yes'?'入院前の降圧薬あり':'', d.route!=='po'?'経口'+({tube:'は経管のみ',npo:'摂取不可'}[d.route]):''].filter(Boolean).join('、'),
     d.emerg.length ? '臓器障害のサイン：'+$$('.emerg:checked').map(chipText).join('、') : '',
-    '判定：'+R.headline+'。'+R.sub
+    /* 判定：急性期は降圧目標・対応と同じ内容なので書かない。慢性期は血圧の分類と重なる分を書かない */
+    !acute && !(grade && R.headline.includes(grade)) ? '判定：'+R.headline : ''
   ];
-  const plan = ['降圧目標：'+S.target];
-  S.drugs.forEach(x=>plan.push((x.k?'推奨薬（'+x.k+'）：':'推奨薬：')+x.d.replace(/。$/,'')+(x.ex?'（例：'+String(x.ex).replace(/。$/,'')+'）':'')));
-  S.actions.forEach(x=>plan.push(x.t+'：'+first(x.d)));
-  if(S.avoid.length) plan.push('避ける薬：'+S.avoid.join('、'));
-  plan.push('コンサルト：'+(S.consult.length ? S.consult.map(x=>x.t+'（'+first(x.d).replace(/。$/,'')+'）').join('、') : (S.consultNote||'入力の範囲では該当なし')));
+  const gl = acute || d.mode==='stroke' ? '脳卒中治療GL2021〔改訂2025〕' : 'JSH2025';
+  const plan = ['降圧目標：'+S.target+'（'+gl+'）'];
+  S.drugs.forEach(x=>plan.push((x.k?x.k+'：':'')+kcBrand(x.d.replace(/。$/,''),x.ex)));
+  const tnum = S.target.match(/\d{2,3}/g)||[];
+  S.actions.forEach(x=>{ const dd=first(x.d).replace(/。$/,'');
+    if(S.target.includes(x.t)) return; /* 降圧目標の行に同じ見出しがある対応は重複 */
+    const n=((x.t+' '+dd).match(/\d{2,3}/g)||[]); if(n.length&&n.every(v=>tnum.includes(v))) return; /* 降圧目標と同じ数値の対応は重複 */
+    plan.push(x.t+(dd&&dd.length<=40&&dd!==x.t?'：'+dd:'')); });
+  if(S.avoid.length) plan.push('避ける：'+S.avoid.join('、'));
+  if(S.consult.length) plan.push('コンサルト：'+S.consult.map(x=>x.t).join('、'));
+  else if(S.consultNote) plan.push('コンサルト：'+S.consultNote);
   return WardCopy.build({
     title:'評価・方針',
-    subject:'高血圧　'+MODES[d.mode].name+(acute?'：'+STYPE_NAME[d.sceneRaw]:(d.mode==='discharge'&&d.sceneRaw==='chronicStroke'?'（脳卒中 再発予防）':'')),
+    subject:'高血圧：'+(acute?STYPE_NAME[d.sceneRaw]:MODES[d.mode].name+(d.mode==='discharge'&&d.sceneRaw==='chronicStroke'?'（脳卒中再発予防）':'')),
     sections:[{h:'評価', lines:ev}, {h:'方針', lines:plan}],
-    footer:'JSH2025・脳卒中治療GL2021〔改訂2025〕に基づく高血圧治療ナビ '+APP_VER+' の補助判定'
+    footer:'高血圧治療ナビ '+APP_VER+' 参照'
   });
 }
 function toast(m){const el=$('#toast'); el.textContent=m; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),1600);}

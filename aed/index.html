@@ -556,7 +556,7 @@ details.more[open]{padding-bottom:14px}
 <script src="../karte-copy.js"></script>
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-10b";
+const APP_VER="ver2_2026-12-10c";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="aed-nav-v1";
@@ -677,6 +677,22 @@ const DN={LEV:"レベチラセタム",LCM:"ラコサミド",LTG:"ラモトリギ
 const BR={LEV:"イーケプラ",LCM:"ビムパット",LTG:"ラミクタール",BRV:"ブリィビアクト",PER:"フィコンパ",CBZ:"テグレトール",VPA:"デパケン・セレニカ",ZNS:"エクセグラン",TPM:"トピナ",PHT:"アレビアチン",PB:"フェノバール",CLB:"マイスタン",GBP:"ガバペン",ESM:"ザロンチン",CZP:"リボトリール・ランドセン"};
 const IND=new Set(["CBZ","PHT","PB"]);
 const nm=k=>`${DN[k]}（${BR[k]}）`;
+/* カルテ用コピーの薬名（KC_BRAND=false で一般名だけ。商品名が複数なら代表1つ） */
+const KC_BRAND=true;
+function kb(g,b){return KC_BRAND&&b?`${g}（${b}）`:g}
+function kn(k){return kb(DN[k],(BR[k]||"").split("・")[0])}
+const TYPE_KC={focal:"焦点起始発作",gtc:"全般強直間代発作",abs:"欠神発作",myo:"ミオクロニー発作",unk:"分類不能の発作"};
+/* 避ける理由の短い語：「（」「。」「→」の前まで、「：」は「で」に */
+function avShort(w){return String(w).split(/[（。→]/)[0].replace(/：/,"で").trim()}
+/* 重積：薬と量（mL の換算は外し、mg か mg/kg/時だけ） */
+const SE_BR={"ロラゼパム":"ロラピタ","ジアゼパム":"セルシン","ミダゾラム筋注":"ドルミカム","ミダゾラム静注":"ミダフレッサ","ミダゾラム持続":"ミダフレッサ","レベチラセタム":"イーケプラ","ホスフェニトイン":"ホストイン","フェノバルビタール":"ノーベルバール","ラコサミド":"ビムパット"};
+function seKC(o){const n=o.n.replace(/（.*$/,"");
+  let v=String(o.v||"").replace(/\s*＝\s*[\d.]+mL（希釈）/,"").replace(/\s*＝\s*[\d.]+mL/,"");
+  const m=v.match(/開始 [\d.]+mL\/時（(.+?)）/);if(m)v=m[1];
+  v=v.replace(/持続 [\d.]+〜[\d.]+mL\/時/,"持続2〜5mg/kg/時");
+  return kb(n,SE_BR[n])+(v&&!/上の表/.test(v)?" "+v:"");}
+/* 相互作用：方針の言い換え（画面の説明から要点だけ） */
+const IA_KC={"VPA＋LTG：LTG の濃度が約2倍":["LTG 濃度が約2倍：VPA 併用時の漸増（25mg 隔日から）、皮疹に注意","VPA 中止時は LTG が約半分に低下"]};
 
 function levRenal(p){
   if(p.hd)return {band:"血液透析中",day:"500〜1000mg 1日1回",usual:"1回500mg 1日1回",max:"1回1000mg 1日1回",extra:"透析後に250〜500mgを追加"};
@@ -884,14 +900,24 @@ function renderSel(){
   $("sel-vb").textContent=k0?`第一候補：${nm(k0)}　開始 ${d0.st}`:"候補なし";
   $("sel-vs").innerHTML=(rank.length>1?`次の候補：${rank.slice(1,3).map(k=>esc(DN[k])).join("、")}<br>`:"")+(av.length?`<b>避ける：${esc(nm(av[0]))}</b>（${avoid[av[0]].map(esc).join("／")}）${av.length>1?`ほか ${av.length-1}剤（下の一覧）`:""}`:"避ける薬：入力した条件では挙がっていません");
   const W=p.W, chipTx=sel=>[...document.querySelectorAll(sel+" input:checked")].map(e=>e.nextElementSibling.textContent);
-  const cbv=radio("p-cb");
-  const preg=p.sex==="m"?"対象外（男性）":W.preg==="preg"?"妊娠中":cbv==="no"?"なし":cbv==="cb"?"妊娠可能年齢":"未入力（妊娠可能年齢として扱う）";
-  const cm=chipTx("#p-cm"), co=chipTx("#p-co");
-  setKC("sel",{subject:"てんかん：抗てんかん薬の開始",
-    ev:["発作型："+tl,"年齢："+(p.ageB?AGE_L[p.ageB]:"未設定"),"腎："+(p.hd?"血液透析中":p.ccr!=null?"CCr "+p.ccr+" mL/分":p.rb?REN_L[p.rb].replace("腎 ",""):"未設定"),
-      "肝："+(W.liver==="normal"?"正常":W.liver==="cpB"?"Child-Pugh B":W.liver==="cpC"?"Child-Pugh C":"未設定"),"妊娠の可能性："+preg+(p.lact?"（授乳中）":""),
-      cm.length?"併存症・状況："+cm.join("、"):"",co.length?"併用薬："+co.join("、"):"",(W.at==="ac"||W.at==="both")&&!co.length?"抗凝固薬あり（プロファイル）":""],
-    plan:rank.slice(0,3).map((k,i)=>{const d=doseOf(k,p);return `候補${i+1}：${nm(k)}　開始 ${d.st}、維持 ${d.mt}（最高 ${d.mx}）${d.adj.length?"。"+d.adj.join("／"):""}`}).concat(av.map(k=>`避ける：${nm(k)}（${avoid[k].join("／")}）`))});
+  const cm=chipTx("#p-cm"), co=chipTx("#p-co").map(t=>t.replace(/（[^）]*など）$/,""));/* 選択肢の「（…など）」の例はコピー文に入れない */
+  const ev1=[TYPE_KC[p.type]||tl,p.ageB?AGE_L[p.ageB]:"",p.hd?"血液透析中":p.ccr!=null?"CCr "+p.ccr+" mL/分":p.rb?"腎機能 "+REN_L[p.rb].replace("腎 ",""):"",
+    W.liver==="cpB"?"Child-Pugh B":W.liver==="cpC"?"Child-Pugh C":""].filter(Boolean).join("、");
+  const ev2=[p.fem==="pg"?"妊娠中":p.femU?"妊娠の可能性：未確認":p.fem==="cb"?"妊娠可能年齢":"",p.lact?"授乳中":"",cm.join("、"),co.length?"併用："+co.join("、"):(W.at==="ac"||W.at==="both")?"抗凝固薬あり":""].filter(Boolean).join("、");
+  const plan=[];
+  if(k0){
+    const st=d0.st.replace("（高齢者は少量から）","");
+    let mt="";
+    if(k0==="LEV"){const u=[...new Set(levRows(p).map(r=>r.usual))];mt=u.length===1?"維持 "+u[0]:"維持量は CCr に合わせて調整";}
+    else if(!/〜/.test(d0.mt))mt="維持 "+d0.mt;
+    plan.push(`${kn(k0)} ${st}で開始${mt?"（"+mt+"）":""}`);
+    const lt=levTxt(p), adj=d0.adj.filter(a=>a!==lt);
+    if(rank.length>1)plan.push("次の候補："+rank.slice(1,3).map(kn).join("、"));
+    if(adj.length)plan.push("注意："+adj[0]);
+  }
+  const avg={};av.forEach(k=>{const r=avShort(avoid[k][0]);(avg[r]=avg[r]||[]).push(k);});
+  Object.keys(avg).forEach(r=>plan.push(avg[r].map(kn).join("、")+"は避ける（"+r+"）"));
+  setKC("sel",{subject:"てんかん：抗てんかん薬の開始",ev:[ev1,ev2],plan});
 }
 function renderPts(p){
   const blocks=[];
@@ -997,10 +1023,11 @@ function renderIa(){
   const w=uniq[0], tn={avoid:"crit",caution:"warn",note:"info",ok:"ok"};
   $("ia-v").className="verdict "+(w?tn[w.s]:"ok");$("ia-vp").textContent=w?lab[w.s]:"判定";
   $("ia-vb").textContent=w?`${w.h}：${w.t}${uniq.length>1?`（ほか ${uniq.length-1}件）`:""}`:"登録している相互作用はありません";
-  const plan=uniq.map(o=>`【${lab[o.s]}】${o.h}：${o.t}${o.d?"。"+o.d:""}`);
-  if(!uniq.length)plan.push("選んだ組み合わせで、登録している相互作用はありません（すべてを網羅してはいません）");
-  if(aed.some(isInd))plan.push("誘導薬を中止・減量するとき：誘導が抜けるまで2〜4週かけて、併用薬（DOAC・ワルファリン・LTG・PER・スタチンなど）の濃度が上がる");
-  setKC("ia",{subject:"てんかん：抗てんかん薬の相互作用",ev:["使っている抗てんかん薬："+aed.map(k=>DN[k]).join("、"),"併用薬："+(co.size?[...co].map(k=>IA_CO[k]).join("、"):"なし（未選択）")],plan});
+  const plan=[];
+  uniq.forEach(o=>{if(IA_KC[o.t]){plan.push(...IA_KC[o.t]);return}plan.push((/：/.test(o.t)?o.t:o.h.replace(/ × /g,"＋")+"："+o.t)+(o.s==="avoid"?"（併用を避ける）":""));});
+  if(!uniq.length)plan.push("登録している相互作用なし");
+  if(aed.some(isInd))plan.push("誘導薬の中止・減量後2〜4週で併用薬の濃度が上昇");
+  setKC("ia",{subject:"てんかん：抗てんかん薬の相互作用",ev:[aed.map(kn).join("＋")+(co.size?"、併用："+[...co].map(k=>IA_CO[k]).join("、"):"")],plan});
 }
 
 /* ============ 切替 ============ */
@@ -1050,18 +1077,20 @@ function renderSw(){
   const ctx={slow:$("sw-slow").checked,vpa:A==="VPA",ind:false};
   const notes=[];
   const N=(c,t,d)=>notes.push(`<div class="verdict ${c}"><div class="big">${esc(t)}</div>${d?`<div>${esc(d)}</div>`:""}</div>`);
-  let rows=[], head="";
+  let rows=[], head="", AW=[], BW=[], kcNote="";
   if(m==="direct"){
     if(!(A==="LEV"&&B==="BRV")){N("warn","即日切替は LEV → BRV のみ想定しています","他の組み合わせは「上乗せしてから漸減」を選んでください。");}
     const b=Math.min(200,Math.max(50,Math.round(ad/12/50)*50));
     head=`<tr><th>日</th><th>${DN.LEV}</th><th>${DN.BRV}</th></tr>`;
     rows=[`<tr><td class="n">前日まで</td><td class="n">${fmt(ad)}</td><td class="n">—</td></tr>`,`<tr class="hl"><td class="n">当日から</td><td class="n">0（中止）</td><td class="n">${b}mg（分2）</td></tr>`];
     N("info",`LEV ${ad}mg/日 → BRV 約${b}mg/日（10〜15：1）`,"漸増・漸減なしの即日切替が海外で報告されています。LEV の精神症状が理由のときによく使います。国内の BRV は1日最高200mg。");
+    var kcPlan=[`当日から${DN.LEV}を中止し、${DN.BRV} ${b}mg/日（分2）`];
     var sumV=(A==="LEV"&&B==="BRV")?`${DN.LEV} ${fmt(ad)}/日 → ${DN.BRV} 約${b}mg/日：即日切替`:"即日切替は LEV → BRV のみ想定しています",toneV=(A==="LEV"&&B==="BRV")?"ok":"warn";
   }else if(m==="taper"){
     const dn=downPlan(A,ad,ctx);
     head=`<tr><th>週</th><th>${DN[A]}</th></tr>`;
     rows=dn.map((d,i)=>`<tr${d===0?' class="hl"':""}><td class="n">${i+1}</td><td class="n">${fmt(d)}</td></tr>`);
+    AW=dn;
     var sumV=`${DN[A]} ${fmt(ad)}/日：中止のみ（漸減）、${dn.length}週目で中止`,toneV="ok";
     N("warn","急な中止は発作の増悪・重積を招きます","減量中は発作日誌をつけ、運転は控えるよう説明します（講演）。");
   }else{
@@ -1074,11 +1103,18 @@ function renderSw(){
     for(let i=0;i<len;i++){
       const b=i<up.length?up[i]:bd;
       const a=i<startTaper?ad:(dn[i-startTaper]??0);
+      AW.push(a);BW.push(b);
       rows.push(`<tr${a===0&&(i===startTaper+dn.length-1)?' class="hl"':""}><td class="n">${i+1}</td><td class="n">${fmt(a)}</td><td class="n">${fmt(b)}</td></tr>`);
       if(a===0&&i>=up.length)break;
     }
     var sumV=A===B?"現在の薬と切替先が同じです":`${DN[A]} ${fmt(ad)}/日 → ${DN[B]} ${fmt(bd)}/日：上乗せしてから漸減、${DN[A]}は${startTaper+dn.length}週目で中止${rows.length!==startTaper+dn.length?`（表は${rows.length}週）`:""}`,toneV=A===B?"warn":"ok";
     N("info",`${DN[B]}を${fmt(bd)}まで増やし、有効量に達して2週後から${DN[A]}を減らします`,"上乗せ中は副作用（眠気・ふらつき）が重なりやすい。発作が続くときは減量を止めます。");
+    {const co=[...pt().co].filter(k=>IA_CO[k]);
+     if(IND.has(A)&&co.length)kcNote=`${DN[A]}中止後2〜4週で${co.map(k=>IA_CO[k]).join("・")}の濃度が上昇`;
+     else if(B==="LTG"&&A==="VPA")kcNote="VPA を減らすと LTG の濃度が約半分に低下";
+     else if(B==="LTG"&&IND.has(A))kcNote="誘導薬の中止後に LTG の濃度が上昇（めまい・複視）";
+     else if(B==="LCM")kcNote="増量ごとに心電図（PR）";
+     else if(B==="PER")kcNote="就寝前1回、易怒性を家族に説明";}
     if(B==="LTG"&&A==="VPA")N("warn","VPA 併用中の LTG 漸増を使っています","VPA を減らすと LTG の濃度は約半分に下がります。VPA 中止後に LTG の増量が必要になることがあります。");
     if(B==="LTG"&&IND.has(A))N("warn","誘導薬を外すと LTG の濃度が上がります","標準の漸増で進め、誘導薬の中止後に副作用（めまい・複視）と効果を確認します。");
     if(IND.has(A))N("crit",`${DN[A]}を中止すると酵素誘導が2〜4週で抜けます`,"DOAC・ワルファリン（INR）・スタチン・抗精神病薬・他の抗てんかん薬（LTG・PER・TPM・ZNS・VPA）の濃度が上がります。");
@@ -1090,12 +1126,19 @@ function renderSw(){
   $("sw-note").innerHTML=notes.join("");
   $("sw-tbl").innerHTML=`<thead>${head}</thead><tbody>${rows.join("")}</tbody>`;
   /* 結論とカルテ用コピー */
-  const ml=document.querySelector('input[name="sw-m"]:checked').nextElementSibling.textContent;
-  const th=[...$("sw-tbl").querySelectorAll("thead th")].map(x=>x.textContent);
-  const trs=[...$("sw-tbl").querySelectorAll("tbody tr")].map(tr=>{const c=[...tr.children].map(x=>x.textContent);return (m==="direct"?c[0]:c[0]+"週")+"："+c.slice(1).map((x,i)=>th[i+1]+" "+x).join("／");});
-  swVerdict({tone:toneV,pill:"切替",big:sumV,sub:"",kc:{subject:"てんかん：抗てんかん薬の切替",
-    ev:["現在の薬："+nm(A)+" "+fmt(ad)+"/日",m==="taper"?"":"切替先："+nm(B)+(m==="direct"?"":"　目標 "+fmt(bd)+"/日"),"方法："+ml+($("sw-slow").checked?"（高齢・副作用が心配：ゆっくり進める）":"")],
-    plan:trs.concat([...$("sw-note").querySelectorAll(".verdict")].map(x=>{const bg=x.querySelector(".big"),dt=bg.nextElementSibling;return "注意："+bg.textContent+(dt?"（"+dt.textContent+"）":"");}))}});
+  /* カルテ用：量が変わる週だけ */
+  const chg=W=>W.map((v,i)=>[i+1,v]).filter(([i,v])=>i===1||v!==W[i-2]);
+  const kcp=[];
+  if(m==="direct")kcp.push(...kcPlan);
+  else{
+    if(m==="cross"&&A!==B){const c=chg(BW);kcp.push(c.length===1?`${DN[B]} ${c[0][1]}mg/日を開始`:`${DN[B]} ${c[0][1]}mg/日で開始、`+c.slice(1).map(([w,v])=>`${w}週目${v}mg`).join("・")+"/日");}
+    const c=chg(AW).filter(([w,v])=>v!==ad||w>1);const st=c.filter(x=>x[1]!==ad);
+    if(st.length)kcp.push(st.map(([w,v],j)=>v===0?`${w}週目に中止`:j===0?`${w}週目から${DN[A]} ${v}mg/日`:`${w}週目 ${v}mg/日`).join("、"));
+  }
+  if(kcNote)kcp.push("注意："+kcNote);
+  const slow=$("sw-slow").checked?"、ゆっくり":"";
+  const ev=m==="taper"?`${kn(A)} ${fmt(ad)}/日 → 中止（漸減${slow}）`:m==="direct"?`${kn(A)} ${fmt(ad)}/日 → ${kn(B)}（即日切替）`:`${kn(A)} ${fmt(ad)}/日 → ${kn(B)} ${fmt(bd)}/日（上乗せ後に漸減${slow}）`;
+  swVerdict({tone:toneV,pill:"切替",big:sumV,sub:"",kc:A===B&&m!=="taper"?null:{subject:"てんかん：抗てんかん薬の切替",ev:[ev],plan:kcp},hint:"現在の薬と切替先が同じです"});
 }
 /* 切替・内服へ：上の結論欄（場面ごとに中身を入れ替える） */
 function swVerdict(o){
@@ -1123,12 +1166,17 @@ function renderIv(){
   else $("iv-phtout").innerHTML="";
   /* 結論とカルテ用コピー：入力のある計算だけ */
   const ev=[],pl=[];
-  if(lt){ev.push(c!=null?`CCr ${c} mL/分`:p.hd?"血液透析中":"腎機能（プロファイル）："+(REN_L[p.rb]||"").replace("腎 ",""));pl.push("レベチラセタム静注後の維持量："+lt+"。重積の静注から約12時間後に開始");}
-  if(f!=null){ev.push(`ホスフェニトイン ${f}mg/日`);pl.push(`フェニトイン内服 ${r0(f/1.5)}mg/日（ホスフェニトイン1日量 ÷ 1.5）`);}
-  if(ph!=null){ev.push(`フェニトイン内服 ${ph}mg/日`);pl.push(`ホスフェニトイン ${r0(ph*1.5)}mg/日（内服1日量 ×1.5）`);}
-  if(pc!=null&&alb!=null){const k=$("iv-esrd").checked?0.1:0.2,cv=pc/(k*alb+0.1);ev.push(`フェニトイン実測 ${pc}μg/mL、Alb ${alb}g/dL${k===0.1?"（CCr 20未満・透析中）":""}`);pl.push(`フェニトイン補正濃度 ${r1(cv)}μg/mL（${cv<10?"低め":cv>20?"中毒域の可能性":"治療域"}）`);}
+  const kev=[],kpl=[];
+  if(lt){const rr=c!=null?[levRenal({ccr:c,hd:p.hd})]:levRows(p),u=[...new Set(rr.map(r=>r.usual))];
+    ev.push(c!=null?`CCr ${c} mL/分`:p.hd?"血液透析中":"腎機能（プロファイル）："+(REN_L[p.rb]||"").replace("腎 ",""));pl.push("レベチラセタム静注後の維持量："+lt+"。重積の静注から約12時間後に開始");
+    kev.push("レベチラセタム静注後、"+(c!=null?`CCr ${c} mL/分`:p.hd?"血液透析中":"腎機能 "+(REN_L[p.rb]||"").replace("腎 ","")));
+    kpl.push(u.length===1?`${kn("LEV")}内服 ${u[0]}（静注の約12時間後から）${rr[0].extra?"、"+rr[0].extra:""}`:`${kn("LEV")}内服、量は CCr に合わせて調整（静注の約12時間後から）`);}
+  if(f!=null){ev.push(`ホスフェニトイン ${f}mg/日`);pl.push(`フェニトイン内服 ${r0(f/1.5)}mg/日（ホスフェニトイン1日量 ÷ 1.5）`);kev.push(`ホスフェニトイン ${f}mg/日`);kpl.push(`${kn("PHT")}内服 ${r0(f/1.5)}mg/日`);}
+  if(ph!=null){ev.push(`フェニトイン内服 ${ph}mg/日`);pl.push(`ホスフェニトイン ${r0(ph*1.5)}mg/日（内服1日量 ×1.5）`);kev.push(`フェニトイン内服 ${ph}mg/日`);kpl.push(`${kb("ホスフェニトイン","ホストイン")} ${r0(ph*1.5)}mg/日`);}
+  if(pc!=null&&alb!=null){const k=$("iv-esrd").checked?0.1:0.2,cv=pc/(k*alb+0.1);ev.push(`フェニトイン実測 ${pc}μg/mL、Alb ${alb}g/dL${k===0.1?"（CCr 20未満・透析中）":""}`);pl.push(`フェニトイン補正濃度 ${r1(cv)}μg/mL（${cv<10?"低め":cv>20?"中毒域の可能性":"治療域"}）`);
+    kev.push(`フェニトイン実測 ${pc}μg/mL、Alb ${alb}g/dL${k===0.1?"、透析中":""}`);kpl.push(`フェニトイン補正濃度 ${r1(cv)}μg/mL（${cv<10?"低め":cv>20?"中毒域の可能性":"治療域"}）`);}
   if(!pl.length){swVerdict({tone:"info",pill:"静注→内服",big:"下の計算に値を入れると結果が出ます",sub:"表（静注から内服へ）はそのまま使えます",kc:null,hint:"計算に値を入れるとコピーできます"});return}
-  swVerdict({tone:"info",pill:"静注→内服",big:pl[0],sub:pl.slice(1).map(esc).join("<br>"),kc:{subject:"てんかん：静注から内服へ",ev,plan:pl}});
+  swVerdict({tone:"info",pill:"静注→内服",big:pl[0],sub:pl.slice(1).map(esc).join("<br>"),kc:{subject:"てんかん：静注から内服へ",ev:kev,plan:kpl}});
 }
 
 /* ============ 重積：推奨エンジン ============ */
@@ -1283,12 +1331,13 @@ function renderSe(){
   const zl={ok:"グリーン",gray:"グレー",crit:"レッド"};
   const respLine=p.respU?"呼吸：未確認（保たれていない場合の対応で表示）":"呼吸："+(document.querySelector('input[name="se-resp"]:checked').nextElementSibling.textContent);
   const chipTx=sel=>[...document.querySelectorAll(sel+" input:checked")].map(e=>e.nextElementSibling.textContent);
-  const seEv=lab=>["てんかん重積","段階："+lab,p.iv==="no"?"静脈路なし":"",nc?"NCSE 疑い"+(z?`（脳波の判定：${zl[z]}）`:""):"",respLine,p.bp?"低血圧":"",p.wt?`体重 ${p.wt}kg`:"体重 未入力",
-    "内服中の抗てんかん薬："+(p.home.size?[...p.home].map(k=>`${DN[k]}（${k}）`).join("、"):"未入力"),p.miss?"怠薬・最近の減量や中止がある":"",
-    p.cause.size?"考えられる原因："+chipTx("#se-cause").join("、"):""];
+  const seEv=()=>{const a=[["発作中・5分","30分、BZD 無効","難治・超難治、第2段階も無効"][SEST]+(p.iv==="no"?"、静脈路なし":"")+(nc?"、NCSE 疑い"+(z?`（脳波：${zl[z]}）`:""):"")];
+    const b=[p.respU?"呼吸：未確認":p.resp==="bad"?"呼吸不安定":p.resp==="intub"?"挿管中":"",p.bp?"低血圧":"",p.wt?`体重 ${p.wt}kg`:"体重未入力",
+      p.home.size?[...p.home].map(k=>DN[k]).join("・")+"内服中":"",p.miss?"怠薬・最近の減量あり":"",p.cause.size?"原因："+chipTx("#se-cause").join("、"):""].filter(Boolean);
+    return a.concat([b.join("、")]);};
   const stLab=["発作中・5分","30分","難治・超難治"][SEST];
   if(nc&&z==="ok"){$("se-res").innerHTML=rw+ncV;$("se-out").innerHTML=stabHtml;
-    setKC("se",{subject:"てんかん重積（NCSE 疑い）",ev:seEv(stLab),plan:["NCSE：グリーン　抗てんかん薬の開始・追加・強化は不要。意識障害の他の原因を探す","開始時刻：（記入）"]});return}
+    setKC("se",{subject:"てんかん：重積",ev:seEv(),plan:["抗てんかん薬の開始・追加・強化は不要（NCSE：グリーン）","意識障害の他の原因を検索","開始時刻：（記入）"]});return}
   const L1=stage1(p),L2=stage2(p),L3=stage3(p);
   const lab=["発作中・5分","30分","難治・超難治"][SEST];
   const cur=[L1,L2,L3][SEST];
@@ -1296,8 +1345,9 @@ function renderSe(){
   const top=`<div class="verdict crit" id="se-top"><span class="pill">${lab}</span><div class="big">${esc(topLine(cur))}</div>${nxt?`<div>止まらなければ次：${esc(nxt)}</div>`:""}${p.wt?"":`<div class="sub"><b>体重未入力のため量は早見表を参照</b></div>`}</div>`;
   $("se-res").innerHTML=rw+top;
   const ncBig=ncV?(ncV.match(/<div class="big">(.*?)<\/div>/)||[])[1]:"";
-  setKC("se",{subject:"てんかん重積"+(nc?"（NCSE 疑い）":""),ev:seEv(lab),
-    plan:["今の段階（"+lab+"）："+topLine(cur),nxt?"止まらなければ次："+nxt:"",p.wt?"":"体重未入力のため量は早見表を参照",ncBig?"NCSE（"+(zl[z]||"脳波未入力")+"）："+ncBig:"","開始時刻：（記入）"]});
+  {const o0=scoreOpts(cur).ok[0],o1=SEST<2?scoreOpts([L2,L3][SEST]).ok[0]:null;
+   setKC("se",{subject:"てんかん：重積",ev:seEv(),
+    plan:[o0?seKC(o0):"",o1?"止まらなければ"+seKC(o1):"",ncBig&&z?"NCSE（"+zl[z]+"）："+ncBig:"","開始時刻：（記入）"]});}
   if(ncV)out.push(ncV);
   const gray=nc&&z==="gray";
   if(SEST===0){
@@ -1381,7 +1431,9 @@ function renderAll(){
   }
   if(curTab==="ref"){renderH2();renderEv();}
 }
-/* ============ カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ============ */
+/* ============ カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ============
+   文は「医師が書く程度」：見出し1行＋評価（判断を変えた入力だけ）＋方針（選んだ1案だけ）＋「（… 参照）」。
+   薬は「一般名（商品名） 量」。商品名は KC_BRAND で切り替える（false で一般名だけ）。最初に出る所にだけ付ける。 */
 const KC={};
 function setKC(k,o,hint){
   KC[k]=o;const b=$(k+"-kcb");if(!b)return;
@@ -1392,7 +1444,7 @@ function karteText(k){
   const o=KC[k];if(!o)return "";
   return WardCopy.build({title:"評価・方針",subject:o.subject,
     sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],
-    footer:"抗てんかん薬ナビ "+APP_VER+" の補助判定。最終判断は診察と原典で行う"});
+    footer:"抗てんかん薬ナビ "+APP_VER+" 参照"});
 }
 ["se","sel","sw","ia"].forEach(k=>WardCopy.bind($(k+"-kcb"),()=>karteText(k),{status:$(k+"-kct")}));
 document.addEventListener("input",e=>{if(e.target.closest("[data-ia]"))return;if(e.target.closest("main")){renderAll();save()}});
