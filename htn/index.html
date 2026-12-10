@@ -512,7 +512,7 @@ body.has-dock{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 </main>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../karte.js"></script>
+<script src="../karte-copy.js"></script>
 <script>
 /* ======================= 出典 ======================= */
 const REFS = {
@@ -549,7 +549,7 @@ const CLS = {
 
 
 /* ======================= 入力の読み取り（場面 → 今の判定ロジックの scene に対応づけ） ======================= */
-const APP_VER='2026-12-10a';
+const APP_VER='ver2_2026-12-10b';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const num = id => { const v = parseFloat($('#'+id).value); return isNaN(v) ? null : v; };
@@ -1175,7 +1175,7 @@ function renderRefs(){
   $('#refList').innerHTML = REF_ORDER.map(k=>{const r=REFS[k]; return `<li id="ref-${k}"><span class="tag">${r.label}</span>${esc(r.text)} <a href="${r.url}" target="_blank" rel="noopener">${r.url.replace('https://','')}</a></li>`;}).join('');
 }
 
-/* ======================= カルテ用テキスト（共通の ../karte.js で組み立て・記号の置き換え・コピー） ======================= */
+/* ======================= カルテ用テキスト（共通の ../karte-copy.js で組み立て・記号の置き換え・コピー） ======================= */
 const chipText = el => el && el.nextElementSibling ? el.nextElementSibling.textContent.replace(/\s+/g,' ').trim() : '';
 function karteText(){
   if(!window._last) return '';
@@ -1208,7 +1208,7 @@ function karteText(){
   S.actions.forEach(x=>plan.push(x.t+'：'+first(x.d)));
   if(S.avoid.length) plan.push('避ける薬：'+S.avoid.join('、'));
   plan.push('コンサルト：'+(S.consult.length ? S.consult.map(x=>x.t+'（'+first(x.d).replace(/。$/,'')+'）').join('、') : (S.consultNote||'入力の範囲では該当なし')));
-  return WardKarte.build({
+  return WardCopy.build({
     title:'評価・方針',
     subject:'高血圧　'+MODES[d.mode].name+(acute?'：'+STYPE_NAME[d.sceneRaw]:(d.mode==='discharge'&&d.sceneRaw==='chronicStroke'?'（脳卒中 再発予防）':'')),
     sections:[{h:'評価', lines:ev}, {h:'方針', lines:plan}],
@@ -1237,8 +1237,8 @@ document.addEventListener('change', e=>{
 $$('button.mode').forEach(b=>b.addEventListener('click',()=>{ setMode(b.dataset.mode); show('input'); }));
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
 $('#goResult').addEventListener('click',()=>show('result'));
-/* 成功時はボタンの文字が「コピーしました」に変わる（2秒）。失敗時だけトーストで知らせる */
-WardKarte.bind($('#copyBtn'), karteText, {onDone:ok=>{ if(!ok) toast('コピーできませんでした。もう一度押してください'); }});
+/* 成功時はボタンの文字が「コピーしました」に変わる（2秒）。自動でコピーできない端末では文を選択した欄が開く（karte-copy.js） */
+WardCopy.bind($('#copyBtn'), karteText);
 /* 出典チップ：折りたたんだ「出典」を開いて該当の行へ */
 document.addEventListener('click', e=>{
   const a=e.target.closest('a[href^="#ref"]'); if(!a) return;

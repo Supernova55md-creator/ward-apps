@@ -3,11 +3,12 @@
 
 使い方:  python3 tools/karte.py <slug> [出力フォルダ]
   例:    python3 tools/karte.py setsumei /tmp/karte
-出力:   <出力フォルダ>/<アプリの<title>>.html  （既定の出力フォルダは ./karte-dist）
+出力:   <出力フォルダ>/<アプリの<title>>_<版>.html  （既定の出力フォルダは ./karte-dist）
+        版は本体の APP_VER / APPVER（"verN_YYYY-MM-DDx"）。見つからなければ <title>.html
 
 やること:
   - ../profile.js をインライン化（患者プロファイルの帯はそのまま動く。保存先はその端末のブラウザ）
-  - ../karte.js（カルテ用テキストの共通処理）を読んでいればインライン化
+  - ../karte-copy.js（共通のカルテ用コピー WardCopy）を読んでいればインライン化
   - ../share.js（QR）を外す（カルテ端末では公開URLのQRは不要）
   - アイコンを data URI にする（ファイル1つで完結させる）
   - service worker の登録は file:// では元のガードで動かないので、そのまま残す
@@ -31,7 +32,7 @@ def build(slug, outdir):
         return "<script>\n/* inlined: " + name + " */\n" + js + "\n</script>"
 
     html = re.sub(r'<script src="\.\./profile\.js"[^>]*></script>', lambda m: inline_js("profile.js"), html)
-    html = re.sub(r'<script src="\.\./karte\.js"[^>]*></script>', lambda m: inline_js("karte.js"), html)
+    html = re.sub(r'<script src="\.\./karte-copy\.js"[^>]*></script>', lambda m: inline_js("karte-copy.js"), html)
     html = re.sub(r'<script src="\.\./share\.js"[^>]*></script>\s*', "", html)
 
     ic = os.path.join(app, "icon-192.png")
@@ -54,7 +55,8 @@ def build(slug, outdir):
     warn += sorted(set(re.findall(r'fetch\(\s*["\']([^"\']+)["\']', html)))
     warn = [w for w in warn if "'" not in w and "+" not in w]
     title = re.search(r"<title>(.*?)</title>", html, re.S).group(1).strip()
-    fname = re.sub(r'[\\/:*?"<>|]', "_", title) + ".html"
+    ver = re.search(r'\bAPP_?VER\s*=\s*["\'](ver[0-9.]+_\d{4}-\d{2}-\d{2}[a-z]?)["\']', html)
+    fname = re.sub(r'[\\/:*?"<>|]', "_", title) + ("_" + ver.group(1) if ver else "") + ".html"
     os.makedirs(outdir, exist_ok=True)
     out = os.path.join(outdir, fname)
     open(out, "w", encoding="utf-8").write(html)
