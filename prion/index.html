@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#8B3A62">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="プリオン病ナビ">
+<title>プリオン病ナビ</title>
+<script src="../karte-copy.js"></script>
+<style>
+/* 基調色：ワインレッド（プリオン病）。enc と同じ形（下部タブ・場面→最小入力→結論固定→カルテ用コピー） */
+:root{
+  --bg:#F7F4F5; --surface:#FFFFFF; --ink:#22191D; --muted:#5F5559; --line:#E6DCE0;
+  --accent:#8B3A62; --accent-strong:#6E2A4C; --accent-soft:#F6E8EF;
+  --ok:#2E7D4F; --ok-soft:#E5F3EA; --warn:#A45A06; --warn-soft:#FDEEDC; --crit:#B42318; --crit-soft:#FDE7E5; --info:#2B5B9A; --info-soft:#E7EEF8;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Meiryo","Noto Sans JP",system-ui,sans-serif;
+  --r:12px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#161214; --surface:#211B1E; --ink:#F0E9EC; --muted:#B5A8AE; --line:#3A3035;
+  --accent:#E59BBE; --accent-strong:#F2B9D3; --accent-soft:#3A2230;
+  --ok:#5CC48A; --ok-soft:#173326; --warn:#F0A35A; --warn-soft:#3A2614; --crit:#F27A6E; --crit-soft:#3D1C1A; --info:#8DB7F2; --info-soft:#18263A;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:var(--info)}
+.app{max-width:680px;margin:0 auto;padding:0 calc(14px + env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:19px;font-weight:900;margin:0;white-space:nowrap}
+.brand small{color:var(--muted);font-size:13px;margin-left:auto}
+@media (max-width:420px){.brand small{display:none}}
+section.view{display:none;padding-top:12px}
+section.view.active{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 8px;line-height:1.4}
+.card h2 small{font-size:13px;color:var(--muted);font-weight:500}
+.card h3{font-size:16px;margin:14px 0 6px;color:var(--accent-strong)}
+.q{margin-top:12px}
+.q:first-of-type{margin-top:0}
+.ql{font-size:16px;font-weight:700;color:var(--muted)}
+.ql small{font-size:13px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;line-height:1.3;text-align:left}
+.chip small{display:block;font-size:13px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.9}
+@media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#1a0d14}}
+details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+details.more>summary{cursor:pointer;font-weight:700;font-size:16px;color:var(--accent-strong);min-height:44px;display:flex;align-items:center;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"＋";margin-right:.3em}
+details.more[open]>summary::before{content:"－"}
+.verdict{border:1.5px solid var(--line);border-left-width:6px;border-radius:var(--r);padding:12px 14px;margin-bottom:8px;background:var(--surface)}
+.verdict.ok{border-color:var(--ok);background:var(--ok-soft)}.verdict.warn{border-color:var(--warn);background:var(--warn-soft)}.verdict.crit{border-color:var(--crit);background:var(--crit-soft)}.verdict.info{border-color:var(--info);background:var(--info-soft)}
+.pill{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:1px 9px;border:1px solid currentColor;color:var(--accent-strong);white-space:nowrap}
+.verdict .big{font-size:17px;font-weight:800;line-height:1.45;margin-top:4px}
+.verdict .sub{font-size:16px;margin-top:6px}
+.verdict ul{margin:4px 0 0;padding-left:1.2em}
+.verdict li{margin:2px 0}
+.wait{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:var(--muted);background:var(--surface)}
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 12px}
+.kc-btn{flex:none;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+@media (prefers-color-scheme: dark){.kc-btn{color:#1a0d14}}
+.kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kc-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.4;color:var(--muted)}
+.it{border:1px solid var(--line);border-left:5px solid var(--info);border-radius:10px;padding:8px 10px;margin-top:8px;background:var(--bg)}
+.it.ok{border-left-color:var(--ok)}.it.warn{border-left-color:var(--warn);background:var(--warn-soft)}.it.crit{border-left-color:var(--crit);background:var(--crit-soft)}
+.it .h{font-weight:800;font-size:16px;line-height:1.4}
+.it .m{font-size:16px;line-height:1.6;margin-top:3px}
+.it .m ul{margin:2px 0 0;padding-left:1.15em}
+.st{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.st.off{color:var(--warn)}
+.st.v{color:var(--ok)}
+.st.ov{color:var(--info)}
+.note{background:var(--info-soft);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6;margin-top:8px}
+.caution{background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6;margin-top:8px}
+ul.plain{margin:4px 0 0;padding-left:1.2em}
+ul.plain li{margin:3px 0}
+table.tb{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+table.tb th,table.tb td{border-top:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:top}
+table.tb th{font-size:13px;color:var(--muted)}
+table.tb td:first-child{font-weight:700}
+.wrapx{overflow-x:auto}
+.btn{font:inherit;font-size:16px;font-weight:700;border:1px solid var(--accent);background:var(--surface);color:var(--accent-strong);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.row-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.scn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scn button{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px;min-height:76px;cursor:pointer}
+.scn button b{display:block;font-size:17px;color:var(--accent-strong)}
+.scn button span{font-size:13px;color:var(--muted);line-height:1.4;display:block}
+.xl{font-weight:700}
+.refs{padding-left:1.3em;margin:0;font-size:14px}
+.refs li{margin:6px 0}
+.refs a{word-break:break-all}
+.src{font-size:13px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.lead{font-size:16px;color:var(--muted);margin:0 0 6px}
+.calc{font-size:14px;color:var(--muted);margin-top:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{font:inherit;font-size:13px;border:0;background:none;color:var(--muted);padding:8px 0 10px;min-height:56px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+nav.tabs button b{font-size:16px}
+nav.tabs button[aria-selected="true"]{color:var(--accent-strong)}
+nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:16px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media print{nav.tabs,.kc,.toast{display:none!important}header.top{position:static}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><h1>プリオン病ナビ</h1><small>診断・病型・感染対策・支援</small></div>
+</header>
+
+<!-- ===================== はじめ（場面未選択） ===================== -->
+<section class="view active" id="v-home">
+  <div class="wait">下の場面（診断・病型・感染・支援）を選ぶと、ここに結論が出ます。</div>
+  <div class="card">
+    <h2>場面を選ぶ</h2>
+    <div class="scn">
+      <button type="button" data-go="v-dx"><b>診断</b><span>症状・MRI・髄液・脳波から孤発性CJDの段階と次の検査</span></button>
+      <button type="button" data-go="v-ty"><b>病型</b><span>孤発性・遺伝性・獲得性の見分け</span></button>
+      <button type="button" data-go="v-ic"><b>感染対策</b><span>手術器具・内視鏡・髄液・病棟・届出</span></button>
+      <button type="button" data-go="v-sp"><b>支援</b><span>告知・制度・サーベイランス・在宅と緩和</span></button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>早見表 <small>入力なしで使う要点</small></h2>
+    <div class="caution"><b>この版の扱い：</b>基準・数値・制度は原典との照合が終わっていません（<span class="st off">未照合</span> の印）。使う前に資料タブの原典で確かめてください。</div>
+    <div class="wrapx"><table class="tb" style="margin-top:8px">
+      <tr><th>項目</th><th>要点</th></tr>
+      <tr><td>疑うとき</td><td>数週〜数カ月で進む認知症に、ミオクローヌス・小脳失調・視覚異常・錐体路/錐体外路徴候・無動性無言が加わる。</td></tr>
+      <tr><td>まず出す検査</td><td>MRI 拡散強調画像（皮質リボン・尾状核/被殻の高信号）、脳波（PSD）、髄液（RT-QuIC・14-3-3・総タウ。細胞数・蛋白も）。</td></tr>
+      <tr><td>先に除外</td><td>治療できる病気：自己免疫性脳炎・橋本脳症、非痙攣性てんかん重積、Wernicke脳症、中枢神経感染症、悪性リンパ腫、代謝・薬剤性脳症。</td></tr>
+      <tr><td>病型</td><td>孤発性が最多。家族歴がなくても遺伝性（PRNP 変異）はある。硬膜移植歴・医原性・英国等の滞在歴（変異型）を聞く。</td></tr>
+      <tr><td>感染対策</td><td>病棟の日常ケアは標準予防策。問題は脳・脊髄・硬膜・眼の奥に触れる手術器具（ハイリスク手技）<span class="st off">未照合</span>。</td></tr>
+      <tr><td>届出・連絡</td><td>感染症法の届出（類型・期限は原典で確認 <span class="st off">未照合</span>）と、サーベイランス委員会への連絡は別の手続き。</td></tr>
+      <tr><td>支援</td><td>告知は家族同席で複数回。指定難病の医療費助成、介護保険、訪問看護、緩和ケアを早めに。</td></tr>
+    </table></div>
+  </div>
+  <div class="note">診療判断の補助です。最終判断は診察と原典で行ってください。入力はこの端末にだけ保存し、送信しません。患者の氏名・IDは入れないでください。</div>
+</section>
+
+<!-- ===================== 診断 ===================== -->
+<section class="view" id="v-dx">
+  <div id="dxOut" aria-live="polite"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct"></span></div>
+  <div class="card">
+    <h2>1 臨床</h2>
+    <div class="q"><div class="ql">経過</div><div class="chips" data-one="dx.rpd">
+      <button type="button" class="chip" data-v="y">急速に進む認知症</button>
+      <button type="button" class="chip" data-v="pn">認知症以外の進行性の神経症候<small>失調・視覚・精神症状など</small></button>
+      <button type="button" class="chip" data-v="n">どちらでもない</button>
+    </div></div>
+    <div class="q"><div class="ql">症候 <small>あるものをすべて</small></div><div class="chips" data-multi="dx.sg">
+      <button type="button" class="chip" data-v="myo">ミオクローヌス</button>
+      <button type="button" class="chip" data-v="vc">視覚症状・小脳症状</button>
+      <button type="button" class="chip" data-v="pe">錐体路・錐体外路徴候</button>
+      <button type="button" class="chip" data-v="am">無動性無言</button>
+    </div></div>
+  </div>
+  <div class="card">
+    <h2>2 検査</h2>
+    <div class="q"><div class="ql">MRI 拡散強調画像（DWI）・FLAIR</div><div class="chips" data-one="dx.mri">
+      <button type="button" class="chip" data-v="p">高信号あり<small>尾状核・被殻、または皮質2領域以上</small></button>
+      <button type="button" class="chip" data-v="n">なし</button>
+      <button type="button" class="chip" data-v="u">未施行</button>
+    </div></div>
+    <div class="q"><div class="ql">髄液 RT-QuIC</div><div class="chips" data-one="dx.rtq">
+      <button type="button" class="chip" data-v="p">陽性</button>
+      <button type="button" class="chip" data-v="n">陰性</button>
+      <button type="button" class="chip" data-v="u">未・結果待ち</button>
+    </div></div>
+    <div class="q"><div class="ql">髄液 14-3-3 蛋白</div><div class="chips" data-one="dx.p14">
+      <button type="button" class="chip" data-v="p">陽性</button>
+      <button type="button" class="chip" data-v="n">陰性</button>
+      <button type="button" class="chip" data-v="u">未・結果待ち</button>
+    </div></div>
+    <div class="q"><div class="ql">脳波 PSD（周期性同期性放電）</div><div class="chips" data-one="dx.eeg">
+      <button type="button" class="chip" data-v="p">あり</button>
+      <button type="button" class="chip" data-v="n">なし</button>
+      <button type="button" class="chip" data-v="u">未施行</button>
+    </div></div>
+    <details class="more"><summary>詳しく（総タウ・経過期間・病理・除外）</summary>
+      <div class="q"><div class="ql">髄液 総タウ</div><div class="chips" data-one="dx.tau">
+        <button type="button" class="chip" data-v="p">高値</button>
+        <button type="button" class="chip" data-v="n">基準内</button>
+        <button type="button" class="chip" data-v="u">未</button>
+      </div><p class="calc">総タウは補助所見として表示し、段階の判定には使いません（カットオフ値 <span class="st off">未照合</span>）。</p></div>
+      <div class="q"><div class="ql">発症からの期間</div><div class="chips" data-one="dx.dur">
+        <button type="button" class="chip" data-v="lt2">2年未満</button>
+        <button type="button" class="chip" data-v="ge2">2年以上</button>
+      </div></div>
+      <div class="q"><div class="ql">病理・異常プリオン蛋白</div><div class="chips" data-one="dx.path">
+        <button type="button" class="chip" data-v="y">脳組織で証明（病理・免疫染色・ウエスタンブロット）</button>
+      </div></div>
+      <div class="q"><div class="ql">ほかの病気の除外</div><div class="chips" data-one="dx.excl">
+        <button type="button" class="chip" data-v="y">一通り済み</button>
+        <button type="button" class="chip" data-v="n">まだ・途中</button>
+      </div></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>治療できる鑑別を必ず <small>結果に関係なく</small></h2>
+    <ul class="plain">
+      <li><b>自己免疫性脳炎・橋本脳症</b>：神経抗体、抗TPO・抗Tg抗体、髄液の細胞・蛋白・OCB。<a class="xl" href="../enc/">自己免疫性脳炎・脳症 鑑別ナビへ</a></li>
+      <li><b>非痙攣性てんかん重積</b>：脳波。周期性放電と紛らわしい。</li>
+      <li><b>Wernicke脳症・ビタミン欠乏</b>：ビタミンB1・B12、迷ったらB1を先に投与。</li>
+      <li><b>中枢神経感染症</b>：HSV PCR など。結果までアシクロビルを考える。</li>
+      <li><b>悪性リンパ腫（血管内リンパ腫を含む）・転移・傍腫瘍</b>：造影MRI、LDH・sIL-2R、腫瘍検索。</li>
+      <li><b>代謝・薬剤性脳症</b>：Na・Ca・血糖・肝腎機能・アンモニア、リチウム・セフェピムなど。</li>
+      <li><b>血管炎・脳静脈血栓症</b>、ほかの神経変性疾患（急速進行型のAD・DLB）。</li>
+    </ul>
+    <p class="src">要点は国内診療GLと Hermann 2021 を基にした整理（項目の並びは自作）。<span class="st off">未照合</span></p>
+  </div>
+  <p class="src">判定は<b>海外の基準</b>（Hermann 2021 の sCJD 診断基準）の構成で行う。国内の基準（プリオン病診療ガイドライン・感染症法の届出基準）とは分けて資料タブに置く。</p>
+</section>
+
+<!-- ===================== 病型 ===================== -->
+<section class="view" id="v-ty">
+  <div id="tyOut" aria-live="polite"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="ty-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ty-kct"></span></div>
+  <div class="card">
+    <h2>病型の手がかり</h2>
+    <div class="note" data-wp-show="age:lt65">プロファイル：65歳未満。若い発症では遺伝性・獲得性（硬膜移植・変異型）を先に確かめる。</div>
+    <div class="q"><div class="ql">PRNP 遺伝子検査</div><div class="chips" data-one="ty.prnp">
+      <button type="button" class="chip" data-v="mut">病的変異あり</button>
+      <button type="button" class="chip" data-v="none">変異なし</button>
+      <button type="button" class="chip" data-v="nd">未検査・結果待ち</button>
+    </div></div>
+    <div class="q" id="tyMutQ" hidden><div class="ql">変異</div><div class="chips" data-one="ty.mut">
+      <button type="button" class="chip" data-v="V180I">V180I</button>
+      <button type="button" class="chip" data-v="P102L">P102L</button>
+      <button type="button" class="chip" data-v="E200K">E200K</button>
+      <button type="button" class="chip" data-v="M232R">M232R</button>
+      <button type="button" class="chip" data-v="oth">その他</button>
+    </div></div>
+    <div class="q"><div class="ql">家族歴（認知症・失調・プリオン病）</div><div class="chips" data-one="ty.fam">
+      <button type="button" class="chip" data-v="y">あり</button>
+      <button type="button" class="chip" data-v="n">なし</button>
+      <button type="button" class="chip" data-v="u">不明</button>
+    </div></div>
+    <div class="q"><div class="ql">曝露歴 <small>あるものだけ</small></div><div class="chips" data-multi="ty.exp">
+      <button type="button" class="chip" data-v="dura">硬膜移植・その頃の脳外科手術<small>ヒト乾燥硬膜の使用歴</small></button>
+      <button type="button" class="chip" data-v="iat">ほかの医原性<small>ヒト下垂体由来ホルモン・角膜移植・脳外科器具</small></button>
+      <button type="button" class="chip" data-v="uk">英国など牛海綿状脳症の流行地に長く滞在</button>
+    </div></div>
+    <details class="more"><summary>詳しく（変異型CJDの特徴）</summary>
+      <div class="chips" data-multi="ty.vf">
+        <button type="button" class="chip" data-v="psy">精神症状が先行</button>
+        <button type="button" class="chip" data-v="pain">持続する痛み・異常感覚</button>
+        <button type="button" class="chip" data-v="young">若年発症</button>
+        <button type="button" class="chip" data-v="pul">MRI 視床枕徴候</button>
+        <button type="button" class="chip" data-v="long">経過が6カ月以上</button>
+      </div>
+      <p class="calc">変異型の特徴は表示のための目安で、変異型の診断基準の判定はしない <span class="st off">未照合</span>。</p>
+    </details>
+  </div>
+</section>
+
+<!-- ===================== 感染対策 ===================== -->
+<section class="view" id="v-ic">
+  <div id="icOut" aria-live="polite"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="ic-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ic-kct"></span></div>
+  <div class="card">
+    <h2>誰の・何をするか</h2>
+    <div class="q"><div class="ql">患者</div><div class="chips" data-one="ic.who">
+      <button type="button" class="chip" data-v="sus">プリオン病（確実・ほぼ確実・疑い）</button>
+      <button type="button" class="chip" data-v="risk">リスク保有者<small>PRNP 変異・硬膜移植歴・家族歴</small></button>
+      <button type="button" class="chip" data-v="gen">疑っていない一般の患者</button>
+    </div></div>
+    <div class="q"><div class="ql">場面</div><div class="chips" data-one="ic.act">
+      <button type="button" class="chip" data-v="surg">ハイリスク手技<small>脳・脊髄・硬膜・眼（網膜・視神経）に触れる手術</small></button>
+      <button type="button" class="chip" data-v="endo">内視鏡</button>
+      <button type="button" class="chip" data-v="csf">腰椎穿刺・髄液・検体</button>
+      <button type="button" class="chip" data-v="care">病棟の日常ケア</button>
+      <button type="button" class="chip" data-v="dead">剖検・ご遺体</button>
+      <button type="button" class="chip" data-v="rep">届出・連絡</button>
+    </div></div>
+  </div>
+  <div class="caution">感染対策は院内の手順書と感染対策部門の判断が優先です。このアプリには院内の手順は入れていません。</div>
+</section>
+
+<!-- ===================== 支援 ===================== -->
+<section class="view" id="v-sp">
+  <div id="spOut" aria-live="polite"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="sp-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sp-kct"></span></div>
+  <div class="card">
+    <h2>いまの段階</h2>
+    <div class="chips" data-one="sp.st">
+      <button type="button" class="chip" data-v="dx">診断がついた・告知の前</button>
+      <button type="button" class="chip" data-v="ann">告知後・入院中</button>
+      <button type="button" class="chip" data-v="home">退院・在宅/施設の準備</button>
+      <button type="button" class="chip" data-v="eol">終末期</button>
+    </div>
+    <p class="calc" id="spAge"></p>
+    <details class="more"><summary>詳しく（遺伝性の可能性）</summary>
+      <div class="chips" data-one="sp.gen">
+        <button type="button" class="chip" data-v="y">遺伝性の可能性あり・PRNP 変異あり</button>
+      </div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>関連するナビ</h2>
+    <p style="margin:0"><a class="xl" href="../nan/">指定難病・制度ナビ</a>（医療費助成の開始日・介護保険の特定疾病・訪問看護の別表第7）　<a class="xl" href="../shi/">肢体不自由 等級判定ナビ</a></p>
+  </div>
+</section>
+
+<!-- ===================== 資料 ===================== -->
+<section class="view" id="v-ref">
+  <div class="card">
+    <h2>病型の早見 <small>国内診療GLの分類を要約</small></h2>
+    <div class="wrapx"><table class="tb">
+      <tr><th>病型</th><th>主なもの</th><th>手がかり</th></tr>
+      <tr><td>孤発性</td><td>孤発性CJD（MM1・MV1 が典型。MM2・MV2・VV2 などは非典型）</td><td>最多。急速進行性認知症＋ミオクローヌス。PRNP 変異なし</td></tr>
+      <tr><td>遺伝性</td><td>遺伝性CJD、GSS、致死性家族性不眠症</td><td>PRNP 変異。家族歴がないことも多い。日本では V180I・P102L・E200K・M232R など</td></tr>
+      <tr><td>獲得性</td><td>硬膜移植後CJD、ほかの医原性、変異型CJD</td><td>ヒト乾燥硬膜の移植歴、ヒト下垂体由来ホルモン、牛海綿状脳症の流行地での滞在</td></tr>
+    </table></div>
+    <p class="src">分類の要点は自分の言葉でまとめた。変異の頻度・臨床像は <span class="st off">未照合</span></p>
+  </div>
+  <div class="card">
+    <h2>海外では：孤発性CJDの診断基準 <small>Hermann 2021（Lancet Neurol）の構成</small></h2>
+    <ul class="plain">
+      <li><b>確実例</b>：脳組織で病理・免疫染色・ウエスタンブロットにより証明。</li>
+      <li><b>ほぼ確実例</b>：①急速進行性認知症＋4症候（ミオクローヌス／視覚・小脳症状／錐体路・錐体外路徴候／無動性無言）のうち2つ以上＋次の1つ以上：脳波PSD、髄液14-3-3陽性、MRI（DWI・FLAIR）で尾状核・被殻または皮質2領域以上の高信号　②進行性の神経症候＋RT-QuIC 陽性（髄液またはほかの組織）。</li>
+      <li><b>疑い例</b>：急速進行性認知症＋4症候のうち2つ以上、経過2年未満。</li>
+      <li>いずれも通常の検査でほかの病気が説明できないこと。</li>
+    </ul>
+    <p class="src">この要約は原典との照合前です <span class="st off">未照合</span>（14-3-3 の経過期間の条件、総タウの扱い、皮質の領域の数え方を原典で確認する）。CDC の基準も同じ構成だが細部が違う可能性がある <span class="st off">未照合</span>。</p>
+  </div>
+  <div class="card">
+    <h2>国内の基準</h2>
+    <p style="margin:0">国内の診断基準（プリオン病診療ガイドライン・指定難病23 プリオン病・感染症法の届出基準）は、原典を確かめてから載せる。<span class="st off">未照合</span></p>
+    <p class="calc">海外の基準と混ぜない。国内の判定はアプリでは出していません。</p>
+  </div>
+  <div class="card">
+    <h2>検査の特徴 <small>数値はすべて未照合</small></h2>
+    <div class="wrapx"><table class="tb">
+      <tr><th>検査</th><th>要点</th></tr>
+      <tr><td>MRI DWI</td><td>皮質リボン状・線条体の高信号。早期から出やすく感度が高い。ADC 低下を伴う <span class="st off">未照合</span></td></tr>
+      <tr><td>髄液 RT-QuIC</td><td>特異度が非常に高い。感度は病型（MM2・VV1 など）で下がる <span class="st off">未照合</span></td></tr>
+      <tr><td>髄液 14-3-3・総タウ</td><td>神経細胞が急に壊れると上がる。脳炎・脳梗塞・てんかん重積でも陽性になり特異度は低い <span class="st off">未照合</span></td></tr>
+      <tr><td>脳波 PSD</td><td>中期に出やすく、早期・末期には出ないことがある。繰り返し記録する <span class="st off">未照合</span></td></tr>
+      <tr><td>PRNP 遺伝子</td><td>病的変異とコドン129多型（日本人は MM が多い）を見る。説明と同意、遺伝カウンセリング <span class="st off">未照合</span></td></tr>
+    </table></div>
+    <p class="src">髄液検査・遺伝子検査の提出先と手順は研究班のサイトで確認（このアプリには載せていない）。</p>
+  </div>
+  <div class="card">
+    <h2>未照合の一覧</h2>
+    <ul class="plain" id="todoList"></ul>
+  </div>
+  <div class="card">
+    <h2>出典</h2>
+    <p class="lead">リンクのタイトルを確かめたものに <span class="st v">確認済</span>、まだのものに <span class="st off">タイトル未確認</span> を付けている。</p>
+    <ol class="refs" id="refList"></ol>
+  </div>
+  <div class="card">
+    <h2>代表例で確かめる</h2>
+    <div class="row-btn" id="exBtns"></div>
+  </div>
+  <div class="card">
+    <h2>このアプリについて</h2>
+    <p style="margin:0">場面を選び、少しの入力で結論を上に出す。入力はこの端末にだけ保存し、送信しない。患者の氏名・IDは入力しない。診療判断の補助であり、最終判断は診察と原典で行う。</p>
+    <p style="margin-top:10px">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  </div>
+</section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<nav class="tabs" role="tablist" aria-label="場面"><div class="in">
+  <button type="button" role="tab" data-view="v-dx" aria-selected="false"><b>診断</b>CJD段階</button>
+  <button type="button" role="tab" data-view="v-ty" aria-selected="false"><b>病型</b>孤発・遺伝・獲得</button>
+  <button type="button" role="tab" data-view="v-ic" aria-selected="false"><b>感染</b>器具・届出</button>
+  <button type="button" role="tab" data-view="v-sp" aria-selected="false"><b>支援</b>告知・制度</button>
+  <button type="button" role="tab" data-view="v-ref" aria-selected="false"><b>資料</b>基準・出典</button>
+</div></nav>
+
+<script>
+var APP_VER="ver1_2026-12-11x";
+(function(){
+"use strict";
+var KEY="prion-v1";
+var FILE=location.protocol==="file:";
+function $(id){return document.getElementById(id);}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+var OFF='<span class="st off">未照合</span>';
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},2200);}
+
+/* ---------- 出典（v:true はタイトルを確かめたもの） ---------- */
+var R=[
+  {k:"jgl",t:"プリオン病診療ガイドライン（最新版。研究班サイトの掲載を確認する）",u:"https://prion.umin.jp/guideline/",v:false},
+  {k:"jic",t:"プリオン病感染予防ガイドライン（2020年版）",u:"https://prion.umin.jp/guideline/",v:false},
+  {k:"mhlw",t:"厚生労働省：感染症法に基づく医師の届出のお願い（クロイツフェルト・ヤコブ病）",u:"https://www.mhlw.go.jp/bunya/kenkou/kekkaku-kansenshou11/01-05-05.html",v:false},
+  {k:"nan",t:"難病情報センター：プリオン病（指定難病23）",u:"https://www.nanbyou.or.jp/",v:false},
+  {k:"her21",t:"Hermann P, et al. Biomarkers and diagnostic guidelines for sporadic Creutzfeldt-Jakob disease. Lancet Neurol. 2021",u:"https://pubmed.ncbi.nlm.nih.gov/33609480/",v:false},
+  {k:"her18",t:"Validation and utilization of amended diagnostic criteria in Creutzfeldt-Jakob disease surveillance",u:"https://pubmed.ncbi.nlm.nih.gov/29934424/",v:false},
+  {k:"cdc",t:"CDC：Creutzfeldt-Jakob Disease の診断（臨床向け）",u:"https://www.cdc.gov/creutzfeldt-jakob/",v:false}
+];
+var TODO=[
+  "国内の孤発性CJD診断基準（診療GL・指定難病・届出基準）の文言と、海外基準との違い",
+  "Hermann 2021：14-3-3 の経過期間の条件、総タウの扱い、MRIの皮質領域の数え方",
+  "髄液 総タウのカットオフ値、RT-QuIC・14-3-3・MRI・PSD の感度と特異度",
+  "感染症法上の類型・届出期限・届出の対象（確実・ほぼ確実・疑いのどれか）",
+  "感染予防GL：ハイリスク手技・高リスク組織の範囲、洗浄・滅菌の方法、内視鏡・髄液・剖検の扱い",
+  "サーベイランス委員会への連絡方法、髄液検査・遺伝子検査の提出先",
+  "指定難病の申請、介護保険（40〜64歳の特定疾病「初老期における認知症」に含まれるか）、身体障害者手帳、訪問看護の別表第7",
+  "日本の PRNP 変異の頻度と臨床像、変異型CJDの特徴"
+];
+
+/* ---------- 状態 ---------- */
+var S={view:"v-home",dx:{sg:[]},ty:{exp:[],vf:[]},ic:{},sp:{}};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"){["dx","ty","ic","sp"].forEach(function(k){if(o[k])S[k]=o[k];});if(o.view)S.view=o.view;}}catch(e){}
+  S.dx.sg=S.dx.sg||[];S.ty.exp=S.ty.exp||[];S.ty.vf=S.ty.vf||[];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function get(p){var a=p.split(".");return S[a[0]][a[1]];}
+function setp(p,v){var a=p.split(".");if(v==null)delete S[a[0]][a[1]];else S[a[0]][a[1]]=v;}
+function prof(){var p={};try{if(window.WardProfile)p=WardProfile.get()||{};}catch(e){}return p;}
+
+function paint(){
+  document.querySelectorAll("[data-one]").forEach(function(g){var v=get(g.dataset.one);g.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===v));});});
+  document.querySelectorAll("[data-multi]").forEach(function(g){var v=get(g.dataset.multi)||[];g.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",String(v.indexOf(b.dataset.v)>=0));});});
+}
+function box(cls,pill,big,body){return '<div class="verdict '+cls+'"><span class="pill">'+esc(pill)+'</span><div class="big">'+big+'</div>'+(body?'<div class="sub">'+body+'</div>':'')+'</div>';}
+function wait(t){return '<div class="wait">'+esc(t)+'</div>';}
+function it(cls,h,m){return '<div class="it '+cls+'"><div class="h">'+h+'</div><div class="m">'+m+'</div></div>';}
+function ul(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul>';}
+function strip(h){var d=document.createElement("div");d.innerHTML=h;d.querySelectorAll(".st").forEach(function(s){s.textContent="（"+s.textContent+"）";});return d.textContent.replace(/\s+/g," ").trim();}
+
+/* ---------- 診断（海外の基準 Hermann 2021 の構成） ---------- */
+var SGN={myo:"ミオクローヌス",vc:"視覚・小脳症状",pe:"錐体路・錐体外路徴候",am:"無動性無言"};
+var PN={p:"陽性",n:"陰性",u:"未"};
+function dxEval(d){
+  var sg=(d.sg||[]).length,rpd=d.rpd==="y",prog=d.rpd==="y"||d.rpd==="pn";
+  var d14=d.p14==="p"&&d.dur!=="ge2";
+  var sup=[];if(d.eeg==="p")sup.push("脳波PSD");if(d14)sup.push("髄液14-3-3陽性");if(d.mri==="p")sup.push("MRI高信号");
+  var r={lv:"none",why:""};
+  if(d.path==="y")r={lv:"def",why:"脳組織で証明"};
+  else if(prog&&d.rtq==="p")r={lv:"prob",why:"進行性の神経症候＋RT-QuIC陽性"};
+  else if(rpd&&sg>=2&&sup.length)r={lv:"prob",why:"急速進行性認知症＋症候"+sg+"つ＋"+sup.join("・")};
+  else if(rpd&&sg>=2&&d.dur!=="ge2")r={lv:"poss",why:"急速進行性認知症＋症候"+sg+"つ（検査の裏付けなし）"};
+  else r={lv:"none",why:!d.rpd?"":(rpd?"症候が"+sg+"つ":(prog?"急速進行性認知症ではない（RT-QuIC陽性なら ほぼ確実例）":"進行性の経過ではない"))};
+  if(d.p14==="p"&&d.dur==="ge2")r.note="経過2年以上のため 14-3-3 陽性を裏付けに数えていない（条件は "+"原典で確認）";
+  return r;
+}
+function dxNext(d,r){
+  var n=[];
+  if(d.mri!=="p"&&d.mri!=="n")n.push("MRI 拡散強調画像（DWI）・FLAIR：皮質リボン、尾状核・被殻を見る");
+  if(d.rtq!=="p"&&d.rtq!=="n")n.push("髄液 RT-QuIC・14-3-3・総タウ（細胞数・蛋白・糖・OCB も同時に）。提出先は研究班サイトで確認");
+  else if(d.p14!=="p"&&d.p14!=="n")n.push("髄液 14-3-3・総タウ");
+  if(d.eeg!=="p"&&d.eeg!=="n")n.push("脳波：PSD の確認（早期・末期は出にくい。繰り返す）");
+  else if(d.eeg==="n"&&r.lv!=="def"&&r.lv!=="prob")n.push("脳波の再検（経過で PSD が出ることがある）");
+  if(d.rtq==="n"&&r.lv!=="def")n.push("RT-QuIC 陰性でも否定はできない（非典型の孤発性・遺伝性）。経過・再検・PRNP 遺伝子検査を考える");
+  if(d.excl!=="y")n.push("除外：神経抗体、抗TPO・抗Tg抗体、ビタミンB1・B12、甲状腺、電解質・血糖・アンモニア、HSV PCR、造影MRI、LDH・sIL-2R");
+  if(r.lv!=="none")n.push("病型の確認（家族歴・硬膜移植歴・滞在歴、PRNP 遺伝子検査）→ 病型タブ");
+  if(r.lv!=="none")n.push("届出・サーベイランスへの連絡 → 感染タブ「届出・連絡」");
+  return n;
+}
+function renderDx(){
+  var d=S.dx,el=$("dxOut");
+  if(!d.rpd&&d.path!=="y"){el.innerHTML=wait("経過（急速に進む認知症など）を選ぶと出ます");setKC("dx",null,"経過を選ぶとコピーできます");return;}
+  var r=dxEval(d),nx=dxNext(d,r);
+  var L={def:["crit","確実例（definite）相当"],prob:["crit","ほぼ確実例（probable）相当"],poss:["warn","疑い例（possible）相当"],none:["info","基準を満たさない（現時点）"]}[r.lv];
+  var body=(r.why?"根拠："+esc(r.why)+"<br>":"")+(d.tau==="p"?"総タウ高値（補助所見、判定には使わない）<br>":"")+(r.note?esc(r.note)+" "+OFF+"<br>":"")+
+    "<b>次の一手</b>"+ul(nx.map(esc))+
+    '<div style="margin-top:6px"><b>治療できる鑑別</b>：自己免疫性脳炎・橋本脳症、非痙攣性てんかん重積、Wernicke脳症、感染症、悪性リンパ腫、代謝・薬剤性。'+(FILE?'':'<a class="xl" href="../enc/">脳炎鑑別ナビ</a>')+'</div>'+
+    '<div class="calc">海外の基準（Hermann 2021）の構成での判定 '+OFF+'。国内の基準での判定は出していない。</div>';
+  el.innerHTML=box(L[0],"診断（海外の基準）",esc(L[1]),body);
+  var ev=["経過："+({y:"急速進行性認知症",pn:"認知症以外の進行性神経症候",n:"進行性の経過ではない"}[d.rpd]||"未入力")+"、症候："+((d.sg||[]).map(function(k){return SGN[k];}).join("・")||"なし"),
+    "MRI DWI高信号 "+({p:"あり",n:"なし",u:"未施行"}[d.mri]||"未入力")+"、RT-QuIC "+(PN[d.rtq]||"未入力")+"、14-3-3 "+(PN[d.p14]||"未入力")+"、脳波PSD "+({p:"あり",n:"なし",u:"未施行"}[d.eeg]||"未入力")+(d.tau?"、総タウ "+({p:"高値",n:"基準内",u:"未"}[d.tau]):""),
+    "海外の基準（Hermann 2021）で "+L[1]+(r.why?"（"+r.why+"）":"")+"（未照合）"];
+  setKC("dx",{subject:"孤発性CJD疑い（診断の段階）",ev:ev,plan:nx.concat(["治療できる鑑別（自己免疫性脳炎・橋本脳症・NCSE・Wernicke・感染症・リンパ腫・代謝/薬剤性）を並行して除外"])},"");
+}
+
+/* ---------- 病型 ---------- */
+var MUT={V180I:"V180I：高齢発症・経過が比較的緩徐・家族歴が乏しいことが多いとされる",P102L:"P102L：GSS（小脳失調で始まることが多い）",E200K:"E200K：孤発性CJDに似た急速な経過",M232R:"M232R：家族歴が乏しいことが多いとされる",oth:"その他の変異：研究班に相談"};
+function renderTy(){
+  var t=S.ty,el=$("tyOut");$("tyMutQ").hidden=t.prnp!=="mut";
+  var exp=t.exp||[],vf=t.vf||[];
+  if(!t.prnp&&!t.fam&&!exp.length){el.innerHTML=wait("遺伝子検査・家族歴・曝露歴のどれかを選ぶと出ます");setKC("ty",null,"どれかを選ぶとコピーできます");return;}
+  var cls,big,pts=[],plan=[];
+  if(t.prnp==="mut"){cls="crit";big="遺伝性プリオン病";if(t.mut)pts.push(MUT[t.mut]+" "+OFF);
+    plan.push("遺伝カウンセリング（血縁者への説明は本人・家族の意向を確かめてから）");plan.push("血縁者の発症前検査は慎重に（希望時は専門の遺伝外来へ）");}
+  else if(exp.indexOf("dura")>=0){cls="crit";big="獲得性：硬膜移植後CJD の疑い";pts.push("移植から発症まで長い潜伏期がある "+OFF);plan.push("移植の時期・施設・製品の確認（手術記録）");plan.push(t.prnp==="none"?"PRNP 変異なしを確認済み":"PRNP 遺伝子検査で遺伝性を除く");}
+  else if(exp.indexOf("iat")>=0){cls="crit";big="獲得性：医原性CJD の疑い";plan.push("曝露の内容・時期の確認");plan.push(t.prnp==="none"?"PRNP 変異なしを確認済み":"PRNP 遺伝子検査");}
+  else if(exp.indexOf("uk")>=0&&vf.length>=2){cls="crit";big="獲得性：変異型CJD を考える";pts.push("特徴："+vf.map(function(k){return {psy:"精神症状が先行",pain:"痛み・異常感覚",young:"若年発症",pul:"視床枕徴候",long:"経過が長い"}[k];}).join("・"));plan.push("ただちに研究班・サーベイランス委員会へ相談（扁桃生検などの要否）"+" "+OFF);}
+  else if(t.fam==="y"&&t.prnp!=="none"){cls="warn";big="遺伝性を先に考える";plan.push("PRNP 遺伝子検査（説明と同意、遺伝カウンセリング）");}
+  else if(t.prnp==="none"){cls="ok";big="孤発性（獲得性の曝露なし・PRNP 変異なし）";if(exp.indexOf("uk")>=0)pts.push("滞在歴はあるが変異型の特徴は少ない（詳しくで入力）");plan.push("コドン129多型・病型（MM1 など）は病理・研究班の解析で");}
+  else{cls="warn";big="孤発性が最も多いが、遺伝性を除けていない";pts.push("家族歴がなくても遺伝性はある（日本では V180I・M232R など）"+" "+OFF);plan.push("PRNP 遺伝子検査を検討（説明と同意）");}
+  if(exp.indexOf("uk")>=0&&vf.length<2&&big.indexOf("変異型")<0)pts.push("流行地の滞在歴あり：変異型の特徴（詳しく）も確認");
+  var p=prof();if(p.age==="lt65")pts.push("プロファイル：65歳未満");
+  el.innerHTML=box(cls,"病型",esc(big),(pts.length?ul(pts):"")+"<b>次に</b>"+ul(plan.map(esc))+'<div class="calc">病型の見分けは国内診療GLの分類による要約 '+OFF+'</div>');
+  var ev=["PRNP："+({mut:"病的変異あり"+(t.mut?"（"+(t.mut==="oth"?"その他":t.mut)+"）":""),none:"変異なし",nd:"未検査"}[t.prnp]||"未入力")+"、家族歴："+({y:"あり",n:"なし",u:"不明"}[t.fam]||"未入力"),
+    "曝露歴："+(exp.map(function(k){return {dura:"硬膜移植",iat:"医原性",uk:"流行地滞在"}[k];}).join("・")||"なし"),"病型："+big];
+  setKC("ty",{subject:"プリオン病 病型の評価",ev:ev,plan:plan},"");
+}
+
+/* ---------- 感染対策 ---------- */
+var IC={
+ surg:{
+  sus:["crit","ハイリスク手技：プリオン病として扱う",["可能なら単回使用の器具を使い、使用後は焼却する","再使用する器具は感染予防GLの方法で洗浄・滅菌し、ほかの器具と分けて追跡できるようにする "+OFF,"手術・処置の予定は感染対策部門・中央材料部門と事前に決める","必要性の低い手技は延期・中止も検討"]],
+  risk:["crit","ハイリスク手技：プリオン病の疑いと同じ扱いを考える",["リスク保有者の扱いは感染予防GLで確認 "+OFF,"器具は単回使用を優先、再使用器具はGLの方法で処理し追跡","事前に感染対策部門と相談"]],
+  gen:["warn","ハイリスク手技：疑っていなくてもGLに沿った洗浄・滅菌",["脳・脊髄・硬膜・眼の奥に触れる再使用器具は、プリオン病を疑っていなくても感染予防GLに沿って洗浄・滅菌する（厚労省の通知） "+OFF,"後でプリオン病と分かったときに器具を追える記録を残す"]]},
+ endo:{
+  sus:["warn","内視鏡：対象部位で扱いが変わる",["消化管内視鏡は低リスク組織として通常の洗浄・消毒で可とされる "+OFF,"神経内視鏡など高リスク組織に触れるものはハイリスク手技と同じ扱い","生検鉗子などは単回使用を優先","実施の可否と後処理は感染対策部門と決める"]],
+  risk:["warn","内視鏡：対象部位で扱いが変わる",["消化管内視鏡は通常の洗浄・消毒 "+OFF,"高リスク組織に触れるものはハイリスク手技と同じ扱い"]],
+  gen:["ok","内視鏡：通常の洗浄・消毒",["プリオン病を疑っていなければ院内の通常手順"]]},
+ csf:{
+  sus:["warn","腰椎穿刺・髄液：手袋・目の保護、単回使用、検体に明記",["髄液の感染性は脳より低いが、取り扱いに注意する組織とされる "+OFF,"針・器具は単回使用。目の保護と手袋","検体容器と依頼書に「プリオン病疑い」と書き、検査部門に先に連絡","こぼれたときの処理は感染予防GLと院内手順で "+OFF,"血液・尿は標準予防策"]],
+  risk:["warn","腰椎穿刺・髄液：疑いと同じ扱いを考える",["単回使用・目の保護と手袋","検体の扱いは検査部門と相談"]],
+  gen:["ok","腰椎穿刺・髄液：標準予防策",["プリオン病を疑っていなければ通常の手順"]]},
+ care:{
+  sus:["ok","病棟の日常ケア：標準予防策でよい",["日常の接触・会話・食事介助ではうつらない","個室隔離は不要。食器・リネン・入浴は通常 "+OFF,"血液・体液の付着は標準予防策で処理","家族・職員の不安には「日常のケアではうつらない」と説明"]],
+  risk:["ok","病棟の日常ケア：標準予防策",["日常のケアは通常どおり"]],
+  gen:["ok","病棟の日常ケア：標準予防策",["通常どおり"]]},
+ dead:{
+  sus:["warn","剖検・ご遺体",["剖検は確定診断に重要。対応できる施設・研究班に相談 "+OFF,"ご遺体の処置・搬送・葬儀は標準予防策で、通常の火葬でよいとされる "+OFF,"葬儀社には必要な範囲で伝える（家族の同意）"]],
+  risk:["info","剖検・ご遺体",["発症していなければ通常どおり。剖検時は感染予防GLを確認 "+OFF]],
+  gen:["ok","剖検・ご遺体",["通常どおり"]]},
+ rep:{
+  sus:["crit","届出・連絡：2つの別の手続き",["感染症法の届出：類型・期限・対象（確実／ほぼ確実／疑い）は厚労省の届出基準で確認して保健所へ "+OFF,"サーベイランス委員会への連絡（研究班）：患者・家族の同意のうえ、地域の担当委員へ。連絡方法は研究班サイトで確認 "+OFF,"指定難病の申請は支援タブ"]],
+  risk:["info","届出・連絡",["発症していなければ感染症法の届出は不要と考えられる "+OFF,"リスク保有の情報（硬膜移植歴・変異）は診療録に残す"]],
+  gen:["info","届出・連絡",["該当なし"]]}
+};
+var ICW={sus:"プリオン病（確実・ほぼ確実・疑い）",risk:"リスク保有者",gen:"疑っていない一般の患者"};
+var ICA={surg:"ハイリスク手技",endo:"内視鏡",csf:"腰椎穿刺・髄液・検体",care:"病棟の日常ケア",dead:"剖検・ご遺体",rep:"届出・連絡"};
+function renderIc(){
+  var c=S.ic,el=$("icOut");
+  if(!c.who||!c.act){el.innerHTML=wait("患者と場面を選ぶと出ます");setKC("ic",null,"患者と場面を選ぶとコピーできます");return;}
+  var x=IC[c.act][c.who];
+  el.innerHTML=box(x[0],"感染対策",esc(x[1]),ul(x[2])+'<div class="calc">要点はプリオン病感染予防ガイドラインを基にした要約。院内の手順書が優先 '+OFF+'</div>');
+  setKC("ic",{subject:"プリオン病 感染対策（"+ICA[c.act]+"）",ev:["患者："+ICW[c.who],"場面："+ICA[c.act]],plan:x[2].map(strip)},"");
+}
+
+/* ---------- 支援 ---------- */
+function ageLine(){var a=prof().age;
+  if(a==="lt65")return "65歳未満：40〜64歳なら介護保険の第2号被保険者（特定疾病に該当するかを確認 "+OFF+"）。40歳未満は障害福祉サービスを使う。";
+  if(a==="65-74"||a==="ge75")return "65歳以上：介護保険の第1号被保険者。早めに要介護認定を申請。";
+  return "年齢は患者プロファイル（上の帯）から入る。未設定なら介護保険の区分は年齢で分かれる。";}
+var SP={
+ dx:["告知の準備",["主治医・看護師・医療ソーシャルワーカーで方針をそろえ、家族の同席を調整","まず家族（キーパーソン）に説明し、本人への伝え方を一緒に決める","伝える内容：病名、進行が速いこと、根本治療がないこと、症状を和らげるケアはできること、日常の接触ではうつらないこと","1回で終えず、時間をおいて繰り返す。質問を書き出してもらう","遺伝性の可能性があれば、遺伝の話は別の機会に遺伝カウンセリングとともに"]],
+ ann:["制度と連絡を始める",["指定難病（プリオン病）の医療費助成を申請（臨床調査個人票）。開始日の考え方は「指定難病・制度ナビ」 "+OFF,"介護保険の要介護認定を早めに申請（進行が速い）","サーベイランス委員会への連絡（同意のうえ） "+OFF,"感染症法の届出（感染タブ）","療養場所の希望（自宅・施設・病院）を早めに聞く","医療ソーシャルワーカーへ依頼"]],
+ home:["在宅・施設の準備",["訪問診療・訪問看護（プリオン病は訪問看護の別表第7に該当するかを確認 "+OFF+"）","介護保険のサービス、福祉用具（ベッド・車いす）、レスパイト入院の先を決める","身体障害者手帳（肢体不自由など）の申請時期を検討 "+OFF,"経管栄養・吸引・急変時の方針を家族と話し合い記録","施設・事業所には「日常ケアではうつらない」ことを伝え、受け入れの不安を減らす"]],
+ eol:["終末期・緩和ケア",["苦痛の緩和を優先：ミオクローヌス・不穏・痛み・発熱・分泌物への対症療法（薬と用量は原典で確認 "+OFF+"）","誤嚥性肺炎・褥瘡・拘縮への対応","延命治療・経管栄養・看取りの場所の意思決定を、家族と繰り返し確認","家族の心理的支援、看取り後のグリーフケア","剖検の意義（確定診断・家族への情報）を、押しつけずに説明"]]
+};
+function renderSp(){
+  var s=S.sp,el=$("spOut");$("spAge").innerHTML=ageLine();
+  if(!s.st){el.innerHTML=wait("いまの段階を選ぶと出ます");setKC("sp",null,"段階を選ぶとコピーできます");return;}
+  var x=SP[s.st],l=x[1].slice();
+  if(s.gen==="y")l.push("遺伝性の可能性：遺伝カウンセリング、血縁者への説明の進め方を家族と相談");
+  el.innerHTML=box("info","支援",esc(x[0]),ul(l)+'<div class="calc">'+ageLine()+'</div><div class="calc">制度の名称・手続きは公式サイトで確認 '+OFF+'</div>');
+  setKC("sp",{subject:"プリオン病 療養支援（"+x[0]+"）",ev:["段階："+x[0],strip(ageLine())],plan:l.map(strip)},"");
+}
+
+/* ---------- カルテ用コピー（共通の ../karte-copy.js） ---------- */
+var KCO={};
+function setKC(k,o,hint){KCO[k]=o;var b=$(k+"-kcb");if(!b)return;b.disabled=!o;b.setAttribute("aria-disabled",String(!o));$(k+"-kct").textContent=o?"":(hint||"");}
+function kcText(k){var o=KCO[k];if(!o)return "";
+  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],footer:"プリオン病ナビ "+APP_VER+" 参照（基準・数値は原典で確認）"});}
+
+/* ---------- 画面 ---------- */
+function render(){renderDx();renderTy();renderIc();renderSp();paint();save();}
+function show(id){
+  S.view=id;
+  document.querySelectorAll("section.view").forEach(function(v){v.classList.toggle("active",v.id===id);});
+  document.querySelectorAll("nav.tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===id?"true":"false");});
+  save();window.scrollTo(0,0);
+}
+
+/* ---------- 代表例 ---------- */
+var EX={
+ "診断：確実例":{dx:{rpd:"y",sg:["myo"],mri:"p",rtq:"p",p14:"p",eeg:"p",path:"y"},v:"v-dx"},
+ "診断：ほぼ確実（RT-QuIC）":{dx:{rpd:"pn",sg:["vc"],mri:"u",rtq:"p",p14:"u",eeg:"u"},v:"v-dx"},
+ "診断：ほぼ確実（MRI）":{dx:{rpd:"y",sg:["myo","am"],mri:"p",rtq:"u",p14:"u",eeg:"n"},v:"v-dx"},
+ "診断：疑い例":{dx:{rpd:"y",sg:["myo","pe"],mri:"n",rtq:"n",p14:"n",eeg:"n",dur:"lt2"},v:"v-dx"},
+ "診断：満たさない":{dx:{rpd:"y",sg:["pe"],mri:"n",rtq:"n",p14:"n",eeg:"n"},v:"v-dx"},
+ "病型：遺伝性 V180I":{ty:{prnp:"mut",mut:"V180I",fam:"n",exp:[],vf:[]},v:"v-ty"},
+ "病型：硬膜移植後":{ty:{prnp:"none",fam:"n",exp:["dura"],vf:[]},v:"v-ty"},
+ "病型：孤発性":{ty:{prnp:"none",fam:"n",exp:[],vf:[]},v:"v-ty"},
+ "感染：疑い×手術":{ic:{who:"sus",act:"surg"},v:"v-ic"},
+ "感染：疑い×病棟":{ic:{who:"sus",act:"care"},v:"v-ic"},
+ "支援：告知前":{sp:{st:"dx"},v:"v-sp"},
+ "支援：在宅準備":{sp:{st:"home",gen:"y"},v:"v-sp"}
+};
+$("exBtns").innerHTML=Object.keys(EX).map(function(k){return '<button type="button" class="btn" data-ex="'+esc(k)+'">'+esc(k)+'</button>';}).join("");
+
+/* ---------- イベント ---------- */
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  if(t.dataset.view&&t.closest("nav.tabs")){show(t.dataset.view);return;}
+  if(t.dataset.go){show(t.dataset.go);return;}
+  if(t.dataset.ex){var x=EX[t.dataset.ex];["dx","ty","ic","sp"].forEach(function(k){if(x[k])S[k]=JSON.parse(JSON.stringify(x[k]));});render();show(x.v);return;}
+  var one=t.closest("[data-one]");
+  if(one&&t.classList.contains("chip")){var k=one.dataset.one;setp(k,get(k)===t.dataset.v?null:t.dataset.v);render();return;}
+  var mu=t.closest("[data-multi]");
+  if(mu&&t.classList.contains("chip")){var key=mu.dataset.multi,arr=(get(key)||[]).slice(),v=t.dataset.v,i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);setp(key,arr);render();return;}
+});
+["dx","ty","ic","sp"].forEach(function(k){WardCopy.bind($(k+"-kcb"),function(){return kcText(k);},{status:$(k+"-kct")});});
+$("appVer").textContent=APP_VER;
+$("refList").innerHTML=R.map(function(x){return '<li>'+esc(x.t)+' <span class="st '+(x.v?'v">確認済':'off">タイトル未確認')+'</span><br><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.u)+'</a></li>';}).join("");
+$("todoList").innerHTML=TODO.map(function(x){return '<li>'+esc(x)+'</li>';}).join("");
+if(FILE)document.querySelectorAll('a.xl').forEach(function(a){if(/^\.\.\//.test(a.getAttribute("href")))a.hidden=true;});
+$("forceUpdate").addEventListener("click",function(){
+  toast("最新版を確認しています…");
+  (async function(){
+    try{if("serviceWorker" in navigator){var rg=await navigator.serviceWorker.getRegistration("../");if(rg)await rg.update();}}catch(x){}
+    try{await fetch(location.href,{cache:"reload"});}catch(x){toast("通信できないため更新を確認できません");return;}
+    setTimeout(function(){location.reload();},800);
+  })();
+});
+load();render();show(S.view&&$(S.view)?S.view:"v-home");
+window.addEventListener("load",function(){try{if(window.WardProfile)WardProfile.onChange(function(){render();});}catch(e){}render();});
+window.__prion={state:S,render:render,dxEval:dxEval,kc:kcText,show:show};
+})();
+
+/* ---------- PWA：service worker（ward-apps 共通） ---------- */
+(function(){
+  try{
+    var h=location.hostname;
+    var secure=location.protocol==="https:"||h==="localhost"||h==="127.0.0.1";
+    var onClaude=/(^|\.)claude\.ai$/.test(h)||/claudeusercontent|claude\.site/.test(h)||!!window.claude;
+    if(!("serviceWorker" in navigator)||!secure||onClaude)return;
+    navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+
+<!-- wc-sum:start（病棟アプリ共通の結果の固定表示。編集時はこのブロックごと差し替える。書き換えるのは SRC と HOST だけ） -->
+<style>
+#wcSum{display:none;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 10px;min-height:34px;border:0;border-left:5px solid #6B7A86;border-radius:8px;background:#FFFFFF;color:#1B2428;font:700 13.5px/1.35 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#wcSum.on{display:flex}
+#wcSum .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wcSum .p{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#6B7A86;color:#fff}
+#wcSum .g{flex:none;font-size:12px;color:#6B7A86;font-weight:500}
+#wcSum.ok{border-left-color:#1F7A4D;background:#E9F6EF}#wcSum.ok .p{background:#1F7A4D}
+#wcSum.warn{border-left-color:#B7791F;background:#FFF5E0}#wcSum.warn .p{background:#B7791F}
+#wcSum.crit{border-left-color:#B42318;background:#FDECEA}#wcSum.crit .p{background:#B42318}
+#wcSum.info{border-left-color:#1E5FA8;background:#EAF2FB}#wcSum.info .p{background:#1E5FA8}
+@media (prefers-color-scheme: dark){
+  #wcSum{background:#1F2427;color:#ECEFF0}#wcSum .g{color:#A9B3B6}
+  #wcSum.ok{background:#12301F}#wcSum.warn{background:#3A2C0C}#wcSum.crit{background:#3A1512}#wcSum.info{background:#122A45}
+}
+@media print{#wcSum{display:none!important}}
+</style>
+<script>
+(function(){
+  /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
+  var SRC=[".verdict"];
+  /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
+  var HOST="header.top";
+  var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");
+  if(!h||document.getElementById("wcSum"))return;
+  var b=document.createElement("button");b.type="button";b.id="wcSum";b.setAttribute("aria-live","polite");
+  b.innerHTML='<span class="p"></span><span class="t"></span><span class="g">▼</span>';
+  h.appendChild(b);
+  var manual=null,cur=null,last="";
+  function vis(e){return !!(e&&e.getClientRects().length)&&!e.closest("[hidden]");}
+  function tone(e){var c=" "+(e.className||"")+" ";
+    if(/ (crit|red|danger|ng|bad) /.test(c))return"crit";if(/ (warn|caution|yellow|amber) /.test(c))return"warn";
+    if(/ (ok|green|safe|good) /.test(c))return"ok";if(/ (info|blue) /.test(c))return"info";return"";}
+  function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),a=[],x;while((x=w.nextNode()))a.push(x.nodeValue);return a.join(" ");}
+  function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+  function pick(){
+    for(var i=0;i<SRC.length;i++){var l=document.querySelectorAll(SRC[i]);
+      for(var j=0;j<l.length;j++)if(vis(l[j])&&!b.contains(l[j]))return l[j];}
+    return null;
+  }
+  function draw(){
+    var t="",p="",tn="",e=null;
+    if(manual){t=manual.text;p=manual.pill||"";tn=manual.tone||"";}
+    else{e=pick();if(e){var bg=e.querySelector(".big"),pl=e.querySelector(".pill");
+      t=clean(txt(bg||e));if(t.length>120)t=t.slice(0,118)+"…";p=clean(pl?pl.textContent:"");tn=tone(e);}}
+    cur=e;var key=t+"|"+p+"|"+tn;if(key===last)return;last=key;
+    if(!t){b.className="";return;}
+    b.className="on "+tn;b.querySelector(".t").textContent=t;
+    var pe=b.querySelector(".p");pe.textContent=p;pe.style.display=p?"":"none";
+    b.querySelector(".g").style.display=e?"":"none";
+  }
+  var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;draw();});}
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(!b.contains(ms[i].target)){sched();return;}}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","aria-selected"]});}catch(e){}
+  document.addEventListener("input",sched,true);document.addEventListener("change",sched,true);document.addEventListener("click",function(){setTimeout(sched,0);},true);
+  b.addEventListener("click",function(){if(!cur)return;try{cur.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){cur.scrollIntoView();}});
+  /* アプリ側から直接指定するとき：wcSum.set("文", {tone:"crit", pill:"レッド"})、自動に戻す：wcSum.set(null) */
+  window.wcSum={set:function(t,o){manual=t?{text:String(t),tone:o&&o.tone,pill:o&&o.pill}:null;last="";draw();},refresh:function(){last="";draw();}};
+  draw();
+})();
+</script>
+<!-- wc-sum:end -->
+<!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->
+<style>
+#wcClrBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);z-index:2147483000;display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:8px 11px;min-height:34px;border-radius:999px;border:1.5px solid #D9534F;background:#FFFFFF;color:#B42318;box-shadow:0 1px 5px rgba(0,0,0,.18);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wcClrBtn svg{width:14px;height:14px}
+#wcClrDlg{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:24px}
+#wcClrDlg.on{display:flex}
+#wcClrDlg .bx{background:#FFFFFF;color:#1B2428;border-radius:14px;max-width:340px;width:100%;padding:18px 16px 14px;font:15px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#wcClrDlg .bx b{display:block;font-size:16px;margin-bottom:4px}
+#wcClrDlg .bx p{margin:0 0 14px;font-size:13.5px;color:#5B666B}
+#wcClrDlg .rw{display:flex;gap:8px;justify-content:flex-end}
+#wcClrDlg button{font:inherit;font-size:15px;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #D0D7DA;background:#FFFFFF;color:#1B2428}
+#wcClrDlg button.dg{background:#B42318;border-color:#B42318;color:#FFFFFF;font-weight:700}
+@media (prefers-color-scheme: dark){
+  #wcClrBtn{background:#1F2427;color:#FF8A80;border-color:#FF8A80}
+  #wcClrDlg .bx{background:#1F2427;color:#ECEFF0}
+  #wcClrDlg .bx p{color:#A9B3B6}
+  #wcClrDlg button{background:#2A3034;color:#ECEFF0;border-color:#3A4246}
+  #wcClrDlg button.dg{background:#D9534F;border-color:#D9534F;color:#fff}
+}
+[data-wc-pad]{padding-right:calc(108px + env(safe-area-inset-right))!important;box-sizing:border-box}
+@media (max-width:430px){[data-wc-hs] small{display:none!important}[data-wc-hs] h1{white-space:normal!important;line-height:1.3}}
+@media print{#wcClrBtn,#wcClrDlg{display:none!important}}
+</style>
+<button type="button" id="wcClrBtn" aria-label="入力をすべてクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>入力クリア</button>
+<div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
+<script>
+(function(){
+  var KEYS=["prion-v1"];
+  try{document.querySelectorAll("header.top .brand").forEach(function(e){e.setAttribute("data-wc-pad","");if(true)e.setAttribute("data-wc-hs","");});}catch(e){}
+  var btn=document.getElementById("wcClrBtn"),dlg=document.getElementById("wcClrDlg");
+  function close(){dlg.classList.remove("on");}
+  btn.addEventListener("click",function(){dlg.classList.add("on");document.getElementById("wcClrNo").focus();});
+  document.getElementById("wcClrNo").addEventListener("click",close);
+  dlg.addEventListener("click",function(e){if(e.target===dlg)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  document.getElementById("wcClrYes").addEventListener("click",function(){
+    try{
+      var ls=window.localStorage,orig=ls.setItem.bind(ls);
+      var names=[];
+      KEYS.forEach(function(k){try{
+        if(typeof k==="string"){ls.removeItem(k);names.push(k);return;}
+        /* 保存した記録・ケースなど keep に挙げた項目は残し、入力だけ消す */
+        var o=null;try{o=JSON.parse(ls.getItem(k.k)||"null");}catch(e){}
+        var n={};if(o&&k.keep)k.keep.forEach(function(f){if(f in o)n[f]=o[f];});
+        if(Object.keys(n).length)orig(k.k,JSON.stringify(n));else ls.removeItem(k.k);
+        names.push(k.k);
+      }catch(e){}});
+      /* 再読み込み前の自動保存で書き戻されないように止める */
+      Storage.prototype.setItem=function(k,v){if(this===ls&&names.indexOf(k)>=0)return;return orig(k,v);};
+    }catch(e){}
+    try{Array.prototype.forEach.call(document.querySelectorAll("input,select,textarea"),function(el){
+      if(el.closest&&el.closest("#wcClrDlg"))return;
+      if(el.type==="checkbox"||el.type==="radio")el.checked=el.defaultChecked;
+      else if(el.tagName==="SELECT")el.selectedIndex=Math.max(0,Array.prototype.findIndex.call(el.options,function(o){return o.defaultSelected;}));
+      else if(el.type!=="button"&&el.type!=="submit"&&el.type!=="hidden"&&el.type!=="file")el.value=el.defaultValue;
+    });}catch(e){}
+    try{window.scrollTo(0,0);}catch(e){}
+    location.reload();
+  });
+})();
+</script>
+<!-- wc-clear:end -->
+<script src="../profile.js" defer></script>
+<script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
+</body>
+</html>

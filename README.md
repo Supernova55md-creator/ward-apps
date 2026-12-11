@@ -22,6 +22,7 @@ ward-apps/
 │  ├─ icon-192.png / icon-512.png / apple-touch-icon.png
 ├─ dementia/             … 認知症外来ナビ
 ├─ enc/                  … 自己免疫性脳炎・脳症 鑑別ナビ（Graus 2016・APE2/RITE2・irAE・提出抗体）
+├─ prion/               … プリオン病ナビ（場面：診断〈急速進行性認知症・4症候・MRI DWI・髄液 RT-QuIC/14-3-3・脳波 PSD から孤発性CJDの確実例・ほぼ確実例・疑い例を海外の基準〈Hermann 2021〉の構成で判定、次の検査と治療できる鑑別〈enc へ〉〉・病型〈PRNP・家族歴・硬膜移植・医原性・変異型〉・感染対策〈患者×場面：ハイリスク手技・内視鏡・髄液・病棟・剖検・届出〉・支援〈告知・指定難病・介護保険・在宅と緩和、年齢は profile.js〉＋資料。国内の基準は原典の照合後に載せる。照合前の項目は「未照合」と表示。wc-sum・wc-clear・karte-copy.js・bar.js・share.js）
 ├─ ms/                  … 多発性硬化症ナビ（場面：診断〈McDonald 2024 と 2017 を並べて判定、視神経・CVS・PRL・κFLC、red flag と NMOSD・MOGAD の鑑別〉・再発治療〈偽再発の除外→パルス→血漿浄化〉・DMT選択／切替〈国内承認薬だけ、活動性・妊娠予定・抗JCV抗体から候補、休薬期間とPML〉・投与前／定期検査・妊娠授乳＋資料。海外の推奨は「海外では」と分けて表示、未照合の数値に印。profile.js・wc-sum・karte-copy.js。NMOSD は imm、検査の予定は scr、妊娠の薬は preg へリンク）
 ├─ rpt/                  … 再開通療法 適応チェッカー（rt-PA静注・血栓回収の適応と推奨度、rt-PAチェックリスト、DAWN/DEFUSE 3照合、該当RCTの効果と出血リスク、カルテ用サマリー）
 ├─ atn/                  … 抗血栓薬ナビ（DAPT・DOAC開始日・周術期・出血時中和を各2〜4問＋プロファイルで判定、根拠一覧。rt-PAは rpt/ へリンク）
