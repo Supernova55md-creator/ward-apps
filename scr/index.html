@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="開始前検査">
 <title>治療開始前スクリーニング・定期検査ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
+<script src="../karte-copy.js"></script>
 <style>
 :root{
   /* 開始前スクリーニング＝藍紫 */
@@ -47,6 +49,7 @@ h3{font-size:14.5px;margin:12px 0 6px}
 .btn{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:38px}
 .btn.pri{background:var(--accent);color:var(--accent-ink)}
 .btn.sm{font-size:12.5px;padding:4px 10px;min-height:32px}
+.btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
 .rowbtn{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 a{color:var(--info)}
 /* チップ・区分ボタン */
@@ -333,7 +336,7 @@ select{min-height:44px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const MODE=(location.protocol==="file:")?"karte":"pwa";
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 const KEY="scr-nav-v1";
 
 /* ---------- 開始前チェックの項目（併用時はキーでまとめる） ---------- */
@@ -1096,11 +1099,10 @@ $("selClear").addEventListener("click",()=>{S.sel=[];outDirty=false;save();rende
 $("ckReset").addEventListener("click",()=>{S.done={};outDirty=false;save();renderAll();});
 $("outTxt").addEventListener("input",()=>{outDirty=true;});
 $("regen").addEventListener("click",()=>{Object.keys(CON_EDIT).forEach(k=>delete CON_EDIT[k]);renderOut(true);});
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const ta=$(b.dataset.copy);
-  try{await navigator.clipboard.writeText(ta.value);toast("コピーしました");}catch(_){try{ta.focus();ta.select();document.execCommand("copy");toast("コピーしました");}catch(__){toast("コピーできませんでした");}}});
-$("copyBtn").addEventListener("click",async()=>{const ta=$("outTxt"),t=ta.value;
-  try{await navigator.clipboard.writeText(t);toast("コピーしました");}
-  catch(e){try{ta.focus();ta.select();document.execCommand("copy");toast("コピーしました");}catch(_){toast("コピーできませんでした。選択してコピーしてください");}}});
+/* コピーは共通の ../karte-copy.js（WardCopy.copy）。文は欄の中身（手で直した文を含む）をそのまま渡す */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;const ta=$(b.dataset.copy);
+  WardCopy.copy(ta.value,{button:b});});
+$("copyBtn").addEventListener("click",()=>{WardCopy.copy($("outTxt").value,{button:$("copyBtn")});});
 
 load();renderRef();renderAll();setTab(S.tab||"map");
 document.addEventListener("DOMContentLoaded",()=>{try{if(window.WardProfile)WardProfile.onChange(()=>{outDirty=false;renderAll();});}catch(e){}renderAll();});

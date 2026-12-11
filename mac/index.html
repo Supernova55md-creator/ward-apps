@@ -115,6 +115,7 @@ h2:first-child{margin-top:0}
     <section id="home">
       <div id="none">該当するアプリがありません</div>
       <div id="cards"></div>
+      <div id="wfBox" hidden></div><!-- 中身まで探す検索（../find.js・../search-index.json） -->
       <h2 id="feedH">最近の更新（GitHub）</h2>
       <div id="feed">読み込み中…</div>
       <p class="note">一覧は入口（病棟アプリ）から読み込むので、他の会話で足したアプリも自動で並びます（開いたままでも、画面に戻ったときと15分ごとに読み直します。新しく足したアプリは7日間「新規追加」と表示）。版はアプリ内の表示、更新日は GitHub の最終更新です（通信できないときは前回の値）。<br>入力はこの端末のブラウザ内にだけ保存されます。患者個人情報は入力しないでください。診療判断の補助であり、最終判断は診察と原典で行ってください。</p>
@@ -242,6 +243,19 @@ h2:first-child{margin-top:0}
     b.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();openApp(o.s);}});
     return b;
   }
+  /* 中身まで探す検索：候補を押すと、そのアプリをタブで開いて該当場面へ（#wq= は scene.js が処理） */
+  function findIn(t){
+    if(!window.WardFind)return;
+    WardFind.render($("wfBox"),t,{base:"../",limit:12,onOpen:openAt}).then(function(res){if(res&&res.length&&t.trim())$("none").style.display="none";});
+  }
+  function openAt(s,hash){
+    if(!BY[s])return;
+    var had=!!frames[s];openApp(s);
+    var f=frames[s]&&frames[s].querySelector("iframe");if(!f)return;
+    var w=null;try{w=f.contentWindow;}catch(e){}
+    if(had&&w&&/^#wq=/.test(hash)){try{w.location.hash=hash;return;}catch(e){}}
+    f.src="../"+s+"/"+hash;
+  }
   function toggleFav(s){var f=get("ward-fav",[]);if(!Array.isArray(f))f=[];var i=f.indexOf(s);if(i>=0)f.splice(i,1);else f.push(s);put("ward-fav",f);render();}
   function render(){
     drawNav();
@@ -264,6 +278,7 @@ h2:first-child{margin-top:0}
       CATS.forEach(function(c){section(c.name,c.apps);});
     }
     $("none").style.display=shown.length?"none":"block";
+    findIn(ws.length?$("q").value:"");
     var showFeed=!ws.length&&cat==="all";$("feed").hidden=$("feedH").hidden=!showFeed;
     if(sel>=shown.length)sel=shown.length-1;
     mark();
@@ -461,4 +476,5 @@ h2:first-child{margin-top:0}
   setInterval(function(){refresh(true);},15*60e3);
 })();
 </script>
+<script src="../find.js"></script>
 </body></html>

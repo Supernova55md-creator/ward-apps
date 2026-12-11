@@ -66,8 +66,9 @@ li a{min-height:44px;box-sizing:border-box;line-height:1.5}
 @media (prefers-color-scheme: dark){body{background:#12171c;color:#e6ebf0}.tools{background:#12171c}#q{background:#1c232a;border-color:#34404b}li a{background:#1c232a;border-color:#2c3640}h2,#msg.nt{color:#7fb3ea}#msg{color:#7d8893}p,.hint,#none,li a small{color:#9aa7b4}.fv{color:#55626e}}
 </style></head><body>
 <h1>病棟アプリ</h1>
-<div class="tools" data-wp-host><input id="q" type="search" placeholder="名前・キーワードで検索（例：eGFR、妊娠、DOAC、重積）" autocomplete="off" aria-label="アプリを検索"></div>
+<div class="tools" data-wp-host><input id="q" type="search" placeholder="アプリ名・薬名・病名で検索（例：DOAC、重積、レベチラセタム）" autocomplete="off" aria-label="アプリを検索"></div>
 <div id="none">該当するアプリがありません</div>
+<div id="wfBox" hidden></div><!-- 中身まで探す検索（find.js・search-index.json） -->
 <!-- wa-setup:start 新しい端末の準備（取り込みが必要なアプリの状態と置き場所）。取り込みが必要なアプリを足したら下のスクリプトの SETUP に1件足す -->
 <button type="button" id="setupBar" hidden></button>
 <section id="setup" hidden>
@@ -353,6 +354,21 @@ li a{min-height:44px;box-sizing:border-box;line-height:1.5}
   if(location.hash==="#setup")box.hidden=false;
   window.addEventListener("pageshow",check);
   check();
+})();
+</script>
+<script src="find.js"></script>
+<script>
+/* 中身まで探す検索：薬名・病名・検査名・場面から、各アプリの該当場面（#wq=）へ。索引は search-index.json */
+(function(){
+  var q=document.getElementById("q"),box=document.getElementById("wfBox"),t=0;
+  function run(){
+    if(!window.WardFind)return;
+    WardFind.render(box,q.value,{base:"",limit:8}).then(function(res){
+      if(res&&res.length&&q.value.trim())document.getElementById("none").style.display="none";
+    });
+  }
+  q.addEventListener("input",function(){clearTimeout(t);t=setTimeout(run,120);});
+  window.addEventListener("pageshow",function(){if(q.value.trim())run();});
 })();
 </script>
 <script src="profile.js" defer></script>

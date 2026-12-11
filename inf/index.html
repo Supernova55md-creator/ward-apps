@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>感染症治療ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11b","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
+<script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0E8C8C">
 <link rel="icon" href="icon-192.png" sizes="192x192">
@@ -171,6 +173,14 @@ table.rt th{font-size:13px}
 .disc{color:var(--muted);margin:10px 0 0}
 #orgCount summary{padding:10px 0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+/* カルテ用コピー（共通の ../karte-copy.js） */
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 12px}
+.kc-btn{flex:none;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+@media (prefers-color-scheme: dark){.kc-btn{color:#0B2524}}
+.kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kc-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.4;color:var(--muted)}
+@media print{.kc{display:none!important}}
 </style>
 </head>
 <body>
@@ -257,6 +267,7 @@ table.rt th{font-size:13px}
     <div id="fMods"></div>
     <p class="hint">年齢は患者タブの入力を使います（髄膜炎の分岐：50歳超）。</p>
   </div>
+  <div class="kc"><button type="button" class="kc-btn" id="f-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="f-kct"></span></div>
   <div id="fResult"></div>
   <div class="row-btn" style="margin:4px 0 12px"><button class="btn" type="button" id="fReset">フローをやり直す</button></div>
 </section>
@@ -923,7 +934,7 @@ simpleCard("#agCard","アミノグリコシドの投与法（表10C）",DATA.ag)
 simpleCard("#extCard","長時間・持続静注（表10D）",DATA.ext);
 simpleCard("#prefaceCard","腎障害時の用量の前提（表17A）",{rows:DATA.preface,notes:DATA.noAdjust&&DATA.noAdjust.length?["腎機能による用量調整が不要とされる薬剤："+DATA.noAdjust.join("、")]:[],pages:DATA.prefacePages});
 $("#dataVer").textContent=DATA.version;
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 $("#appVer").textContent=APP_VER;
 $("#forceUpdate").addEventListener("click",async()=>{
   const b=$("#forceUpdate");b.textContent="確認しています…";
@@ -1008,7 +1019,7 @@ function renderFlow(){
   $$("#fSite button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===F.site)));
   $$("#fMods input").forEach(c=>c.checked=!!(F.mods||{})[c.dataset.v]);
   const box=$("#fResult");
-  if(!F.sev&&!F.site&&(F.host||"normal")==="normal"){box.innerHTML=`<div class="card"><p class="empty" style="margin:0">1〜4を選ぶと、サンフォードの該当項目（経験的治療）を表示します。</p></div>`;return;}
+  if(!F.sev&&!F.site&&(F.host||"normal")==="normal"){box.innerHTML=`<div class="card"><p class="empty" style="margin:0">1〜4を選ぶと、サンフォードの該当項目（経験的治療）を表示します。</p></div>`;setKC(null);return;}
   const ids=new Set();let h="";
   if(!F.sev)h+=`<div class="alert">全身状態（1）が未選択のため「安定」として表示しています。敗血症・ショックなら1を選んでください（項目と最初にやることが変わります）。</div>`;
   // 最初の1時間
@@ -1017,6 +1028,7 @@ function renderFlow(){
     h+=`<div class="card"><h2>最初にやること</h2>${F.sev==="shock"?`<p style="font-size:16px;margin:0 0 4px">${esc(ss.context||"")}</p>`:""}${hlList(F.sev==="shock"?b:b.slice(0,1),[],ids,false)}${pages(ss.pages)}</div>`;
   }
   const R=routes();
+  setKC(R.length&&FX[R[0].id]?R:null);
   if(R.length&&FX[R[0].id])$("#sumFocus").textContent=FX[R[0].id].name;
   h+=`<div class="card"><h2>推奨される経験的治療</h2>`;
   if(!R.length)h+=`<p class="empty">${F.site==="unknown"||!F.site?"全身状態（1）と感染巣（3）を選ぶと表示します。":"全身状態（1）を選ぶと表示します。"}</p>`;
@@ -1036,6 +1048,46 @@ function renderFlow(){
   h+=`<div class="card"><h2>次の一手</h2><ul style="padding-left:18px;margin:0;font-size:16px"><li>培養・グラム染色が出たら：起因菌タブ（表4Aの活性・耐性菌）と、Focusの「起因菌判明後」「菌別」項目で狭域化を検討（アプリの整理）。</li><li>治療期間：期間タブ（表3）。</li></ul></div>`;
   box.innerHTML=h;
 }
+
+/* ---------- カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ----------
+   文は画面に出している内容だけから作る：評価＝選んだ全身状態・宿主・感染巣・追加条件、
+   方針＝最初の項目の第一選択（3行まで。耐性菌の検出率で分かれる行は選んだ側だけ）＋腎機能の注意＋ほかの項目名＋期間。
+   略号は薬剤データの一般名（商品名）に置き換える（商品名は各薬の1つ目、同じ薬の2回目以降は一般名だけ）。 */
+var KCR=null;
+function setKC(R){KCR=R;const b=$("#f-kcb");b.disabled=!R;b.setAttribute("aria-disabled",String(!R));$("#f-kct").textContent=R?"":"全身状態と感染巣を選ぶとコピーできます";}
+function kcDrugs(t,seen){
+  if(!aliasRe)return t;
+  return String(t).replace(aliasRe,m=>{const id=aliasMap.get(m),d=id&&DR[id];if(!d)return m;
+    const br=(d.brand||[]).find(x=>x&&!x.includes(d.name)&&!d.name.includes(x));
+    const o=(!seen.has(id)&&br)?d.name+"（"+br+"）":d.name;seen.add(id);return o;});
+}
+function kcText(){
+  const R=KCR;if(!R||!R.length)return "";
+  const F=st.flow,m=F.mods||{},seen=new Set();
+  const lab=(el,v)=>{const b=$$(el+" button").find(x=>x.dataset.v===v);return b?(b.firstChild.textContent||"").trim():"";};
+  const sev=F.sev?lab("#fSev",F.sev):"全身状態 未選択（安定として表示）";
+  const host=(F.host||"normal")!=="normal"?lab("#fHost",F.host):"";
+  const site=F.site?"推定感染巣："+((SITES.find(x=>x[0]===F.site)||[])[1]||""):"";
+  const age=num(st.age);
+  const ev=[[sev,host,site,(F.site==="mening"&&age!=null)?age+"歳":""].filter(Boolean).join("、")];
+  const mods=MODS.filter(([v])=>m[v]).map(([,l])=>l.replace(/（[^）]*）/g,""));
+  if(mods.length)ev.push("条件："+mods.join("、"));
+  const r0=R[0],f0=FX[r0.id];
+  const prim=(f0.primary||[]).filter(Boolean);
+  /* 耐性菌の検出率で分かれる行は、画面で黄色にならない側（選んだ条件と逆）を外す */
+  const use=prim.filter(x=>!(m.mdr?/検出率が低/:/検出率が高/).test(x));
+  const pg=(f0.pages||[]).length?"（サンフォード2026 p."+f0.pages.join(", ")+"）":"";
+  const plan=[];
+  use.slice(0,3).forEach((x,i)=>plan.push((i===0?f0.name+pg+"：":"")+kcDrugs(x,seen)));
+  if(hasRenal())plan.push("腎機能（"+(st.rrt!=="none"?crclText():"CrCl "+crclText())+"）：用量は表17Aで調整");
+  if(R.length>1)plan.push("併せて確認："+R.slice(1).map(r=>FX[r.id].name).join("、"));
+  if(f0.duration)plan.push("期間："+f0.duration);
+  return WardCopy.build({title:"評価・方針",subject:"起因菌不明の感染症：経験的治療",
+    sections:[{h:"評価",lines:ev},{h:"方針",lines:plan.slice(0,6-ev.length)}],
+    footer:"感染症治療ナビ "+APP_VER+" 参照"});
+}
+window.__infKC=kcText;
+WardCopy.bind($("#f-kcb"),kcText,{status:$("#f-kct")});
 
 /* ---------- 共通の患者プロファイル（profile.js）との連動 ---------- */
 function wpNoteHTML(){

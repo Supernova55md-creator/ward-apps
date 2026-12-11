@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="漢方ナビ">
 <title>漢方ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11c","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
+<script src="../karte-copy.js"></script>
 <style>
 :root{
   /* 漢方＝生薬の褐色。白地に焦げ茶を主色、背景は生成りのごく淡い色 */
@@ -976,7 +978,7 @@ function safety(fid, c){
 }
 
 /* ======================= 選ぶ：入力 ======================= */
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-11c";
 const MAIN_SCENES=['headache','dizzy','cramp','bpsd','insomnia','dysphagia','constip','anorexia','fatigue','numb'];
 function buildScenes(){
   const chip=(s,i)=>`<label class="chip"><input type="radio" name="scene" value="${s.id}"${i===0?' checked':''}><span>${esc(s.label)}</span></label>`;
@@ -1145,7 +1147,7 @@ $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
   try{ localStorage.setItem('kampo.view', b.dataset.v); }catch(e){}
 }));
 $('#v-sel').addEventListener('change', e=>{ if(e.target.name==='scene') buildFeats([]); render(); });
-$('#copyBtn').addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(summaryText()); toast('コピーしました'); }catch(e){ toast('コピーできませんでした'); } });
+WardCopy.bind($('#copyBtn'), summaryText);  /* 共通の ../karte-copy.js（文は summaryText のまま） */
 $('#resetBtn').addEventListener('click', ()=>{ writeForm({scene:SCENES[0].id,feat:[],kj:'mid',kn:'mid',sf:{}}); render(); window.scrollTo({top:0}); });
 $('#mixSearch').addEventListener('input', buildMix);
 $('#v-mix').addEventListener('change', renderMix);

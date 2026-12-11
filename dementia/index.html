@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>認知症外来ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11c","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
+<script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1f5f8b">
 <link rel="icon" href="icon-192.png">
@@ -142,6 +144,13 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 footer{font-size:13px}
 a.note{display:inline-block;min-height:44px;padding:11px 0}
 @media (prefers-reduced-motion:no-preference){.result,.dis{transition:background .15s}}
+/* カルテ用コピー（共通の ../karte-copy.js） */
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.kc-btn{flex:none;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+.kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.kc-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.4;color:var(--muted)}
+@media print{.kc{display:none!important}}
 </style>
 </head>
 <body>
@@ -185,6 +194,7 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
     <div class="q"><span class="qlab">IADL（本人と家族の双方から具体例で）</span>
       <div class="seg" data-k="iadl"><button data-v="0">自立</button><button data-v="1">工夫すれば自立</button><button data-v="2">他者の援助が必要</button></div></div>
     <div id="cls" class="result"><b>上の3項目を選ぶと区分を表示します</b></div>
+    <div class="kc"><button type="button" class="kc-btn" id="fl-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="fl-kct">区分を選ぶか、Step 2 にチェックするとコピーできます</span></div>
     <div class="btnrow"><a class="btn ghost" href="#cdr">CDRを判定する</a></div>
     <details><summary>IADLの具体例（MCIか軽度認知症か）</summary><div>
       <div class="grid2">
@@ -252,6 +262,7 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
   <div id="clues"></div>
   <div class="btnrow"><button class="btn ghost" id="clr">選択をすべて解除</button></div>
   <h2 style="margin-top:6px">候補疾患</h2>
+  <div class="kc"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct">手がかりを選ぶとコピーできます</span></div>
   <div id="dxout" style="display:flex;flex-direction:column;gap:8px"></div>
 </section>
 
@@ -269,6 +280,7 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
   <p class="note">本人と情報提供者への半構造化面接で得た情報から、6領域それぞれ最も当てはまる段階を選びます。Global Scoreは記憶を主項目とするWashington大学の公式アルゴリズム（Morris 1993）で計算します。</p>
   <div id="cdrbox" style="display:flex;flex-direction:column;gap:10px"></div>
   <div id="cdrout" class="result" style="position:sticky;bottom:8px"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="cd-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="cd-kct">6領域すべて選ぶとコピーできます</span></div>
   <div class="btnrow"><button class="btn" id="cdr2ab">この結果を抗Aβ抗体薬チェックに反映</button><button class="btn ghost" id="cdrclr">リセット</button></div>
   <div class="card">
     <h3>評価のルール</h3>
@@ -317,6 +329,7 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
     </div>
   </div>
   <div id="absum" class="result"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="ab-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ab-kct">項目を入れるとコピーできます</span></div>
   <div class="grid2" id="about"></div>
   <div class="card">
     <h3>慎重に判断したい点</h3>
@@ -344,6 +357,7 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
     <div class="q"><span class="qlab">1 cmを超える脳出血</span>
       <div class="seg" data-sk="ich"><button data-v="0" class="on">なし</button><button data-v="1">あり</button></div></div>
     <div id="ariaout" class="result"></div>
+    <div class="kc"><button type="button" class="kc-btn" id="ar-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ar-kct"></span></div>
     <details><summary>ARIAの重症度（MRIでの分類）</summary><div>
       <div class="tbl"><table><thead><tr><th></th><th>ARIA-E（FLAIR高信号）</th><th>脳微小出血</th><th>脳表ヘモジデリン沈着</th></tr></thead><tbody>
         <tr><th>軽度</th><td>脳溝・皮質・皮質下白質の1カ所に限局、5 cm未満</td><td>新規1〜4個</td><td>1カ所</td></tr>
@@ -364,6 +378,7 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
       <select id="pet" class="hid"><option value="">未実施</option><option value="clear">プラーク除去を確認</option><option value="remain">除去が確認されない</option></select>
       <div class="seg" data-bind="pet"><button data-v="">未実施</button><button data-v="clear">除去を確認</button><button data-v="remain">除去なし</button></div></div>
     <div id="effout" class="result"></div>
+    <div class="kc"><button type="button" class="kc-btn" id="ef-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ef-kct">月数と直近の評価を入れるとコピーできます</span></div>
     <ul class="list note">
       <li>投与中は6カ月ごとを目安に認知機能検査と臨床症状の評価を行い、有効性が期待できなければ中止。中等度以降に進行した人への継続投与の有効性は確立していない（両剤共通）</li>
       <li>ARIAは開始後早期に多い（レカネマブは14週以内、ドナネマブは24週以内、重篤例は12週以内）。この期間は特に注意</li>
@@ -439,6 +454,89 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const byNo={}; DIS.forEach(d=>byNo[d.no]=d);
 
+/* ---------- カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ----------
+   文は画面に出ている判定・文言だけから作る（判定の計算は各場面の関数のまま）。評価＋方針は6行まで。 */
+const KCO={};
+function setKC(k,o,hint){KCO[k]=o;const b=document.getElementById(k+"-kcb");if(!b)return;b.disabled=!o;b.setAttribute("aria-disabled",String(!o));document.getElementById(k+"-kct").textContent=o?"":(hint||"");}
+function kcText(k){const o=KCO[k];if(!o)return "";
+  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan||[]}],footer:"認知症外来ナビ "+APP_VER+" 参照"});}
+const kcNoPage=t=>String(t).replace(/（p\.[^）]*）/g,"").replace(/。代表薬：.*$/,"").replace(/。$/,"");
+/* ① 診断フロー：区分（Step 1）＋チェックした除外の手がかり（Step 2） */
+function flowKC(){
+  const {subj,obj,iadl}=st;const ev=[],plan=[];
+  if(subj!=null&&obj!=null&&iadl!=null){
+    const t=$("#cls .big")?$("#cls .big").textContent:"";
+    const ia={"0":"IADL自立","1":"IADL工夫すれば自立","2":"IADLに他者の援助が必要"}[iadl];
+    ev.push("区分："+t+"（"+(obj==="0"?(subj==="1"?"自覚症状あり、":"自覚症状なし／乏しい、")+"神経心理検査は正常範囲":"客観的低下あり")+"、"+ia+"）");
+    const P={"要再評価":"天井効果（高学歴）・うつ・感覚障害・身体疾患・検査バージョン差を見直し、詳しい神経心理検査を追加",
+      "SCD（主観的認知低下）":"この段階でADバイオマーカー検査は不適切。定期的に客観評価を追い、必要なら詳細な神経心理検査",
+      "認知症（Major NCD）":"治せる原因の除外（Step 2）と病型鑑別"}[t]; /* MCI は画面に次の一手の文が無いので方針は出さない */
+    if(P)plan.push(P);
+  }
+  const on=$$("#redflags input:checked, #redflags2 input:checked").map(x=>RF[+x.dataset.rf]);
+  if(on.length){ev.push("除外すべき手がかり："+on.map(r=>r.t).join("、"));
+    const room=6-ev.length-plan.length;
+    if(on.length<=room)on.forEach(r=>plan.push(kcNoPage(r.a)));
+    else{on.slice(0,room-1).forEach(r=>plan.push(kcNoPage(r.a)));plan.push("ほか（"+on.slice(room-1).map(r=>r.t).join("、")+"）は画面の次の一手を参照");}}
+  if(!ev.length){setKC("fl",null,"区分を選ぶか、Step 2 にチェックするとコピーできます");return;}
+  setKC("fl",{subject:"認知機能低下の評価",ev,plan},"");
+}
+/* ② 病型鑑別：選んだ手がかりと重みづけの上位 */
+function dxKC(rank,top){
+  const nm=n=>byNo[n].abbr||byNo[n].name;
+  const clues=[...sel].map(k=>{const [gi,ci]=k.split("-").map(Number);return CLUES[gi][1][ci][0];});
+  const next=rank.filter(n=>!top.includes(nm(n))).slice(0,3).map(nm);
+  const ev=["手がかり："+clues.join("、"),"第1候補："+top.slice(0,3).join("・")+(next.length?"、次点："+next.join("・"):"")+"（重みづけの目安であり診断ではない）"];
+  const d1=byNo[rank[0]],plan=[];
+  if(d1.tests&&d1.tests.length)plan.push(nm(rank[0])+"の決め手になる検査："+d1.tests.slice(0,2).join("／"));
+  /* 「候補のうち治療可能な疾患」は第1候補と関係なく並ぶため、カルテ文には入れない（画面には残る） */
+  setKC("dx",{subject:"認知症の病型鑑別",ev,plan},"");
+}
+/* CDR判定 */
+function cdKC(g,sb,lab){
+  const nm={M:"記憶",O:"見当識",JPS:"判断力",CA:"地域社会",HH:"家庭・趣味",PC:"身の回り"};
+  setKC("cd",{subject:"CDR",ev:["CDR-GS "+g+"（"+lab+"）、CDR-SB "+sb+" / 18",
+    "内訳："+["M","O","JPS","CA","HH","PC"].map(k=>nm[k]+" "+cv[k]).join("、"),
+    "抗Aβ抗体薬の要件（CDR-GS 0.5または1）："+(g===0.5||g===1?"該当":"非該当")],plan:[]},"");
+}
+/* 抗Aβ抗体薬 適格性（画面の判定をそのまま文に） */
+function abKC(){
+  const mm=$("#mmse").value,cdr=$("#cdr").value,amy=$("#amy").value;
+  const any=mm!==""||cdr!==""||amy!==""||$$("#v-abeta .card input[type=checkbox]:checked").length;
+  if(!any){setKC("ab",null,"項目を入れるとコピーできます");return;}
+  const inp=[];if(mm!=="")inp.push("MMSE "+(MLAB[normBind("mmse",mm)]||mm+"点"));if(cdr!=="")inp.push("CDR-GS "+cdr);inp.push("Aβ病理 "+({"":"未確認",pos:"陽性",neg:"陰性"}[amy]));
+  const ev=[inp.join("、")],pend=new Set();let anyOk=false;
+  $$("#about .result").forEach(r=>{const bs=r.querySelectorAll("b"),name=bs[0].textContent,t=r.querySelector(".big").textContent;
+    const ng=[...r.querySelectorAll("li")].map(x=>x.textContent);
+    ev.push(name+"："+t+(ng.length?"（"+ng.join("、")+"）":""));
+    const n=r.querySelector(".note");if(n&&/^未確認：/.test(n.textContent))n.textContent.replace(/^未確認：/,"").split("、").forEach(x=>pend.add(x));
+    if(t==="要件を満たす")anyOk=true;});
+  const plan=[];if(pend.size)plan.push("未確認："+[...pend].join("、"));
+  if(anyOk)plan.push("施設要件と最新の最適使用推進ガイドラインの除外基準も確認");
+  setKC("ab",{subject:"抗Aβ抗体薬の適格性",ev,plan},"");
+}
+const KC_DRUG=()=>sk.drug==="don"?"ドナネマブ（ケサンラ）":"レカネマブ（レケンビ）";
+/* 投与中：ARIA */
+function arKC(items,lab){
+  const sym=sk.sym==="1",f=[];
+  if(+sk.e)f.push("ARIA-E "+SEV[+sk.e]);if(+sk.h)f.push("ARIA-H "+SEV[+sk.h]);if(sk.ich==="1")f.push("1 cmを超える脳出血");
+  const ev=[KC_DRUG()+"投与中："+(f.length?f.join("、"):"ARIAの画像所見なし")+"、ARIAを示唆する症状"+(sym?"あり":"なし")];
+  let plan;
+  if(!items.length)plan=[kcNoPage($("#ariaout span").textContent.replace(/。画像の結果を入れてください。?$/,""))];
+  else plan=["判定："+lab].concat(items.map(x=>x.k+"："+x.t+"。MRI："+x.mri));
+  setKC("ar",{subject:"抗Aβ抗体薬 投与中のARIA",ev,plan},"");
+}
+/* 投与中：有効性・投与期間 */
+function efKC(head,msg){
+  const don=sk.drug==="don",inp=[];
+  const opt=id=>{const e=$("#"+id);return e.value===""?"":e.options[e.selectedIndex].textContent;};
+  const ML={3:"6カ月未満",6:"6〜11カ月",12:"12〜17カ月",18:"18カ月以上"};
+  if($("#mon").value!=="")inp.push("投与開始から"+(ML[$("#mon").value]||$("#mon").value+"カ月"));
+  if($("#prog").value!=="")inp.push("直近の6カ月評価："+opt("prog"));
+  if(don&&$("#pet").value!=="")inp.push("アミロイドPET："+opt("pet"));
+  setKC("ef",{subject:"抗Aβ抗体薬 継続・完了の判断",ev:[KC_DRUG()+"："+inp.join("、")],plan:["判定："+head].concat(msg.slice(0,4))},"");
+}
+
 /* ---------- routing ---------- */
 const views=["flow","dx","list","cdr","abeta","ref"];
 let curView="flow";
@@ -477,7 +575,7 @@ $$(".seg[data-k]").forEach(g=>g.addEventListener("click",e=>{
 }));
 function classify(){
   const o=$("#cls"); const {subj,obj,iadl}=st;
-  if(subj==null||obj==null||iadl==null){o.className="result";o.innerHTML="<b>上の3項目を選ぶと区分を表示します</b>";return;}
+  if(subj==null||obj==null||iadl==null){o.className="result";o.innerHTML="<b>上の3項目を選ぶと区分を表示します</b>";flowKC();return;}
   let cls,t,msg;
   if(obj==="0"){
     if(iadl==="2"){cls="warn";t="要再評価";msg="IADLは低下しているが客観的低下がない。検査の天井効果（高学歴）、うつ、感覚障害、身体疾患、検査バージョン差を見直し、詳しい神経心理検査を追加。";}
@@ -488,6 +586,7 @@ function classify(){
     else{cls="warn";t="MCI（Mild NCD）";msg="客観的低下はあるが生活は自立。年5〜15%が認知症へ移行、1年後に16〜41%は正常へ戻る。健忘型・multiple domainは移行しやすく、非健忘型・single domainは回復しやすい。非健忘型はDLB・FTDの前駆のことも。CDR-GSはほぼ0.5。";}
   }
   o.className="result "+cls; o.innerHTML=`<b class="big">${t}</b><p style="font-size:16px">${msg}</p><p class="note">本書 p.4-7、表1-1</p>`;
+  flowKC();
 }
 
 /* ---------- step2 red flags ---------- */
@@ -513,8 +612,9 @@ $("#redflags2").innerHTML=RF.map((r,i)=>i).filter(i=>!RF_TOP.includes(i)).map(rf
 $("#redflags2").addEventListener("change",()=>$("#redflags").dispatchEvent(new Event("change")));
 $("#redflags").addEventListener("change",()=>{
   const on=$$("#redflags input:checked, #redflags2 input:checked").map(x=>RF[+x.dataset.rf]);
-  if(!on.length){$("#rfout").innerHTML="";return;}
+  if(!on.length){$("#rfout").innerHTML="";flowKC();return;}
   $("#rfout").innerHTML=`<div class="result warn">${on.map(r=>`<div><b style="font-size:16px">${esc(r.t)}</b><p style="font-size:16px">${esc(r.a)}</p><p style="font-size:13px">${r.d.map(n=>`<a href="#d${n}">${esc(byNo[n].abbr||byNo[n].name)}</a>`).join("・")}</p></div>`).join("")}</div>`;
+  flowKC();
 });
 $("#blood-all").innerHTML=CH1.blood_tests_all.map(x=>`<li>${esc(x)}</li>`).join("");
 
@@ -602,7 +702,7 @@ $("#clues").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b
 $("#clr").addEventListener("click",()=>{sel.clear();$$("#clues .chip").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")});renderDx();});
 function renderDx(){
   const out=$("#dxout");
-  if(!sel.size){out.innerHTML=`<p class="empty">手がかりを1つ以上選ぶと候補が表示されます。</p>`;return;}
+  if(!sel.size){out.innerHTML=`<p class="empty">手がかりを1つ以上選ぶと候補が表示されます。</p>`;setKC("dx",null,"手がかりを選ぶとコピーできます");return;}
   const sc={},why={};
   sel.forEach(k=>{const [gi,ci]=k.split("-").map(Number);const c=CLUES[gi][1][ci];
     for(const n in c[1]){sc[n]=(sc[n]||0)+c[1][n];(why[n]=why[n]||[]).push(c[0]);}});
@@ -610,6 +710,7 @@ function renderDx(){
   const max=sc[rank[0]];
   const top=rank.filter(n=>sc[n]===max).map(n=>byNo[n].abbr||byNo[n].name);
   out.innerHTML=`<div class="result info" id="dxtop"><b class="big">第1候補：${esc(top.slice(0,3).join("・"))}</b><span class="note">手がかり${sel.size}個の重みづけ。目安であり診断ではありません</span></div>`+rank.map(n=>card(byNo[n],{score:sc[n],max,why:why[n],id:"X"+n})).join("");
+  dxKC(rank,top);
 }
 
 /* ---------- disease card ---------- */
@@ -663,6 +764,7 @@ function abeta(){
   const sm=$("#absum");sm.className="result "+(allNg?"bad":anyOk?"ok":"warn");
   sm.innerHTML=`<b class="big">レカネマブ：${st2[0]}／ドナネマブ：${st2[1]}</b>`;
   syncBind();
+  abKC();
 }
 $("#v-abeta").addEventListener("input",abeta);$("#v-abeta").addEventListener("change",abeta);
 
@@ -710,11 +812,12 @@ let cdrGS=null;
 function cdrCalc(){
   const keys=["M","O","JPS","CA","HH","PC"],done=keys.filter(k=>k in cv).length,o=$("#cdrout");
   const sb=keys.reduce((a,k)=>a+(cv[k]||0),0);
-  if(done<6){cdrGS=null;o.className="result";o.innerHTML=`<b>入力 ${done}/6</b><span class="note">6領域すべて選ぶとGlobal Scoreを表示します。現時点のSB ${sb}</span>`;return;}
+  if(done<6){cdrGS=null;o.className="result";o.innerHTML=`<b>入力 ${done}/6</b><span class="note">6領域すべて選ぶとGlobal Scoreを表示します。現時点のSB ${sb}</span>`;setKC("cd",null,"6領域すべて選ぶとコピーできます");return;}
   const g=cdrGlobal(cv.M,[cv.O,cv.JPS,cv.CA,cv.HH,cv.PC]);cdrGS=g;
   const lab={0:"正常",0.5:"認知症の疑い・MCI相当が多い",1:"軽度認知症",2:"中等度認知症",3:"重度認知症"}[g];
   o.className="result "+(g===0?"ok":g<=1?"warn":"bad");
   o.innerHTML=`<b class="big">CDR-GS ${g}（${lab}）</b><span>CDR-SB ${sb} / 18</span><span class="note">抗Aβ抗体薬の要件：CDR-GS 0.5または1 → ${g===0.5||g===1?"該当":"非該当"}</span>`;
+  cdKC(g,sb,lab);
 }
 $("#cdrclr").addEventListener("click",()=>{for(const k in cv)delete cv[k];$$("#cdrbox button").forEach(b=>b.classList.remove("on"));cdrCalc();});
 $("#cdr2ab").addEventListener("click",()=>{if(cdrGS===null){$("#cdrout").insertAdjacentHTML("beforeend",'<span class="note" style="color:var(--bad)">6領域すべてを選んでから反映してください</span>');return;}$("#cdr").value=String(cdrGS);abeta();syncBind();goHash("abeta");});
@@ -775,11 +878,12 @@ function ariaCalc(){
   if(ich){items.push(don?{k:"脳出血（1 cm超）",a:"stop",t:"投与中止",mri:"脳出血として通常どおり管理"}
                         :{k:"脳出血（1 cm超）",a:"hold",t:`${sym?"症状消失と":""}画像所見が安定するまで投与中断。再開は慎重な臨床判断で（ドナネマブでは中止とされている）`,mri:"約2〜4カ月後にMRI。安定化していなければ追加で撮像"});}
   const o=$("#ariaout");
-  if(!items.length){o.className="result"+(sym?" warn":" ok");o.innerHTML=sym?`<b class="big">症状あり・ARIAの画像所見なし</b><span style="font-size:16px">速やかに臨床評価し、MRIでARIAを確認。画像の結果を入れてください。</span>`:`<b class="big">ARIAなし</b><span style="font-size:16px">予定どおり継続。定期MRI（${sk.drug==="don"?"2・3・4・7回目の投与前、以後も定期的":"5・7・14回目の投与前（3回目前も望ましい）、以後も定期的"}）。</span>`;return;}
+  if(!items.length){o.className="result"+(sym?" warn":" ok");o.innerHTML=sym?`<b class="big">症状あり・ARIAの画像所見なし</b><span style="font-size:16px">速やかに臨床評価し、MRIでARIAを確認。画像の結果を入れてください。</span>`:`<b class="big">ARIAなし</b><span style="font-size:16px">予定どおり継続。定期MRI（${sk.drug==="don"?"2・3・4・7回目の投与前、以後も定期的":"5・7・14回目の投与前（3回目前も望ましい）、以後も定期的"}）。</span>`;arKC([],null);return;}
   const worst=items.reduce((m,x)=>RANK[x.a]>RANK[m]?x.a:m,"cont");
   const lab={cont:"投与継続可能（慎重に評価）",hold:"投与中断",holdstop:"投与中断または中止",stop:"投与中止"}[worst];
   o.className="result "+(worst==="cont"?"warn":"bad");
   o.innerHTML=`<b class="big">${sk.drug==="don"?"ドナネマブ":"レカネマブ"}：${lab}</b>`+items.map(x=>`<div style="font-size:16px"><b>${x.k}</b>：${esc(x.t)}<br><span class="note">MRI：${esc(x.mri)}</span></div>`).join("")+`<span class="note">${items.length>1?"複数の所見があるときは最も厳しい対応に従う。":""}出典：各添付文書 7項（ARIA発現時の対応）</span>`;
+  arKC(items,lab);
 }
 function effCalc(){
   const don=sk.drug==="don",m=$("#mon").value===""?null:+$("#mon").value,pr=$("#prog").value,pet=$("#pet").value,o=$("#effout");
@@ -794,16 +898,18 @@ function effCalc(){
     if(m!==null&&m>=18){if(cls!=="bad"){cls="warn";head="継続の要否を判断";}msg.push("原則18カ月。超えて投与するときは臨床的有効性と安全性を評価して判断（CDR-GS・MMSEの推移、症状、ARIAの有無などを記録）");}
   }
   if(m!==null&&!pr&&m>=6&&!(don&&pet==="clear")){if(cls==="ok"){cls="warn";head="6カ月評価が必要";}msg.push("6カ月ごとを目安に認知機能検査と臨床症状の評価を行う");}
-  if(m===null&&!pr&&!pet){o.className="result";o.innerHTML=`<span class="note">月数と直近の評価を入れると判定します。</span>`;return;}
+  if(m===null&&!pr&&!pet){o.className="result";o.innerHTML=`<span class="note">月数と直近の評価を入れると判定します。</span>`;setKC("ef",null,"月数と直近の評価を入れるとコピーできます");return;}
   if(!msg.length)msg.push("6カ月ごとの評価を続ける");
   o.className="result "+cls;o.innerHTML=`<b class="big">${head}</b><ul class="list">${msg.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><span class="note">出典：レケンビ 7.2、ケサンラ 7.2〜7.4</span>`;
+  efKC(head,msg);
 }
 ["#mon","#prog","#pet"].forEach(s=>{$(s).addEventListener("input",effCalc);$(s).addEventListener("change",effCalc);});
 ariaCalc();effCalc();
 
 
 /* ---------- version / update ---------- */
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-11c";
+["fl","dx","cd","ab","ar","ef"].forEach(k=>WardCopy.bind(document.getElementById(k+"-kcb"),()=>kcText(k),{status:document.getElementById(k+"-kct")}));
 $("#appVer").textContent=APP_VER;
 $("#forceUpdate").addEventListener("click",async()=>{const b=$("#forceUpdate");b.textContent="確認中…";
   try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(e){}

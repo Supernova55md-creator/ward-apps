@@ -8,10 +8,16 @@
    - 場面タブ（role="tab"）：最初のタブ以外へ移ったら履歴を1段だけ積み、さらに別のタブへ移るときは置き換える。
      戻る1回で最初のタブ、もう1回で一覧。自前で履歴を扱うアプリ（SELF）はタブの履歴を扱わない。
    - iframe の中（Mac 用の一覧 mac/ など）では何もしない（元の浮いたボタンのまま）。印刷時は帯を出さない。
-   - カルテ端末版（tools/karte.py）では読み込みごと外す。 */
+   - 場面の記憶・検索からの移動（#wq=）・更新内容の1行は scene.js（ここで読み込む。iframe の中でも）。
+     入力クリアの「消す」で WardScene.reset()（そのアプリの場面の記憶を消す）。
+   - カルテ端末版（tools/karte.py）では読み込みごと外す（scene.js も読まれない）。 */
 (function(){
 "use strict";
 if(window.__wcBar)return;window.__wcBar=1;
+/* 場面の記憶・検索からの移動・更新内容の1行（scene.js）を読み込む。iframe の中（mac/）でも読む */
+try{if(!window.WardScene&&location.protocol!=="file:"){var sc=document.createElement("script");sc.src=new URL("../scene.js",location.href).href;document.head.appendChild(sc);}}catch(e){}
+/* 入力クリア（wc-clear の「消す」）で場面の記憶も消す（消した直後の再読み込みで保存し直さない） */
+document.addEventListener("click",function(e){var t=e.target;if(t&&t.closest&&t.closest("#wcClrYes")){try{if(window.WardScene)window.WardScene.reset();else{var a=JSON.parse(localStorage.getItem("ward-scene")||"{}"),k=(/\/([^\/]+)\/(?:index\.html)?$/.exec(location.pathname)||[])[1];if(a&&k&&a[k]){delete a[k];localStorage.setItem("ward-scene",JSON.stringify(a));}}}catch(x){}}},true);
 var framed=true;try{framed=window.self!==window.top;}catch(e){}
 if(framed)return;
 

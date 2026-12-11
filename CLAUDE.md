@@ -25,6 +25,8 @@
   - 上端の帯：../bar.js を defer で読み込む（share.js の後の1行だけ）。「‹ 一覧」・QR・入力クリアを1本の帯に並べ、場面タブ（role="tab"）の戻る操作も受け持つ。アプリ側で一覧リンクや戻る処理を作らない。service worker 登録部分に更新の知らせは置かない（知らせは一覧だけ）。
   - カルテ用コピー：../karte-copy.js（WardCopy.copy／bind／build。プレーンテキスト化・記号の置き換え・Windows は CRLF・コピーできない端末では選択済みの欄）を本体スクリプトより前で読み込み、結論の近くに「カルテ用にコピー」ボタンを置く（使い方は karte-copy.js 冒頭と README）。アプリごとにコピー部品を作らない。
 - 版表示 verN_YYYY-MM-DDx と「最新版に更新」ボタンを総論・出典タブに置く。
+- 更新内容の1行：<title> の直後に <script type="application/json" id="wc-log">[["verN_YYYY-MM-DDx","変更点1行"],…]</script>（新しい順、先頭＝APP_VER）。版を上げたら先頭に1件足す（表示は ../scene.js。bar.js が読み込むのでアプリ側に読み込みは書かない）。
+- 前回の続きから開く・検索からの移動（#wq=）は scene.js が場面タブ（role="tab"）で行う。場面の切り替えは role="tab"・aria-selected で表す。
 - service worker は ../sw.js を scope "../" で、https・localhost のときだけ（claude.ai 上では登録しない）、try/catch で登録する。登録部分は既存アプリ（例：ans）から流用する。
 - claude.ai 専用機能（写真の読み取りなど）は window.claude がなければ隠す。
 
@@ -37,6 +39,7 @@
 ## 5. 組み込みと公開
 - 全体で1つのPWA。新しいアプリは、<slug>/ に index.html とアイコン3つ → 入口 index.html の分類に1行（li の data-kw）→ manifest.webmanifest の shortcuts → sw.js の APPS → README.md の構成の順に足す。取り込みが必要なアプリ（暗号化データなど）は入口スクリプトの SETUP にも1件足す。mac/ は入口から一覧を作るので更新不要。
 - アプリを直したら、必ず直下の sw.js の VERSION（ward-YYYY-MM-DDx）を上げる。
+- 場面名・見出し・薬を足したり変えたりしたら、node tools/search_index.js <slug> で中身検索の索引（search-index.json）を作り直す。
 - アイコン（icon-192.png・icon-512.png・apple-touch-icon.png）を差し替えたら、VERSION に加えて sw.js の ICON_REV も上げる（上げないと更新時に前の版のアイコンを写して使う）。
 - 共通ファイル（入口 index.html・manifest.webmanifest・sw.js・README.md・profile.js・share.js・bar.js・blocks/wc-sum.html・tools/karte.py）は、書く直前に main の最新を取り直し、必要な行だけ足す。別のセッションが同時に直していることが多い。
 - 公開は main への push。反映後に公開版の表示と sw.js の版を確かめる。
