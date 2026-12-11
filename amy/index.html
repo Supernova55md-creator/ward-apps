@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#8a5a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="アミロイド">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>アミロイドーシスナビ</title>
+<script src="../karte-copy.js"></script>
+<style>
+:root{
+  /* アミロイド＝琥珀色（類澱粉の「澱」）。他の神経疾患ナビと見分けやすく */
+  --c:#8a5a1e; --c2:#f6ecdf; --bg:#f4f6f9; --card:#fff; --tx:#18212b; --mut:#5d6874; --bd:#d8dfe7;
+  --ok:#1f7a4d; --okb:#e3f4ea; --cd:#9a6a00; --cdb:#fbf1d9; --ng:#b3261e; --ngb:#fbe4e2; --info:#2b5d9e; --infob:#e4edf8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --c:#e0b77a; --c2:#2e2416; --bg:#11151a; --card:#1a2028; --tx:#e9eef3; --mut:#a3afbb; --bd:#2f3946;
+    --ok:#6fd39e; --okb:#173326; --cd:#e6bd5c; --cdb:#352a12; --ng:#f08a82; --ngb:#3a1c1a; --info:#8db6ef; --infob:#18253a; color-scheme:dark}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:10;background:var(--c);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left))}
+@media (prefers-color-scheme: dark){header{background:#5a3b14}}
+header h1{margin:0;font-size:18px;font-weight:700}
+header .sub{font-size:13px;opacity:.88}
+main{padding:12px calc(12px + env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));max-width:760px;margin:0 auto}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+nav.tabs button{flex:1;min-width:0;border:0;background:none;color:var(--mut);padding:6px 1px 7px;min-height:54px;font-size:12px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+nav.tabs button b{font-size:18px;line-height:1.2;font-weight:700}
+nav.tabs button[aria-selected="true"]{color:var(--c);font-weight:700}
+nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--c)}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 13px;margin:0 0 12px}
+h2{font-size:17px;margin:2px 0 8px;color:var(--c)}
+h3{font-size:16px;margin:12px 0 6px}
+.mut{color:var(--mut);font-size:13px}
+.q{font-weight:700;font-size:16px;margin:12px 0 2px}
+.q:first-child{margin-top:0}
+.q small{font-weight:400;color:var(--mut);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.seg button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 13px;min-height:44px;font-size:15.5px;font-family:inherit;cursor:pointer;line-height:1.25;text-align:left}
+.seg button small{display:block;font-size:12px;color:var(--mut)}
+.seg button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.seg button[aria-pressed="true"] small{color:inherit;opacity:.85}
+@media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{color:#0d1620}}
+.seg button.red[aria-pressed="true"]{background:var(--ng);border-color:var(--ng);color:#fff}
+.seg.multi button::before{content:"□ ";opacity:.6}
+.seg.multi button[aria-pressed="true"]::before{content:"■ ";opacity:1}
+details.more{border:1px dashed var(--bd);border-radius:10px;padding:4px 11px;margin:10px 0 0}
+details.more>summary{cursor:pointer;font-weight:700;color:var(--c);min-height:44px;display:flex;align-items:center;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"＋ "}
+details.more[open]>summary::before{content:"－ "}
+details.box{border:1px solid var(--bd);border-radius:10px;padding:4px 11px;margin:8px 0;background:var(--card)}
+details.box>summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+ul{margin:4px 0 4px 1.15em;padding:0}li{margin:3px 0}
+.note{border-left:4px solid var(--c);background:var(--c2);padding:8px 10px;border-radius:0 8px 8px 0;font-size:15px;margin:8px 0}
+.warn{border-left:4px solid var(--ng);background:var(--ngb);padding:8px 10px;border-radius:0 8px 8px 0;font-size:15px;margin:8px 0}
+.verdict{border:1.5px solid var(--bd);border-left-width:6px;border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card)}
+.verdict.ok{border-color:var(--ok);background:var(--okb)}.verdict.warn{border-color:var(--cd);background:var(--cdb)}.verdict.crit{border-color:var(--ng);background:var(--ngb)}.verdict.info{border-color:var(--info);background:var(--infob)}
+.verdict .pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--c);color:#fff;margin-bottom:3px}
+.verdict.ok .pill{background:var(--ok)}.verdict.warn .pill{background:var(--cd)}.verdict.crit .pill{background:var(--ng)}.verdict.info .pill{background:var(--info)}
+@media (prefers-color-scheme: dark){.verdict .pill{color:#111}}
+.verdict .big{font-size:17px;font-weight:800;line-height:1.45}
+.verdict ul{margin:6px 0 0 1.15em;font-size:15px}
+.verdict .pre{font-size:15px;margin-top:6px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cmp>div{border:1px solid var(--bd);border-radius:10px;padding:7px 9px;background:var(--card);font-size:14.5px;min-width:0}
+.cmp b.h{display:block;font-size:13px;color:var(--mut)}
+.cmp .r{font-weight:800}
+.cmp .r.ok{color:var(--ok)}.cmp .r.ng{color:var(--ng)}.cmp .r.cd{color:var(--cd)}
+.wait{border:1px dashed var(--bd);border-radius:12px;padding:10px 12px;margin:0 0 10px;color:var(--mut);font-size:15.5px;background:var(--card)}
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 12px}
+.kc-btn{flex:none;font:inherit;font-size:15.5px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--c);background:var(--c);color:#fff;cursor:pointer}
+@media (prefers-color-scheme: dark){.kc-btn{color:#0d1620}}
+.kc-btn:disabled{background:var(--card);color:var(--mut);border-color:var(--bd);cursor:not-allowed}
+.kc-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.4;color:var(--mut)}
+.drug{border:1px solid var(--bd);border-left:5px solid var(--info);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--card)}
+.drug.ok{border-left-color:var(--ok)}.drug.cd{border-left-color:var(--cd)}.drug.ng{border-left-color:var(--ng);opacity:.92}
+.drug .nm{font-weight:800}
+.drug .br{color:var(--mut);font-size:14px}
+.drug .m{font-size:15px;margin-top:3px}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+.b-ok{background:var(--okb);color:var(--ok)}.b-cd{background:var(--cdb);color:var(--cd)}.b-ng{background:var(--ngb);color:var(--ng)}.b-in{background:var(--infob);color:var(--info)}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 7px;margin-left:4px;border:1px solid var(--cd);color:var(--cd);vertical-align:1px;white-space:nowrap}
+.st.v{border-color:var(--ok);color:var(--ok)}
+.st.ab{border-color:var(--info);color:var(--info)}
+table.tb{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
+table.tb th,table.tb td{text-align:left;vertical-align:top;padding:6px 5px;border-top:1px solid var(--bd)}
+table.tb th{color:var(--mut);font-weight:700;font-size:13px}
+table.tb td:first-child{font-weight:700}
+.wrapx{overflow-x:auto}
+.home-go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.home-go button{font:inherit;font-size:16px;font-weight:700;min-height:56px;border-radius:12px;border:1.5px solid var(--c);background:var(--card);color:var(--c);cursor:pointer;text-align:left;padding:8px 12px;line-height:1.3}
+.home-go button small{display:block;font-size:12.5px;font-weight:400;color:var(--mut)}
+.src{font-size:14px;line-height:1.55;padding-left:1.3em;margin:0}
+.src li{margin:5px 0}
+.src a,.ref a,.xl{color:var(--info);word-break:break-all}
+.xl{display:inline-flex;align-items:center;min-height:44px;font-weight:700;margin-right:12px}
+.refs{font-size:13.5px;color:var(--mut);margin-top:8px}
+.btn{display:inline-flex;align-items:center;border:0;background:var(--c2);color:var(--c);border-radius:9px;padding:9px 14px;min-height:44px;font-size:15px;font-family:inherit;font-weight:700;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50;max-width:90vw}
+#toast.on{opacity:.95}
+[hidden]{display:none!important}
+@media print{nav.tabs,.kc,#toast{display:none!important}header{position:static}}
+@media (min-width:700px){.home-go{grid-template-columns:repeat(3,1fr)}}
+.cmp .seg{margin:2px 0 0}.cmp .seg button{padding:6px 11px}
+.cmp b.h small{display:block;font-weight:400}
+</style>
+</head>
+<body>
+<header>
+  <h1>アミロイドーシスナビ</h1>
+  <div class="sub">ATTR・AL・脳アミロイド血管症｜2026年12月時点</div>
+</header>
+
+<main>
+<!-- ====== 最初の画面（場面を選ぶ・早見表） ====== -->
+<section class="page on" id="p-home">
+  <div class="wait">場面を選ぶと、その場面の結論が上に出ます（下のタブからも選べます）。</div>
+  <div class="card">
+    <h2>場面を選ぶ</h2>
+    <div class="home-go">
+      <button type="button" data-go="1">病型と診断<small>ATTRv・ATTRwt・AL</small></button>
+      <button type="button" data-go="2">臓器評価<small>神経・心・腎・眼</small></button>
+      <button type="button" data-go="3">全身性の治療<small>国内承認薬・適応別</small></button>
+      <button type="button" data-go="4">CAA<small>脳アミロイド血管症・抗血栓</small></button>
+      <button type="button" data-go="5">支援と検査予定<small>難病・遺伝・定期検査</small></button>
+      <button type="button" data-go="6">資料・出典<small>版・照合の印</small></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>早見：全身性アミロイドーシスの3つの型</h2>
+    <div class="wrapx"><table class="tb">
+      <tr><th></th><th>ATTRv（遺伝性）</th><th>ATTRwt（野生型）</th><th>AL</th></tr>
+      <tr><td>年齢・性</td><td>早期発症型（集積地、20〜40歳代）と高齢発症型（男性に多い）</td><td>高齢の男性に多い</td><td>中高年。進行が速い</td></tr>
+      <tr><td>神経</td><td>長さ依存性の感覚運動ニューロパチー（温痛覚から）、自律神経障害が前景</td><td>両側手根管症候群・腰部脊柱管狭窄が心症状に先行。ニューロパチーは軽い</td><td>小径線維ニューロパチー・自律神経障害、手根管症候群</td></tr>
+      <tr><td>他臓器</td><td>心筋症、硝子体混濁・緑内障、腎、髄膜（中枢）</td><td>心筋症（心不全・伝導障害）が主</td><td>心・腎（ネフローゼ）・肝・消化管、巨舌・眼周囲紫斑</td></tr>
+      <tr><td>決め手</td><td>沈着の証明＋TTR遺伝子の病的変異</td><td>沈着の証明（心は骨シンチ）＋変異なし</td><td>沈着の証明＋免疫染色・質量分析で軽鎖型、M蛋白</td></tr>
+      <tr><td>治療</td><td>TTR安定化薬・TTRサイレンサー</td><td>心筋症に TTR安定化薬・サイレンサー</td><td><b>血液内科</b>で化学療法（急ぐ）</td></tr>
+    </table></div>
+    <p class="mut">どの型を疑っても、最初に <b>M蛋白（血清・尿の免疫固定法）と血清遊離軽鎖（κ/λ比）</b> で AL を除外する。</p>
+  </div>
+
+  <div class="card">
+    <h2>早見：アミロイドーシスを疑う手がかり</h2>
+    <ul>
+      <li>原因のはっきりしない<b>軸索型ニューロパチー＋自律神経障害</b>（起立性低血圧・下痢と便秘・勃起障害・発汗低下）</li>
+      <li><b>両側の手根管症候群</b>、腰部脊柱管狭窄、上腕二頭筋腱の断裂（ATTRwt で心症状より何年も先行）</li>
+      <li>心肥大なのに<b>低電位</b>、伝導障害、原因不明の心不全・大動脈弁狭窄</li>
+      <li>CIDP として治療しても効かないニューロパチー（ATTRv の誤診が多い）</li>
+      <li>家族歴、出身地域の集積、硝子体混濁、ネフローゼ、巨舌・眼周囲の紫斑</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>早見：国内で使える全身性 ATTR・AL の薬</h2>
+    <p class="mut">適応は薬ごとに違う。ニューロパチー（PN）の適応は「家族性」＝ATTRv だけ。</p>
+    <div class="wrapx"><table class="tb" id="qtDrug"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>早見：脳アミロイド血管症（CAA）の Boston 基準 2.0</h2>
+    <ul>
+      <li>対象：<b>50歳以上</b>で、自然発症の脳出血・一過性局所神経症状（TFNE）・認知障害のどれかで受診した人。</li>
+      <li><b>可能性の高い（probable）</b>：皮質・皮質下（lobar）の出血性病変（脳出血・微小出血・脳表ヘモジデリン沈着・円蓋部くも膜下出血）が<b>2つ以上</b>、または1つ＋白質の所見1つ。</li>
+      <li><b>可能性のある（possible）</b>：lobar の出血性病変が1つ、または白質の所見だけ（半卵円中心の高度な血管周囲腔拡大・多発点状の白質病変）。</li>
+      <li>深部（基底核・視床・脳幹）の出血性病変があれば当てはめない。</li>
+    </ul>
+    <p class="mut">白質の所見の数の基準（血管周囲腔・点状病変の個数）は原典で確かめてください<span class="st">未照合</span>。</p>
+  </div>
+</section>
+
+<!-- ====== 1 病型と診断 ====== -->
+<section class="page" id="p-dx">
+  <div id="dxV"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct"></span></div>
+  <div class="card">
+    <h2>入力</h2>
+    <div class="q">神経の症状</div>
+    <div class="seg" data-k="dx.neuro"><button data-v="pn">長さ依存性ニューロパチー<small>温痛覚優位・足から</small></button><button data-v="cts">手根管症候群・脊柱管狭窄だけ</button><button data-v="none">神経症状なし</button></div>
+    <div class="q">ほかの手がかり <small>当てはまるもの</small></div>
+    <div class="seg multi" data-m="dx.clue"><button data-v="aut">自律神経障害</button><button data-v="heart">心肥大・心不全・伝導障害</button><button data-v="kid">蛋白尿・ネフローゼ</button><button data-v="eye">硝子体混濁・緑内障</button><button data-v="mac">巨舌・眼周囲紫斑</button><button data-v="fam">家族歴・集積地の出身</button></div>
+    <div class="q">M蛋白・遊離軽鎖 <small>血清・尿の免疫固定法＋κ/λ比</small></div>
+    <div class="seg" data-k="dx.m"><button data-v="nd">未検</button><button data-v="neg">どれも異常なし</button><button data-v="pos" class="red">M蛋白 または κ/λ比の異常</button></div>
+    <div class="q">骨シンチ（<sup>99m</sup>Tc-ピロリン酸）の心臓集積</div>
+    <div class="seg" data-k="dx.sc"><button data-v="nd">未検</button><button data-v="neg">Grade 0〜1</button><button data-v="pos">Grade 2〜3</button></div>
+    <details class="more">
+      <summary>詳しく（生検・TTR遺伝子・発症年齢）</summary>
+      <div class="q">生検（腹壁脂肪・口唇・皮膚・消化管・神経・心筋など）</div>
+      <div class="seg" data-k="dx.bx"><button data-v="nd">未検</button><button data-v="neg">アミロイドなし</button><button data-v="amy">アミロイドあり・型は未確定</button><button data-v="attr">TTR型（免疫染色・質量分析）</button><button data-v="al" class="red">軽鎖型（AL）</button></div>
+      <div class="q">TTR遺伝子検査</div>
+      <div class="seg" data-k="dx.gene"><button data-v="nd">未検</button><button data-v="neg">病的変異なし</button><button data-v="pos">病的変異あり</button></div>
+      <div class="q">発症年齢</div>
+      <div class="seg" data-k="dx.onset"><button data-v="early">50歳未満</button><button data-v="late">50歳以上</button></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>診断の進め方</h2>
+    <ol class="src" style="font-size:15px">
+      <li><b>AL の除外を最初に</b>：血清・尿の免疫固定法と血清遊離軽鎖。AL は進行が速く、疑ったら結果を待たずに<b>血液内科へ相談</b>。</li>
+      <li><b>沈着を証明</b>：腹壁脂肪吸引・口唇小唾液腺・皮膚・消化管など負担の少ない部位から。陰性でも否定できない（部位を変える、神経・心筋生検）。手根管開放術の組織も使える。</li>
+      <li><b>型を決める</b>：免疫染色（TTR・κ・λ）、決められなければ質量分析。</li>
+      <li><b>心臓</b>：骨シンチ Grade 2〜3 かつ M蛋白なし → 心筋生検なしで ATTR 心アミロイドーシスと診断できる（国内 JCS 2020・海外の基準）。</li>
+      <li><b>TTR遺伝子検査</b>：ATTR なら全員。変異あり＝ATTRv、なし＝ATTRwt。説明・同意と遺伝カウンセリング（支援タブ）。</li>
+    </ol>
+    <p class="refs">出典：アミロイドーシス診療ガイドライン2025、JCS 2020 心アミロイドーシス診療ガイドライン、日本核医学会心臓核医学WG報告 2025、ISA 2026。骨シンチの Grade の判定・撮像時間の細部は<span class="st">未照合</span>。</p>
+  </div>
+</section>
+
+<!-- ====== 2 臓器評価 ====== -->
+<section class="page" id="p-org">
+  <div id="orgV"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="org-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="org-kct"></span></div>
+  <div class="card">
+    <h2>入力</h2>
+    <div class="q">病型</div>
+    <div class="seg" data-k="org.type"><button data-v="attrv">ATTRv</button><button data-v="attrwt">ATTRwt</button><button data-v="al">AL</button><button data-v="und">未確定</button></div>
+    <div class="q">時期</div>
+    <div class="seg" data-k="org.ph"><button data-v="base">診断時・治療開始前</button><button data-v="fu">治療中・経過観察</button></div>
+    <div class="q">歩行（FAP stage）</div>
+    <div class="seg" data-k="org.fap"><button data-v="0">神経症状なし</button><button data-v="1">1：補助なしで歩ける</button><button data-v="2">2：杖・補助具が要る</button><button data-v="3">3：車椅子・寝たきり</button></div>
+    <details class="more">
+      <summary>詳しく（NT-proBNP・eGFR：心臓の病期）</summary>
+      <div class="q">NT-proBNP</div>
+      <div class="seg" data-k="org.bnp"><button data-v="nd">未検</button><button data-v="lo">3,000 pg/mL 以下</button><button data-v="hi">3,000 pg/mL 超</button></div>
+      <div class="q">eGFR 45 未満か <small>プロファイルの腎機能が 30〜59 のときだけ使う</small></div>
+      <div class="seg" data-k="org.e45"><button data-v="ge">45以上</button><button data-v="lt">45未満</button></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>臓器ごとの評価項目</h2>
+    <div class="wrapx"><table class="tb">
+      <tr><th>臓器</th><th>項目</th></tr>
+      <tr><td>神経</td><td>FAP stage・PND score、NIS などの神経所見、神経伝導検査（腓腹神経 SNAP から低下）、小径線維（温痛覚・定量的感覚検査）、手根管症候群</td></tr>
+      <tr><td>自律神経</td><td>起立試験（臥位→立位の血圧・脈拍）、便通・排尿・勃起障害・発汗、体重・BMI（mBMI）。詳しくは <span data-app="ans">自律神経症状ナビ</span></td></tr>
+      <tr><td>心臓</td><td>心電図（低電位・伝導障害・心房細動）、Holter、心エコー（壁厚・ストレイン）、NT-proBNP（または BNP）・トロポニン、必要に応じて心臓MRI・骨シンチ</td></tr>
+      <tr><td>腎</td><td>尿蛋白（定量）・アルブミン、eGFR</td></tr>
+      <tr><td>眼</td><td>眼科：硝子体混濁・緑内障・瞳孔異常（ATTRv で多い。肝移植や TTRサイレンサーでは眼内のTTRは減らない）</td></tr>
+      <tr><td>AL のみ</td><td>遊離軽鎖の差（dFLC）、骨髄検査、肝機能（ALP）、消化管・凝固（第Ⅹ因子）。病期と治療効果は血液内科で</td></tr>
+    </table></div>
+    <p class="refs">出典：アミロイドーシス診療ガイドライン2025、JCS 2020、ISA 2026。評価の間隔は施設・薬で異なり、アプリの目安は<span class="st">未照合</span>。</p>
+  </div>
+</section>
+
+<!-- ====== 3 全身性の治療 ====== -->
+<section class="page" id="p-tx">
+  <div id="txV"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="tx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="tx-kct"></span></div>
+  <div class="card">
+    <h2>入力</h2>
+    <div class="q">病型</div>
+    <div class="seg" data-k="tx.type"><button data-v="attrv">ATTRv</button><button data-v="attrwt">ATTRwt</button><button data-v="al" class="red">AL</button></div>
+    <div class="q">治療したい病態 <small>複数選択</small></div>
+    <div class="seg multi" data-m="tx.org"><button data-v="pn">ニューロパチー</button><button data-v="cm">心筋症</button></div>
+    <details class="more">
+      <summary>詳しく（歩行・心不全の重さ・今の治療）</summary>
+      <div class="q">歩行（FAP stage）</div>
+      <div class="seg" data-k="tx.fap"><button data-v="1">1：補助なし</button><button data-v="2">2：杖・補助具</button><button data-v="3">3：車椅子・寝たきり</button></div>
+      <div class="q">心不全の重さ</div>
+      <div class="seg" data-k="tx.nyha"><button data-v="le3">NYHA Ⅰ〜Ⅲ</button><button data-v="iv">NYHA Ⅳ</button></div>
+      <div class="q">今の治療</div>
+      <div class="seg" data-k="tx.cur"><button data-v="none">なし</button><button data-v="stab">TTR安定化薬</button><button data-v="sil">TTRサイレンサー</button><button data-v="lt">肝移植後</button></div>
+    </details>
+  </div>
+  <div id="txList"></div>
+  <div class="card">
+    <h2>どの病型でも：対症療法</h2>
+    <ul>
+      <li><b>神経障害性疼痛</b>：プレガバリン（リリカ）・ミロガバリン（タリージェ）・デュロキセチン（サインバルタ）。腎機能で減量（<span data-app="ren">腎機能・用量調整ナビ</span>）。起立性低血圧・ふらつきを悪化させうる。</li>
+      <li><b>起立性低血圧・消化管・排尿</b>：<span data-app="ans">自律神経症状ナビ</span>。ATTR心筋症では降圧薬・β遮断薬・ジギタリスで低血圧や伝導障害が出やすく、循環器と相談。</li>
+      <li><b>手根管症候群</b>：手術。組織を病理（コンゴーレッド）に出す。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ====== 4 CAA ====== -->
+<section class="page" id="p-caa">
+  <div id="caaV"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="caa-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="caa-kct"></span></div>
+  <div class="card">
+    <h2>入力</h2>
+    <div class="q">受診のきっかけ</div>
+    <div class="seg" data-k="caa.pres"><button data-v="ich">自然発症の脳出血</button><button data-v="tfne">一過性局所神経症状（TFNE）</button><button data-v="cog">認知障害・認知症</button><button data-v="inc">その他・偶然見つかった</button></div>
+    <div class="q" id="caaAgeQ">50歳以上 <small>プロファイルが65歳以上なら自動</small></div>
+    <div class="seg" data-k="caa.age"><button data-v="y">はい</button><button data-v="n">いいえ</button></div>
+    <div class="q">皮質・皮質下（lobar）の出血性病変 <small>MRI（SWI・T2*）で数える</small></div>
+    <div class="cmp" style="margin-top:4px">
+      <div><b class="h">脳出血</b><div class="seg" data-k="caa.ich"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2以上</button></div></div>
+      <div><b class="h">微小出血</b><div class="seg" data-k="caa.cmb"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2以上</button></div></div>
+      <div><b class="h">脳表ヘモジデリン沈着・円蓋部SAH</b><div class="seg" data-k="caa.css"><button data-v="0">なし</button><button data-v="1">1か所</button><button data-v="2">2か所以上</button></div></div>
+      <div><b class="h">深部の出血・微小出血<small>基底核・視床・脳幹</small></b><div class="seg" data-k="caa.deep"><button data-v="n">なし</button><button data-v="y" class="red">あり</button></div></div>
+    </div>
+    <div class="q">白質の所見 <small>当てはまるもの</small></div>
+    <div class="seg multi" data-m="caa.wm"><button data-v="pvs">半卵円中心の高度な血管周囲腔拡大</button><button data-v="ms">多発点状の白質高信号（multispot）</button></div>
+    <details class="more">
+      <summary>詳しく（CAA関連炎症・抗血栓薬が要る理由）</summary>
+      <div class="q">CAA関連炎症（CAA-ri）を疑う所見</div>
+      <div class="seg" data-k="caa.ri"><button data-v="n">なし</button><button data-v="y" class="red">非対称な白質のT2/FLAIR高信号（皮質直下まで）＋頭痛・意識障害・行動変化・局所症状・けいれん</button></div>
+      <div class="q">抗血栓薬が要る理由 <small>今の抗血栓薬はプロファイルから</small></div>
+      <div class="seg" data-k="caa.need"><button data-v="none">特になし</button><button data-v="af">心房細動</button><button data-v="cad">冠動脈ステント・最近の急性冠症候群</button><button data-v="isch">脳梗塞・TIA の二次予防</button><button data-v="vte">静脈血栓塞栓症</button></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>判定の前提と注意</h2>
+    <ul>
+      <li>ほかの原因（外傷、血管奇形、腫瘍、凝固障害、可逆性脳血管攣縮症候群、感染性心内膜炎など）を除いてから当てはめる。</li>
+      <li>小脳の出血性病変は lobar にも深部にも数えない<span class="st">未照合</span>。脳表ヘモジデリン沈着は限局（1〜3脳溝）・播種性（4脳溝以上）で表す<span class="st">未照合</span>。</li>
+      <li>若年発症・家族歴があれば遺伝性 CAA、脳外科手術・硬膜移植の既往があれば医原性 CAA も考える。</li>
+      <li><b>抗Aβ抗体薬</b>：CAA を示す所見（多発微小出血・脳表ヘモジデリン沈着・脳出血の既往）があると ARIA のリスクが高く、対象外になる。詳しくは <span data-app="dementia">認知症外来ナビ</span>・<span data-app="scr">治療開始前スクリーニング</span>。</li>
+    </ul>
+    <p class="refs">出典：Boston 基準 2.0（Charidimou 2022）、Auriel 2016（CAA-ri）、ICAA・WSO 2025 scientific statement（海外）。抗血栓薬の扱いは国内の確立した推奨がなく、ここの記載は海外の考え方の要約で<span class="st">未照合</span>。</p>
+  </div>
+</section>
+
+<!-- ====== 5 支援と検査予定 ====== -->
+<section class="page" id="p-sup">
+  <div id="supV"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="sup-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sup-kct"></span></div>
+  <div class="card">
+    <h2>入力</h2>
+    <div class="q">病型</div>
+    <div class="seg" data-k="sup.type"><button data-v="attrv">ATTRv</button><button data-v="attrwt">ATTRwt</button><button data-v="al">AL</button><button data-v="caa">脳アミロイド血管症</button></div>
+    <div class="q">治療</div>
+    <div class="seg" data-k="sup.tx"><button data-v="none">疾患修飾薬なし</button><button data-v="stab">TTR安定化薬<small>タファミジス・アコラミジス</small></button><button data-v="sil">TTRサイレンサー<small>ブトリシラン・パチシラン</small></button><button data-v="al">AL の化学療法</button></div>
+    <details class="more">
+      <summary>詳しく（家族の相談）</summary>
+      <div class="q">血縁者が相談・検査を希望している</div>
+      <div class="seg" data-k="sup.fam"><button data-v="n">いいえ</button><button data-v="y">はい</button></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>制度とつなぎ先</h2>
+    <ul>
+      <li><b>指定難病 28 全身性アミロイドーシス</b>：対象は AL・ATTRwt・ATTRv などの全身性の型。重症度分類で2度以上が医療費助成の対象<span class="st v">照合</span>。軽症でも高額な医療費が続けば「軽症高額該当」。手続きは <span data-app="nan">指定難病・制度ナビ</span>。</li>
+      <li>脳アミロイド血管症は指定難病28の対象の型に入らない（全身性ではない）。</li>
+      <li>身体障害者手帳（心臓・肢体不自由）、介護保険、障害年金も検討。肢体不自由の等級は <span data-app="shi">肢体不自由 等級判定ナビ</span>。</li>
+      <li>薬ごとの投与前・定期検査の予定日は <span data-app="scr">治療開始前スクリーニング・定期検査ナビ</span>、妊娠・授乳の扱いは <span data-app="preg">妊娠・授乳と神経疾患薬ナビ</span>。</li>
+    </ul>
+    <p class="refs">出典：難病情報センター 全身性アミロイドーシス（指定難病28）、厚生労働省 指定難病の概要・診断基準等。</p>
+  </div>
+</section>
+
+<!-- ====== 6 資料 ====== -->
+<section class="page" id="p-ref">
+  <div class="card">
+    <h2>このアプリについて</h2>
+    <ul>
+      <li>脳神経内科で出会うアミロイドーシス（全身性の ATTRv・ATTRwt・AL と、脳アミロイド血管症）を、場面ごとに少ない入力で整理する補助です。<b>診療判断の補助であり、最終判断は診察・検査と原典（ガイドライン・電子添文）で行ってください。</b></li>
+      <li>薬は国内で承認されているものだけを「一般名（商品名 規格）・用量・注意点」で載せ、適応（ニューロパチーか心筋症か）を薬ごとに分けています。海外の推奨は「海外では」と分けて書き、国内の承認・用量と混ぜていません。</li>
+      <li>数値の横の印：<span class="st v">照合</span>は電子添文・公式資料・原典の記載と照らし合わせたもの。<span class="st">未照合</span>はこの版では原典の本文と照合できていないもので、使う前に確かめてください（このアプリを作った環境では PubMed・PMDA の本文を直接開けず、検索結果に出た書誌・記載で確かめています）。</li>
+      <li>年齢・性別・腎機能・妊娠授乳・抗血栓薬は、ヘッダーの患者プロファイルから取ります。入力はこの端末にだけ保存されます。氏名・IDは入れないでください。</li>
+    </ul>
+    <p style="margin:12px 0 0">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  </div>
+  <div class="card">
+    <h2>出典</h2>
+    <ol class="src" id="refList"></ol>
+  </div>
+  <div class="card">
+    <h2>国内で承認を確認できなかった薬（2026年12月時点）</h2>
+    <p class="mut">エプロンテルセン（Wainua／Wainzua、ATTRv ニューロパチー：米・欧・英で承認）、イノテルセン（Tegsedi）、ジフルニサル（ATTR への使用は適応外）は、国内での承認を確認できなかったため候補に出しません。海外のガイドライン（ISA 2026）にはこれらが含まれます。</p>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="場面">
+  <button type="button" role="tab" data-t="0" aria-selected="true" hidden>最初</button>
+  <button type="button" role="tab" data-t="1" aria-selected="false"><b>型</b>病型</button>
+  <button type="button" role="tab" data-t="2" aria-selected="false"><b>臓</b>臓器</button>
+  <button type="button" role="tab" data-t="3" aria-selected="false"><b>治</b>治療</button>
+  <button type="button" role="tab" data-t="4" aria-selected="false"><b>血</b>CAA</button>
+  <button type="button" role="tab" data-t="5" aria-selected="false"><b>支</b>支援</button>
+  <button type="button" role="tab" data-t="6" aria-selected="false"><b>資</b>資料</button>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+const APP_VER="ver1_2026-12-11x";
+const KEY="amy-v1";
+const FILE=location.protocol==="file:";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2200);}
+const UV='<span class="st">未照合</span>', VV='<span class="st v">照合</span>';
+
+/* ---------- 出典（タイトル・PMID は検索結果の書誌で確認。本文の照合の有無は各記載の印で示す） ---------- */
+const R={
+ jgl:{s:"アミロイドーシス診療ガイドライン2025",t:"日本アミロイドーシス学会 監修. アミロイドーシス診療ガイドライン2025. 医歯薬出版, 2024年12月（国立国会図書館の書誌）",u:"https://ndlsearch.ndl.go.jp/books/R100000002-I033907709",tag:"国内"},
+ jcs:{s:"JCS 2020",t:"Kitaoka H, et al. JCS 2020 Guideline on Diagnosis and Treatment of Cardiac Amyloidosis. Circ J. 2020;84(9):1610-1671（PMID 32830187）",u:"https://pubmed.ncbi.nlm.nih.gov/32830187/",tag:"国内"},
+ jcsdmt:{s:"JCS 導入施設の認定",t:"日本循環器学会. トランスサイレチン型心アミロイドーシス 疾患修飾薬導入施設および医師認定申請要項（2025年6月）",u:"https://www.j-circ.or.jp/cms/wp-content/uploads/2025/06/疾患修飾薬導入施設および医師認定申請要項_20250625.pdf",tag:"国内"},
+ jsnc:{s:"心臓核医学WG 2025",t:"Kudo T, et al. Nuclear Medicine Imaging for the Diagnosis of ATTR Cardiac Amyloidosis: Report of Japanese Society of Nuclear Cardiology Working Group. Ann Nucl Cardiol. 2025;11(1):3-12（PMID 41368559）",u:"https://pubmed.ncbi.nlm.nih.gov/41368559/",tag:"国内"},
+ nan:{s:"難病情報センター",t:"難病情報センター. 全身性アミロイドーシス（指定難病28）",u:"https://www.nanbyou.or.jp/entry/45",tag:"国内・制度"},
+ nank:{s:"指定難病28 診断基準",t:"28 全身性アミロイドーシス 概要・診断基準等（令和6年4月改正、難病情報センター掲載）",u:"https://www.nanbyou.or.jp/wp-content/uploads/upload_files/File/028-202404-kijyun.pdf",tag:"国内・制度"},
+ mhlw:{s:"厚労省 指定難病",t:"厚生労働省. 指定難病の概要、診断基準等、臨床調査個人票（告示番号1〜348）",u:"https://www.mhlw.go.jp/stf/newpage_53881.html",tag:"国内・制度"},
+ isa:{s:"ISA 2026",t:"Guidelines for the management of hereditary ATTR amyloidosis 2026. Amyloid. 2026（International Society of Amyloidosis〈ISA〉のガイドライン、PMID 42423415）",u:"https://pubmed.ncbi.nlm.nih.gov/42423415/",tag:"海外"},
+ bos:{s:"Boston 2.0",t:"Charidimou A, et al. The Boston criteria version 2.0 for cerebral amyloid angiopathy: a multicentre, retrospective, MRI-neuropathology diagnostic accuracy study. Lancet Neurol. 2022;21(8):714-725（PMID 35841910）",u:"https://pubmed.ncbi.nlm.nih.gov/35841910/",tag:"海外・CAA"},
+ aur:{s:"Auriel 2016",t:"Auriel E, et al. Validation of Clinicoradiological Criteria for the Diagnosis of Cerebral Amyloid Angiopathy-Related Inflammation. JAMA Neurol. 2016;73(2):197-202（PMID 26720093）",u:"https://pubmed.ncbi.nlm.nih.gov/26720093/",tag:"海外・CAA"},
+ wso:{s:"ICAA・WSO 2025",t:"Cordonnier C, Klijn C, Smith EE, et al. Diagnosis and management of cerebral amyloid angiopathy: a scientific statement from the International CAA Association and the World Stroke Organization. Int J Stroke. 2025;20(8):949-967（DOI）",u:"https://doi.org/10.1177/17474930251365861",tag:"海外・CAA"},
+ vyn:{s:"ビンダケル電子添文",t:"ビンダケルカプセル20mg 電子添文（PMDA）— 効能2つと用量、ビンマックとの取り違え注意",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/672212_1290001M1022_2_06",tag:"電子添文"},
+ bey:{s:"ビヨントラ電子添文",t:"ビヨントラ錠400mg 電子添文（PMDA）— アコラミジス塩酸塩",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/870056_2190048F1029_1_02",tag:"電子添文"},
+ amv:{s:"アムヴトラ電子添文",t:"ブトリシランナトリウム（アムヴトラ皮下注25mgシリンジ）PMDA 一般名ページ — 2025年6月24日 心アミロイドーシスの効能追加",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1290401",tag:"電子添文"},
+ onp:{s:"オンパットロ患者向医薬品ガイド",t:"オンパットロ点滴静注 患者向医薬品ガイド（PMDA）— 用量・ビタミンA",u:"https://www.info.pmda.go.jp/downfiles/ph/GUI/112773_1290400A1024_2_03G.pdf",tag:"電子添文"},
+ pmda:{s:"PMDA電子添文",t:"PMDA 医療用医薬品 情報検索（ビンマック・ダラキューロ・各薬の電子添文の最新版）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuSearch/",tag:"電子添文"}
+};
+const refl=ks=>'<p class="refs">根拠：'+ks.map(k=>R[k]?esc(R[k].s):"").join("／")+'（資料タブにリンク）</p>';
+
+/* ---------- 薬（国内承認・2026年12月時点）
+   pn：ATTRv ニューロパチーの適応、cm：ATTR 心筋症（野生型・変異型）の適応。ver：v＝電子添文・公式資料で照合、u＝未照合 */
+const DR={
+ taf20:{g:"タファミジスメグルミン",b:"ビンダケルカプセル20mg",cls:"安定化薬",pn:1,cm:1,
+  dose:"ニューロパチー：1回20 mgを1日1回／心筋症：1回80 mg（4カプセル）を1日1回、忍容性がなければ減量可",ver:"v",
+  ind:"①トランスサイレチン型家族性アミロイドポリニューロパチーの末梢神経障害の進行抑制 ②トランスサイレチン型心アミロイドーシス（野生型及び変異型）",
+  cau:"ビンマック（61mg）との取り違えに注意。服用中〜中止後1か月は避妊（preg に準拠）。心筋症での導入は循環器の認定施設で"},
+ taf61:{g:"タファミジス",b:"ビンマックカプセル61mg",cls:"安定化薬",pn:0,cm:1,
+  dose:"心筋症：1回61 mgを1日1回（ビンダケル 80 mg に相当）",ver:"v",
+  ind:"トランスサイレチン型心アミロイドーシス（野生型及び変異型）",
+  cau:"ビンダケルと同時に飲まない。ニューロパチーの適応はない"},
+ aco:{g:"アコラミジス塩酸塩",b:"ビヨントラ錠400mg",cls:"安定化薬",pn:0,cm:1,
+  dose:"心筋症：1回800 mg（2錠）を1日2回",ver:"v",
+  ind:"トランスサイレチン型心アミロイドーシス（野生型及び変異型）",
+  cau:"NYHA Ⅳ度・肝移植後の患者では有効性・安全性が確立していない。ニューロパチーの適応はない"},
+ vut:{g:"ブトリシランナトリウム",b:"アムヴトラ皮下注25mgシリンジ",cls:"サイレンサー（siRNA）",pn:1,cm:1,
+  dose:"25 mgを3か月に1回皮下注",ver:"v",
+  ind:"①トランスサイレチン型家族性アミロイドポリニューロパチー ②トランスサイレチン型心アミロイドーシス（野生型及び変異型、2025年6月追加）",
+  cau:"血清ビタミンAが下がる → 推奨量のビタミンAを補う（本剤での記載は未照合）。夜盲など眼症状。妊娠時は中止"},
+ pat:{g:"パチシランナトリウム",b:"オンパットロ点滴静注（規格の表記は未照合）",cls:"サイレンサー（siRNA）",pn:1,cm:0,iv:"u",
+  dose:"0.3 mg/kg（104 kg以上は31.2 mg）を3週に1回、70分以上かけて点滴",ver:"v",
+  ind:"トランスサイレチン型家族性アミロイドポリニューロパチー",
+  cau:"Infusion reaction の予防に前投薬（ステロイド・抗ヒスタミン薬など）。ビタミンAを1日約2,500 IU補い、推奨量を超えない。心筋症の適応はない"},
+ dara:{g:"ダラツムマブ・ボルヒアルロニダーゼ アルファ",b:"ダラキューロ配合皮下注",cls:"AL",pn:0,cm:0,
+  dose:"ボルテゾミブ・シクロホスファミド・デキサメタゾンと併用し、1回15 mL（ダラツムマブ 1,800 mg）を皮下注。間隔は週1回→2週ごと→4週ごと",ver:"v",
+  ind:"全身性ALアミロイドーシス（2021年8月承認）",
+  cau:"血液内科（造血器腫瘍・ALに十分な経験のある医師）で。ダラザレックス点滴静注との取り違えに注意。HBV再活性化・輸血前検査への干渉（詳細は未照合）"}
+};
+const TORDER=["vut","pat","taf20","taf61","aco"];
+
+/* ---------- 状態 ---------- */
+let S={tab:0,dx:{clue:[]},org:{},tx:{org:[]},caa:{wm:[]},sup:{}};
+const SEC=["dx","org","tx","caa","sup"];
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"){for(const k of SEC)if(o[k])S[k]=Object.assign(S[k],o[k]);}}catch(e){}}
+function save(){try{const o={};SEC.forEach(k=>o[k]=S[k]);localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+function g(path){const [a,b]=path.split(".");return S[a][b];}
+function sv(path,v){const [a,b]=path.split(".");S[a][b]=v;}
+function prof(){try{return window.WardProfile?WardProfile.get():{};}catch(e){return {};}}
+
+/* ---------- 共通：表示部品 ---------- */
+const V=(cls,pill,big,body)=>`<div class="verdict ${cls}"><span class="pill">${esc(pill)}</span><div class="big">${big}</div>${body||""}</div>`;
+const W=t=>`<div class="wait">${t}</div>`;
+const ul=a=>{a=a.filter(Boolean);return a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"";};
+function appLink(slug,name){return FILE?`${esc(name)}（病棟アプリ ${slug}）`:`<a class="xl" href="../${slug}/">${esc(name)}</a>`;}
+const KC={};
+function setKC(k,spec,hint){KC[k]=spec;const b=$("#"+k+"-kcb");b.disabled=!spec;$("#"+k+"-kct").textContent=spec?"評価・方針の定型文をコピー":(hint||"");}
+const strip=h=>String(h).replace(/<span class="st v">照合<\/span>/g,"（照合）").replace(/<span class="st">未照合<\/span>/g,"（未照合）").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+function kcText(k){const s=KC[k];if(!s)return "";return WardCopy.build({title:"評価・方針",subject:s.subject,sections:[{h:"評価",lines:s.ev.filter(Boolean).map(strip)},{h:"方針",lines:s.plan.filter(Boolean).map(strip)}],footer:"アミロイドーシスナビ "+APP_VER+" 参照（診療判断の補助）"});}
+const TN={attrv:"ATTRv（遺伝性）",attrwt:"ATTRwt（野生型）",al:"AL",und:"病型未確定",caa:"脳アミロイド血管症"};
+const AGE={"lt65":"65歳未満","65-74":"65〜74歳","ge75":"75歳以上"};
+
+/* ---------- 1 病型と診断 ---------- */
+const CLN={aut:"自律神経障害",heart:"心肥大・心不全・伝導障害",kid:"蛋白尿・ネフローゼ",eye:"硝子体混濁・緑内障",mac:"巨舌・眼周囲紫斑",fam:"家族歴・集積地"};
+function dxEval(d,p){
+  const c=d.clue||[],m=d.m||"nd",sc=d.sc||"nd",bx=d.bx||"nd",gene=d.gene||"nd";
+  const old=p.age==="65-74"||p.age==="ge75",male=p.sex==="m";
+  /* 検査前の見込み（並べ方の目安。確率ではない） */
+  let v=0,w=0,a=0;
+  if(d.neuro==="pn"){v+=2;a+=1;}
+  if(d.neuro==="cts"){w+=2;}
+  if(c.includes("aut")){v+=2;a+=1;}
+  if(c.includes("fam")){v+=3;}
+  if(c.includes("eye")){v+=2;}
+  if(c.includes("heart")){w+=2;a+=1;v+=1;}
+  if(c.includes("kid")){a+=3;}
+  if(c.includes("mac")){a+=4;}
+  if(d.onset==="early"){v+=2;w-=2;}
+  if(old){w+=1;} if(old&&male){w+=1;}
+  const pre=[["ATTRv",v],["ATTRwt",w],["AL",a]].sort((x,y)=>y[1]-x[1]);
+  /* 結論 */
+  let r={pre,cls:"info",pill:"",big:"",pts:[],next:[],plan:[]};
+  const needM=m==="nd";
+  if(bx==="al"){r.cls="crit";r.pill="AL（生検で確定）";r.big="ALアミロイドーシス → 血液内科へ至急紹介し、化学療法を急ぐ";
+    r.pts=["心病変の程度（NT-proBNP・トロポニン）で予後が大きく変わる。待たずに紹介","神経内科ではニューロパチー・自律神経障害の対症療法と評価を続ける"];r.plan=["血液内科へ至急紹介（ALアミロイドーシス）","心臓の評価：心電図・心エコー・NT-proBNP・トロポニン"];r.type="al";return r;}
+  if(m==="pos"&&bx!=="attr"){r.cls="crit";r.pill="AL を疑う";r.big="M蛋白・遊離軽鎖の異常あり → AL を疑い、血液内科へ急いで相談";
+    r.pts=["生検で沈着の証明と型の決定（免疫染色・質量分析）を急ぐ","高齢者では MGUS と ATTR の併存も多い。骨シンチ陽性でも、M蛋白があれば非侵襲的には ATTR と診断できない"+(sc==="pos"?"（今回あてはまる）":""),"結果を待たず血液内科に相談（AL は進行が速い）"];
+    r.next=["生検（腹壁脂肪・骨髄・臓器）で型の決定","血液内科へ相談"];r.plan=["AL を疑い血液内科へ相談","生検で型の決定（免疫染色・質量分析）"];r.type="al?";return r;}
+  const attr=bx==="attr"||(sc==="pos"&&m==="neg");
+  if(attr){
+    const how=bx==="attr"?"生検で TTR 型":"骨シンチ Grade 2〜3＋M蛋白なし（非侵襲的診断）";
+    if(m==="pos"){r.pts.push("M蛋白あり：MGUS の併存として血液内科に相談（AL の否定は型の決定で）");}
+    if(needM&&bx==="attr"){r.pts.push("M蛋白・遊離軽鎖も確認しておく（AL の併存を除く）");}
+    if(gene==="pos"){r.cls="warn";r.pill="ATTRv";r.big="ATTRv（遺伝性 ATTR）アミロイドーシス";r.type="attrv";
+      r.pts.unshift("根拠："+how+"＋TTR遺伝子の病的変異");r.pts.push("臓器評価（神経・自律神経・心・眼・腎）→ 治療タブ。血縁者への説明と遺伝カウンセリング（支援タブ）");
+      r.plan=["ATTRv として臓器評価（神経・心・眼・腎）","疾患修飾薬（TTRサイレンサー・安定化薬）を検討","遺伝カウンセリング"];}
+    else if(gene==="neg"){r.cls="warn";r.pill="ATTRwt";r.big="ATTRwt（野生型 ATTR）アミロイドーシス";r.type="attrwt";
+      r.pts.unshift("根拠："+how+"＋TTR遺伝子に病的変異なし");if(d.neuro==="pn")r.pts.push("目立つニューロパチーは ATTRwt では非典型：糖尿病・他の原因も評価。ATTRwt のニューロパチーに承認された薬はない");
+      r.pts.push("心筋症があれば循環器と疾患修飾薬を検討（治療タブ）");
+      r.plan=["ATTRwt として心臓の評価・循環器と疾患修飾薬の検討","手根管症候群・脊柱管狭窄は対症的に"];}
+    else {r.cls="warn";r.pill="ATTR";r.big="ATTR アミロイドーシス → TTR遺伝子検査で ATTRv か ATTRwt かを決める";r.type="attr";
+      r.pts.unshift("根拠："+how);r.pts.push("TTR遺伝子検査は年齢を問わず全員に（高齢でも ATTRv がある）。説明と同意");
+      if(sc==="pos"&&bx!=="attr"&&(d.neuro==="pn"||c.includes("aut")))r.pts.push("ニューロパチーが前景なら、神経症状の原因としてのアミロイド沈着も確かめる（脂肪・皮膚・神経生検）");
+      r.next=["TTR遺伝子検査"];r.plan=["TTR遺伝子検査（説明・同意）","臓器評価（神経・心・眼・腎）"];}
+    return r;
+  }
+  if(gene==="pos"&&bx!=="amy"){r.cls="warn";r.pill="TTR変異あり";r.big="TTR の病的変異あり：発症しているか（沈着・臓器障害）を評価";r.type="attrv?";
+    r.pts=["症状・神経伝導検査・自律神経・心臓（心電図・心エコー・NT-proBNP）・眼科で発症を評価","沈着の証明：脂肪・皮膚・口唇などの生検、心は骨シンチ","発症前の保因者は定期的に評価（目安：発症予想年齢の10年前から、未照合）"];
+    r.plan=["臓器評価と生検で発症の有無を確認","遺伝カウンセリング"];return r;}
+  if(bx==="amy"){r.cls="warn";r.pill="アミロイドあり";r.big="アミロイドの沈着あり → 型の決定（免疫染色、決まらなければ質量分析）";r.type="und";
+    r.pts=["型が決まるまで AL を否定しない："+(needM?"M蛋白・遊離軽鎖を至急":"M蛋白・遊離軽鎖は異常なし"),"TTR遺伝子検査も並行して"];r.next=["免疫染色（TTR・κ・λ）・質量分析",needM?"M蛋白・遊離軽鎖":null,"TTR遺伝子検査"].filter(Boolean);r.plan=["沈着組織の型の決定","AL の除外"];return r;}
+  /* 決め手がまだない */
+  if(!d.neuro&&!c.length&&m==="nd"&&sc==="nd"&&bx==="nd"&&gene==="nd")return null;
+  r.cls=m==="neg"?"info":"warn";r.pill="検査前";r.type="pre";
+  r.big="疑いの強い順："+pre.map(x=>x[0]).join(" ＞ ")+" → "+(needM?"まず M蛋白・遊離軽鎖で AL を除外":"次は沈着の証明");
+  if(needM)r.next.push("M蛋白（血清・尿の免疫固定法）と血清遊離軽鎖（κ/λ比）");
+  if(sc==="nd"&&(c.includes("heart")||d.neuro==="cts"||old))r.next.push("骨シンチ（<sup>99m</sup>Tc-ピロリン酸）と心電図・心エコー・NT-proBNP");
+  if(bx==="nd")r.next.push("生検：腹壁脂肪吸引・口唇小唾液腺・皮膚など"+(d.neuro==="pn"?"（陰性なら腓腹神経）":"")+(d.neuro==="cts"?"／手根管開放術の組織をコンゴーレッド染色に":""));
+  if(bx==="neg")r.next.push("生検陰性：1か所の陰性では否定できない。別の部位・骨シンチで");
+  if(gene==="nd"&&(pre[0][0]==="ATTRv"||c.includes("fam")))r.next.push("TTR遺伝子検査（家族歴・ATTRv を強く疑うときは先に出してもよい）");
+  if(d.neuro==="pn")r.next.push("神経伝導検査（軸索型か）。CIDP と紛らわしいときは髄液・抗体も");
+  if(sc==="neg")r.pts.push("骨シンチ Grade 0〜1：ATTR 心アミロイドーシスは否定的（ニューロパチー主体の ATTRv や AL は除外できない）");
+  if(m==="neg")r.pts.push("M蛋白・遊離軽鎖に異常なし：AL の可能性は低い");
+  r.pts.push("見込みの根拠："+[d.neuro==="pn"?"ニューロパチー":d.neuro==="cts"?"手根管症候群・脊柱管狭窄":null].concat(c.map(k=>CLN[k])).concat([p.age?AGE[p.age]:null,p.sex?(male?"男性":"女性"):null,d.onset==="early"?"50歳未満の発症":d.onset==="late"?"50歳以上の発症":null]).filter(Boolean).join("・"));
+  r.plan=r.next.slice(0,4);
+  return r;
+}
+function rDx(){
+  const d=S.dx,p=prof(),el=$("#dxV");
+  const r=dxEval(d,p);
+  if(!r){el.innerHTML=W("神経の症状・手がかり、または検査結果を選ぶと、疑う病型と次の検査が出ます。");setKC("dx",null,"症状か検査結果を選ぶとコピーできます");return;}
+  let body=ul(r.pts);
+  if(r.next.length)body+='<div class="pre"><b>次に行う検査</b>'+ul(r.next)+'</div>';
+  if(r.cls==="crit")body+='<div class="pre"><b>AL を疑ったら</b>：心病変があると数か月で悪化しうる。血液内科へ当日〜数日で相談。</div>';
+  el.innerHTML=V(r.cls,r.pill,r.big,body+refl(["jgl","jcs","jsnc"]));
+  const c=d.clue||[];
+  setKC("dx",{subject:"アミロイドーシスナビ：病型と診断",
+    ev:["神経："+({pn:"長さ依存性ニューロパチー",cts:"手根管症候群・脊柱管狭窄",none:"神経症状なし"}[d.neuro]||"未入力"),c.length?"手がかり："+c.map(k=>CLN[k]).join("、"):null,
+      "M蛋白・遊離軽鎖："+({nd:"未検",neg:"異常なし",pos:"異常あり"}[d.m||"nd"]),"骨シンチ："+({nd:"未検",neg:"Grade 0〜1",pos:"Grade 2〜3"}[d.sc||"nd"]),
+      d.bx&&d.bx!=="nd"?"生検："+({neg:"アミロイドなし",amy:"アミロイドあり（型未確定）",attr:"TTR型",al:"軽鎖型"}[d.bx]):null,
+      d.gene&&d.gene!=="nd"?"TTR遺伝子："+({neg:"病的変異なし",pos:"病的変異あり"}[d.gene]):null,"判断："+r.big],
+    plan:r.plan});
+}
+
+/* ---------- 2 臓器評価 ---------- */
+function nacStage(o,p){
+  if(!o.bnp||o.bnp==="nd")return null;
+  let e=null; if(p.renal==="ge60")e="ge"; else if(p.renal==="15-29"||p.renal==="lt15")e="lt"; else if(p.renal==="30-59")e=o.e45||null; else e=o.e45||null;
+  if(!e)return {need:true};
+  const hi=o.bnp==="hi",lo=e==="lt";
+  return {st:hi&&lo?"Ⅲ":(!hi&&!lo?"Ⅰ":"Ⅱ")};
+}
+function rOrg(){
+  const o=S.org,p=prof(),el=$("#orgV");
+  if(!o.type||!o.ph){el.innerHTML=W("病型と時期を選ぶと、評価する項目と間隔の目安が出ます。");setKC("org",null,"病型と時期を選ぶとコピーできます");return;}
+  const base=o.ph==="base",T=o.type,fap=o.fap;
+  const N=[],H=[],K=[],E=[],X=[];
+  N.push(base?"神経所見（FAP stage・PND score・NIS）、神経伝導検査、温痛覚・振動覚、手根管症候群の有無":"神経所見・FAP stage・PND score を6か月ごと、神経伝導検査を年1回が目安"+UV);
+  N.push(base?"自律神経：起立試験（"+appLink("ans","自律神経症状ナビ")+"）、便通・排尿・勃起障害、体重・mBMI":"自律神経症状・体重（mBMI）を受診ごと");
+  H.push(base?"心電図・Holter、心エコー、NT-proBNP（またはBNP）・トロポニン、骨シンチ（未検なら）":"心電図・心エコー・NT-proBNP・トロポニンを6〜12か月ごと（心病変があれば循環器の予定で）"+UV);
+  K.push("尿蛋白（定量）・eGFR"+(base?"":"を受診ごと〜6か月ごと"+UV));
+  if(T==="attrv"||T==="und")E.push(base?"眼科：硝子体混濁・緑内障・瞳孔":"眼科を年1回（硝子体混濁・緑内障。肝移植・サイレンサーでは眼の病変は止まらない）"+UV);
+  else if(T==="attrwt")E.push("眼科は症状があれば");
+  if(T==="al")X.push("血液内科：遊離軽鎖（dFLC）・骨髄、Mayo 病期（NT-proBNP・トロポニン・dFLC）、治療効果の判定");
+  if(T==="attrv"&&base)X.push("TTR遺伝子の変異名を記録（早期発症型か高齢発症型か、心・眼・中枢病変の出やすさの目安）");
+  if(T==="attrv")X.push("中枢：一過性の局所症状・脳出血・くも膜下出血（軟膜のアミロイド沈着）。長期経過例で注意"+UV);
+  const nac=(T==="attrv"||T==="attrwt")?nacStage(o,p):null;
+  let pill=TN[T]+"・"+(base?"初回評価":"経過観察"),cls="info",big=(base?"初回に評価する項目":"定期評価の目安")+"："+["神経","自律神経","心臓","腎",E.length?"眼":null].filter(Boolean).join("・");
+  const st=[];
+  if(fap){st.push("FAP stage "+fap+(fap==="0"?"（神経症状なし）":fap==="1"?"：補助なしで歩ける":fap==="2"?"：歩行に補助が要る":"：車椅子・寝たきり"));if(fap==="3"){cls="warn";st.push("stage 3：疾患修飾薬の効果の根拠は乏しい。生活支援・合併症の予防を中心に"+UV);}}
+  if(nac&&nac.st){st.push("心臓の病期（英国 NAC 分類：NT-proBNP 3,000 pg/mL・eGFR 45）：<b>Stage "+nac.st+"</b>"+UV);if(nac.st!=="Ⅰ")cls="warn";}
+  else if(nac&&nac.need)st.push("NAC 病期には eGFR 45 以上か未満かが要る（詳しくで選ぶ）");
+  const body=(st.length?'<div class="pre"><b>重症度</b>'+ul(st)+'</div>':"")+'<div class="pre"><b>神経・自律神経</b>'+ul(N)+'</div><div class="pre"><b>心臓</b>'+ul(H)+'</div><div class="pre"><b>腎・眼・その他</b>'+ul(K.concat(E,X))+'</div>'+refl(["jgl","jcs","isa"]);
+  el.innerHTML=V(cls,pill,esc(big),body);
+  setKC("org",{subject:"アミロイドーシスナビ：臓器評価（"+TN[T]+"）",ev:["病型："+TN[T]].concat(st),plan:N.concat(H,K,E,X)});
+}
+
+/* ---------- 3 全身性の治療 ---------- */
+function txEval(d,p){
+  const T=d.type,org=d.org||[],pn=org.includes("pn"),cm=org.includes("cm");
+  if(T==="al")return {al:true};
+  const out=[];
+  for(const k of TORDER){
+    const x=DR[k];const why=[];let rk=null;
+    const okPn=pn&&x.pn&&T==="attrv",okCm=cm&&x.cm;
+    if(okPn||okCm){rk="ok";
+      if(okPn&&okCm)why.push("ニューロパチーと心筋症の両方に適応");
+      else if(okPn)why.push("ATTRv ニューロパチーに適応");
+      else why.push("心筋症に適応");
+      if(pn&&!okPn&&T==="attrv")why.push("ニューロパチーの適応はない");
+      if(okPn&&d.fap==="3"){rk="cd";why.push("FAP stage 3 では効果の根拠が乏しい"+UV);}
+      if(okPn&&!cm&&d.fap==="2"&&x.cls==="安定化薬")why.push("海外では：歩行に補助が要る段階ではサイレンサーを優先する考え");
+      if(okCm&&d.nyha==="iv"){rk="cd";why.push(k==="aco"?"NYHA Ⅳ度では有効性・安全性が確立していない（電子添文）":"NYHA Ⅳ度では効果の根拠が乏しい"+UV);}
+      if(k==="aco"&&d.cur==="lt"){rk="cd";why.push("肝移植後の有効性・安全性は確立していない（電子添文）");}
+      if(okCm)why.push("心筋症への導入は日本循環器学会の認定施設・医師で");
+      if(k==="taf20"&&pn&&cm)why.push("両方あるときの用量は電子添文・循環器と確認（ニューロパチー 20 mg・心筋症 80 mg）");
+      if(p.preg==="preg"){rk="ng";why.push("妊娠中は使わない（preg 参照）");}
+      if(d.cur==="stab"&&x.cls==="安定化薬")why.push("今の治療と同じ系統");
+      if(d.cur==="sil"&&x.cls.startsWith("サイレンサー"))why.push("今の治療と同じ系統");
+    } else if(pn&&x.pn&&T==="attrwt"){rk="ng";why.push("ニューロパチーの適応は家族性（ATTRv）だけ");}
+    if(rk)out.push([k,rk,why]);
+  }
+  const ord={ok:0,cd:1,ng:2};
+  out.sort((a,b)=>ord[a[1]]-ord[b[1]]||((DR[b[0]].pn&&DR[b[0]].cm&&pn&&cm)?1:0)-((DR[a[0]].pn&&DR[a[0]].cm&&pn&&cm)?1:0)||TORDER.indexOf(a[0])-TORDER.indexOf(b[0]));
+  return {list:out,pn,cm};
+}
+function drugCard(k,rk,why){
+  const x=DR[k],rb={ok:'<span class="badge b-ok">候補</span>',cd:'<span class="badge b-cd">条件つき</span>',ng:'<span class="badge b-ng">適応外・避ける</span>'}[rk];
+  const ind=(x.pn?'<span class="badge b-in">PN</span>':"")+(x.cm?'<span class="badge b-in">CM</span>':"");
+  return `<div class="drug ${rk}"><div><span class="nm">${esc(x.g)}</span>${rb}${ind}</div><div class="br">${esc(x.b)}｜${esc(x.cls)}</div>
+  <div class="m"><b>適応</b>：${esc(x.ind)}${x.iv==="u"?UV:VV}</div><div class="m"><b>用量</b>：${esc(x.dose)}${x.ver==="v"?VV:UV}</div><div class="m"><b>注意</b>：${esc(x.cau)}</div>${why.length?`<div class="m"><b>この患者では</b>：${why.map(esc).join("。").replace(/&lt;span class=&quot;st&quot;&gt;未照合&lt;\/span&gt;/g,UV)}</div>`:""}</div>`;
+}
+function rTx(){
+  const d=S.tx,p=prof(),el=$("#txV"),L=$("#txList");
+  const org=d.org||[];
+  if(!d.type||(d.type!=="al"&&!org.length)){el.innerHTML=W("病型と、治療したい病態（ニューロパチー・心筋症）を選ぶと、国内承認薬の候補が出ます。");L.innerHTML="";setKC("tx",null,"病型と病態を選ぶとコピーできます");return;}
+  const r=txEval(d,p);
+  if(r.al){
+    el.innerHTML=V("crit","AL","血液内科で化学療法：ダラツムマブ皮下注（ダラキューロ）＋ボルテゾミブ・シクロホスファミド・デキサメタゾン",ul(["適格なら自家末梢血幹細胞移植を併用する選択肢（血液内科の判断）","神経内科：ニューロパチー・自律神経障害の対症療法、起立性低血圧（化学療法中に悪化しやすい）","TTR安定化薬・サイレンサーは AL には効かない"])+refl(["jgl","pmda"]));
+    L.innerHTML='<div class="card"><h2>AL の薬（国内承認）</h2>'+drugCard("dara","ok",[])+'</div>';
+    setKC("tx",{subject:"アミロイドーシスナビ：治療（AL）",ev:["ALアミロイドーシス"],plan:["血液内科で化学療法（ダラツムマブ皮下注＋ボルテゾミブ・シクロホスファミド・デキサメタゾン）","ニューロパチー・自律神経障害の対症療法"]});return;}
+  const ok=r.list.filter(x=>x[1]==="ok"),cd=r.list.filter(x=>x[1]==="cd");
+  const top=(ok.length?ok:cd).map(x=>DR[x[0]].g+"（"+DR[x[0]].b.replace(/（.*$/,"")+"）");
+  const pts=[];
+  if(d.type==="attrwt"&&r.pn)pts.push("ATTRwt のニューロパチー（手根管症候群など）に承認された疾患修飾薬はない。対症療法と手術");
+  if(d.type==="attrwt"&&!r.cm)pts.push("心筋症がないか（骨シンチ・心エコー・NT-proBNP）を確かめる。心筋症があれば候補が出る");
+  if(r.cm)pts.push("心筋症の疾患修飾薬：日本循環器学会が認定した導入施設・医師で開始（申請要項はタイトルのみ確認、条件の細部は"+UV+"）");
+  if(r.pn&&d.type==="attrv")pts.push("ニューロパチーは早く始めるほど良い。神経障害が進んでからでは戻りにくい");
+  pts.push("安定化薬とサイレンサーの併用の上乗せ効果は確立していない"+UV);
+  if(r.list.some(x=>DR[x[0]].cls.startsWith("サイレンサー")&&x[1]!=="ng"))pts.push("サイレンサーを使うなら<b>ビタミンAの補充</b>（推奨量。パチシランは1日約2,500 IU、超えない"+VV+"）");
+  if(d.type==="attrv")pts.push("<b>肝移植</b>：ATTRv（特に早期発症型）で行われてきたが、疾患修飾薬が出てからは位置づけが小さい。移植後も心・眼・中枢の病変が進むことがある"+UV);
+  if(p.preg==="preg"||p.preg==="lact")pts.push("妊娠・授乳中："+appLink("preg","妊娠・授乳ナビ")+"で薬ごとに確認");
+  const sea=["海外では（ISA 2026）：タファミジス・ブトリシランはニューロパチーと心筋症の両方、パチシラン・エプロンテルセン・ジフルニサルはニューロパチーだけ、アコラミジスは心筋症だけの位置づけ。エプロンテルセン・ジフルニサルは国内では候補にしない"];
+  el.innerHTML=V(ok.length?"ok":"warn",TN[d.type]+"・"+[r.pn?"ニューロパチー":null,r.cm?"心筋症":null].filter(Boolean).join("＋"),esc(top.length?"候補："+top.join("／"):"国内承認の疾患修飾薬なし"),ul(pts)+'<div class="pre">'+ul(sea.map(esc))+'</div>'+refl(["jgl","isa","jcs","jcsdmt"]));
+  L.innerHTML=r.list.length?'<div class="card"><h2>候補の一覧（国内承認薬）</h2><p class="mut">並べ方：候補 → 条件つき → 適応外。PN＝ニューロパチー、CM＝心筋症の適応。</p>'+r.list.map(x=>drugCard(x[0],x[1],x[2])).join("")+refl(["vyn","pmda","bey","amv","onp"])+'</div>':"";
+  setKC("tx",{subject:"アミロイドーシスナビ：治療（"+TN[d.type]+"）",
+    ev:["病型："+TN[d.type],"病態："+[r.pn?"ニューロパチー":null,r.cm?"心筋症":null].filter(Boolean).join("・"),d.fap?"FAP stage "+d.fap:null,d.nyha?"NYHA "+(d.nyha==="iv"?"Ⅳ":"Ⅰ〜Ⅲ"):null],
+    plan:[top.length?"候補："+top.join("、"):"国内承認の疾患修飾薬なし。対症療法"].concat(r.list.some(x=>DR[x[0]].cls.startsWith("サイレンサー")&&x[1]==="ok")?["サイレンサー使用時はビタミンA補充"]:[]).concat(r.cm?["心筋症は循環器（認定施設）と導入"]:[])});
+}
+
+/* ---------- 4 CAA ---------- */
+function caaEval(d,p){
+  const n=x=>+(x||0);
+  const age50=p.age==="65-74"||p.age==="ge75"?true:(d.age==="y"?true:(d.age==="n"?false:null));
+  const hem=Math.min(2,n(d.ich)+n(d.cmb)+n(d.css)),wm=(d.wm||[]).length>0,deep=d.deep==="y";
+  const r={age50,hem,wm,deep};
+  if(age50===false){r.res="na";r.why="50歳未満は Boston 2.0 の対象外（遺伝性・医原性 CAA を考える）";return r;}
+  if(deep){r.res="no";r.why="深部の出血性病変あり：Boston 2.0 では probable・possible にしない（高血圧性細小動脈症との混合型を考える）";return r;}
+  if(hem>=2){r.res="prob";r.why="lobar の出血性病変が2つ以上";}
+  else if(hem===1&&wm){r.res="prob";r.why="lobar の出血性病変1つ＋白質の所見";}
+  else if(hem===1){r.res="poss";r.why="lobar の出血性病変が1つ";}
+  else if(wm){r.res="poss";r.why="出血性病変はなく、白質の所見だけ";}
+  else {r.res="no";r.why="lobar の出血性病変も白質の所見もない";}
+  return r;
+}
+function rCaa(){
+  const d=S.caa,p=prof(),el=$("#caaV");
+  const autoAge=p.age==="65-74"||p.age==="ge75";
+  $("#caaAgeQ").nextElementSibling.hidden=autoAge;$("#caaAgeQ").hidden=autoAge;
+  if(!d.pres||d.ich==null||d.cmb==null||d.css==null||!d.deep){el.innerHTML=W("きっかけと、lobar の出血性病変（脳出血・微小出血・脳表ヘモジデリン沈着）・深部の出血の有無を選ぶと、Boston 2.0 の判定が出ます。");setKC("caa",null,"きっかけと出血性病変を選ぶとコピーできます");return;}
+  const r=caaEval(d,p);
+  if(r.age50==null){el.innerHTML=W("50歳以上かどうかを選んでください（プロファイルに年齢区分を入れると自動）。");setKC("caa",null,"年齢を選ぶとコピーできます");return;}
+  const RES={prob:["crit","可能性の高い CAA（probable）"],poss:["warn","可能性のある CAA（possible）"],no:["info","Boston 2.0 を満たさない"],na:["info","判定の対象外"]};
+  const [cls,label]=RES[r.res];
+  const pts=["根拠："+r.why+UV];
+  if(d.pres==="inc")pts.push("Boston 2.0 は脳出血・TFNE・認知障害で受診した人で検証された基準。偶然の所見には参考として当てはめている");
+  if(d.pres==="tfne")pts.push("TFNE：脳表ヘモジデリン沈着・円蓋部SAH による。TIA と誤って抗血栓薬を始めない");
+  const cssM=d.css==="2";
+  if(n2(d.css))pts.push("脳表ヘモジデリン沈着"+(cssM?"（多発）":"")+"：将来の脳出血のリスクが高い所見");
+  /* CAA-ri */
+  let ri="";
+  if(d.ri==="y"){ri='<div class="pre"><b>CAA関連炎症（CAA-ri）を疑う</b>'+ul(["Auriel 2016 の基準：40歳以上、頭痛・意識障害・行動変化・局所症状・けいれん（急性の脳出血によらない）、非対称で皮質直下に及ぶ白質病変、皮質・皮質下の出血性病変、腫瘍・感染などの除外 → probable（感度82%・特異度97%）"+VV,"治療はステロイド（メチルプレドニゾロンのパルス→経口で漸減）が一般的。用量・期間は"+UV,"造影MRI・髄液で腫瘍・感染・血管炎を除く。非典型なら脳生検","再発があり、経過のMRIで確認。抗Aβ抗体薬の ARIA と似た病態"])+'</div>';}
+  /* 抗血栓 */
+  const at=p.at,need=d.need,ichHx=d.pres==="ich"||+(d.ich||0)>0;
+  const AT={none:"なし",ap:"抗血小板薬",ac:"抗凝固薬",both:"抗血小板薬＋抗凝固薬"};
+  const atl=[];
+  atl.push("今の抗血栓薬（プロファイル）："+(at?AT[at]:"未設定（ヘッダーの帯で入れる）"));
+  if(r.res==="prob"||r.res==="poss"){
+    if(at==="both")atl.push("抗凝固薬と抗血小板薬の併用は出血のリスクが最も高い：併用の理由を見直す");
+    if(ichHx){
+      if(need==="af")atl.push("心房細動＋CAA の脳出血後：抗凝固の再開は個別判断。ワルファリンより DOAC。海外では左心耳閉鎖術を考える（ICAA・WSO 2025）"+UV);
+      else if(need==="cad")atl.push("冠動脈ステント・ACS：抗血小板薬は単剤・最短期間にできないか循環器と相談"+UV);
+      else if(need==="isch")atl.push("脳梗塞の二次予防：抗血小板薬の再開で脳出血の再発が増えなかったという報告がある。個別に判断"+UV);
+      else if(need==="vte")atl.push("静脈血栓塞栓症：抗凝固の期間を最短に、下大静脈フィルターも選択肢"+UV);
+      else atl.push("はっきりした適応がなければ抗血栓薬は使わない");
+    } else {
+      atl.push("脳出血の既往がなく微小出血だけなら、適応のある抗血栓薬は通常続ける（微小出血の数だけで中止しない）。脳表ヘモジデリン沈着が多発していれば慎重に"+UV);
+    }
+    atl.push("血圧を厳格に下げる（家庭血圧も）。目標値は"+UV);
+  } else atl.push("CAA の判定によらず、抗血栓薬は通常の適応で判断");
+  const anti=(r.res==="prob"||+(d.cmb||0)>=2||n2(d.css)||ichHx)?"抗Aβ抗体薬（レカネマブ・ドナネマブ）：ARIA・脳出血のリスクが高く対象外になる所見あり（微小出血の数・脳表ヘモジデリン沈着・脳出血の基準は "+appLink("dementia","認知症外来ナビ")+"）":null;
+  const body=ul(pts)+ri+'<div class="pre"><b>抗血栓薬・抗凝固薬の考え方</b>'+ul(atl)+'</div>'+(anti?'<div class="pre">'+anti+'</div>':"")+refl(["bos","aur","wso"]);
+  el.innerHTML=V(d.ri==="y"?"crit":cls,"Boston 2.0",esc(label)+(d.ri==="y"?"＋CAA関連炎症を疑う":""),body);
+  setKC("caa",{subject:"アミロイドーシスナビ：脳アミロイド血管症（Boston 2.0）",
+    ev:["きっかけ："+({ich:"自然発症の脳出血",tfne:"一過性局所神経症状",cog:"認知障害",inc:"その他・偶然"}[d.pres]),"lobar の脳出血 "+ln(d.ich)+"・微小出血 "+ln(d.cmb)+"・脳表ヘモジデリン沈着/円蓋部SAH "+({0:"なし",1:"1か所",2:"2か所以上"}[d.css]),"深部の出血性病変："+(r.deep?"あり":"なし"),(d.wm||[]).length?"白質の所見："+d.wm.map(k=>({pvs:"半卵円中心の高度な血管周囲腔拡大",ms:"多発点状の白質高信号"}[k])).join("、"):null,"判定："+label,d.ri==="y"?"CAA関連炎症を疑う":null],
+    plan:atl.concat(d.ri==="y"?["CAA関連炎症：造影MRI・髄液で除外診断、ステロイドを検討"]:[]).concat(anti?["抗Aβ抗体薬は対象外の所見あり"]:[])});
+}
+function n2(v){return v==="1"||v==="2";}
+function ln(v){return v==="2"?"2以上":(v||"0");}
+
+/* ---------- 5 支援と検査予定 ---------- */
+function rSup(){
+  const d=S.sup,p=prof(),el=$("#supV");
+  if(!d.type||(!d.tx&&d.type!=="caa")){el.innerHTML=W("病型と治療を選ぶと、制度・遺伝カウンセリング・検査の予定が出ます。");setKC("sup",null,"病型と治療を選ぶとコピーできます");return;}
+  const T=d.type,sys=[],gen=[],lab=[];
+  if(T==="caa"){sys.push("指定難病28（全身性アミロイドーシス）の対象の型ではない。脳出血後の障害は身体障害者手帳・介護保険で");}
+  else {sys.push("指定難病28 全身性アミロイドーシスとして申請（診断基準の Definite・Probable、重症度分類2度以上）"+VV);sys.push("重症度が足りなくても月の医療費が高ければ軽症高額該当："+appLink("nan","指定難病・制度ナビ"));}
+  if(T==="attrv"){
+    gen.push("常染色体顕性（優性）遺伝。子・きょうだいは50%で変異を受け継ぐ。発症年齢・浸透率は変異と家系で差がある"+UV);
+    gen.push("診断した本人への説明の時点から、遺伝カウンセリング（臨床遺伝専門医・認定遺伝カウンセラー）につなぐ");
+    if(d.fam==="y")gen.push("血縁者の<b>発症前診断</b>：本人の自発的な希望で、遺伝カウンセリングを経て行う。未成年には原則行わない。結果を受け止める支援を用意"+UV);
+    gen.push("変異のある血縁者は症状がなくても定期的に評価（神経・心・眼）し、発症したら早く治療");
+  } else if(T==="attrwt")gen.push("ATTRwt は遺伝しない（TTR遺伝子に病的変異がないことを確認しておく）");
+  else if(T==="al")gen.push("AL は遺伝しない");
+  else gen.push("孤発性 CAA の遺伝カウンセリングは通常不要。若年・家族歴があれば遺伝性 CAA（APP 変異など）を考え、遺伝の専門外来へ");
+  if(d.tx==="stab")lab.push("TTR安定化薬：決まった血液検査の予定は少ない。心筋症は循環器の予定で（心エコー・NT-proBNP）。妊娠可能なら避妊（タファミジスは中止後1か月まで、"+appLink("preg","妊娠・授乳ナビ")+"）");
+  if(d.tx==="sil")lab.push("TTRサイレンサー：開始前と経過で血清ビタミンA（補充の確認）、夜盲などの眼症状を問う。パチシランは毎回の前投薬と Infusion reaction の観察"+VV+"、ブトリシランは注射部位反応");
+  if(d.tx==="al")lab.push("AL の化学療法：開始前に HBV（HBs抗原・HBc抗体・HBs抗体）、ダラツムマブ投与前に輸血部へ連絡（不規則抗体の検査に干渉）、ボルテゾミブで帯状疱疹の予防・末梢神経障害の悪化に注意"+UV+"。予定は "+appLink("scr","治療開始前スクリーニング"));
+  if(T!=="caa"){lab.push("神経：6か月ごとに FAP stage・PND・体重、年1回 神経伝導検査"+UV);lab.push("心臓：6〜12か月ごとに心電図・心エコー・NT-proBNP・トロポニン"+UV);if(T==="attrv")lab.push("眼科：年1回"+UV);lab.push("腎：尿蛋白・eGFR");}
+  else lab.push("CAA：血圧の管理、認知機能の経過。抗Aβ抗体薬を考えるときは MRI（SWI・T2*）を先に");
+  const body='<div class="pre"><b>制度</b>'+ul(sys)+'</div><div class="pre"><b>遺伝</b>'+ul(gen)+'</div><div class="pre"><b>検査の予定</b>'+ul(lab)+'</div>'+refl(["nan","nank","mhlw","jgl"]);
+  el.innerHTML=V(T==="attrv"&&d.fam==="y"?"warn":"info",TN[T],esc(T==="caa"?"支援：指定難病の対象外。障害・介護の制度と血圧管理":"指定難病28で医療費助成を申請"+(T==="attrv"?"・遺伝カウンセリングへ":"")),body);
+  setKC("sup",{subject:"アミロイドーシスナビ：支援と検査予定（"+TN[T]+"）",ev:["病型："+TN[T],d.tx?"治療："+({none:"疾患修飾薬なし",stab:"TTR安定化薬",sil:"TTRサイレンサー",al:"AL の化学療法"}[d.tx]):null,d.fam==="y"?"血縁者が相談・検査を希望":null],plan:sys.concat(gen,lab)});
+}
+
+/* ---------- 早見表 ---------- */
+function drawQuick(){
+  $("#qtDrug").innerHTML='<tr><th>一般名（商品名 規格）</th><th>PN</th><th>CM</th><th>用量</th></tr>'+TORDER.concat(["dara"]).map(k=>{const x=DR[k];return `<tr><td>${esc(x.g)}<br><span class="mut">${esc(x.b)}｜${esc(x.cls)}</span></td><td>${x.pn?"○":(k==="dara"?"－":"×")}</td><td>${x.cm?"○":(k==="dara"?"－":"×")}</td><td>${esc(x.dose)}${x.ver==="v"?VV:UV}</td></tr>`;}).join("")+'<tr><td colspan="4" class="mut" style="font-weight:400">PN＝トランスサイレチン型家族性アミロイドポリニューロパチー（ATTRv）、CM＝トランスサイレチン型心アミロイドーシス（野生型及び変異型）。ダラキューロは全身性ALアミロイドーシス。</td></tr>';
+}
+
+/* ---------- 画面 ---------- */
+const PAGES=["p-home","p-dx","p-org","p-tx","p-caa","p-sup","p-ref"];
+function setTab(i,noScroll){
+  S.tab=i;
+  document.querySelectorAll("#tabs [role=tab]").forEach(b=>b.setAttribute("aria-selected",+b.dataset.t===i?"true":"false"));
+  PAGES.forEach((id,j)=>$("#"+id).classList.toggle("on",j===i));
+  if(!noScroll)window.scrollTo(0,0);
+}
+function sync(){
+  document.querySelectorAll("[data-k]").forEach(gp=>{const v=g(gp.dataset.k);gp.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v?"true":"false"));});
+  document.querySelectorAll("[data-m]").forEach(gp=>{const a=g(gp.dataset.m)||[];gp.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",a.includes(b.dataset.v)?"true":"false"));});
+}
+function render(){
+  sync();
+  for(const f of [rDx,rOrg,rTx,rCaa,rSup]){try{f();}catch(e){console.error(e);}}
+  save();
+}
+document.addEventListener("click",e=>{
+  const tb=e.target.closest("#tabs [role=tab]");if(tb){setTab(+tb.dataset.t);return;}
+  const go=e.target.closest("[data-go]");if(go){setTab(+go.dataset.go);return;}
+  const b=e.target.closest(".seg button");if(!b)return;
+  const one=b.closest("[data-k]"),mu=b.closest("[data-m]");
+  if(one){const k=one.dataset.k;sv(k,g(k)===b.dataset.v?null:b.dataset.v);render();return;}
+  if(mu){const k=mu.dataset.m,a=(g(k)||[]).slice(),i=a.indexOf(b.dataset.v);if(i>=0)a.splice(i,1);else a.push(b.dataset.v);sv(k,a);render();}
+});
+SEC.forEach(k=>WardCopy.bind($("#"+k+"-kcb"),()=>kcText(k),{status:$("#"+k+"-kct")}));
+$("#forceUpdate").addEventListener("click",()=>{toast("最新版を確認しています…");
+  let pr=Promise.resolve();try{if("serviceWorker" in navigator)pr=navigator.serviceWorker.getRegistration("../").then(r=>{if(r)return r.update();}).catch(()=>{});}catch(x){}
+  pr.then(()=>fetch(location.href,{cache:"reload"})).then(()=>setTimeout(()=>location.reload(),800),()=>toast("通信できないため更新を確認できません"));});
+
+/* ---------- 起動 ---------- */
+$("#appVer").textContent=APP_VER;
+$("#refList").innerHTML=Object.keys(R).map(k=>{const x=R[k];return `<li><span class="badge b-in" style="margin:0 4px 0 0">${esc(x.tag)}</span>${esc(x.t)}：<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.u)}</a></li>`;}).join("");
+document.querySelectorAll("[data-app]").forEach(s=>{s.outerHTML=appLink(s.dataset.app,s.textContent);});
+drawQuick();load();setTab(0,true);render();
+window.addEventListener("load",()=>{try{if(window.WardProfile)WardProfile.onChange(()=>render());}catch(e){}render();});
+(function(){try{
+  const h=location.hostname,secure=location.protocol==="https:"||h==="localhost"||h==="127.0.0.1";
+  const onClaude=/(^|\.)claude\.ai$/.test(h)||/claudeusercontent|claude\.site/.test(h)||!!window.claude;
+  if(!("serviceWorker" in navigator)||!secure||onClaude)return;
+  navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
+  }).catch(function(){});
+}catch(e){}})();
+window.__amy={S,render,dxEval,txEval,caaEval,kcText,setTab};
+})();
+</script>
+<!-- wc-sum:start（病棟アプリ共通の結果の固定表示。編集時はこのブロックごと差し替える。書き換えるのは SRC と HOST だけ） -->
+<style>
+#wcSum{display:none;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 10px;min-height:34px;border:0;border-left:5px solid #6B7A86;border-radius:8px;background:#FFFFFF;color:#1B2428;font:700 13.5px/1.35 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#wcSum.on{display:flex}
+#wcSum .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wcSum .p{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#6B7A86;color:#fff}
+#wcSum .g{flex:none;font-size:12px;color:#6B7A86;font-weight:500}
+#wcSum.ok{border-left-color:#1F7A4D;background:#E9F6EF}#wcSum.ok .p{background:#1F7A4D}
+#wcSum.warn{border-left-color:#B7791F;background:#FFF5E0}#wcSum.warn .p{background:#B7791F}
+#wcSum.crit{border-left-color:#B42318;background:#FDECEA}#wcSum.crit .p{background:#B42318}
+#wcSum.info{border-left-color:#1E5FA8;background:#EAF2FB}#wcSum.info .p{background:#1E5FA8}
+@media (prefers-color-scheme: dark){
+  #wcSum{background:#1F2427;color:#ECEFF0}#wcSum .g{color:#A9B3B6}
+  #wcSum.ok{background:#12301F}#wcSum.warn{background:#3A2C0C}#wcSum.crit{background:#3A1512}#wcSum.info{background:#122A45}
+}
+@media print{#wcSum{display:none!important}}
+</style>
+<script>
+(function(){
+  /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
+  var SRC=[".verdict"];
+  /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
+  var HOST="header";
+  var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");
+  if(!h||document.getElementById("wcSum"))return;
+  var b=document.createElement("button");b.type="button";b.id="wcSum";b.setAttribute("aria-live","polite");
+  b.innerHTML='<span class="p"></span><span class="t"></span><span class="g">▼</span>';
+  h.appendChild(b);
+  var manual=null,cur=null,last="";
+  function vis(e){return !!(e&&e.getClientRects().length)&&!e.closest("[hidden]");}
+  function tone(e){var c=" "+(e.className||"")+" ";
+    if(/ (crit|red|danger|ng|bad) /.test(c))return"crit";if(/ (warn|caution|yellow|amber) /.test(c))return"warn";
+    if(/ (ok|green|safe|good) /.test(c))return"ok";if(/ (info|blue) /.test(c))return"info";return"";}
+  function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),a=[],x;while((x=w.nextNode()))a.push(x.nodeValue);return a.join(" ");}
+  function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+  function pick(){
+    for(var i=0;i<SRC.length;i++){var l=document.querySelectorAll(SRC[i]);
+      for(var j=0;j<l.length;j++)if(vis(l[j])&&!b.contains(l[j]))return l[j];}
+    return null;
+  }
+  function draw(){
+    var t="",p="",tn="",e=null;
+    if(manual){t=manual.text;p=manual.pill||"";tn=manual.tone||"";}
+    else{e=pick();if(e){var bg=e.querySelector(".big"),pl=e.querySelector(".pill");
+      t=clean(txt(bg||e));if(t.length>120)t=t.slice(0,118)+"…";p=clean(pl?pl.textContent:"");tn=tone(e);}}
+    cur=e;var key=t+"|"+p+"|"+tn;if(key===last)return;last=key;
+    if(!t){b.className="";return;}
+    b.className="on "+tn;b.querySelector(".t").textContent=t;
+    var pe=b.querySelector(".p");pe.textContent=p;pe.style.display=p?"":"none";
+    b.querySelector(".g").style.display=e?"":"none";
+  }
+  var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;draw();});}
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(!b.contains(ms[i].target)){sched();return;}}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","aria-selected"]});}catch(e){}
+  document.addEventListener("input",sched,true);document.addEventListener("change",sched,true);document.addEventListener("click",function(){setTimeout(sched,0);},true);
+  b.addEventListener("click",function(){if(!cur)return;try{cur.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){cur.scrollIntoView();}});
+  /* アプリ側から直接指定するとき：wcSum.set("文", {tone:"crit", pill:"レッド"})、自動に戻す：wcSum.set(null) */
+  window.wcSum={set:function(t,o){manual=t?{text:String(t),tone:o&&o.tone,pill:o&&o.pill}:null;last="";draw();},refresh:function(){last="";draw();}};
+  draw();
+})();
+</script>
+<!-- wc-sum:end -->
+<!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->
+<style>
+#wcClrBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);z-index:2147483000;display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:8px 11px;min-height:34px;border-radius:999px;border:1.5px solid #D9534F;background:#FFFFFF;color:#B42318;box-shadow:0 1px 5px rgba(0,0,0,.18);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wcClrBtn svg{width:14px;height:14px}
+#wcClrDlg{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:24px}
+#wcClrDlg.on{display:flex}
+#wcClrDlg .bx{background:#FFFFFF;color:#1B2428;border-radius:14px;max-width:340px;width:100%;padding:18px 16px 14px;font:15px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#wcClrDlg .bx b{display:block;font-size:16px;margin-bottom:4px}
+#wcClrDlg .bx p{margin:0 0 14px;font-size:13.5px;color:#5B666B}
+#wcClrDlg .rw{display:flex;gap:8px;justify-content:flex-end}
+#wcClrDlg button{font:inherit;font-size:15px;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #D0D7DA;background:#FFFFFF;color:#1B2428}
+#wcClrDlg button.dg{background:#B42318;border-color:#B42318;color:#FFFFFF;font-weight:700}
+@media (prefers-color-scheme: dark){
+  #wcClrBtn{background:#1F2427;color:#FF8A80;border-color:#FF8A80}
+  #wcClrDlg .bx{background:#1F2427;color:#ECEFF0}
+  #wcClrDlg .bx p{color:#A9B3B6}
+  #wcClrDlg button{background:#2A3034;color:#ECEFF0;border-color:#3A4246}
+  #wcClrDlg button.dg{background:#D9534F;border-color:#D9534F;color:#fff}
+}
+[data-wc-pad]{padding-right:calc(108px + env(safe-area-inset-right))!important;box-sizing:border-box}
+@media (max-width:430px){[data-wc-hs] small{display:none!important}[data-wc-hs] h1{white-space:normal!important;line-height:1.3}}
+@media print{#wcClrBtn,#wcClrDlg{display:none!important}}
+</style>
+<button type="button" id="wcClrBtn" aria-label="入力をすべてクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>入力クリア</button>
+<div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
+<script>
+(function(){
+  var KEYS=["amy-v1"];
+  try{document.querySelectorAll("header.top .brand").forEach(function(e){e.setAttribute("data-wc-pad","");if(false)e.setAttribute("data-wc-hs","");});}catch(e){}
+  var btn=document.getElementById("wcClrBtn"),dlg=document.getElementById("wcClrDlg");
+  function close(){dlg.classList.remove("on");}
+  btn.addEventListener("click",function(){dlg.classList.add("on");document.getElementById("wcClrNo").focus();});
+  document.getElementById("wcClrNo").addEventListener("click",close);
+  dlg.addEventListener("click",function(e){if(e.target===dlg)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  document.getElementById("wcClrYes").addEventListener("click",function(){
+    try{
+      var ls=window.localStorage,orig=ls.setItem.bind(ls);
+      var names=[];
+      KEYS.forEach(function(k){try{
+        if(typeof k==="string"){ls.removeItem(k);names.push(k);return;}
+        /* 保存した記録・ケースなど keep に挙げた項目は残し、入力だけ消す */
+        var o=null;try{o=JSON.parse(ls.getItem(k.k)||"null");}catch(e){}
+        var n={};if(o&&k.keep)k.keep.forEach(function(f){if(f in o)n[f]=o[f];});
+        if(Object.keys(n).length)orig(k.k,JSON.stringify(n));else ls.removeItem(k.k);
+        names.push(k.k);
+      }catch(e){}});
+      /* 再読み込み前の自動保存で書き戻されないように止める */
+      Storage.prototype.setItem=function(k,v){if(this===ls&&names.indexOf(k)>=0)return;return orig(k,v);};
+    }catch(e){}
+    try{Array.prototype.forEach.call(document.querySelectorAll("input,select,textarea"),function(el){
+      if(el.closest&&el.closest("#wcClrDlg"))return;
+      if(el.type==="checkbox"||el.type==="radio")el.checked=el.defaultChecked;
+      else if(el.tagName==="SELECT")el.selectedIndex=Math.max(0,Array.prototype.findIndex.call(el.options,function(o){return o.defaultSelected;}));
+      else if(el.type!=="button"&&el.type!=="submit"&&el.type!=="hidden"&&el.type!=="file")el.value=el.defaultValue;
+    });}catch(e){}
+    try{window.scrollTo(0,0);}catch(e){}
+    location.reload();
+  });
+})();
+</script>
+<!-- wc-clear:end -->
+<script src="../profile.js" defer></script>
+<script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
+</body>
+</html>
