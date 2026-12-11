@@ -136,16 +136,16 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
   </div>
   <div class="card">
     <h2>早見表 <small>入力なしで使う要点</small></h2>
-    <div class="caution"><b>この版の扱い：</b>基準・数値・制度は原典との照合が終わっていません（<span class="st off">未照合</span> の印）。使う前に資料タブの原典で確かめてください。</div>
+    <div class="caution"><b>印の意味：</b><span class="st v">照合済</span> は原典（資料タブ）と照らし合わせたもの、<span class="st off">未照合</span> はまだのもの。最終判断は原典で行う。</div>
     <div class="wrapx"><table class="tb" style="margin-top:8px">
       <tr><th>項目</th><th>要点</th></tr>
-      <tr><td>疑うとき</td><td>数週〜数カ月で進む認知症に、ミオクローヌス・小脳失調・視覚異常・錐体路/錐体外路徴候・無動性無言が加わる。</td></tr>
-      <tr><td>まず出す検査</td><td>MRI 拡散強調画像（皮質リボン・尾状核/被殻の高信号）、脳波（PSD）、髄液（RT-QuIC・14-3-3・総タウ。細胞数・蛋白も）。</td></tr>
+      <tr><td>疑うとき</td><td>急速に進む認知症に、ミオクローヌス・視覚異常/小脳失調・錐体路/錐体外路障害・無動性無言が加わる。進行が緩い・失調だけが目立つ非典型例もあり、原因不明の神経変性疾患では必ず鑑別に入れる <span class="st v">照合済</span></td></tr>
+      <tr><td>まず出す検査</td><td>MRI 拡散強調画像（皮質・基底核の高信号）、脳波（PSD）、髄液（RT-QuIC・14-3-3・総タウ。細胞数・蛋白も）、PRNP 遺伝子。髄液・遺伝子検査は研究班が無料で受けている <span class="st v">照合済</span></td></tr>
       <tr><td>先に除外</td><td>治療できる病気：自己免疫性脳炎・橋本脳症、非痙攣性てんかん重積、Wernicke脳症、中枢神経感染症、悪性リンパ腫、代謝・薬剤性脳症。</td></tr>
-      <tr><td>病型</td><td>孤発性が最多。家族歴がなくても遺伝性（PRNP 変異）はある。硬膜移植歴・医原性・英国等の滞在歴（変異型）を聞く。</td></tr>
-      <tr><td>感染対策</td><td>病棟の日常ケアは標準予防策。問題は脳・脊髄・硬膜・眼の奥に触れる手術器具（ハイリスク手技）<span class="st off">未照合</span>。</td></tr>
-      <tr><td>届出・連絡</td><td>感染症法の届出（類型・期限は原典で確認 <span class="st off">未照合</span>）と、サーベイランス委員会への連絡は別の手続き。</td></tr>
-      <tr><td>支援</td><td>告知は家族同席で複数回。指定難病の医療費助成、介護保険、訪問看護、緩和ケアを早めに。</td></tr>
+      <tr><td>病型（日本）</td><td>孤発性 約76%、遺伝性 約22%、獲得性 約2%（ほぼ硬膜移植後）。V180I・M232R は家族歴がないことが多く、遺伝子検査が欠かせない <span class="st v">照合済</span></td></tr>
+      <tr><td>感染対策</td><td>病棟の日常ケアは標準予防策（個室・面会制限は不要）。問題はハイリスク手技（脳・脊髄・硬膜・眼の奥など）の再使用器具 <span class="st v">照合済</span></td></tr>
+      <tr><td>届出</td><td>感染症法の5類（全数）。届出の要件（疑い以上）を満たしたら7日以内に保健所へ。死亡後に分かったときも届け出る <span class="st v">照合済</span></td></tr>
+      <tr><td>支援</td><td>指定難病23（医療費助成）、介護保険、研究班のサーベイランス（診断・剖検の支援）、患者・家族会。在宅・施設での療養も通常のケアで可能 <span class="st v">照合済</span></td></tr>
     </table></div>
   </div>
   <div class="note">診療判断の補助です。最終判断は診察と原典で行ってください。入力はこの端末にだけ保存し、送信しません。患者の氏名・IDは入れないでください。</div>
@@ -172,10 +172,11 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
   <div class="card">
     <h2>2 検査</h2>
     <div class="q"><div class="ql">MRI 拡散強調画像（DWI）・FLAIR</div><div class="chips" data-one="dx.mri">
-      <button type="button" class="chip" data-v="p">高信号あり<small>尾状核・被殻、または皮質2領域以上</small></button>
+      <button type="button" class="chip" data-v="bg">尾状核・被殻の高信号<small>皮質もあってよい</small></button>
+      <button type="button" class="chip" data-v="cx">皮質だけの高信号<small>側頭・頭頂・後頭のうち2領域以上</small></button>
       <button type="button" class="chip" data-v="n">なし</button>
       <button type="button" class="chip" data-v="u">未施行</button>
-    </div></div>
+    </div><p class="calc">国内の現行基準（WHO）は MRI を項目に入れていない。海外の基準では裏付けの1つに数える。</p></div>
     <div class="q"><div class="ql">髄液 RT-QuIC</div><div class="chips" data-one="dx.rtq">
       <button type="button" class="chip" data-v="p">陽性</button>
       <button type="button" class="chip" data-v="n">陰性</button>
@@ -196,11 +197,11 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
         <button type="button" class="chip" data-v="p">高値</button>
         <button type="button" class="chip" data-v="n">基準内</button>
         <button type="button" class="chip" data-v="u">未</button>
-      </div><p class="calc">総タウは補助所見として表示し、段階の判定には使いません（カットオフ値 <span class="st off">未照合</span>）。</p></div>
+      </div><p class="calc">総タウはどの基準の項目にも入っていないので、判定には使わない（国内GLの集計で感度91%・特異度79% <span class="st v">照合済</span>。カットオフ値は検査機関の報告に従う）。</p></div>
       <div class="q"><div class="ql">発症からの期間</div><div class="chips" data-one="dx.dur">
         <button type="button" class="chip" data-v="lt2">2年未満</button>
         <button type="button" class="chip" data-v="ge2">2年以上</button>
-      </div></div>
+      </div><p class="calc">未入力なら2年未満として扱う。</p></div>
       <div class="q"><div class="ql">病理・異常プリオン蛋白</div><div class="chips" data-one="dx.path">
         <button type="button" class="chip" data-v="y">脳組織で証明（病理・免疫染色・ウエスタンブロット）</button>
       </div></div>
@@ -221,9 +222,9 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
       <li><b>代謝・薬剤性脳症</b>：Na・Ca・血糖・肝腎機能・アンモニア、リチウム・セフェピムなど。</li>
       <li><b>血管炎・脳静脈血栓症</b>、ほかの神経変性疾患（急速進行型のAD・DLB）。</li>
     </ul>
-    <p class="src">要点は国内診療GLと Hermann 2021 を基にした整理（項目の並びは自作）。<span class="st off">未照合</span></p>
+    <p class="src">国内診療GL2026 の鑑別表（神経変性・代謝・感染・腫瘍・その他）と厚労省の届出基準の除外疾患表から、治療できるものを選んで並べた（並びは自作）。<span class="st v">照合済</span>（各検査の選び方は自作の要点）</p>
   </div>
-  <p class="src">判定は<b>海外の基準</b>（Hermann 2021 の sCJD 診断基準）の構成で行う。国内の基準（プリオン病診療ガイドライン・感染症法の届出基準）とは分けて資料タブに置く。</p>
+  <p class="src">結論は3つを分けて出す：①国内の現行基準（WHO基準。診療GL2026 表4・指定難病23）②感染症法の届出要件（厚労省）③海外では（Hermann 2021・CDC）。混ぜて数えない。</p>
 </section>
 
 <!-- ===================== 病型 ===================== -->
@@ -263,7 +264,7 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
         <button type="button" class="chip" data-v="pul">MRI 視床枕徴候</button>
         <button type="button" class="chip" data-v="long">経過が6カ月以上</button>
       </div>
-      <p class="calc">変異型の特徴は表示のための目安で、変異型の診断基準の判定はしない <span class="st off">未照合</span>。</p>
+      <p class="calc">変異型の特徴は目安として表示し、届出要件（変異型CJD）の判定まではしない。要件は資料タブと厚労省の原典で確認。</p>
     </details>
   </div>
 </section>
@@ -313,47 +314,66 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
   <div class="card">
     <h2>関連するナビ</h2>
     <p style="margin:0"><a class="xl" href="../nan/">指定難病・制度ナビ</a>（医療費助成の開始日・介護保険の特定疾病・訪問看護の別表第7）　<a class="xl" href="../shi/">肢体不自由 等級判定ナビ</a></p>
+    <p class="src">窓口：研究班サイト（https://prion.umin.jp/survey/index.html）の「検査依頼」「お問い合せ」。電話番号などはアプリに載せていない。</p>
   </div>
 </section>
 
 <!-- ===================== 資料 ===================== -->
 <section class="view" id="v-ref">
   <div class="card">
-    <h2>病型の早見 <small>国内診療GLの分類を要約</small></h2>
+    <h2>国内：孤発性CJDの診断基準（現行） <small>WHO基準。診療GL2026 表4</small></h2>
+    <ul class="plain">
+      <li><b>項目</b>：1 進行性認知症／2 A ミオクローヌス、B 視覚異常または小脳失調、C 錐体路または錐体外路障害、D 無動性無言／3 A 脳波 PSD、B 髄液14-3-3陽性で全経過2年未満。</li>
+      <li><b>確実例</b>：脳組織で特徴的な病理所見、またはウエスタンブロット・免疫染色で異常プリオン蛋白を検出。</li>
+      <li><b>ほぼ確実例</b>：1＋2の2項目以上＋3の1項目以上。</li>
+      <li><b>疑い例</b>：1＋2の2項目以上で、PSD がなく、経過は最大2年。</li>
+      <li>ほぼ確実・疑いは、通常の診察・検査でほかの病気を除外できること。</li>
+    </ul>
+    <p class="src">指定難病23（難病情報センター）も同じ組み立てで、助成の対象はほぼ確実例と確実例、重症度は Barthel Index 85点以下。<span class="st v">照合済</span></p>
+  </div>
+  <div class="card">
+    <h2>国内：感染症法の届出要件 <small>厚生労働省</small></h2>
+    <ul class="plain">
+      <li>（ア）進行性認知症で、ほかの病気を除外できる（イ）ミオクローヌス／錐体路・錐体外路症状／小脳症状・視覚異常／無動性無言のうち2項目以上（ウ）脳波 PSD（エ）病理所見、または脳で異常プリオン蛋白を検出。</li>
+      <li><b>疑い</b>＝ア＋イ、<b>ほぼ確実</b>＝ア〜ウ、<b>確実</b>＝エ。MRI・14-3-3・RT-QuIC は要件に入らない。</li>
+      <li>要件を満たすと診断したら<b>7日以内</b>に届け出る（法第12条第1項。5類・全数）。死体を検案した場合も同じ。</li>
+      <li>遺伝性（家族歴・PRNP 変異）、医原性（ヒト乾燥硬膜・角膜移植・ヒト下垂体由来の成長ホルモン/ゴナドトロピン）、変異型には別の要件がある。</li>
+    </ul>
+    <p class="src">厚生労働省「クロイツフェルト・ヤコブ病」届出基準 <span class="st v">照合済</span>。届出基準は令和8年4月6日に一部改正の告知あり（CJD の項に変更があるかは未確認）<span class="st off">未照合</span></p>
+  </div>
+  <div class="card">
+    <h2>海外では：孤発性CJDの診断基準 <small>Hermann 2021・CDC</small></h2>
+    <ul class="plain">
+      <li><b>確実例</b>：神経病理・免疫染色・ウエスタンブロットで証明。</li>
+      <li><b>ほぼ確実例</b>：①進行性の神経精神症候＋RT-QuIC 陽性（髄液またはほかの組織）　②急速進行性認知症＋4症候のうち2つ以上＋次の1つ以上：脳波 PSD（期間を問わない）、髄液14-3-3陽性で経過2年未満、MRI（DWI・FLAIR）で尾状核・被殻、または皮質2領域以上（側頭・頭頂・後頭）の高信号。</li>
+      <li><b>疑い例</b>：急速進行性認知症＋4症候のうち2つ以上＋検査の裏付けなし＋経過2年未満。</li>
+      <li>通常の検査でほかの診断がつかないこと。</li>
+    </ul>
+    <p class="src">CDC の臨床向けページの記載と照合 <span class="st v">照合済</span>。Hermann 2021 は PubMed で題名と要旨を確認（本文の表は未照合 <span class="st off">未照合</span>）。修正基準の検証（Hermann 2018）では感度97%・特異度99% <span class="st v">照合済</span>。</p>
+    <p class="calc">国内診療GL2026 も表5に同じ構成の「診断基準案」を載せているが、MRI は尾状核・被殻のみ、14-3-3 に期間の条件がない。現行の国内基準ではない。</p>
+  </div>
+  <div class="card">
+    <h2>病型の早見 <small>国内診療GL2026 の要点</small></h2>
     <div class="wrapx"><table class="tb">
       <tr><th>病型</th><th>主なもの</th><th>手がかり</th></tr>
-      <tr><td>孤発性</td><td>孤発性CJD（MM1・MV1 が典型。MM2・MV2・VV2 などは非典型）</td><td>最多。急速進行性認知症＋ミオクローヌス。PRNP 変異なし</td></tr>
-      <tr><td>遺伝性</td><td>遺伝性CJD、GSS、致死性家族性不眠症</td><td>PRNP 変異。家族歴がないことも多い。日本では V180I・P102L・E200K・M232R など</td></tr>
-      <tr><td>獲得性</td><td>硬膜移植後CJD、ほかの医原性、変異型CJD</td><td>ヒト乾燥硬膜の移植歴、ヒト下垂体由来ホルモン、牛海綿状脳症の流行地での滞在</td></tr>
+      <tr><td>孤発性（約76%）</td><td>孤発性CJD。日本では MM1（MM1+2を含む）が約85%</td><td>急速進行性認知症＋ミオクローヌス。MM2 皮質型などの非典型は進行が緩い</td></tr>
+      <tr><td>遺伝性（約22%）</td><td>遺伝性CJD（V180I・E200K・M232R）、GSS（P102L・P105L）、致死性家族性不眠症（D178N）</td><td>PRNP 変異。V180I（遺伝性の約4割）・M232R は家族歴がまれ</td></tr>
+      <tr><td>獲得性（約2%）</td><td>硬膜移植後CJD（日本の医原性はすべてこれ）、変異型CJD（国内1例）</td><td>ヒト乾燥硬膜の移植歴。硬膜移植後の約1/3はプラーク型で、1年以内に PSD が出ない</td></tr>
     </table></div>
-    <p class="src">分類の要点は自分の言葉でまとめた。変異の頻度・臨床像は <span class="st off">未照合</span></p>
+    <p class="src">要点を自分の言葉でまとめた。<span class="st v">照合済</span>（プリオン病診療ガイドライン2026）</p>
   </div>
   <div class="card">
-    <h2>海外では：孤発性CJDの診断基準 <small>Hermann 2021（Lancet Neurol）の構成</small></h2>
-    <ul class="plain">
-      <li><b>確実例</b>：脳組織で病理・免疫染色・ウエスタンブロットにより証明。</li>
-      <li><b>ほぼ確実例</b>：①急速進行性認知症＋4症候（ミオクローヌス／視覚・小脳症状／錐体路・錐体外路徴候／無動性無言）のうち2つ以上＋次の1つ以上：脳波PSD、髄液14-3-3陽性、MRI（DWI・FLAIR）で尾状核・被殻または皮質2領域以上の高信号　②進行性の神経症候＋RT-QuIC 陽性（髄液またはほかの組織）。</li>
-      <li><b>疑い例</b>：急速進行性認知症＋4症候のうち2つ以上、経過2年未満。</li>
-      <li>いずれも通常の検査でほかの病気が説明できないこと。</li>
-    </ul>
-    <p class="src">この要約は原典との照合前です <span class="st off">未照合</span>（14-3-3 の経過期間の条件、総タウの扱い、皮質の領域の数え方を原典で確認する）。CDC の基準も同じ構成だが細部が違う可能性がある <span class="st off">未照合</span>。</p>
-  </div>
-  <div class="card">
-    <h2>国内の基準</h2>
-    <p style="margin:0">国内の診断基準（プリオン病診療ガイドライン・指定難病23 プリオン病・感染症法の届出基準）は、原典を確かめてから載せる。<span class="st off">未照合</span></p>
-    <p class="calc">海外の基準と混ぜない。国内の判定はアプリでは出していません。</p>
-  </div>
-  <div class="card">
-    <h2>検査の特徴 <small>数値はすべて未照合</small></h2>
+    <h2>検査の特徴 <small>国内診療GL2026</small></h2>
     <div class="wrapx"><table class="tb">
       <tr><th>検査</th><th>要点</th></tr>
-      <tr><td>MRI DWI</td><td>皮質リボン状・線条体の高信号。早期から出やすく感度が高い。ADC 低下を伴う <span class="st off">未照合</span></td></tr>
-      <tr><td>髄液 RT-QuIC</td><td>特異度が非常に高い。感度は病型（MM2・VV1 など）で下がる <span class="st off">未照合</span></td></tr>
-      <tr><td>髄液 14-3-3・総タウ</td><td>神経細胞が急に壊れると上がる。脳炎・脳梗塞・てんかん重積でも陽性になり特異度は低い <span class="st off">未照合</span></td></tr>
-      <tr><td>脳波 PSD</td><td>中期に出やすく、早期・末期には出ないことがある。繰り返し記録する <span class="st off">未照合</span></td></tr>
-      <tr><td>PRNP 遺伝子</td><td>病的変異とコドン129多型（日本人は MM が多い）を見る。説明と同意、遺伝カウンセリング <span class="st off">未照合</span></td></tr>
+      <tr><td>MRI DWI</td><td>大脳皮質・基底核の高信号。白質は保たれる。FLAIR ではっきりした異常があれば他疾患も考える</td></tr>
+      <tr><td>髄液 RT-QuIC</td><td>感度83%・特異度97%。特異度は非常に高いが100%ではない。V180I では陽性率が低い</td></tr>
+      <tr><td>髄液 14-3-3</td><td>ウエスタンブロット 感度79%・特異度66%、ELISA 感度85%・特異度67%</td></tr>
+      <tr><td>髄液 総タウ</td><td>感度91%・特異度79%</td></tr>
+      <tr><td>脳波 PSD</td><td>典型例の約70%。V180I では約12%と少ない</td></tr>
+      <tr><td>PRNP 遺伝子</td><td>変異とコドン129多型。説明と同意、遺伝カウンセリング</td></tr>
     </table></div>
-    <p class="src">髄液検査・遺伝子検査の提出先と手順は研究班のサイトで確認（このアプリには載せていない）。</p>
+    <p class="src">数値は診療GL2026 の集計表・本文 <span class="st v">照合済</span>。提出先は支援タブ（研究班の窓口）。</p>
   </div>
   <div class="card">
     <h2>未照合の一覧</h2>
@@ -361,7 +381,7 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
   </div>
   <div class="card">
     <h2>出典</h2>
-    <p class="lead">リンクのタイトルを確かめたものに <span class="st v">確認済</span>、まだのものに <span class="st off">タイトル未確認</span> を付けている。</p>
+    <p class="lead">いずれもリンク先を開いてタイトルを確かめた（2026年12月11日）。<span class="st v">確認済</span></p>
     <ol class="refs" id="refList"></ol>
   </div>
   <div class="card">
@@ -393,33 +413,40 @@ var KEY="prion-v1";
 var FILE=location.protocol==="file:";
 function $(id){return document.getElementById(id);}
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
-var OFF='<span class="st off">未照合</span>';
+var OFF='<span class="st off">未照合</span>',OK='<span class="st v">照合済</span>';
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},2200);}
 
 /* ---------- 出典（v:true はタイトルを確かめたもの） ---------- */
 var R=[
-  {k:"jgl",t:"プリオン病診療ガイドライン（最新版。研究班サイトの掲載を確認する）",u:"https://prion.umin.jp/guideline/",v:false},
-  {k:"jic",t:"プリオン病感染予防ガイドライン（2020年版）",u:"https://prion.umin.jp/guideline/",v:false},
-  {k:"mhlw",t:"厚生労働省：感染症法に基づく医師の届出のお願い（クロイツフェルト・ヤコブ病）",u:"https://www.mhlw.go.jp/bunya/kenkou/kekkaku-kansenshou11/01-05-05.html",v:false},
-  {k:"nan",t:"難病情報センター：プリオン病（指定難病23）",u:"https://www.nanbyou.or.jp/",v:false},
-  {k:"her21",t:"Hermann P, et al. Biomarkers and diagnostic guidelines for sporadic Creutzfeldt-Jakob disease. Lancet Neurol. 2021",u:"https://pubmed.ncbi.nlm.nih.gov/33609480/",v:false},
-  {k:"her18",t:"Validation and utilization of amended diagnostic criteria in Creutzfeldt-Jakob disease surveillance",u:"https://pubmed.ncbi.nlm.nih.gov/29934424/",v:false},
-  {k:"cdc",t:"CDC：Creutzfeldt-Jakob Disease の診断（臨床向け）",u:"https://www.cdc.gov/creutzfeldt-jakob/",v:false}
+  {t:"プリオン病診療ガイドライン2026（厚労科研 プリオン病及び遅発性ウイルス感染症に関する調査研究班・プリオン病のサーベイランスと感染予防に関する調査研究班、2026年3月）",u:"https://prion.umin.jp/guideline/pdf/guideline_2026.pdf",v:true},
+  {t:"プリオン病感染予防ガイドライン2020（プリオン病のサーベイランスと感染予防に関する調査研究班、2020年3月）",u:"https://prion.umin.jp/guideline/pdf/cjd_2020v6.pdf",v:true},
+  {t:"プリオン病及び遅発性ウイルス感染に関する調査研究：ガイドライン（一覧）",u:"https://prion.umin.jp/guideline/",v:true},
+  {t:"プリオン病のサーベイランスと感染予防に関する調査研究班（サーベイランス・検査依頼）",u:"https://prion.umin.jp/survey/index.html",v:true},
+  {t:"厚生労働省：クロイツフェルト・ヤコブ病（感染症法に基づく医師の届出・届出基準）",u:"https://www.mhlw.go.jp/bunya/kenkou/kekkaku-kansenshou11/01-05-05.html",v:true},
+  {t:"厚生労働省：感染症法に基づく医師の届出のお願い",u:"https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/kenkou/kekkaku-kansenshou/kekkaku-kansenshou11/01.html",v:true},
+  {t:"厚生労働省通知：「プリオン病感染予防ガイドライン（2020年版）」について（令和3年7月13日）",u:"https://www.mhlw.go.jp/content/10900000/000807295.pdf",v:true},
+  {t:"難病情報センター：プリオン病(1)クロイツフェルト・ヤコブ病（CJD）（指定難病23）医療従事者向け",u:"https://www.nanbyou.or.jp/entry/240",v:true},
+  {t:"難病情報センター：プリオン病(1)クロイツフェルト・ヤコブ病（CJD）（指定難病23）一般向け",u:"https://www.nanbyou.or.jp/entry/80",v:true},
+  {t:"難病情報センター：指定難病患者への医療費助成制度のご案内",u:"https://www.nanbyou.or.jp/entry/5460",v:true},
+  {t:"厚生労働省：特定疾病の選定基準の考え方（介護保険）",u:"https://www.mhlw.go.jp/topics/kaigo/nintei/gaiyo3.html",v:true},
+  {t:"Hermann P, et al. Biomarkers and diagnostic guidelines for sporadic Creutzfeldt-Jakob disease. Lancet Neurol. 2021;20(3):235-246.",u:"https://pubmed.ncbi.nlm.nih.gov/33609480/",v:true},
+  {t:"Hermann P, et al. Validation and utilization of amended diagnostic criteria in Creutzfeldt-Jakob disease surveillance. Neurology. 2018;91(4):e331-e338.",u:"https://pubmed.ncbi.nlm.nih.gov/29934424/",v:true},
+  {t:"CDC: Clinical Overview of Creutzfeldt-Jakob Disease (CJD)",u:"https://www.cdc.gov/creutzfeldt-jakob/hcp/clinical-overview/",v:true}
 ];
 var TODO=[
-  "国内の孤発性CJD診断基準（診療GL・指定難病・届出基準）の文言と、海外基準との違い",
-  "Hermann 2021：14-3-3 の経過期間の条件、総タウの扱い、MRIの皮質領域の数え方",
-  "髄液 総タウのカットオフ値、RT-QuIC・14-3-3・MRI・PSD の感度と特異度",
-  "感染症法上の類型・届出期限・届出の対象（確実・ほぼ確実・疑いのどれか）",
-  "感染予防GL：ハイリスク手技・高リスク組織の範囲、洗浄・滅菌の方法、内視鏡・髄液・剖検の扱い",
-  "サーベイランス委員会への連絡方法、髄液検査・遺伝子検査の提出先",
-  "指定難病の申請、介護保険（40〜64歳の特定疾病「初老期における認知症」に含まれるか）、身体障害者手帳、訪問看護の別表第7",
-  "日本の PRNP 変異の頻度と臨床像、変異型CJDの特徴"
+  "感染症法の届出基準は令和8年4月6日に一部改正の告知がある。CJD の項が変わったかは未確認（アプリは厚労省の現在の CJD ページの記載で作成）",
+  "Hermann 2021 の本文の表（題名・要旨のみ確認。基準の細部は CDC の記載で照合）",
+  "介護保険：40〜64歳のプリオン病が特定疾病「初老期における認知症」に当たるか（厚労省の選定基準のページに病名の記載なし）",
+  "訪問看護の別表第7（厚生労働大臣が定める疾病等）にプリオン病が含まれるか",
+  "身体障害者手帳（肢体不自由など）の申請時期・等級の考え方",
+  "リスク保有者（PRNP 変異保因者・硬膜移植歴など未発症者）の手術時の扱いの細部",
+  "終末期の対症療法の薬剤と用量（GL2026 はベンゾジアゼピン系・抗精神病薬・抗てんかん薬の使用報告を挙げるのみ）"
 ];
 
 /* ---------- 状態 ---------- */
 var S={view:"v-home",dx:{sg:[]},ty:{exp:[],vf:[]},ic:{},sp:{}};
 function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"){["dx","ty","ic","sp"].forEach(function(k){if(o[k])S[k]=o[k];});if(o.view)S.view=o.view;}}catch(e){}
+  if(S.dx.mri==="p")S.dx.mri="bg";
   S.dx.sg=S.dx.sg||[];S.ty.exp=S.ty.exp||[];S.ty.vf=S.ty.vf||[];}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function get(p){var a=p.split(".");return S[a[0]][a[1]];}
@@ -434,101 +461,128 @@ function box(cls,pill,big,body){return '<div class="verdict '+cls+'"><span class
 function wait(t){return '<div class="wait">'+esc(t)+'</div>';}
 function it(cls,h,m){return '<div class="it '+cls+'"><div class="h">'+h+'</div><div class="m">'+m+'</div></div>';}
 function ul(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul>';}
-function strip(h){var d=document.createElement("div");d.innerHTML=h;d.querySelectorAll(".st").forEach(function(s){s.textContent="（"+s.textContent+"）";});return d.textContent.replace(/\s+/g," ").trim();}
+function strip(h){var d=document.createElement("div");d.innerHTML=h;d.querySelectorAll(".st.v").forEach(function(s){s.remove();});d.querySelectorAll(".st").forEach(function(s){s.textContent="（"+s.textContent+"）";});return d.textContent.replace(/\s+/g," ").trim();}
 
-/* ---------- 診断（海外の基準 Hermann 2021 の構成） ---------- */
-var SGN={myo:"ミオクローヌス",vc:"視覚・小脳症状",pe:"錐体路・錐体外路徴候",am:"無動性無言"};
+/* ---------- 診断：国内（WHO）・届出要件・海外（Hermann 2021/CDC）を分けて判定 ---------- */
+var SGN={myo:"ミオクローヌス",vc:"視覚異常・小脳症状",pe:"錐体路・錐体外路徴候",am:"無動性無言"};
 var PN={p:"陽性",n:"陰性",u:"未"};
+var MRI={bg:"尾状核・被殻の高信号",cx:"皮質だけの高信号（2領域以上）",n:"高信号なし",u:"未施行"};
+var LV={def:"確実例",prob:"ほぼ確実例",poss:"疑い例",none:"満たさない"};
 function dxEval(d){
-  var sg=(d.sg||[]).length,rpd=d.rpd==="y",prog=d.rpd==="y"||d.rpd==="pn";
-  var d14=d.p14==="p"&&d.dur!=="ge2";
-  var sup=[];if(d.eeg==="p")sup.push("脳波PSD");if(d14)sup.push("髄液14-3-3陽性");if(d.mri==="p")sup.push("MRI高信号");
-  var r={lv:"none",why:""};
-  if(d.path==="y")r={lv:"def",why:"脳組織で証明"};
-  else if(prog&&d.rtq==="p")r={lv:"prob",why:"進行性の神経症候＋RT-QuIC陽性"};
-  else if(rpd&&sg>=2&&sup.length)r={lv:"prob",why:"急速進行性認知症＋症候"+sg+"つ＋"+sup.join("・")};
-  else if(rpd&&sg>=2&&d.dur!=="ge2")r={lv:"poss",why:"急速進行性認知症＋症候"+sg+"つ（検査の裏付けなし）"};
-  else r={lv:"none",why:!d.rpd?"":(rpd?"症候が"+sg+"つ":(prog?"急速進行性認知症ではない（RT-QuIC陽性なら ほぼ確実例）":"進行性の経過ではない"))};
-  if(d.p14==="p"&&d.dur==="ge2")r.note="経過2年以上のため 14-3-3 陽性を裏付けに数えていない（条件は "+"原典で確認）";
-  return r;
+  var sg=(d.sg||[]).length,dem=d.rpd==="y",prog=d.rpd==="y"||d.rpd==="pn",lt2=d.dur!=="ge2";
+  var psd=d.eeg==="p",p14=d.p14==="p"&&lt2,mri=d.mri==="bg"||d.mri==="cx";
+  /* 国内（WHO基準：診療GL2026 表4／指定難病23） */
+  var jp={lv:"none",why:""};
+  if(d.path==="y")jp={lv:"def",why:"脳組織で証明"};
+  else if(dem&&sg>=2&&(psd||p14))jp={lv:"prob",why:"進行性認知症＋症候"+sg+"つ＋"+[psd?"PSD":"",p14?"14-3-3陽性（経過2年未満）":""].filter(Boolean).join("・")};
+  else if(dem&&sg>=2&&lt2)jp={lv:"poss",why:"進行性認知症＋症候"+sg+"つ（PSD・14-3-3 なし）"};
+  else jp={lv:"none",why:!dem?"進行性認知症がない":(sg<2?"症候が"+sg+"つ":"経過2年以上で PSD・14-3-3 の裏付けなし")};
+  /* 感染症法の届出要件（厚労省） */
+  var nt={lv:"none"};
+  if(d.path==="y")nt={lv:"def"};else if(dem&&sg>=2&&psd)nt={lv:"prob"};else if(dem&&sg>=2)nt={lv:"poss"};
+  /* 海外では（Hermann 2021・CDC） */
+  var sup=[];if(psd)sup.push("PSD");if(p14)sup.push("14-3-3陽性（2年未満）");if(mri)sup.push("MRI "+MRI[d.mri]);
+  var ov={lv:"none",why:""};
+  if(d.path==="y")ov={lv:"def",why:"脳組織で証明"};
+  else if(prog&&d.rtq==="p")ov={lv:"prob",why:"進行性の神経精神症候＋RT-QuIC陽性"};
+  else if(dem&&sg>=2&&sup.length)ov={lv:"prob",why:"急速進行性認知症＋症候"+sg+"つ＋"+sup.join("・")};
+  else if(dem&&sg>=2&&lt2)ov={lv:"poss",why:"急速進行性認知症＋症候"+sg+"つ（検査の裏付けなし）"};
+  else ov={lv:"none",why:!prog?"進行性の経過ではない":(!dem?"急速進行性認知症ではない（RT-QuIC陽性なら ほぼ確実例）":(sg<2?"症候が"+sg+"つ":"経過2年以上"))};
+  var note=[];
+  if(d.p14==="p"&&!lt2)note.push("経過2年以上のため 14-3-3 陽性はどの基準でも裏付けに数えない");
+  if(d.rtq==="p"&&jp.lv!=="def"&&jp.lv!=="prob")note.push("RT-QuIC 陽性は国内の現行基準・届出要件の項目にない（海外の基準でのみ数える）");
+  if(mri&&!psd&&!p14&&jp.lv==="poss")note.push("MRI 高信号は国内の現行基準の項目にない");
+  return {jp:jp,nt:nt,ov:ov,note:note,lv:jp.lv};
 }
 function dxNext(d,r){
   var n=[];
-  if(d.mri!=="p"&&d.mri!=="n")n.push("MRI 拡散強調画像（DWI）・FLAIR：皮質リボン、尾状核・被殻を見る");
-  if(d.rtq!=="p"&&d.rtq!=="n")n.push("髄液 RT-QuIC・14-3-3・総タウ（細胞数・蛋白・糖・OCB も同時に）。提出先は研究班サイトで確認");
-  else if(d.p14!=="p"&&d.p14!=="n")n.push("髄液 14-3-3・総タウ");
-  if(d.eeg!=="p"&&d.eeg!=="n")n.push("脳波：PSD の確認（早期・末期は出にくい。繰り返す）");
-  else if(d.eeg==="n"&&r.lv!=="def"&&r.lv!=="prob")n.push("脳波の再検（経過で PSD が出ることがある）");
-  if(d.rtq==="n"&&r.lv!=="def")n.push("RT-QuIC 陰性でも否定はできない（非典型の孤発性・遺伝性）。経過・再検・PRNP 遺伝子検査を考える");
-  if(d.excl!=="y")n.push("除外：神経抗体、抗TPO・抗Tg抗体、ビタミンB1・B12、甲状腺、電解質・血糖・アンモニア、HSV PCR、造影MRI、LDH・sIL-2R");
-  if(r.lv!=="none")n.push("病型の確認（家族歴・硬膜移植歴・滞在歴、PRNP 遺伝子検査）→ 病型タブ");
-  if(r.lv!=="none")n.push("届出・サーベイランスへの連絡 → 感染タブ「届出・連絡」");
+  if(!d.mri||d.mri==="u")n.push("MRI 拡散強調画像（DWI）・FLAIR：皮質、尾状核・被殻を見る（白質は保たれる）");
+  if(!d.rtq||d.rtq==="u")n.push("髄液 RT-QuIC・14-3-3・総タウ（細胞数・蛋白・糖・OCB も同時に）。研究班（長崎大学）が無料で受ける → 支援タブ");
+  else if(!d.p14||d.p14==="u")n.push("髄液 14-3-3・総タウ");
+  if(!d.eeg||d.eeg==="u")n.push("脳波：PSD の確認（国内基準・届出要件の ほぼ確実 に必要）");
+  else if(d.eeg==="n"&&r.jp.lv!=="def"&&r.jp.lv!=="prob")n.push("脳波の再検（経過で PSD が出ることがある）");
+  if(d.rtq==="n"&&r.jp.lv!=="def")n.push("RT-QuIC 陰性でも否定できない（非典型の孤発性・V180I など）。経過観察・再検・PRNP 遺伝子検査");
+  if(d.excl!=="y")n.push("除外：神経抗体、抗TPO・抗Tg抗体、ビタミンB1・B12、甲状腺、電解質・血糖・アンモニア、HSV PCR、梅毒・HIV、造影MRI、LDH・sIL-2R");
+  if(r.jp.lv!=="none"||r.ov.lv!=="none")n.push("病型の確認（家族歴・硬膜移植歴・滞在歴、PRNP 遺伝子検査）→ 病型タブ");
+  if(r.nt.lv!=="none")n.push("感染症法の届出（"+LV[r.nt.lv]+"として7日以内に保健所へ）→ 感染タブ「届出・連絡」");
   return n;
 }
 function renderDx(){
   var d=S.dx,el=$("dxOut");
   if(!d.rpd&&d.path!=="y"){el.innerHTML=wait("経過（急速に進む認知症など）を選ぶと出ます");setKC("dx",null,"経過を選ぶとコピーできます");return;}
   var r=dxEval(d),nx=dxNext(d,r);
-  var L={def:["crit","確実例（definite）相当"],prob:["crit","ほぼ確実例（probable）相当"],poss:["warn","疑い例（possible）相当"],none:["info","基準を満たさない（現時点）"]}[r.lv];
-  var body=(r.why?"根拠："+esc(r.why)+"<br>":"")+(d.tau==="p"?"総タウ高値（補助所見、判定には使わない）<br>":"")+(r.note?esc(r.note)+" "+OFF+"<br>":"")+
+  var C={def:"crit",prob:"crit",poss:"warn",none:"info"};
+  var big=r.jp.lv==="none"?"国内の基準を満たさない（現時点）":"国内の基準で "+LV[r.jp.lv]+"（"+{def:"definite",prob:"probable",poss:"possible"}[r.jp.lv]+"）";
+  var body="根拠："+esc(r.jp.why)+" "+OK+"<br>"+
+    "<b>届出要件</b>："+(r.nt.lv==="none"?"満たさない":esc(LV[r.nt.lv])+" → 7日以内に保健所へ届出")+" "+OK+"<br>"+
+    "<b>海外では</b>（Hermann 2021・CDC）："+esc(LV[r.ov.lv])+(r.ov.why?"（"+esc(r.ov.why)+"）":"")+" "+OK+"<br>"+
+    (d.tau==="p"?"総タウ高値（補助所見。判定には使わない）<br>":"")+
+    (r.note.length?r.note.map(esc).join("<br>")+"<br>":"")+
     "<b>次の一手</b>"+ul(nx.map(esc))+
     '<div style="margin-top:6px"><b>治療できる鑑別</b>：自己免疫性脳炎・橋本脳症、非痙攣性てんかん重積、Wernicke脳症、感染症、悪性リンパ腫、代謝・薬剤性。'+(FILE?'':'<a class="xl" href="../enc/">脳炎鑑別ナビ</a>')+'</div>'+
-    '<div class="calc">海外の基準（Hermann 2021）の構成での判定 '+OFF+'。国内の基準での判定は出していない。</div>';
-  el.innerHTML=box(L[0],"診断（海外の基準）",esc(L[1]),body);
-  var ev=["経過："+({y:"急速進行性認知症",pn:"認知症以外の進行性神経症候",n:"進行性の経過ではない"}[d.rpd]||"未入力")+"、症候："+((d.sg||[]).map(function(k){return SGN[k];}).join("・")||"なし"),
-    "MRI DWI高信号 "+({p:"あり",n:"なし",u:"未施行"}[d.mri]||"未入力")+"、RT-QuIC "+(PN[d.rtq]||"未入力")+"、14-3-3 "+(PN[d.p14]||"未入力")+"、脳波PSD "+({p:"あり",n:"なし",u:"未施行"}[d.eeg]||"未入力")+(d.tau?"、総タウ "+({p:"高値",n:"基準内",u:"未"}[d.tau]):""),
-    "海外の基準（Hermann 2021）で "+L[1]+(r.why?"（"+r.why+"）":"")+"（未照合）"];
-  setKC("dx",{subject:"孤発性CJD疑い（診断の段階）",ev:ev,plan:nx.concat(["治療できる鑑別（自己免疫性脳炎・橋本脳症・NCSE・Wernicke・感染症・リンパ腫・代謝/薬剤性）を並行して除外"])},"");
+    '<div class="calc">国内＝WHO基準（診療GL2026 表4・指定難病23）、届出＝厚労省の届出要件、海外＝Hermann 2021・CDC。混ぜて数えていない。</div>';
+  el.innerHTML=box(C[r.jp.lv],"診断（孤発性CJD）",esc(big),body);
+  var ev=["経過："+({y:"急速進行性認知症",pn:"認知症以外の進行性神経症候",n:"進行性の経過ではない"}[d.rpd]||"未入力")+"、症候："+((d.sg||[]).map(function(k){return SGN[k];}).join("・")||"なし")+(d.dur==="ge2"?"、経過2年以上":""),
+    "MRI "+(MRI[d.mri]||"未入力")+"、RT-QuIC "+(PN[d.rtq]||"未入力")+"、14-3-3 "+(PN[d.p14]||"未入力")+"、脳波PSD "+({p:"あり",n:"なし",u:"未施行"}[d.eeg]||"未入力")+(d.tau?"、総タウ "+({p:"高値",n:"基準内",u:"未"}[d.tau]):""),
+    "国内の基準（WHO）："+LV[r.jp.lv]+"（"+r.jp.why+"）",
+    "感染症法の届出要件："+LV[r.nt.lv],
+    "海外の基準（Hermann 2021・CDC）："+LV[r.ov.lv]+(r.ov.why?"（"+r.ov.why+"）":"")];
+  setKC("dx",{subject:"孤発性CJD疑い（診断の段階）",ev:ev.concat(r.note),plan:nx.concat(["治療できる鑑別（自己免疫性脳炎・橋本脳症・NCSE・Wernicke・感染症・リンパ腫・代謝/薬剤性）を並行して除外"])},"");
 }
 
 /* ---------- 病型 ---------- */
-var MUT={V180I:"V180I：高齢発症・経過が比較的緩徐・家族歴が乏しいことが多いとされる",P102L:"P102L：GSS（小脳失調で始まることが多い）",E200K:"E200K：孤発性CJDに似た急速な経過",M232R:"M232R：家族歴が乏しいことが多いとされる",oth:"その他の変異：研究班に相談"};
+var MUT={V180I:"V180I：遺伝性の約4割。高齢発症（平均70歳代）、経過は比較的緩徐、PSD は約12%、RT-QuIC の陽性率が低い、家族歴はまれ "+OK,
+ P102L:"P102L：GSS。40〜60歳代発症、約9割が小脳症状で始まる "+OK,
+ E200K:"E200K：孤発性に似た急速な経過。PSD・MRI・14-3-3・RT-QuIC の陽性率が高い "+OK,
+ M232R:"M232R：孤発性に似た経過。家族歴はまれ "+OK,
+ oth:"その他の変異：研究班（東北大学 病態神経学）に相談 "+OK};
 function renderTy(){
   var t=S.ty,el=$("tyOut");$("tyMutQ").hidden=t.prnp!=="mut";
   var exp=t.exp||[],vf=t.vf||[];
   if(!t.prnp&&!t.fam&&!exp.length){el.innerHTML=wait("遺伝子検査・家族歴・曝露歴のどれかを選ぶと出ます");setKC("ty",null,"どれかを選ぶとコピーできます");return;}
   var cls,big,pts=[],plan=[];
-  if(t.prnp==="mut"){cls="crit";big="遺伝性プリオン病";if(t.mut)pts.push(MUT[t.mut]+" "+OFF);
+  if(t.prnp==="mut"){cls="crit";big="遺伝性プリオン病";if(t.mut)pts.push(MUT[t.mut]);
     plan.push("遺伝カウンセリング（血縁者への説明は本人・家族の意向を確かめてから）");plan.push("血縁者の発症前検査は慎重に（希望時は専門の遺伝外来へ）");}
-  else if(exp.indexOf("dura")>=0){cls="crit";big="獲得性：硬膜移植後CJD の疑い";pts.push("移植から発症まで長い潜伏期がある "+OFF);plan.push("移植の時期・施設・製品の確認（手術記録）");plan.push(t.prnp==="none"?"PRNP 変異なしを確認済み":"PRNP 遺伝子検査で遺伝性を除く");}
+  else if(exp.indexOf("dura")>=0){cls="crit";big="獲得性：硬膜移植後CJD の疑い";pts.push("日本の医原性CJDはすべて硬膜移植後。約1/3はプラーク型で、1年以内に PSD が出ず進行が緩い "+OK);pts.push("プラーク型の診断基準：硬膜移植歴＋進行性の小脳失調で PSD がなくても ほぼ確実（国内GL2026） "+OK);plan.push("移植の時期・施設・製品の確認（手術記録）");plan.push(t.prnp==="none"?"PRNP 変異なしを確認済み":"PRNP 遺伝子検査で遺伝性を除く");}
   else if(exp.indexOf("iat")>=0){cls="crit";big="獲得性：医原性CJD の疑い";plan.push("曝露の内容・時期の確認");plan.push(t.prnp==="none"?"PRNP 変異なしを確認済み":"PRNP 遺伝子検査");}
-  else if(exp.indexOf("uk")>=0&&vf.length>=2){cls="crit";big="獲得性：変異型CJD を考える";pts.push("特徴："+vf.map(function(k){return {psy:"精神症状が先行",pain:"痛み・異常感覚",young:"若年発症",pul:"視床枕徴候",long:"経過が長い"}[k];}).join("・"));plan.push("ただちに研究班・サーベイランス委員会へ相談（扁桃生検などの要否）"+" "+OFF);}
+  else if(exp.indexOf("uk")>=0&&vf.length>=2){cls="crit";big="獲得性：変異型CJD を考える";pts.push("特徴："+vf.map(function(k){return {psy:"精神症状が先行",pain:"痛み・異常感覚",young:"若年発症",pul:"視床枕徴候",long:"経過が長い"}[k];}).join("・"));pts.push("届出要件の変異型の項目（経過6カ月以上・初期の精神症状・痛みを伴う感覚障害・失調・不随意運動・認知症、PSD なし、視床枕の高信号）で確認 "+OK);plan.push("CJDサーベイランス委員会事務局へ相談（扁桃生検の要否など） "+OK);}
   else if(t.fam==="y"&&t.prnp!=="none"){cls="warn";big="遺伝性を先に考える";plan.push("PRNP 遺伝子検査（説明と同意、遺伝カウンセリング）");}
   else if(t.prnp==="none"){cls="ok";big="孤発性（獲得性の曝露なし・PRNP 変異なし）";if(exp.indexOf("uk")>=0)pts.push("滞在歴はあるが変異型の特徴は少ない（詳しくで入力）");plan.push("コドン129多型・病型（MM1 など）は病理・研究班の解析で");}
-  else{cls="warn";big="孤発性が最も多いが、遺伝性を除けていない";pts.push("家族歴がなくても遺伝性はある（日本では V180I・M232R など）"+" "+OFF);plan.push("PRNP 遺伝子検査を検討（説明と同意）");}
+  else{cls="warn";big="孤発性が最も多いが、遺伝性を除けていない";pts.push("家族歴がなくても遺伝性はある（日本では V180I・M232R は家族歴がまれ。遺伝性は全体の約22%） "+OK);plan.push("PRNP 遺伝子検査を検討（説明と同意）");}
   if(exp.indexOf("uk")>=0&&vf.length<2&&big.indexOf("変異型")<0)pts.push("流行地の滞在歴あり：変異型の特徴（詳しく）も確認");
   var p=prof();if(p.age==="lt65")pts.push("プロファイル：65歳未満");
-  el.innerHTML=box(cls,"病型",esc(big),(pts.length?ul(pts):"")+"<b>次に</b>"+ul(plan.map(esc))+'<div class="calc">病型の見分けは国内診療GLの分類による要約 '+OFF+'</div>');
+  el.innerHTML=box(cls,"病型",esc(big),(pts.length?ul(pts):"")+"<b>次に</b>"+ul(plan.map(esc))+'<div class="calc">病型の見分けは国内診療GL2026・厚労省の届出要件の要約 '+OK+'</div>');
   var ev=["PRNP："+({mut:"病的変異あり"+(t.mut?"（"+(t.mut==="oth"?"その他":t.mut)+"）":""),none:"変異なし",nd:"未検査"}[t.prnp]||"未入力")+"、家族歴："+({y:"あり",n:"なし",u:"不明"}[t.fam]||"未入力"),
     "曝露歴："+(exp.map(function(k){return {dura:"硬膜移植",iat:"医原性",uk:"流行地滞在"}[k];}).join("・")||"なし"),"病型："+big];
   setKC("ty",{subject:"プリオン病 病型の評価",ev:ev,plan:plan},"");
 }
 
 /* ---------- 感染対策 ---------- */
+var G20=" "+OK+"（感染予防GL2020）";
 var IC={
  surg:{
-  sus:["crit","ハイリスク手技：プリオン病として扱う",["可能なら単回使用の器具を使い、使用後は焼却する","再使用する器具は感染予防GLの方法で洗浄・滅菌し、ほかの器具と分けて追跡できるようにする "+OFF,"手術・処置の予定は感染対策部門・中央材料部門と事前に決める","必要性の低い手技は延期・中止も検討"]],
-  risk:["crit","ハイリスク手技：プリオン病の疑いと同じ扱いを考える",["リスク保有者の扱いは感染予防GLで確認 "+OFF,"器具は単回使用を優先、再使用器具はGLの方法で処理し追跡","事前に感染対策部門と相談"]],
-  gen:["warn","ハイリスク手技：疑っていなくてもGLに沿った洗浄・滅菌",["脳・脊髄・硬膜・眼の奥に触れる再使用器具は、プリオン病を疑っていなくても感染予防GLに沿って洗浄・滅菌する（厚労省の通知） "+OFF,"後でプリオン病と分かったときに器具を追える記録を残す"]]},
+  sus:["crit","ハイリスク手技：プリオン病の患者として扱う",["適応を慎重に決める。器具はできるだけ単回使用とし、使用後は焼却する（古い器具を使って焼却してもよい）"+G20,"再使用器具の処理（推奨の組み合わせ）：①ウォッシャーディスインフェクタでアルカリ洗浄＋プレバキューム式オートクレーブ134℃8〜10分、②十分な洗浄＋134℃18分、③アルカリ洗浄＋過酸化水素低温ガスプラズマ（検証済みのプログラム）"+G20,"焼却以外の単独の方法では不活化は不完全。方法の組み合わせを強く推奨"+G20,"手術室の床・台は 1N 水酸化ナトリウムまたは 3〜5% 次亜塩素酸ナトリウムで清拭"+G20,"器具が誰に使われたか追えるよう、患者・日付を記録（トレーサビリティ）"+G20,"予定は感染対策部門・中央材料部門と事前に決める"]],
+  risk:["crit","ハイリスク手技：リスク保有者",["ハイリスク手技はプリオン病かどうか分からない患者も含めて汚染の可能性があるものとして扱う（下の「一般の患者」と同じ処理が最低限）"+G20,"PRNP 変異保因者・硬膜移植歴などリスク保有者の扱いの細部は感染予防GLの原典で確認 "+OFF,"器具は単回使用を優先し、事前に感染対策部門と相談"]],
+  gen:["warn","ハイリスク手技：疑っていなくてもプリオン対応の処理",["ハイリスク手技（脳・脊髄・脊髄神経節・硬膜・視神経・網膜・下垂体に触れる手術、硬膜の穿刺・切開を伴う手技など）に使った器具は、プリオン病を疑っていなくてもプリオン対応の洗浄・滅菌を行う"+G20,"脳神経外科：90〜93℃の高温アルカリ洗浄＋134℃8〜10分。アルカリに耐えない器具は洗浄＋134℃18分"+G20,"眼科：網膜硝子体手術・眼窩手術がハイリスク。原因不明の視覚症状のある患者は、急がない眼科手術を数週延期して経過を見る"+G20,"後でプリオン病と分かったときに追えるよう、器具の使用記録を残す"+G20]]},
  endo:{
-  sus:["warn","内視鏡：対象部位で扱いが変わる",["消化管内視鏡は低リスク組織として通常の洗浄・消毒で可とされる "+OFF,"神経内視鏡など高リスク組織に触れるものはハイリスク手技と同じ扱い","生検鉗子などは単回使用を優先","実施の可否と後処理は感染対策部門と決める"]],
-  risk:["warn","内視鏡：対象部位で扱いが変わる",["消化管内視鏡は通常の洗浄・消毒 "+OFF,"高リスク組織に触れるものはハイリスク手技と同じ扱い"]],
-  gen:["ok","内視鏡：通常の洗浄・消毒",["プリオン病を疑っていなければ院内の通常手順"]]},
+  sus:["warn","内視鏡：孤発性CJDの消化管内視鏡は通常の再処理でよい",["高水準消毒薬ではプリオンは不活化できないが、孤発性CJDでの消化管内視鏡のリスクは、丁寧な用手洗浄（アルカリ洗剤）を含む通常の再処理で無視できるとされる"+G20,"生検鉗子などの処置具は単回使用"+G20,"胃瘻造設（PEG）は一般の施設でも行える"+G20,"変異型CJD（疑い）では内視鏡をできるだけ避け、行うなら専用とし、専門家に相談"+G20,"高リスク組織に触れる神経内視鏡などはハイリスク手技として扱う"]],
+  risk:["warn","内視鏡：リスク保有者",["消化管内視鏡は通常の再処理（丁寧な用手洗浄を含む）"+G20,"処置具は単回使用"+G20,"細部は原典で確認 "+OFF]],
+  gen:["ok","内視鏡：通常の再処理",["プリオン病を疑っていなければ院内の通常手順"]]},
  csf:{
-  sus:["warn","腰椎穿刺・髄液：手袋・目の保護、単回使用、検体に明記",["髄液の感染性は脳より低いが、取り扱いに注意する組織とされる "+OFF,"針・器具は単回使用。目の保護と手袋","検体容器と依頼書に「プリオン病疑い」と書き、検査部門に先に連絡","こぼれたときの処理は感染予防GLと院内手順で "+OFF,"血液・尿は標準予防策"]],
-  risk:["warn","腰椎穿刺・髄液：疑いと同じ扱いを考える",["単回使用・目の保護と手袋","検体の扱いは検査部門と相談"]],
+  sus:["warn","腰椎穿刺・髄液：最大限のバリアプリコーション、器具はすべて単回使用",["髄液の感染性は低いが、腰椎穿刺は最大限のバリアプリコーションで行い、器具はすべて単回使用"+G20,"細胞数算定も単回使用の計算盤（Fuchs-Rosenthal）を使う"+G20,"不要な採血・腰椎穿刺は避ける"+G20,"床に血液などが付いたら 2% 次亜塩素酸ナトリウムで拭き、1時間後に水拭き"+G20,"検体容器と依頼書に「プリオン病疑い」と書き、検査部門に先に連絡","研究班への髄液検査の依頼方法は支援タブ"]],
+  risk:["warn","腰椎穿刺・髄液：リスク保有者",["発症者に準じた扱いを考える（細部は原典で確認 "+OFF+"）","器具は単回使用、検体の扱いは検査部門と相談"]],
   gen:["ok","腰椎穿刺・髄液：標準予防策",["プリオン病を疑っていなければ通常の手順"]]},
  care:{
-  sus:["ok","病棟の日常ケア：標準予防策でよい",["日常の接触・会話・食事介助ではうつらない","個室隔離は不要。食器・リネン・入浴は通常 "+OFF,"血液・体液の付着は標準予防策で処理","家族・職員の不安には「日常のケアではうつらない」と説明"]],
+  sus:["ok","病棟の日常ケア：標準予防策でよい",["標準予防策。個室は不要で、面会の制限もいらない"+G20,"食器は通常どおり。尿・便に感染性はない"+G20,"血液の付いたリネンは 2% 次亜塩素酸ナトリウムに2時間浸す"+G20,"採血針・穿刺器具・口腔ケア用具は患者専用か単回使用"+G20,"針刺し：2% 次亜塩素酸ナトリウムに30分浸す（10分ごとに交換）→ 石けんと流水で洗い、報告する。眼に入ったら水か生理食塩水で洗う（粘膜に次亜塩素酸は使わない）"+G20,"家族・職員には「日常のケアではうつらない」と説明"]],
   risk:["ok","病棟の日常ケア：標準予防策",["日常のケアは通常どおり"]],
   gen:["ok","病棟の日常ケア：標準予防策",["通常どおり"]]},
  dead:{
-  sus:["warn","剖検・ご遺体",["剖検は確定診断に重要。対応できる施設・研究班に相談 "+OFF,"ご遺体の処置・搬送・葬儀は標準予防策で、通常の火葬でよいとされる "+OFF,"葬儀社には必要な範囲で伝える（家族の同意）"]],
+  sus:["warn","剖検・ご遺体",["剖検は確定診断と感染予防の両方に重要"+" "+OK+"（診療GL2026）","剖検は通常の剖検室で「プリオン病の剖検マニュアル」に沿って行える"+G20,"剖検できる施設の紹介は CJDサーベイランス委員会事務局が行う "+OK+"（診療GL2026）","死亡後に分かった場合も、感染症法の届出（死体）は7日以内 "+OK,"ご遺体の処置・搬送・火葬の細部は原典で確認 "+OFF]],
   risk:["info","剖検・ご遺体",["発症していなければ通常どおり。剖検時は感染予防GLを確認 "+OFF]],
   gen:["ok","剖検・ご遺体",["通常どおり"]]},
  rep:{
-  sus:["crit","届出・連絡：2つの別の手続き",["感染症法の届出：類型・期限・対象（確実／ほぼ確実／疑い）は厚労省の届出基準で確認して保健所へ "+OFF,"サーベイランス委員会への連絡（研究班）：患者・家族の同意のうえ、地域の担当委員へ。連絡方法は研究班サイトで確認 "+OFF,"指定難病の申請は支援タブ"]],
-  risk:["info","届出・連絡",["発症していなければ感染症法の届出は不要と考えられる "+OFF,"リスク保有の情報（硬膜移植歴・変異）は診療録に残す"]],
+  sus:["crit","届出・連絡：別々の手続き",["感染症法：5類（全数）。届出要件（疑い＝進行性認知症＋4項目中2項目以上、ほぼ確実＝＋PSD、確実＝病理・異常プリオン蛋白）を満たすと診断したら7日以内に保健所へ "+OK+"（厚労省）","サーベイランス：届出で主治医が診療支援を希望した例、指定難病の申請例、研究班に髄液・遺伝子検査を依頼した例が登録され、地域の委員と都道府県のプリオン病担当専門医が調べ、結果が主治医に返る "+OK+"（診療GL2026）","相談先：CJDサーベイランス委員会事務局（国立精神・神経医療研究センター）。研究班サイトの窓口から "+OK,"ハイリスク手技の後にプリオン病と分かったとき：CJDインシデント委員会（事務局 東京大学 脳神経外科学）が評価と追跡を支援 "+OK+"（診療GL2026）","指定難病の申請は支援タブ"]],
+  risk:["info","届出・連絡",["発症していなければ感染症法の届出要件に当たらない "+OK+"（厚労省の要件は発症者が対象）","硬膜移植歴・PRNP 変異は診療録に残す"]],
   gen:["info","届出・連絡",["該当なし"]]}
 };
 var ICW={sus:"プリオン病（確実・ほぼ確実・疑い）",risk:"リスク保有者",gen:"疑っていない一般の患者"};
@@ -537,27 +591,27 @@ function renderIc(){
   var c=S.ic,el=$("icOut");
   if(!c.who||!c.act){el.innerHTML=wait("患者と場面を選ぶと出ます");setKC("ic",null,"患者と場面を選ぶとコピーできます");return;}
   var x=IC[c.act][c.who];
-  el.innerHTML=box(x[0],"感染対策",esc(x[1]),ul(x[2])+'<div class="calc">要点はプリオン病感染予防ガイドラインを基にした要約。院内の手順書が優先 '+OFF+'</div>');
+  el.innerHTML=box(x[0],"感染対策",esc(x[1]),ul(x[2])+'<div class="calc">感染予防GL2020（厚労省通知で周知）の要約。院内の手順書と感染対策部門の判断が優先。</div>');
   setKC("ic",{subject:"プリオン病 感染対策（"+ICA[c.act]+"）",ev:["患者："+ICW[c.who],"場面："+ICA[c.act]],plan:x[2].map(strip)},"");
 }
 
 /* ---------- 支援 ---------- */
 function ageLine(){var a=prof().age;
-  if(a==="lt65")return "65歳未満：40〜64歳なら介護保険の第2号被保険者（特定疾病に該当するかを確認 "+OFF+"）。40歳未満は障害福祉サービスを使う。";
-  if(a==="65-74"||a==="ge75")return "65歳以上：介護保険の第1号被保険者。早めに要介護認定を申請。";
-  return "年齢は患者プロファイル（上の帯）から入る。未設定なら介護保険の区分は年齢で分かれる。";}
+  if(a==="lt65")return "65歳未満：40〜64歳は介護保険の第2号被保険者。特定疾病「初老期における認知症」に当たるかは市区町村で確認 "+OFF+"。40歳未満は障害福祉サービス。";
+  if(a==="65-74"||a==="ge75")return "65歳以上：介護保険の第1号被保険者。進行が速いので要介護認定を早めに申請。";
+  return "年齢は患者プロファイル（上の帯）から入る。介護保険の区分は年齢で分かれる。";}
 var SP={
- dx:["告知の準備",["主治医・看護師・医療ソーシャルワーカーで方針をそろえ、家族の同席を調整","まず家族（キーパーソン）に説明し、本人への伝え方を一緒に決める","伝える内容：病名、進行が速いこと、根本治療がないこと、症状を和らげるケアはできること、日常の接触ではうつらないこと","1回で終えず、時間をおいて繰り返す。質問を書き出してもらう","遺伝性の可能性があれば、遺伝の話は別の機会に遺伝カウンセリングとともに"]],
- ann:["制度と連絡を始める",["指定難病（プリオン病）の医療費助成を申請（臨床調査個人票）。開始日の考え方は「指定難病・制度ナビ」 "+OFF,"介護保険の要介護認定を早めに申請（進行が速い）","サーベイランス委員会への連絡（同意のうえ） "+OFF,"感染症法の届出（感染タブ）","療養場所の希望（自宅・施設・病院）を早めに聞く","医療ソーシャルワーカーへ依頼"]],
- home:["在宅・施設の準備",["訪問診療・訪問看護（プリオン病は訪問看護の別表第7に該当するかを確認 "+OFF+"）","介護保険のサービス、福祉用具（ベッド・車いす）、レスパイト入院の先を決める","身体障害者手帳（肢体不自由など）の申請時期を検討 "+OFF,"経管栄養・吸引・急変時の方針を家族と話し合い記録","施設・事業所には「日常ケアではうつらない」ことを伝え、受け入れの不安を減らす"]],
- eol:["終末期・緩和ケア",["苦痛の緩和を優先：ミオクローヌス・不穏・痛み・発熱・分泌物への対症療法（薬と用量は原典で確認 "+OFF+"）","誤嚥性肺炎・褥瘡・拘縮への対応","延命治療・経管栄養・看取りの場所の意思決定を、家族と繰り返し確認","家族の心理的支援、看取り後のグリーフケア","剖検の意義（確定診断・家族への情報）を、押しつけずに説明"]]
+ dx:["告知の準備",["主治医・看護師・医療ソーシャルワーカーで方針をそろえ、家族の同席を調整","まず家族（キーパーソン）に説明し、本人への伝え方を一緒に決める","伝える内容：病名、進行が速いこと、根本治療がないこと、症状を和らげるケアはできること、通常の入院・介護ができ日常の接触ではうつらないこと "+OK+"（診療GL2026）","尊厳を保つこと、家族の負担と不安を支えることを重視 "+OK+"（診療GL2026）","1回で終えず、時間をおいて繰り返す。質問を書き出してもらう","遺伝性の可能性があれば、遺伝の話は遺伝カウンセリングとともに別の機会に","研究班は患者・家族の心理面の支援も行っている "+OK]],
+ ann:["制度と連絡を始める",["指定難病23（プリオン病）の医療費助成を申請。対象はほぼ確実例・確実例、重症度は Barthel Index 85点以下 "+OK+"（難病情報センター）。開始日の考え方は「指定難病・制度ナビ」","感染症法の届出（5類、7日以内） "+OK+" → 感染タブ","研究班のサーベイランス：髄液（RT-QuIC・14-3-3・総タウ：長崎大学）・PRNP 遺伝子とウエスタンブロット（東北大学 病態神経学）は無料。剖検・病理の支援もある "+OK+"（診療GL2026）","相談先：CJDサーベイランス委員会事務局（国立精神・神経医療研究センター）、都道府県のプリオン病担当専門医 "+OK,"介護保険の要介護認定を早めに申請（進行が速い）","療養場所の希望（自宅・施設・病院）を早めに聞く。医療ソーシャルワーカーへ依頼","患者・家族会：全国プリオン病患者・家族会、ヤコブ病サポートネットワーク（硬膜移植例を支援） "+OK+"（診療GL2026）"]],
+ home:["在宅・施設の準備",["在宅・施設での療養は、通常のケアで十分に可能 "+OK+"（感染予防GL2020）","受け入れ先の施設・事業所と職員には診断名を伝え、「日常ケアではうつらない」ことを説明して不安を減らす "+OK+"（感染予防GL2020）","採血・口腔ケアの器具は本人専用か単回使用 "+OK,"訪問診療・訪問看護（別表第7に当たるかは「指定難病・制度ナビ」と原典で確認 "+OFF+"）","介護保険のサービス、福祉用具（ベッド・車いす）、レスパイト入院の先を決める","身体障害者手帳（肢体不自由など）の申請時期を検討 "+OFF,"経管栄養・吸引・急変時の方針を家族と話し合い記録"]],
+ eol:["終末期・緩和ケア",["病気の進行を止める治療はない。対症的・支持的な治療とケア、心理的支援を行う "+OK+"（診療GL2026）","ミオクローヌス・不穏などの対症療法：ベンゾジアゼピン系・抗精神病薬・抗てんかん薬の使用が報告されている。薬と用量は原典で確認 "+OFF,"経管栄養は国内の MM1 型の集計で生存期間の延長と関連（平均16.1カ月 対 4.0カ月）。延命の意味を含めて家族と話し合う "+OK+"（診療GL2026）","誤嚥性肺炎・褥瘡・拘縮への対応","看取りの場所・延命治療の意思決定を家族と繰り返し確認","家族の心理的支援、看取り後のグリーフケア","剖検の意義（確定診断・感染予防・家族への情報）を、押しつけずに説明 "+OK]]
 };
 function renderSp(){
   var s=S.sp,el=$("spOut");$("spAge").innerHTML=ageLine();
   if(!s.st){el.innerHTML=wait("いまの段階を選ぶと出ます");setKC("sp",null,"段階を選ぶとコピーできます");return;}
   var x=SP[s.st],l=x[1].slice();
   if(s.gen==="y")l.push("遺伝性の可能性：遺伝カウンセリング、血縁者への説明の進め方を家族と相談");
-  el.innerHTML=box("info","支援",esc(x[0]),ul(l)+'<div class="calc">'+ageLine()+'</div><div class="calc">制度の名称・手続きは公式サイトで確認 '+OFF+'</div>');
+  el.innerHTML=box("info","支援",esc(x[0]),ul(l)+'<div class="calc">'+ageLine()+'</div><div class="calc">制度の細部（申請窓口・必要書類）は自治体・難病情報センターで確認。</div>');
   setKC("sp",{subject:"プリオン病 療養支援（"+x[0]+"）",ev:["段階："+x[0],strip(ageLine())],plan:l.map(strip)},"");
 }
 
@@ -578,9 +632,10 @@ function show(id){
 
 /* ---------- 代表例 ---------- */
 var EX={
- "診断：確実例":{dx:{rpd:"y",sg:["myo"],mri:"p",rtq:"p",p14:"p",eeg:"p",path:"y"},v:"v-dx"},
- "診断：ほぼ確実（RT-QuIC）":{dx:{rpd:"pn",sg:["vc"],mri:"u",rtq:"p",p14:"u",eeg:"u"},v:"v-dx"},
- "診断：ほぼ確実（MRI）":{dx:{rpd:"y",sg:["myo","am"],mri:"p",rtq:"u",p14:"u",eeg:"n"},v:"v-dx"},
+ "診断：確実例":{dx:{rpd:"y",sg:["myo"],mri:"bg",rtq:"p",p14:"p",eeg:"p",path:"y"},v:"v-dx"},
+ "診断：ほぼ確実（PSD）":{dx:{rpd:"y",sg:["myo","am"],mri:"bg",rtq:"u",p14:"u",eeg:"p"},v:"v-dx"},
+ "診断：国内は疑い・海外はほぼ確実（MRI）":{dx:{rpd:"y",sg:["myo","pe"],mri:"bg",rtq:"u",p14:"n",eeg:"n"},v:"v-dx"},
+ "診断：RT-QuICのみ陽性":{dx:{rpd:"pn",sg:["vc"],mri:"u",rtq:"p",p14:"u",eeg:"u"},v:"v-dx"},
  "診断：疑い例":{dx:{rpd:"y",sg:["myo","pe"],mri:"n",rtq:"n",p14:"n",eeg:"n",dur:"lt2"},v:"v-dx"},
  "診断：満たさない":{dx:{rpd:"y",sg:["pe"],mri:"n",rtq:"n",p14:"n",eeg:"n"},v:"v-dx"},
  "病型：遺伝性 V180I":{ty:{prnp:"mut",mut:"V180I",fam:"n",exp:[],vf:[]},v:"v-ty"},
@@ -588,7 +643,9 @@ var EX={
  "病型：孤発性":{ty:{prnp:"none",fam:"n",exp:[],vf:[]},v:"v-ty"},
  "感染：疑い×手術":{ic:{who:"sus",act:"surg"},v:"v-ic"},
  "感染：疑い×病棟":{ic:{who:"sus",act:"care"},v:"v-ic"},
+ "感染：疑い×届出":{ic:{who:"sus",act:"rep"},v:"v-ic"},
  "支援：告知前":{sp:{st:"dx"},v:"v-sp"},
+ "支援：制度と連絡":{sp:{st:"ann"},v:"v-sp"},
  "支援：在宅準備":{sp:{st:"home",gen:"y"},v:"v-sp"}
 };
 $("exBtns").innerHTML=Object.keys(EX).map(function(k){return '<button type="button" class="btn" data-ex="'+esc(k)+'">'+esc(k)+'</button>';}).join("");
@@ -607,6 +664,7 @@ document.addEventListener("click",function(e){
 ["dx","ty","ic","sp"].forEach(function(k){WardCopy.bind($(k+"-kcb"),function(){return kcText(k);},{status:$(k+"-kct")});});
 $("appVer").textContent=APP_VER;
 $("refList").innerHTML=R.map(function(x){return '<li>'+esc(x.t)+' <span class="st '+(x.v?'v">確認済':'off">タイトル未確認')+'</span><br><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.u)+'</a></li>';}).join("");
+/* 旧版で保存した MRI の値（p）を読み替える */
 $("todoList").innerHTML=TODO.map(function(x){return '<li>'+esc(x)+'</li>';}).join("");
 if(FILE)document.querySelectorAll('a.xl').forEach(function(a){if(/^\.\.\//.test(a.getAttribute("href")))a.hidden=true;});
 $("forceUpdate").addEventListener("click",function(){
