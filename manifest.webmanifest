@@ -245,6 +245,18 @@
       ]
     },
     {
+      "name": "多発性硬化症ナビ",
+      "short_name": "MSナビ",
+      "url": "ms/",
+      "icons": [
+        {
+          "src": "ms/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "自己免疫性脳炎・脳症 鑑別ナビ",
       "short_name": "脳炎鑑別ナビ",
       "url": "enc/",

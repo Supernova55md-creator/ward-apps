@@ -22,6 +22,7 @@ ward-apps/
 │  ├─ icon-192.png / icon-512.png / apple-touch-icon.png
 ├─ dementia/             … 認知症外来ナビ
 ├─ enc/                  … 自己免疫性脳炎・脳症 鑑別ナビ（Graus 2016・APE2/RITE2・irAE・提出抗体）
+├─ ms/                  … 多発性硬化症ナビ（場面：診断〈McDonald 2024 と 2017 を並べて判定、視神経・CVS・PRL・κFLC、red flag と NMOSD・MOGAD の鑑別〉・再発治療〈偽再発の除外→パルス→血漿浄化〉・DMT選択／切替〈国内承認薬だけ、活動性・妊娠予定・抗JCV抗体から候補、休薬期間とPML〉・投与前／定期検査・妊娠授乳＋資料。海外の推奨は「海外では」と分けて表示、未照合の数値に印。profile.js・wc-sum・karte-copy.js。NMOSD は imm、検査の予定は scr、妊娠の薬は preg へリンク）
 ├─ rpt/                  … 再開通療法 適応チェッカー（rt-PA静注・血栓回収の適応と推奨度、rt-PAチェックリスト、DAWN/DEFUSE 3照合、該当RCTの効果と出血リスク、カルテ用サマリー）
 ├─ atn/                  … 抗血栓薬ナビ（DAPT・DOAC開始日・周術期・出血時中和を各2〜4問＋プロファイルで判定、根拠一覧。rt-PAは rpt/ へリンク）
 ├─ ssp/                  … 脳卒中二次予防ナビ（病型・時期・処方・検査値・血圧から、抗血栓〈DAPTの期間・DOACの用量・上乗せ〉・血圧・LDL-C・HbA1cの目標と達成度、次の一手をまとめて表示。カルテの処方・検査・バイタルを貼り付けると端末内で薬〈ssp/src/build.py が byomei/src/master.tsv から二次予防の薬だけ抜き出した辞書〉と検査値を読み取る〈氏名・IDらしい行は捨て、貼った文字は保存しない〉。画像の文字認識は byomei/ocr を共用。結果は wc-sum に固定表示、カルテ用コピー。本文は ssp/src/template.html を編集し build.py で生成）

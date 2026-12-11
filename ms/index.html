@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2e5e8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MSナビ">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>多発性硬化症ナビ</title>
+<script src="../karte-copy.js"></script>
+<style>
+:root{
+  /* MS＝深い青。神経免疫（imm の紫）と並べて見分けやすく */
+  --c:#2e5e8c; --c2:#e4edf6; --bg:#f4f6f9; --card:#fff; --tx:#18212b; --mut:#5d6874; --bd:#d8dfe7;
+  --ok:#1f7a4d; --okb:#e3f4ea; --cd:#9a6a00; --cdb:#fbf1d9; --ng:#b3261e; --ngb:#fbe4e2; --info:#2b5d9e; --infob:#e4edf8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --c:#8bb4e0; --c2:#1d2a3a; --bg:#11151a; --card:#1a2028; --tx:#e9eef3; --mut:#a3afbb; --bd:#2f3946;
+    --ok:#6fd39e; --okb:#173326; --cd:#e6bd5c; --cdb:#352a12; --ng:#f08a82; --ngb:#3a1c1a; --info:#8db6ef; --infob:#18253a; color-scheme:dark}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:10;background:var(--c);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left))}
+@media (prefers-color-scheme: dark){header{background:#1f3e5e}}
+header h1{margin:0;font-size:18px;font-weight:700}
+header .sub{font-size:13px;opacity:.88}
+main{padding:12px calc(12px + env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));max-width:760px;margin:0 auto}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+nav.tabs button{flex:1;min-width:0;border:0;background:none;color:var(--mut);padding:6px 1px 7px;min-height:54px;font-size:12px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+nav.tabs button b{font-size:18px;line-height:1.2;font-weight:700}
+nav.tabs button[aria-selected="true"]{color:var(--c);font-weight:700}
+nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--c)}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 13px;margin:0 0 12px}
+h2{font-size:17px;margin:2px 0 8px;color:var(--c)}
+h3{font-size:16px;margin:12px 0 6px}
+.mut{color:var(--mut);font-size:13px}
+.q{font-weight:700;font-size:16px;margin:12px 0 2px}
+.q:first-child{margin-top:0}
+.q small{font-weight:400;color:var(--mut);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.seg button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 13px;min-height:44px;font-size:15.5px;font-family:inherit;cursor:pointer;line-height:1.25;text-align:left}
+.seg button small{display:block;font-size:12px;color:var(--mut)}
+.seg button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.seg button[aria-pressed="true"] small{color:inherit;opacity:.85}
+@media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{color:#0d1620}}
+.seg button.red[aria-pressed="true"]{background:var(--ng);border-color:var(--ng);color:#fff}
+.seg.multi button::before{content:"□ ";opacity:.6}
+.seg.multi button[aria-pressed="true"]::before{content:"■ ";opacity:1}
+details.more{border:1px dashed var(--bd);border-radius:10px;padding:4px 11px;margin:10px 0 0}
+details.more>summary{cursor:pointer;font-weight:700;color:var(--c);min-height:44px;display:flex;align-items:center;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"＋ "}
+details.more[open]>summary::before{content:"－ "}
+details.box{border:1px solid var(--bd);border-radius:10px;padding:4px 11px;margin:8px 0;background:var(--card)}
+details.box>summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+ul{margin:4px 0 4px 1.15em;padding:0}li{margin:3px 0}
+.note{border-left:4px solid var(--c);background:var(--c2);padding:8px 10px;border-radius:0 8px 8px 0;font-size:15px;margin:8px 0}
+.warn{border-left:4px solid var(--ng);background:var(--ngb);padding:8px 10px;border-radius:0 8px 8px 0;font-size:15px;margin:8px 0}
+.verdict{border:1.5px solid var(--bd);border-left-width:6px;border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--card)}
+.verdict.ok{border-color:var(--ok);background:var(--okb)}.verdict.warn{border-color:var(--cd);background:var(--cdb)}.verdict.crit{border-color:var(--ng);background:var(--ngb)}.verdict.info{border-color:var(--info);background:var(--infob)}
+.verdict .pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--c);color:#fff;margin-bottom:3px}
+.verdict.ok .pill{background:var(--ok)}.verdict.warn .pill{background:var(--cd)}.verdict.crit .pill{background:var(--ng)}.verdict.info .pill{background:var(--info)}
+@media (prefers-color-scheme: dark){.verdict .pill{color:#111}}
+.verdict .big{font-size:17px;font-weight:800;line-height:1.45}
+.verdict ul{margin:6px 0 0 1.15em;font-size:15px}
+.verdict .pre{font-size:15px;margin-top:6px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cmp>div{border:1px solid var(--bd);border-radius:10px;padding:7px 9px;background:var(--card);font-size:14.5px;min-width:0}
+.cmp b.h{display:block;font-size:13px;color:var(--mut)}
+.cmp .r{font-weight:800}
+.cmp .r.ok{color:var(--ok)}.cmp .r.ng{color:var(--ng)}.cmp .r.cd{color:var(--cd)}
+.wait{border:1px dashed var(--bd);border-radius:12px;padding:10px 12px;margin:0 0 10px;color:var(--mut);font-size:15.5px;background:var(--card)}
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 12px}
+.kc-btn{flex:none;font:inherit;font-size:15.5px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--c);background:var(--c);color:#fff;cursor:pointer}
+@media (prefers-color-scheme: dark){.kc-btn{color:#0d1620}}
+.kc-btn:disabled{background:var(--card);color:var(--mut);border-color:var(--bd);cursor:not-allowed}
+.kc-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.4;color:var(--mut)}
+.drug{border:1px solid var(--bd);border-left:5px solid var(--info);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--card)}
+.drug.ok{border-left-color:var(--ok)}.drug.cd{border-left-color:var(--cd)}.drug.ng{border-left-color:var(--ng);opacity:.92}
+.drug .nm{font-weight:800}
+.drug .br{color:var(--mut);font-size:14px}
+.drug .m{font-size:15px;margin-top:3px}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+.b-ok{background:var(--okb);color:var(--ok)}.b-cd{background:var(--cdb);color:var(--cd)}.b-ng{background:var(--ngb);color:var(--ng)}.b-in{background:var(--infob);color:var(--info)}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 7px;margin-left:4px;border:1px solid var(--cd);color:var(--cd);vertical-align:1px;white-space:nowrap}
+.st.v{border-color:var(--ok);color:var(--ok)}
+.st.ab{border-color:var(--info);color:var(--info)}
+table.tb{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
+table.tb th,table.tb td{text-align:left;vertical-align:top;padding:6px 5px;border-top:1px solid var(--bd)}
+table.tb th{color:var(--mut);font-weight:700;font-size:13px}
+table.tb td:first-child{font-weight:700}
+.wrapx{overflow-x:auto}
+.home-go{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.home-go button{font:inherit;font-size:16px;font-weight:700;min-height:56px;border-radius:12px;border:1.5px solid var(--c);background:var(--card);color:var(--c);cursor:pointer;text-align:left;padding:8px 12px;line-height:1.3}
+.home-go button small{display:block;font-size:12.5px;font-weight:400;color:var(--mut)}
+.src{font-size:14px;line-height:1.55;padding-left:1.3em;margin:0}
+.src li{margin:5px 0}
+.src a,.ref a,.xl{color:var(--info);word-break:break-all}
+.xl{display:inline-flex;align-items:center;min-height:44px;font-weight:700;margin-right:12px}
+.refs{font-size:13.5px;color:var(--mut);margin-top:8px}
+.btn{display:inline-flex;align-items:center;border:0;background:var(--c2);color:var(--c);border-radius:9px;padding:9px 14px;min-height:44px;font-size:15px;font-family:inherit;font-weight:700;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50;max-width:90vw}
+#toast.on{opacity:.95}
+[hidden]{display:none!important}
+@media print{nav.tabs,.kc,#toast{display:none!important}header{position:static}}
+@media (min-width:700px){.home-go{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>多発性硬化症ナビ</h1>
+  <div class="sub">診断・再発・DMT・検査・妊娠｜2026年12月時点</div>
+</header>
+
+<main>
+<!-- ====== 最初の画面（場面を選ぶ・早見表） ====== -->
+<section class="page on" id="p-home">
+  <div class="wait">場面を選ぶと、その場面の結論が上に出ます（下のタブからも選べます）。</div>
+  <div class="card">
+    <h2>場面を選ぶ</h2>
+    <div class="home-go">
+      <button type="button" data-go="1">診断<small>McDonald 2024／2017</small></button>
+      <button type="button" data-go="2">再発治療<small>パルス→血漿交換</small></button>
+      <button type="button" data-go="3">DMT選択・切替<small>国内承認薬</small></button>
+      <button type="button" data-go="4">投与前・定期検査<small>JCV・HBV・ワクチン</small></button>
+      <button type="button" data-go="5">妊娠・授乳<small>薬ごとの休薬・継続</small></button>
+      <button type="button" data-go="6">資料・出典<small>版・照合の印</small></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>早見：国内で使える疾患修飾薬（DMT）</h2>
+    <p class="mut">2026年12月時点。オクレリズマブ・ポネシモド・クラドリビン・オザニモドなどは国内未承認（海外では使用）。有効性の区分は海外の分け方（ABN 2024など）で、国内GLの区分ではありません。</p>
+    <div class="wrapx"><table class="tb" id="qtDmt"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>早見：MS以外を考える red flag</h2>
+    <ul id="qtRed"></ul>
+    <p class="mut">AQP4抗体・MOG抗体（cell-based assay）は、初回の脱髄でまず測る。NMOSDにインターフェロンβ・フィンゴリモド・ナタリズマブは悪化させうる。</p>
+  </div>
+
+  <div class="card">
+    <h2>早見：2024年改訂の要点（2017年版との違い）</h2>
+    <ul>
+      <li>空間的多発（DIS）の部位に<b>視神経</b>が加わり5部位に（MRI・OCT・VEPで示す）。</li>
+      <li><b>時間的多発（DIT）は必須でなくなった</b>：病変部位が多ければ、または髄液・MRIのバイオマーカーがあれば代わりになる。</li>
+      <li>髄液は<b>OCB</b>に加えて<b>κ遊離軽鎖（κFLC）index</b>が使える。</li>
+      <li>MRIのバイオマーカー：<b>中心静脈徴候（CVS）</b>・<b>常磁性リム病変（PRL）</b>。</li>
+      <li>再発型・進行型、小児〜高齢者を1つの枠組みで扱う。50歳以上・血管リスクのある人では裏づけを重くみる。</li>
+    </ul>
+    <p class="mut">細かな数（CVSの病変数など）は原典で確かめてください<span class="st">未照合</span>。</p>
+  </div>
+</section>
+
+<!-- ====== 1 診断 ====== -->
+<section class="page" id="p-dx">
+  <div id="dxV"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct"></span></div>
+  <div class="card">
+    <h2>入力</h2>
+    <div class="q">抗体（AQP4・MOG）</div>
+    <div class="seg" data-k="dx.ab"><button data-v="neg">どちらも陰性</button><button data-v="pend">未検・結果待ち</button><button data-v="aqp4" class="red">AQP4抗体陽性</button><button data-v="mog" class="red">MOG抗体陽性</button></div>
+    <div class="q">臨床像</div>
+    <div class="seg" data-k="dx.pres"><button data-v="cis">初回の発作（CIS）</button><button data-v="two">2回以上の発作</button><button data-v="prog">進行性（1年以上）</button><button data-v="ris">症状なし（RIS）<small>MRIで偶然</small></button></div>
+    <div class="q">MRIで典型的な病変がある部位 <small>複数選択</small></div>
+    <div class="seg multi" data-m="dx.loc"><button data-v="pv">脳室周囲</button><button data-v="ctx">皮質・傍皮質</button><button data-v="it">テント下</button><button data-v="sc">脊髄</button><button data-v="on">視神経<small>MRI・OCT・VEP</small></button></div>
+    <div class="q">時間的多発（DIT）</div>
+    <div class="seg" data-k="dx.dit"><button data-v="no">なし・未確認</button><button data-v="gd">造影病変と非造影病変が同時</button><button data-v="new">経過MRIで新しい病変</button><button data-v="clin">別の時期の臨床発作</button></div>
+    <div class="q">髄液</div>
+    <div class="seg" data-k="dx.csf"><button data-v="nd">未検</button><button data-v="neg">OCB陰性・κFLC正常</button><button data-v="ocb">OCB陽性</button><button data-v="kflc">κFLC index 高値<small>OCBは陰性・未検</small></button></div>
+    <details class="more" id="dxMore">
+      <summary>詳しく（CVS・PRL・年齢・red flag）</summary>
+      <div class="q">中心静脈徴候（CVS）</div>
+      <div class="seg" data-k="dx.cvs"><button data-v="nd">未評価</button><button data-v="pos">陽性<small>基準を満たす数</small></button><button data-v="neg">陰性</button></div>
+      <div class="q">常磁性リム病変（PRL）</div>
+      <div class="seg" data-k="dx.prl"><button data-v="nd">未評価</button><button data-v="pos">1つ以上</button><button data-v="neg">なし</button></div>
+      <div class="q">50歳以上 または 血管リスク因子あり <small>プロファイルが65歳以上なら自動</small></div>
+      <div class="seg" data-k="dx.old"><button data-v="n">いいえ</button><button data-v="y">はい</button></div>
+      <div class="q">red flag <small>当てはまるもの</small></div>
+      <div class="seg multi" data-m="dx.rf" id="dxRf"></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>鑑別</h2>
+    <ul>
+      <li><b>NMOSD</b>：AQP4抗体陽性。最後野症候群（しゃっくり・嘔吐）、3椎体以上の脊髄病変（LETM）、視交叉に及ぶ・両側の視神経炎、重い視力低下。治療は <span data-app="imm">神経免疫治療ナビ</span></li>
+      <li><b>MOGAD</b>：MOG抗体陽性（高力価ほど確か）。ADEM様、視神経乳頭浮腫を伴う視神経炎、円錐を含む脊髄炎、皮質脳炎。</li>
+      <li><b>その他</b>：脳小血管病・片頭痛の白質病変、神経サルコイドーシス、SLE・シェーグレン・ベーチェット、CNS血管炎、感染（HIV・梅毒・HTLV-1・ライム）、ビタミンB12・銅欠乏、悪性リンパ腫、遺伝性（CADASIL・副腎白質ジストロフィー・ミトコンドリア病）、Susac症候群、CLIPPERS。</li>
+      <li>まとめて出す抗体・髄液の検査は <span data-app="enc">自己免疫性脳炎・脳症 鑑別ナビ</span>・<span data-app="csf">髄液所見トレーニング</span> も参照。</li>
+    </ul>
+    <p class="refs">出典：McDonald 2024（Montalban 2025）・2017（Thompson 2018）、国内GL 2023。判定はアプリが原典を簡略化したもので、細部（病変数の数え方・CVSの基準・RISやPPMSの扱い）は<span class="st">未照合</span>。</p>
+  </div>
+</section>
+
+<!-- ====== 2 再発治療 ====== -->
+<section class="page" id="p-rel">
+  <div id="relV"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="rel-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="rel-kct"></span></div>
+  <div class="card">
+    <h2>入力</h2>
+    <div class="q">本当の再発か <small>新しい症状が24時間以上・発熱や感染なし</small></div>
+    <div class="seg" data-k="rel.true"><button data-v="y">再発らしい</button><button data-v="pseudo" class="red">発熱・感染・暑熱で悪化<small>偽再発を疑う</small></button></div>
+    <div class="q">重さ</div>
+    <div class="seg" data-k="rel.sev"><button data-v="mild">軽い<small>感覚症状だけ・生活に支障なし</small></button><button data-v="mod">機能障害あり<small>筋力低下・失調・視力低下</small></button><button data-v="sev">重い<small>歩けない・高度の視力低下・脊髄横断</small></button></div>
+    <div class="q">ここまでの治療</div>
+    <div class="seg" data-k="rel.step"><button data-v="0">まだ</button><button data-v="1">パルス1クール後も不十分</button><button data-v="2">パルス2クール後も不十分</button></div>
+    <details class="more">
+      <summary>詳しく（ステロイドで注意すること）</summary>
+      <div class="q">当てはまるもの</div>
+      <div class="seg multi" data-m="rel.risk"><button data-v="dm">糖尿病</button><button data-v="inf">感染症・HBVキャリア</button><button data-v="pu">消化性潰瘍</button><button data-v="psy">精神症状の既往</button><button data-v="bone">骨粗鬆症</button></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>用量・回数の目安</h2>
+    <div class="wrapx"><table class="tb">
+      <tr><th>治療</th><th>内容</th></tr>
+      <tr><td>ステロイドパルス</td><td>メチルプレドニゾロン（ソル・メドロール静注用 500mg・1000mg）1,000 mg/日を3〜5日（1クール）。2〜3時間かけて点滴。後療法の経口ステロイドは必須ではない<span class="st">未照合</span></td></tr>
+      <tr><td>2クール目</td><td>終了後1〜2週で改善が乏しければ、もう1クール、または血漿浄化療法へ（GL 2023の考え方）<span class="st">未照合</span></td></tr>
+      <tr><td>血漿浄化療法</td><td>単純血漿交換（1回 1〜1.5 血漿量）または免疫吸着療法を隔日で計5〜7回程度。保険では多発性硬化症は一連につき月7回・3ヵ月までが目安<span class="st">未照合</span></td></tr>
+      <tr><td>注意</td><td>血糖・K・血圧、不眠・精神症状、消化性潰瘍（PPI）、感染。HBVキャリア・既往感染はパルス前にHBs抗原・HBc抗体を確認（<span data-app="scr">治療開始前スクリーニング</span>）。視神経炎は眼科と併診。</td></tr>
+    </table></div>
+    <p class="refs">出典：国内GL 2023、ソル・メドロール 電子添文、診療報酬点数表（血漿交換療法）。数値は電子添文・点数表とこの版では照合していません<span class="st">未照合</span>。</p>
+  </div>
+</section>
+
+<!-- ====== 3 DMT選択・切替 ====== -->
+<section class="page" id="p-dmt">
+  <div id="dmtV"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="dmt-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dmt-kct"></span></div>
+  <div class="card">
+    <h2>入力</h2>
+    <div class="q">病型</div>
+    <div class="seg" data-k="dmt.type"><button data-v="rr">CIS・再発寛解型（RRMS）</button><button data-v="aspms">二次進行型（活動性あり）</button><button data-v="ispms">二次進行型（活動性なし）</button><button data-v="ppms">一次進行型（PPMS）</button></div>
+    <div class="q">活動性・予後不良因子 <small>当てはまるもの</small></div>
+    <div class="seg multi" data-m="dmt.act"><button data-v="rel2">1年に2回以上の再発</button><button data-v="sevrel">回復の悪い重い再発</button><button data-v="gd">造影病変・新しいT2病変が多い</button><button data-v="loc">脊髄・脳幹の病変</button><button data-v="fail">DMT中の再発・新病変</button></div>
+    <div class="q">今のDMT</div>
+    <div class="seg" data-k="dmt.cur"><button data-v="none">なし（初めて）</button><button data-v="inj">IFNβ・グラチラマー</button><button data-v="fum">フマル酸系</button><button data-v="s1p">フィンゴリモド・シポニモド</button><button data-v="ntz">ナタリズマブ</button><button data-v="ofa">オファツムマブ</button></div>
+    <div class="q">妊娠の予定 <small>女性のみ。妊娠中・授乳中はプロファイルと連動</small></div>
+    <div class="seg" data-k="dmt.preg"><button data-v="no">予定なし</button><button data-v="plan">1〜2年以内に希望</button><button data-v="preg" data-wp="preg" data-wp-v="preg">妊娠中</button><button data-v="lact" data-wp="preg" data-wp-v="lact">授乳中</button></div>
+    <details class="more">
+      <summary>詳しく（抗JCV抗体・通院・肝機能）</summary>
+      <div class="q">抗JCV抗体（ナタリズマブを考えるとき）</div>
+      <div class="seg" data-k="dmt.jcv"><button data-v="nd">未検</button><button data-v="neg">陰性</button><button data-v="lo">陽性 index 0.9以下</button><button data-v="mid">0.9超〜1.5</button><button data-v="hi" class="red">1.5超</button></div>
+      <div class="q">投与の形</div>
+      <div class="seg" data-k="dmt.route"><button data-v="any">こだわらない</button><button data-v="self">自宅で（内服・自己注射）</button><button data-v="hosp">4週ごとの通院で点滴できる</button></div>
+    </details>
+  </div>
+  <div id="dmtList"></div>
+  <div class="card">
+    <h2>切り替えるときの間隔とPML</h2>
+    <div class="wrapx"><table class="tb">
+      <tr><th>前の薬</th><th>次の薬までの考え方</th></tr>
+      <tr><td>IFNβ・グラチラマー</td><td>休薬期間は原則不要（翌日から可）。</td></tr>
+      <tr><td>フマル酸系</td><td>リンパ球数が回復していれば間をあけずに。リンパ球が少なければ回復を待つ（目安800/μL以上）<span class="st">未照合</span>。</td></tr>
+      <tr><td>フィンゴリモド・シポニモド</td><td>中止後に重い再発（リバウンド）がある。間をあけすぎない（4〜8週以内が目安）。リンパ球数を見て次の薬へ<span class="st">未照合</span>。</td></tr>
+      <tr><td>ナタリズマブ</td><td>最終投与から8〜12週で病勢が戻る。4〜8週以内に次の薬を始める。抗JCV抗体陽性なら切替前にMRIでPMLを除外<span class="st">未照合</span>。</td></tr>
+      <tr><td>オファツムマブ</td><td>B細胞の低下が長く続く。次の免疫抑制系の薬は感染症・IgGを見て判断。</td></tr>
+    </table></div>
+    <h3>PMLの考え方</h3>
+    <ul>
+      <li><b>ナタリズマブ</b>：抗JCV抗体と index、投与期間（2年超）、免疫抑制薬の治療歴でリスクが上がる。抗体陰性でも6ヵ月ごとに再検。推定発現率は下の表（タイサブリ適正使用ガイド）<span class="st v">照合</span>。</li>
+      <li>フマル酸系・S1P受容体調節薬・抗CD20抗体でも報告がある。フマル酸系は長く続くリンパ球減少が手がかり。</li>
+      <li>新しい片麻痺・失語・認知機能低下・視覚障害 → 直ちに中断し、DWIを含むMRIと髄液JCV-DNA。</li>
+    </ul>
+    <div class="wrapx"><table class="tb">
+      <tr><th>抗JCV抗体</th><th>推定PML（/1,000人）</th><th>見かた</th></tr>
+      <tr><td>陰性</td><td>0.1</td><td>6ヵ月ごとに再検、MRI 年1回以上</td></tr>
+      <tr><td>index 0.9以下</td><td>1.6（72回＝6年時点の累積）</td><td>6ヵ月ごとに index</td></tr>
+      <tr><td>0.9超〜1.5</td><td>8.5（同）</td><td>継続の是非を定期的に評価</td></tr>
+      <tr><td>1.5超</td><td>28.0（同）</td><td>切替を考える。続けるならMRI 3〜6ヵ月ごと</td></tr>
+    </table></div>
+    <p class="refs">出典：国内GL 2023、各薬の電子添文・適正使用ガイド。海外：ABN 2024、Canadian consensus 2025、ECTRIMS/EAN 2018、AAN 2018（2018年の2本は補助。オファツムマブ・シポニモド・ジロキシメルフマラートなど後から出た薬は入っていません）。</p>
+  </div>
+</section>
+
+<!-- ====== 4 投与前・定期検査 ====== -->
+<section class="page" id="p-lab">
+  <div id="labV"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="lab-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="lab-kct"></span></div>
+  <div class="card">
+    <h2>入力</h2>
+    <div class="q">薬</div>
+    <div class="seg" data-k="lab.drug" id="labDrug"></div>
+    <div class="q">時期</div>
+    <div class="seg" data-k="lab.ph"><button data-v="pre">開始前</button><button data-v="on">治療中（定期）</button></div>
+    <details class="more">
+      <summary>詳しく（結果がわかっていれば）</summary>
+      <div class="q">HBV</div>
+      <div class="seg" data-k="lab.hbv"><button data-v="nd">未検</button><button data-v="neg">HBs抗原・HBc抗体・HBs抗体すべて陰性</button><button data-v="past" class="red">既往感染（HBc抗体・HBs抗体陽性）</button><button data-v="car" class="red">HBs抗原陽性</button></div>
+      <div class="q">水痘（VZV）抗体</div>
+      <div class="seg" data-k="lab.vzv"><button data-v="nd">未検</button><button data-v="pos">陽性・2回接種済み</button><button data-v="neg" class="red">陰性</button></div>
+      <div class="q">抗JCV抗体（ナタリズマブ）</div>
+      <div class="seg" data-k="lab.jcv"><button data-v="nd">未検</button><button data-v="neg">陰性</button><button data-v="lo">index 0.9以下</button><button data-v="mid">0.9超〜1.5</button><button data-v="hi" class="red">1.5超</button></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>どの薬でも</h2>
+    <ul>
+      <li><b>ワクチン</b>：生ワクチン（MMR・水痘・帯状疱疹の生ワクチン）は免疫を抑える薬の<b>開始の4週以上前</b>まで、不活化は<b>2週以上前</b>までが目安（オファツムマブの電子添文に合わせた）<span class="st v">照合</span>。不活化（インフルエンザ・肺炎球菌・新型コロナ・組換え帯状疱疹）は治療中も可。抗CD20抗体では効きが落ちる。</li>
+      <li><b>HBV</b>：HBs抗原・HBc抗体・HBs抗体を全員に。陽性なら肝臓専門医と相談（日本肝臓学会GL）。</li>
+      <li><b>結核</b>：抗CD20抗体・ナタリズマブなどの前に問診とIGRAを考える<span class="st">未照合</span>。</li>
+      <li><b>MRI</b>：開始前（ベースライン）と、開始後およそ6ヵ月（再ベースライン）、以後は年1回が目安。ナタリズマブの高リスクは3〜6ヵ月ごと<span class="st">未照合</span>。</li>
+    </ul>
+    <p class="refs">詳しい検査の予定日・中止の基準は <span data-app="scr">治療開始前スクリーニング・定期検査ナビ</span>。海外では：ECTRIMS/EAN ワクチン consensus 2023。</p>
+  </div>
+</section>
+
+<!-- ====== 5 妊娠・授乳 ====== -->
+<section class="page" id="p-preg">
+  <div id="pgV"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="pg-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="pg-kct"></span></div>
+  <div class="card">
+    <h2>入力</h2>
+    <div class="q">段階 <small>妊娠中・授乳中はプロファイルと連動</small></div>
+    <div class="seg" data-k="pg.st"><button data-v="plan">妊娠を考えている</button><button data-v="preg" data-wp="preg" data-wp-v="preg">妊娠中</button><button data-v="lact" data-wp="preg" data-wp-v="lact">授乳中・産後</button></div>
+    <div class="q">今のDMT</div>
+    <div class="seg" data-k="pg.drug" id="pgDrug"></div>
+    <div class="q">病勢</div>
+    <div class="seg" data-k="pg.act"><button data-v="lo">落ち着いている<small>1年以上再発なし</small></button><button data-v="hi" class="red">高い<small>最近の再発・新病変</small></button></div>
+  </div>
+  <div class="card">
+    <h2>全体の流れ</h2>
+    <ul>
+      <li><b>妊娠前</b>：病勢が落ち着いてから計画（目安1年再発なし）。妊娠中も続けられる薬（IFNβ・グラチラマー）か、受胎前に投与しておける薬へ。催奇形性・リバウンドのある薬は計画的に切り替える。</li>
+      <li><b>妊娠中</b>：再発は第3三半期に減り、産後3ヵ月に増える。再発の治療はメチルプレドニゾロンのパルス（第1三半期は慎重に）。MRIは非造影で。</li>
+      <li><b>産後</b>：早めにDMTを再開。授乳と両立しやすいのはIFNβ・グラチラマー・抗CD20抗体・ナタリズマブ（分子量が大きく乳汁移行が少ない）。</li>
+    </ul>
+    <p class="refs">薬ごとの詳細・相対乳児用量は <span data-app="preg">妊娠・授乳と神経疾患薬ナビ</span>。出典：国内GL 2023、各薬の電子添文。海外の推奨（ナタリズマブの30〜34週までの継続など）は「海外では」と分けて書いています。</p>
+  </div>
+</section>
+
+<!-- ====== 6 資料 ====== -->
+<section class="page" id="p-ref">
+  <div class="card">
+    <h2>このアプリについて</h2>
+    <ul>
+      <li>多発性硬化症（MS）の診断・再発治療・DMT・検査・妊娠授乳を、場面ごとに少ない入力で整理する補助です。<b>診療判断の補助であり、最終判断は診察・検査と原典（ガイドライン・電子添文）で行ってください。</b></li>
+      <li>使える薬・用量は国内の「多発性硬化症・視神経脊髄炎スペクトラム障害診療ガイドライン2023」と各薬の電子添文に合わせています。海外の推奨は「海外では」と分けて書き、国内の承認・用量と混ぜていません。</li>
+      <li>数値の横の印：<span class="st v">照合</span>は電子添文・適正使用ガイド・原典で確かめたもの（既存アプリ scr で照合済みの記載を含む）。<span class="st">未照合</span>はこの版では原典と照合していないもので、使う前に確かめてください。</li>
+      <li>年齢・性別・妊娠授乳・肝機能は、ヘッダーの患者プロファイルから取ります。入力はこの端末にだけ保存されます。氏名・IDは入れないでください。</li>
+      <li>NMOSD の治療は <span data-app="imm">神経免疫治療ナビ</span>、検査の予定は <span data-app="scr">治療開始前スクリーニング</span>、妊娠授乳の薬は <span data-app="preg">妊娠・授乳ナビ</span>。</li>
+    </ul>
+    <p style="margin:12px 0 0">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  </div>
+  <div class="card">
+    <h2>出典</h2>
+    <ol class="src" id="refList"></ol>
+  </div>
+  <div class="card">
+    <h2>国内未承認（2026年12月時点）</h2>
+    <p class="mut">オクレリズマブ（Ocrevus）、ポネシモド（Ponvory）、クラドリビン錠（Mavenclad）、オザニモド（Zeposia）、アレムツズマブ（Lemtrada）、ウブリツキシマブ（Briumvi）、テリフルノミド（Aubagio）は国内で MS に承認されていないため候補に出しません。海外のガイドラインではこれらが含まれます。</p>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="場面">
+  <button type="button" role="tab" data-t="0" aria-selected="true" hidden>最初</button>
+  <button type="button" role="tab" data-t="1" aria-selected="false"><b>診</b>診断</button>
+  <button type="button" role="tab" data-t="2" aria-selected="false"><b>再</b>再発</button>
+  <button type="button" role="tab" data-t="3" aria-selected="false"><b>薬</b>DMT</button>
+  <button type="button" role="tab" data-t="4" aria-selected="false"><b>検</b>検査</button>
+  <button type="button" role="tab" data-t="5" aria-selected="false"><b>妊</b>妊娠</button>
+  <button type="button" role="tab" data-t="6" aria-selected="false"><b>資</b>資料</button>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+const APP_VER="ver1_2026-12-11x";
+const KEY="ms-v1";
+const FILE=location.protocol==="file:";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2200);}
+const UV='<span class="st">未照合</span>', VV='<span class="st v">照合</span>';
+
+/* ---------- 出典（PMIDとタイトルの対応は確認済み） ---------- */
+const R={
+ gl:{s:"国内GL 2023",t:"日本神経学会 監修. 多発性硬化症・視神経脊髄炎スペクトラム障害診療ガイドライン2023. 医学書院, 2023（Minds 掲載ページ）",u:"https://minds.jcqhc.or.jp/summary/c00835/",tag:"国内"},
+ mc24:{s:"McDonald 2024",t:"Montalban X, et al. Diagnosis of multiple sclerosis: 2024 revisions of the McDonald criteria. Lancet Neurol. 2025;24(10):850-865（PMID 40975101）",u:"https://pubmed.ncbi.nlm.nih.gov/40975101/",tag:"海外・診断"},
+ mc17:{s:"McDonald 2017",t:"Thompson AJ, et al. Diagnosis of multiple sclerosis: 2017 revisions of the McDonald criteria. Lancet Neurol. 2018;17:162-173（PMID 29275977）",u:"https://pubmed.ncbi.nlm.nih.gov/29275977/",tag:"海外・診断"},
+ abn:{s:"ABN 2024",t:"Rashid W, Ciccarelli O, et al. Using disease-modifying treatments in multiple sclerosis: Association of British Neurologists (ABN) 2024 guidance. Pract Neurol. 2025;25(1):18-24（PMID 39532459）",u:"https://pubmed.ncbi.nlm.nih.gov/39532459/",tag:"海外"},
+ can:{s:"Canadian consensus 2025",t:"Freedman MS, et al. First-line use of higher-efficacy disease-modifying therapies in multiple sclerosis: Canadian consensus recommendations. Can J Neurol Sci. 2025（PMID 40485478）",u:"https://pubmed.ncbi.nlm.nih.gov/40485478/",tag:"海外"},
+ vac:{s:"ECTRIMS/EAN ワクチン 2023",t:"European Committee for Treatment and Research in Multiple Sclerosis and European Academy of Neurology consensus on vaccination in people with multiple sclerosis. Eur J Neurol. 2023（PMID 37293849）",u:"https://pubmed.ncbi.nlm.nih.gov/37293849/",tag:"海外"},
+ ect18:{s:"ECTRIMS/EAN 2018（補助）",t:"Montalban X, et al. ECTRIMS/EAN guideline on the pharmacological treatment of people with multiple sclerosis. Mult Scler. 2018;24(2):96-120（PMID 29353550）※補助。後から出た薬は入っていない",u:"https://pubmed.ncbi.nlm.nih.gov/29353550/",tag:"海外・補助"},
+ aan18:{s:"AAN 2018（補助）",t:"Rae-Grant A, et al. Practice guideline recommendations summary: Disease-modifying therapies for adults with multiple sclerosis. Neurology. 2018（PMID 29686116）※補助。後から出た薬は入っていない",u:"https://pubmed.ncbi.nlm.nih.gov/29686116/",tag:"海外・補助"},
+ ntz:{s:"タイサブリ適正使用ガイド",t:"タイサブリ点滴静注300mg 適正使用ガイド（RMP資材、PMDA）— 抗JCV抗体 6ヵ月毎、index 0.9／1.5、MRI",u:"https://www.pmda.go.jp/RMP/www/630499/54072df3-fac3-4c4c-80d4-8b77723f21ac/630499_1190402A1028_01_006RMPm.pdf",tag:"電子添文等"},
+ kes:{s:"ケシンプタ適正使用ガイド",t:"ケシンプタ皮下注20mgペン 適正使用ガイド（電子添文を収載）",u:"https://pro.novartis.com/jp-ja/sites/pro_novartis_com_jp/files/2024-11/tg_kes_202407.pdf",tag:"電子添文等"},
+ mze:{s:"メーゼント資材",t:"メーゼント 患者向け資材（ノバルティス）— CYP2C9遺伝子型と維持量",u:"https://www.pro.novartis.com/jp-ja/sites/onecms_emeaspare5_com/files/2024-08/maz_guide_202101.pdf",tag:"電子添文等"},
+ vum:{s:"ブメリティ適正使用ガイド",t:"ブメリティカプセル231mg 適正使用ガイド（RMP資材、PMDA）",u:"https://www.pmda.go.jp/RMP/www/630499/9d92bc64-9ed3-484a-8581-931e55efc06e/630499_11900C3M1027_01_001RMPm.pdf",tag:"電子添文等"},
+ bet:{s:"ベタフェロン電子添文",t:"ベタフェロン皮下注用 電子添文（PMDA）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/630004_6399416D1033_1_17",tag:"電子添文等"},
+ cop:{s:"コパキソン電子添文",t:"コパキソン皮下注20mgシリンジ 電子添文（PMDA）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/400813_3999440G1024_2_05",tag:"電子添文等"},
+ pmda:{s:"PMDA電子添文",t:"PMDA 医療用医薬品 情報検索（アボネックス・テクフィデラ・ジレニア・イムセラ・ソル・メドロールなどの電子添文の最新版）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuSearch/",tag:"電子添文等"}
+};
+const refl=ks=>'<p class="refs">根拠：'+ks.map(k=>R[k]?esc(R[k].s):"").join("／")+'（資料タブにリンク）</p>';
+
+/* ---------- 薬（国内承認・2026年12月時点） ----------
+   cls：海外での有効性の区分（ABN 2024 などの分け方）。ver：v＝照合（電子添文・適正使用ガイド、または scr で照合済み）、u＝未照合 */
+const DR={
+ ifn:{g:"インターフェロンβ",b:"β-1b：ベタフェロン皮下注用960万国際単位／β-1a：アボネックス筋注30μgペン",dose:"β-1b 800万国際単位を隔日皮下注（少量から漸増）／β-1a 30μgを週1回筋注",cls:"標準",ind:"MSの再発予防",ver:"u",
+  cau:"うつ・自殺念慮、肝機能障害、注射部位反応、インフルエンザ様症状。NMOSDを悪化させる",preg:"可",lact:"可",sw:"休薬不要"},
+ ga:{g:"グラチラマー酢酸塩",b:"コパキソン皮下注20mgシリンジ",dose:"20 mgを1日1回皮下注",cls:"標準",ind:"MSの再発予防",ver:"u",
+  cau:"注射直後反応（胸部圧迫感・動悸）、脂肪萎縮。進行型には有効性が確立していない",preg:"可",lact:"可",sw:"休薬不要"},
+ dmf:{g:"フマル酸ジメチル",b:"テクフィデラカプセル120mg・240mg",dose:"1回120 mg 1日2回を1週間 → 1回240 mg 1日2回",cls:"中等度",ind:"MSの再発予防・身体的障害の進行抑制",ver:"u",
+  cau:"潮紅・消化器症状。リンパ球数を3ヵ月ごと（500/μL未満が6ヵ月続けば中止を考慮）。PML",preg:"判明時に中止",lact:"データ少ない",sw:"リンパ球回復を確認"},
+ drf:{g:"ジロキシメルフマラート",b:"ブメリティカプセル231mg（2026年6月承認）",dose:"1回231 mg 1日2回を1週間 → 1回462 mg 1日2回",cls:"中等度",ind:"再発寛解型MSの再発予防・進行抑制",ver:"v",
+  cau:"フマル酸ジメチルより消化器症状が少ないとされる。リンパ球・PMLはフマル酸ジメチルと同じ扱い。妊婦は禁忌",preg:"禁忌",lact:"データ少ない",sw:"リンパ球回復を確認"},
+ fty:{g:"フィンゴリモド",b:"ジレニアカプセル0.5mg・イムセラカプセル0.5mg",dose:"0.5 mgを1日1回",cls:"中等度",ind:"MSの再発予防・身体的障害の進行抑制",ver:"u",
+  cau:"初回投与時の徐脈・房室ブロック（6時間観察）、黄斑浮腫（3〜4ヵ月後に眼科）、VZV、クリプトコッカス、PML。中止後のリバウンド",preg:"禁忌（中止2ヵ月前に切替）",lact:"不可",sw:"リバウンドに注意し早めに次へ"},
+ sip:{g:"シポニモド",b:"メーゼント錠0.25mg・2mg",dose:"0.25 mgから5日かけて漸増し維持2 mg 1日1回。CYP2C9 *1/*3・*2/*3は維持1 mg、*3/*3は禁忌",cls:"中等度",ind:"二次性進行型MSの再発予防・進行抑制",ver:"v",
+  cau:"開始前にCYP2C9遺伝子型・心電図・眼科・VZV抗体。徐脈、黄斑浮腫。中止後のリバウンド",preg:"不可（中止後10日以上避妊：海外添付文書）",lact:"不可",sw:"リバウンドに注意"},
+ ofa:{g:"オファツムマブ",b:"ケシンプタ皮下注20mgペン",dose:"20 mgを0・1・2週に皮下注、以後4週ごと（自己注射）",cls:"高有効性",ind:"再発寛解型MS・活動性のある二次性進行型MS",ver:"v",
+  cau:"HBV再活性化（開始前にHBs抗原・HBc抗体）、初回の注射関連反応、IgG低下・感染。生ワクチンは開始4週前まで",preg:"投与中と最終投与後6ヵ月は避妊（国内の適正使用ガイド）",lact:"可とする考え（海外）",sw:"B細胞の低下が長く続く"},
+ ntz:{g:"ナタリズマブ",b:"タイサブリ点滴静注300mg",dose:"300 mgを4週ごとに1時間かけて点滴",cls:"高有効性",ind:"MSの再発予防・身体的障害の進行抑制",ver:"v",
+  cau:"PML（抗JCV抗体・index・2年超・免疫抑制薬歴）。抗JCV抗体は6ヵ月ごと。登録制。中止後8〜12週で病勢が戻る",preg:"高活動性なら継続を考える（海外では30〜34週まで）",lact:"可とする考え（海外）",sw:"4〜8週以内に次へ"}
+};
+const DORDER=["ofa","ntz","fty","sip","dmf","drf","ifn","ga"];
+const CLSB={"高有効性":"b-ok","中等度":"b-in","標準":"b-cd"};
+const RF=[["letm","3椎体以上の長い脊髄病変"],["ap","しゃっくり・嘔吐が続く（最後野）"],["bon","両側同時・視交叉の視神経炎、高度の視力低下"],["csf50","髄液細胞 50/μL超・多核球優位・蛋白 100 mg/dL超"],["fev","発熱・髄膜刺激症状・脳症"],["sys","全身症状（皮疹・関節・ぶどう膜炎・口腔潰瘍・リンパ節腫脹）"],["pn","末梢神経障害の合併"],["stk","脳卒中様の急な発症・血管リスクだけの白質病変"]];
+
+/* ---------- 状態 ---------- */
+let S={tab:0,dx:{loc:[],rf:[]},rel:{risk:[]},dmt:{act:[]},lab:{},pg:{}};
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"){for(const k of ["dx","rel","dmt","lab","pg"])if(o[k])S[k]=Object.assign(S[k],o[k]);}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({dx:S.dx,rel:S.rel,dmt:S.dmt,lab:S.lab,pg:S.pg}));}catch(e){}}
+function g(path){const [a,b]=path.split(".");return S[a][b];}
+function sv(path,v){const [a,b]=path.split(".");S[a][b]=v;}
+function prof(){try{return window.WardProfile?WardProfile.get():{};}catch(e){return {};}}
+
+/* ---------- 共通：表示部品 ---------- */
+const V=(cls,pill,big,body)=>`<div class="verdict ${cls}"><span class="pill">${esc(pill)}</span><div class="big">${big}</div>${body||""}</div>`;
+const W=t=>`<div class="wait">${t}</div>`;
+const ul=a=>a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"";
+function appLink(slug,name){return FILE?`${esc(name)}（病棟アプリ ${slug}）`:`<a class="xl" href="../${slug}/">${esc(name)}</a>`;}
+const KC={};
+function setKC(k,spec,hint){KC[k]=spec;const b=$("#"+k+"-kcb");b.disabled=!spec;$("#"+k+"-kct").textContent=spec?"評価・方針の定型文をコピー":(hint||"");}
+function kcText(k){const s=KC[k];if(!s)return "";return WardCopy.build({title:"評価・方針",subject:s.subject,sections:[{h:"評価",lines:s.ev},{h:"方針",lines:s.plan}],footer:"多発性硬化症ナビ "+APP_VER+" 参照（診療判断の補助）"});}
+const strip=h=>String(h).replace(/<span class="st v">照合<\/span>/g,"（照合）").replace(/<span class="st">未照合<\/span>/g,"（未照合）").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+
+/* ---------- 1 診断 ---------- */
+const LOCN={pv:"脳室周囲",ctx:"皮質・傍皮質",it:"テント下",sc:"脊髄",on:"視神経"};
+function dxEval(d,p){
+  const loc=d.loc||[],n=loc.length,n4=loc.filter(x=>x!=="on").length;
+  const csfP=d.csf==="ocb"||d.csf==="kflc",ocb=d.csf==="ocb";
+  const ditMri=d.dit==="gd"||d.dit==="new",ditAny=ditMri||d.dit==="clin"||d.pres==="two";
+  const cvs=d.cvs==="pos",prl=d.prl==="pos";
+  const old=d.old==="y"||p.age==="65-74"||p.age==="ge75";
+  const r={};
+  /* 2024（アプリでの簡略化） */
+  if(d.pres==="two"){ r.m24=n>=2?"yes":(n===1?"need":"no"); }
+  else if(d.pres==="ris"){ r.m24=(n>=2&&(ditMri||csfP||cvs))?"yes":(n>=2?"need":"no"); }
+  else { // CIS・進行性
+    if(n>=4) r.m24="yes";
+    else if(n>=2) r.m24=(ditAny||csfP||cvs||prl)?"yes":"need";
+    else if(n===1) r.m24=(ditAny&&(cvs||prl))?"yes":"need";
+    else r.m24="no";
+  }
+  /* 2017 */
+  if(d.pres==="two"){ r.m17=n4>=2?"yes":(n4===1||n>=1?"need":"no"); }
+  else if(d.pres==="ris"){ r.m17="no"; }
+  else if(d.pres==="prog"){ const k=(loc.some(x=>["pv","ctx","it"].includes(x))?1:0)+(loc.includes("sc")?1:0)+(ocb?1:0); r.m17=k>=2?"yes":"need"; r.pp=k; }
+  else { r.m17=n4>=2?((ditAny||ocb)?"yes":"need"):(n4===1?"need":"no"); }
+  /* 足りないもの */
+  const add=[];
+  if(d.csf==="nd"||!d.csf) add.push("髄液：OCB（等電点電気泳動・血清と同時）と κFLC index");
+  if(!loc.includes("sc")) add.push("脊髄MRI（全脊髄、矢状断＋軸位断）");
+  if(!loc.includes("on")) add.push("視神経：OCT（左右差）・VEP、必要なら眼窩MRI");
+  if(!d.cvs||d.cvs==="nd") add.push("中心静脈徴候（CVS）：SWI・T2*（3T推奨）");
+  if(!d.prl||d.prl==="nd") add.push("常磁性リム病変（PRL）：SWI位相画像");
+  if(!ditAny) add.push("3〜6ヵ月後の再検MRI（新しいT2病変・造影病変）");
+  r.add=add;r.old=old;r.n=n;r.n4=n4;
+  return r;
+}
+function rDx(){
+  const d=S.dx,p=prof(),el=$("#dxV");
+  const rf=d.rf||[];
+  if(d.ab==="aqp4"){ el.innerHTML=V("crit","AQP4抗体陽性","NMOSD を考える → MSの基準では判定しない",ul(["国際NMOSD診断基準（2015）で評価。AQP4陽性なら中核症状1つで診断できる","インターフェロンβ・フィンゴリモド・ナタリズマブはNMOSDを悪化させうる。再発予防は別の薬","急性期：ステロイドパルスで改善が乏しければ早めに血漿交換","治療は "+appLink("imm","神経免疫治療ナビ")]));
+    setKC("dx",{subject:"多発性硬化症ナビ：診断",ev:["AQP4抗体陽性"],plan:["NMOSDとして評価（国際NMOSD診断基準2015）","MS用のDMT（IFNβ・フィンゴリモド・ナタリズマブ）は使わない"]});return; }
+  if(d.ab==="mog"){ el.innerHTML=V("crit","MOG抗体陽性","MOGAD を考える → MSの基準では判定しない",ul(["MOGAD診断基準（2023）で評価。低力価陽性は臨床・画像と合わせて解釈","視神経乳頭浮腫を伴う視神経炎、ADEM様、円錐を含む脊髄炎","国内承認の再発予防薬は限られる。"+appLink("imm","神経免疫治療ナビ")+" を参照"]));
+    setKC("dx",{subject:"多発性硬化症ナビ：診断",ev:["MOG抗体陽性"],plan:["MOGADとして評価（MOGAD診断基準2023）","MSとしてのDMT開始は保留"]});return; }
+  if(!d.pres||!(d.loc||[]).length&&d.pres!=="two"){ el.innerHTML=W("臨床像と、MRIで病変がある部位を選ぶと、2024年改訂と2017年版の判定が出ます。"+(rf.length?"<br>red flag があります。":""));setKC("dx",null,"臨床像と病変の部位を選ぶとコピーできます");return; }
+  const r=dxEval(d,p);
+  const T={yes:["ok","満たす"],need:["cd","まだ満たさない（追加で判定可）"],no:["ng","満たさない"]};
+  const pend=d.ab!=="neg";
+  let cls,pill,big;
+  if(rf.length){cls="crit";pill="red flag あり";}
+  else if(r.m24==="yes"){cls=pend?"warn":"ok";pill="McDonald 2024";}
+  else if(r.m24==="need"){cls="warn";pill="McDonald 2024";}
+  else {cls="info";pill="McDonald 2024";}
+  big=(r.m24==="yes"?"2024年基準を満たす":(r.m24==="need"?"2024年基準はまだ満たさない → 追加の検査で判定できる":"2024年基準を満たさない"))+(rf.length?"（ただし red flag：MS以外をまず除外）":"")+(pend&&r.m24==="yes"?"（AQP4・MOG抗体の結果待ち）":"");
+  const locs=(d.loc||[]).map(x=>LOCN[x]).join("・")||"なし";
+  let body=`<div class="cmp"><div><b class="h">2024年改訂</b><span class="r ${T[r.m24][0]}">${T[r.m24][1]}</span><br><span class="mut">部位 ${r.n}/5（視神経を含む）</span></div><div><b class="h">2017年版</b><span class="r ${T[r.m17][0]}">${T[r.m17][1]}</span><br><span class="mut">${d.pres==="prog"?"PPMS：3項目中 "+r.pp+"（2つで可）":d.pres==="ris"?"RISはMSと診断しない":"部位 "+r.n4+"/4（視神経は数えない）"}</span></div></div>`;
+  const why=[];
+  if(d.pres==="two") why.push("2回以上の発作：2024・2017とも、客観的に2部位以上の病変があれば診断（1部位なら別の部位の発作かMRIでDISを示す）");
+  else if(d.pres==="ris") why.push("RIS：2024年改訂では空間的多発に加え、時間的多発・髄液・CVSのいずれかで MS と診断できる場合がある（アプリでは2部位以上＋どれか1つで判定）"+UV);
+  else {
+    if(r.n>=4) why.push("2024：4部位以上 → 時間的多発・髄液なしで満たす"+UV);
+    else if(r.n>=2) why.push("2024：2〜3部位 → 時間的多発・髄液（OCB か κFLC）・CVS・PRL のどれか1つで満たす"+UV);
+    else if(r.n===1) why.push("2024：1部位 → 時間的多発に加えて CVS か PRL が要る"+UV);
+    if(d.pres==="prog") why.push("進行性：2024年改訂では再発型と同じ枠組みで評価する（1年以上の進行）。2017年版は PPMS の別基準"+UV);
+    why.push("2017：視神経を除く4部位のうち2部位以上＋時間的多発（OCB陽性で代用可、κFLC は使えない）");
+  }
+  if(r.old) why.push("50歳以上・血管リスク：小血管病の白質病変と紛らわしい。CVS・PRL・髄液・脊髄病変の裏づけを重くみる"+UV);
+  if(d.csf==="kflc") why.push("κFLC index は2024年改訂から。2017年版では OCB だけが時間的多発の代わりになる");
+  body+=ul(why);
+  if(r.m24!=="yes"||r.add.length) body+=`<div class="pre"><b>${r.m24==="yes"?"確かめておくとよい検査":"追加で要る検査"}</b>${ul(r.add.slice(0,5))}</div>`;
+  if(rf.length) body+=`<div class="pre"><b>red flag</b>${ul(rf.map(k=>(RF.find(x=>x[0]===k)||["",k])[1]))}MS以外（NMOSD・MOGAD・サルコイドーシス・血管炎・感染・リンパ腫など）を先に除外。</div>`;
+  if(d.ab!=="neg") body+=`<div class="pre">AQP4抗体・MOG抗体（cell-based assay）の結果を必ず確認。</div>`;
+  el.innerHTML=V(cls,pill,big,body);
+  setKC("dx",{subject:"多発性硬化症ナビ：診断（McDonald 2024／2017）",
+    ev:["臨床像："+({cis:"初回の発作（CIS）",two:"2回以上の発作",prog:"進行性の経過",ris:"症状なし（RIS）"}[d.pres]),"MRI病変の部位："+locs,"時間的多発："+({no:"なし・未確認",gd:"造影・非造影病変が同時",new:"経過MRIで新病変",clin:"別の時期の臨床発作"}[d.dit]||"未入力"),"髄液："+({nd:"未検",neg:"OCB陰性・κFLC正常",ocb:"OCB陽性",kflc:"κFLC index高値"}[d.csf]||"未入力"),"AQP4・MOG抗体："+({neg:"陰性",pend:"未検・結果待ち"}[d.ab]||"未入力"),
+      "McDonald 2024："+T[r.m24][1]+"／2017："+T[r.m17][1],rf.length?"red flag："+rf.map(k=>(RF.find(x=>x[0]===k)||["",k])[1]).join("、"):null],
+    plan:(r.m24==="yes"?["MSとして治療方針を検討（DMT）"]:["追加："+r.add.slice(0,4).join("、")]).concat(d.ab!=="neg"?["AQP4抗体・MOG抗体の結果を確認"]:[]).concat(rf.length?["MS以外の疾患を先に除外"]:[])});
+}
+
+/* ---------- 2 再発治療 ---------- */
+function rRel(){
+  const d=S.rel,el=$("#relV"),p=prof();
+  if(d.true==="pseudo"){ el.innerHTML=V("warn","偽再発を疑う","まず感染・発熱・暑熱の原因を治療 → パルスは保留",ul(["尿路感染・肺炎などを探す（尿検査・血算・CRP・胸部X線）","体温が下がって24時間たっても新しい症状が続けば、再発として扱う","古い症状の一時的な悪化（Uhthoff 現象）はパルスの対象ではない"]));
+    setKC("rel",{subject:"多発性硬化症ナビ：再発治療",ev:["発熱・感染・暑熱に伴う悪化：偽再発を疑う"],plan:["感染の検索と治療","解熱後も24時間以上続く新規症状なら再発として再評価"]});return; }
+  if(!d.true||!d.sev){ el.innerHTML=W("「本当の再発か」と「重さ」を選ぶと出ます。");setKC("rel",null,"再発か・重さを選ぶとコピーできます");return; }
+  const step=d.step||"0",risk=d.risk||[],pr=p.preg;
+  const cautions=[];
+  if(risk.includes("dm")) cautions.push("糖尿病：パルス中は血糖を1日数回測り、インスリンで補正");
+  if(risk.includes("inf")) cautions.push("感染症・HBV：活動性の感染を先に治療。HBs抗原陽性・既往感染は肝臓専門医と相談");
+  if(risk.includes("pu")) cautions.push("消化性潰瘍：PPI（ランソプラゾール〈タケプロン〉など）を併用");
+  if(risk.includes("psy")) cautions.push("精神症状：不眠・躁・抑うつに注意。家族にも説明");
+  if(risk.includes("bone")) cautions.push("骨粗鬆症：短期パルスでも反復するなら骨の評価");
+  if(pr==="preg") cautions.push("妊娠中：パルスは可（第1三半期は慎重に）。産科と連携");
+  if(pr==="lact") cautions.push("授乳中：メチルプレドニゾロンは乳汁移行が少ない。高用量では投与後数時間あけて授乳する考えもある"+UV);
+  cautions.push("血圧・K・血糖、不眠を確認");
+  let v,kc;
+  const MP="メチルプレドニゾロン（ソル・メドロール静注用1000mg）1,000 mg/日 点滴を3〜5日"+UV;
+  const PE="血漿浄化療法：単純血漿交換または免疫吸着を隔日で計5〜7回程度（保険は一連につき月7回・3ヵ月まで）"+UV;
+  if(step==="2"){ v=V("crit","再発・パルス2クール後も不十分","血漿浄化療法（単純血漿交換・免疫吸着）",ul([PE,"抗凝固・血管確保（ブラッドアクセス）、低Ca・低血圧に注意","NMOSD・MOGAD・他疾患でないかもう一度確認（AQP4・MOG抗体）"])+'<div class="pre"><b>注意</b>'+ul(cautions)+'</div>');
+    kc={ev:["MS再発、ステロイドパルス2クール後も改善不十分"],plan:["血漿浄化療法（単純血漿交換または免疫吸着、隔日・計5〜7回程度）","AQP4・MOG抗体を再確認"]}; }
+  else if(step==="1"){ v=V("warn","再発・パルス1クール後も不十分","2クール目のパルス、または血漿浄化療法",ul(["1クール終了後1〜2週で改善が乏しい → "+MP+"をもう1クール",d.sev==="sev"?"重い障害が残っているなら血漿浄化療法を早めに考える："+PE:"改善しなければ血漿浄化療法："+PE])+'<div class="pre"><b>注意</b>'+ul(cautions)+'</div>');
+    kc={ev:["MS再発、ステロイドパルス1クール後も改善不十分（"+({mild:"軽い",mod:"機能障害あり",sev:"重い"}[d.sev])+"）"],plan:["ステロイドパルス2クール目（メチルプレドニゾロン1,000 mg/日×3〜5日）","改善不十分なら血漿浄化療法"]}; }
+  else if(d.sev==="mild"){ v=V("info","軽い再発","経過観察も選べる（パルスは回復を早めるが長期の障害は変えない）",ul(["感覚症状だけで生活に支障がなければ、経過観察も選択肢","本人が早い回復を望む・仕事に支障があれば "+MP,"DMTの効果不十分のサインかどうか、DMTタブで見直す"])+'<div class="pre"><b>注意</b>'+ul(cautions)+'</div>');
+    kc={ev:["MS再発（軽い：感覚症状のみ）"],plan:["経過観察、または希望によりステロイドパルス","DMTの見直しを検討"]}; }
+  else { v=V(d.sev==="sev"?"crit":"warn","再発・"+(d.sev==="sev"?"重い":"機能障害あり"),"ステロイドパルス：メチルプレドニゾロン 1,000 mg/日×3〜5日",ul([MP,"後療法の経口ステロイドは必須ではない"+UV,d.sev==="sev"?"重い（歩行不能・高度の視力低下）なら、改善が乏しいとき早めに血漿浄化療法へ":"終了1〜2週後に評価。不十分なら2クール目か血漿浄化療法","再発はDMTの効果不十分のサイン → DMTタブで見直す"])+'<div class="pre"><b>注意</b>'+ul(cautions)+'</div>');
+    kc={ev:["MS再発（"+(d.sev==="sev"?"重い":"機能障害あり")+"）"],plan:["ステロイドパルス：メチルプレドニゾロン1,000 mg/日×3〜5日","1〜2週後に評価、不十分なら2クール目か血漿浄化療法","DMTの見直し"]}; }
+  el.innerHTML=v+refl(["gl"]);
+  setKC("rel",Object.assign({subject:"多発性硬化症ナビ：再発治療"},kc));
+}
+
+/* ---------- 3 DMT ---------- */
+function dmtEval(d,p){
+  const act=d.act||[],hi=act.length>0,fail=act.includes("fail");
+  const pg=d.preg||"no",male=p.sex==="m";
+  const out=[];// [drug, rank(ok/cd/ng), 理由]
+  const T=d.type;
+  if(T==="ppms") return {none:true};
+  const elig=k=>{
+    if(T==="ispms") return k==="sip";
+    if(T==="aspms") return k==="sip"||k==="ofa";
+    if(k==="sip") return false; // 再発寛解型は適応外
+    if(k==="drf"||k==="ofa") return true;
+    return true;
+  };
+  for(const k of DORDER){
+    if(!elig(k)) continue;
+    let rk="cd",why=[];
+    const c=DR[k].cls;
+    if(T==="ispms"||T==="aspms"){ rk="ok"; if(k==="sip")why.push("二次進行型に適応（開始前にCYP2C9）"); if(k==="ofa")why.push("活動性のある二次進行型に適応"); }
+    else if(hi||fail){ if(c==="高有効性"){rk="ok";why.push("活動性・予後不良因子あり → 高有効性薬");} else if(c==="中等度"){rk="cd";why.push("高活動性では効果が足りないことがある");} else {rk="ng";why.push(fail?"同じ区分では効果不十分のことが多い":"高活動性では効果が足りない");} }
+    else { if(c==="高有効性"){rk="ok";why.push("海外では早期からの使用が増えている（国内GL 2023でもCQとして扱う）");} else if(c==="中等度"){rk="ok";why.push("内服で始めやすい");} else {rk="cd";why.push("安全性の経験が長い・妊娠と両立しやすい");} }
+    if(d.cur){ const curMap={inj:["ifn","ga"],fum:["dmf","drf"],s1p:["fty","sip"],ntz:["ntz"],ofa:["ofa"]}[d.cur]||[];
+      if(curMap.includes(k)){ if(fail){rk="ng";why.push("今の薬（効果不十分）");} else why.push("今の薬"); } }
+    if(k==="ntz"){ const j=d.jcv; if(j==="hi"){rk="ng";why.push("抗JCV抗体 index 1.5超：PMLリスクが高い");} else if(j==="mid"){if(rk==="ok")rk="cd";why.push("index 0.9超〜1.5：投与2年を超えるならリスクを再評価");} else if(j==="neg"||j==="lo")why.push("抗JCV抗体 "+(j==="neg"?"陰性":"index 0.9以下"));
+      else {if(rk==="ok")rk="cd";why.push("抗JCV抗体（index）を先に測る");} if(d.route==="self"){if(rk==="ok")rk="cd";why.push("4週ごとの通院点滴");} }
+    if(k==="ofa"&&d.route==="hosp") why.push("自己注射（指導が要る）");
+    if(!male){
+      if(pg==="plan"){ if(k==="fty"||k==="sip"){rk="ng";why.push("妊娠希望：催奇形性・リバウンド → 避ける");}
+        else if(k==="drf"){rk="ng";why.push("妊婦禁忌");}
+        else if(k==="dmf"){if(rk==="ok")rk="cd";why.push("妊娠判明で中止");}
+        else if(k==="ifn"||k==="ga"){if(!hi&&!fail)rk="ok";why.push("妊娠中も続けられる");}
+        else if(k==="ofa"){if(!hi&&!fail&&rk==="ok")rk="cd";why.push("投与中と最終投与後6ヵ月は避妊（国内）。海外では受胎前の最終投与で妊娠中の病勢を抑える考え");}
+        else if(k==="ntz"){if(!hi&&!fail&&rk==="ok")rk="cd";why.push("高活動性で妊娠中も続ける考え（海外）");} }
+      if(pg==="preg"){ if(k==="ifn"||k==="ga"){rk="ok";why.push("妊娠中も継続可");} else if(k==="ntz"){if(hi)rk="cd";else rk="ng";why.push("高活動性なら継続を考える（海外では30〜34週まで）");} else {rk="ng";why.push("妊娠中は使わない");} }
+      if(pg==="lact"){ if(["ifn","ga","ofa","ntz"].includes(k)){if(rk==="ng"&&!(fail&&["ifn","ga"].includes(k)))rk="cd";why.push("授乳と両立しやすい（分子量が大きい・経口吸収が少ない）");} else {rk="ng";why.push("授乳中は使わない");} }
+    }
+    if((k==="dmf"||k==="drf"||k==="fty"||k==="sip")&&(p.liver==="cpB"||p.liver==="cpC")){ if(rk==="ok")rk="cd";why.push("肝機能障害：電子添文で確認"); }
+    out.push([k,rk,why]);
+  }
+  const ord={ok:0,cd:1,ng:2},clsO={"高有効性":0,"中等度":1,"標準":2};
+  out.sort((a,b)=>ord[a[1]]-ord[b[1]]||(hi||fail?clsO[DR[a[0]].cls]-clsO[DR[b[0]].cls]:0)||DORDER.indexOf(a[0])-DORDER.indexOf(b[0]));
+  return {list:out,hi,fail};
+}
+function drugCard(k,rk,why){
+  const x=DR[k],rb={ok:'<span class="badge b-ok">候補</span>',cd:'<span class="badge b-cd">条件つき</span>',ng:'<span class="badge b-ng">避ける</span>'}[rk];
+  return `<div class="drug ${rk}"><div><span class="nm">${esc(x.g)}</span>${rb}<span class="badge ${CLSB[x.cls]}">${x.cls}</span></div><div class="br">${esc(x.b)}</div>
+  <div class="m"><b>用量</b>：${esc(x.dose)}${x.ver==="v"?VV:UV}</div><div class="m"><b>適応</b>：${esc(x.ind)}</div><div class="m"><b>注意</b>：${esc(x.cau)}</div>${why.length?`<div class="m"><b>この患者では</b>：${esc(why.join("。"))}</div>`:""}</div>`;
+}
+function rDmt(){
+  const d=S.dmt,p=prof(),el=$("#dmtV"),L=$("#dmtList");
+  if(!d.type||!d.cur){ el.innerHTML=W("病型と今のDMTを選ぶと、候補が出ます。");L.innerHTML="";setKC("dmt",null,"病型・今のDMTを選ぶとコピーできます");return; }
+  const r=dmtEval(d,p);
+  if(r.none){ el.innerHTML=V("info","一次進行型","国内承認の DMT はない（オクレリズマブは国内未承認）",ul(["対症療法（痙縮・排尿・疲労・歩行）とリハビリ","海外では：オクレリズマブが一次進行型に承認されている","活動性（再発・造影病変）があれば再評価"]));L.innerHTML="";
+    setKC("dmt",{subject:"多発性硬化症ナビ：DMT",ev:["一次進行型MS"],plan:["国内承認のDMTなし。対症療法・リハビリ"]});return; }
+  const ok=r.list.filter(x=>x[1]==="ok"),cd=r.list.filter(x=>x[1]==="cd");
+  const top=(ok.length?ok:cd).slice(0,3).map(x=>DR[x[0]].g);
+  const switching=d.cur!=="none";
+  const act=(d.act||[]);
+  let pill=(switching?"切替":"開始")+"・"+({rr:"RRMS",aspms:"活動性SPMS",ispms:"非活動性SPMS"}[d.type]);
+  let big=(top.length?(r.hi||r.fail?"第一候補：":"候補：")+top.join("／"):"候補なし（専門施設へ）");
+  const body=[];
+  if(r.hi||r.fail) body.push("活動性・予後不良因子あり："+act.map(k=>({rel2:"1年に2回以上の再発",sevrel:"回復の悪い重い再発",gd:"造影・新規T2病変が多い",loc:"脊髄・脳幹病変",fail:"DMT中の再発・新病変"}[k])).join("、")+" → 高有効性薬（ナタリズマブ・オファツムマブ）を優先");
+  else if(d.type==="rr") body.push("活動性の高い因子なし：並びは優先順ではない。内服（中等度）・自己注射（標準・高有効性）から、生活・妊娠の予定・安全性で選ぶ。海外では早期からの高有効性薬が増えている（ABN 2024・Canadian 2025）");
+  let swText="";
+  if(switching){ const sw={inj:"IFNβ・グラチラマーから：休薬不要",fum:"フマル酸系から：リンパ球数の回復を確認して",s1p:"S1P受容体調節薬から：リバウンドを避けるため間をあけすぎない（4〜8週以内が目安）"+UV,ntz:"ナタリズマブから：最終投与から4〜8週以内に次の薬。抗JCV抗体陽性なら切替前にMRIでPMLを除外"+UV,ofa:"オファツムマブから：B細胞・IgGを見て判断"}[d.cur]; swText=sw; body.push(sw); }
+  if(p.sex!=="m"&&(d.preg==="plan"||d.preg==="preg"||d.preg==="lact")) body.push("妊娠・授乳：薬ごとの扱いは「妊娠」タブ");
+  if(act.length&&d.jcv==="nd"||(!d.jcv&&r.list.some(x=>x[0]==="ntz"&&x[1]!=="ng"))) body.push("ナタリズマブを考えるなら抗JCV抗体（index）を先に測る");
+  el.innerHTML=V(r.hi||r.fail?"warn":"ok",pill,esc(big),ul(body.map(esc).map(s=>s.replace(/&lt;span class=&quot;st&quot;&gt;未照合&lt;\/span&gt;/g,UV))));
+  L.innerHTML='<div class="card"><h2>候補の一覧（国内承認薬）</h2><p class="mut">並べ方：候補 → 条件つき → 避ける。区分は海外の分け方。用量の横の印は照合の有無。</p>'+r.list.map(x=>drugCard(x[0],x[1],x[2])).join("")+refl(["gl","abn","can","ect18","aan18"])+'</div>';
+  setKC("dmt",{subject:"多発性硬化症ナビ：DMT"+(switching?"の切替":"の選択"),
+    ev:["病型："+({rr:"CIS・再発寛解型",aspms:"二次進行型（活動性あり）",ispms:"二次進行型（活動性なし）"}[d.type]),"今のDMT："+({none:"なし",inj:"IFNβ・グラチラマー",fum:"フマル酸系",s1p:"S1P受容体調節薬",ntz:"ナタリズマブ",ofa:"オファツムマブ"}[d.cur]),act.length?"活動性・予後不良因子："+act.map(k=>({rel2:"年2回以上の再発",sevrel:"重い再発",gd:"造影・新規T2病変多数",loc:"脊髄・脳幹病変",fail:"DMT中の再発・新病変"}[k])).join("、"):"活動性の高い因子なし",d.jcv&&d.jcv!=="nd"?"抗JCV抗体："+({neg:"陰性",lo:"index 0.9以下",mid:"0.9超〜1.5",hi:"1.5超"}[d.jcv]):null,p.sex!=="m"&&d.preg&&d.preg!=="no"?"妊娠："+({plan:"1〜2年以内に希望",preg:"妊娠中",lact:"授乳中"}[d.preg]):null],
+    plan:["候補："+(ok.length?ok:cd).slice(0,3).map(x=>DR[x[0]].g+"（"+DR[x[0]].b.split("・")[0].replace(/[（(].*$/,"")+"）").join("、")].concat(swText?[strip(swText)]:[])});
+}
+
+/* ---------- 4 検査 ---------- */
+const LAB={
+ ifn:{pre:["血算・肝機能・腎機能・尿蛋白・甲状腺機能","うつ・自殺念慮の問診","妊娠の確認"],on:["肝機能を1〜3ヵ月ごと（開始当初）","血算・尿蛋白・甲状腺機能を定期的に"]},
+ ga:{pre:["特別な検査は要らない（ベースラインの血算・肝機能）"],on:["注射部位の皮膚（脂肪萎縮）"]},
+ dmf:{pre:["血算（リンパ球数）・肝機能・腎機能・尿検査"],on:["リンパ球数を少なくとも3ヵ月ごと（500/μL未満が6ヵ月 → 中止を考慮）","肝機能・腎機能・尿検査を定期的に"]},
+ drf:{pre:["血算（リンパ球数）・肝機能・腎機能・尿検査","妊娠の確認（妊婦は禁忌）"],on:["リンパ球数を少なくとも3ヵ月ごと","肝機能・腎機能・尿検査"]},
+ fty:{pre:["血算・肝機能","12誘導心電図（初回は投与前と6時間後、6時間まで1時間ごとのバイタル）","眼科（眼底・黄斑）","VZV抗体（陰性なら水痘ワクチン、1ヵ月あけて開始）","妊娠の確認"],on:["眼科を開始3〜4ヵ月後","リンパ球数・肝機能を定期的に","皮膚（基底細胞癌など）を年1回"]},
+ sip:{pre:["CYP2C9遺伝子型（*3/*3は禁忌、*1/*3・*2/*3は維持1 mg）","12誘導心電図","眼科","VZV抗体","血算・肝機能","妊娠の確認"],on:["眼科を開始3〜4ヵ月後","リンパ球数・肝機能を定期的に"]},
+ ofa:{pre:["HBs抗原・HBc抗体・HBs抗体（必須）","IgG（ベースライン）","結核の問診・IGRA","生ワクチンは開始4週前まで、不活化は2週前まで","妊娠の確認"],on:["白血球・リンパ球・IgGを定期的に（目安6ヵ月）","HBVキャリア・既往感染はHBV-DNAを月1回、終了後12ヵ月まで"]},
+ ntz:{pre:["抗JCV抗体（index）と説明・同意","MRI（開始前3ヵ月以内）","製造販売業者への登録","肝機能・血算"],on:["抗JCV抗体を6ヵ月ごと（陰性でも）","MRIを少なくとも年1回（高リスクは3〜6ヵ月ごと）","PMLを疑う症状の説明"]}
+};
+function rLab(){
+  const d=S.lab,el=$("#labV");
+  if(!d.drug||!d.ph){ el.innerHTML=W("薬と時期を選ぶと、検査の一覧が出ます。");setKC("lab",null,"薬と時期を選ぶとコピーできます");return; }
+  const x=DR[d.drug],items=LAB[d.drug][d.ph].slice(),alerts=[];
+  if(d.ph==="pre"&&!["ga","ifn","ofa"].includes(d.drug)) items.push("ワクチン：不活化（インフルエンザ・肺炎球菌・新型コロナ・組換え帯状疱疹）を2週前までに");
+  if(d.ph==="pre") items.push("MRI（ベースライン）。開始後およそ6ヵ月で再ベースライン"+UV);
+  let cls="ok";
+  if(d.hbv==="car"){alerts.push("HBs抗原陽性：開始前に肝臓専門医へ。核酸アナログ（エンテカビル〈バラクルード〉など）を先に始める"+(d.drug==="ofa"?"。オファツムマブは特に危険":""));cls="crit";}
+  else if(d.hbv==="past"){alerts.push("既往感染：HBV-DNAを定期的に測る（"+(d.drug==="ofa"?"抗CD20抗体では月1回、終了後12ヵ月まで":"1〜3ヵ月ごとが目安")+"）。20 IU/mL以上で核酸アナログ");if(cls==="ok")cls="warn";}
+  else if((!d.hbv||d.hbv==="nd")&&d.ph==="pre"){ if(d.drug!=="ga"&&d.drug!=="ifn"&&d.drug!=="ofa") items.unshift("HBs抗原・HBc抗体・HBs抗体"); }
+  if((d.drug==="fty"||d.drug==="sip")&&d.vzv==="neg"){alerts.push("VZV抗体陰性：水痘ワクチン（生）を接種し、1ヵ月以上あけてから開始");if(cls==="ok")cls="warn";}
+  if(d.drug==="ntz"){ const j=d.jcv;
+    if(j==="hi"){alerts.push("抗JCV抗体 index 1.5超：推定PML 28.0/1,000人（72回時点）。切替を考える。続けるならMRIを3〜6ヵ月ごと"+VV);cls="crit";}
+    else if(j==="mid"){alerts.push("index 0.9超〜1.5：推定PML 8.5/1,000人（72回時点）。継続の是非を定期的に評価"+VV);if(cls==="ok")cls="warn";}
+    else if(j==="lo") alerts.push("index 0.9以下：推定PML 1.6/1,000人（72回時点）。6ヵ月ごとに index"+VV);
+    else if(j==="neg") alerts.push("陰性：推定PML 0.1/1,000人。6ヵ月ごとに再検"+VV);
+    else alerts.push("抗JCV抗体（index）が未検：開始前・6ヵ月ごとに測る"); }
+  const big=x.g+"："+(d.ph==="pre"?"開始前に":"治療中は")+items.length+"項目"+(alerts.length&&cls!=="ok"?"（要対応あり）":"");
+  el.innerHTML=V(cls,d.ph==="pre"?"開始前":"定期検査",esc(big),'<div class="pre"><b>検査</b>'+ul(items)+'</div>'+(alerts.length?'<div class="pre"><b>結果からの対応</b>'+ul(alerts)+'</div>':"")+'<p class="refs">予定日の計算・中止の基準は '+appLink("scr","治療開始前スクリーニング・定期検査ナビ")+'</p>');
+  setKC("lab",{subject:"多発性硬化症ナビ："+x.g+"（"+x.b.split("・")[0]+"）の"+(d.ph==="pre"?"投与前検査":"定期検査"),ev:alerts.map(strip),plan:items.map(strip)});
+}
+
+/* ---------- 5 妊娠・授乳 ---------- */
+const PG={
+ none:{plan:"DMTなしで妊娠を計画。病勢が高ければ妊娠前にIFNβ・グラチラマー、または受胎前に抗CD20抗体を考える",preg:"再発時はパルス。産後早めにDMTを始める計画を",lact:"産後3ヵ月は再発が増える。授乳と両立しやすいDMTを早めに"},
+ ifn:{plan:"続けたまま妊娠を計画してよい",preg:"妊娠中も継続可",lact:"授乳中も継続可"},
+ ga:{plan:"続けたまま妊娠を計画してよい",preg:"妊娠中も継続可",lact:"授乳中も継続可"},
+ dmf:{plan:"妊娠が分かった時点で中止（登録で大奇形の増加なし）。または妊娠前にIFNβ・グラチラマーへ",preg:"中止する",lact:"データが少ない。IFNβ・グラチラマー・抗CD20抗体へ"},
+ drf:{plan:"妊婦は禁忌。妊娠前にIFNβ・グラチラマーなどへ切り替える",preg:"中止する（禁忌）",lact:"データが少ない。他の薬へ"},
+ fty:{plan:"妊婦は禁忌。中止後2ヵ月は避妊。リバウンドがあるので、妊娠の2ヵ月以上前に抗CD20抗体・ナタリズマブなどへ計画的に切り替える",preg:"中止する（禁忌）。中止後のリバウンドに注意",lact:"使わない"},
+ sip:{plan:"中止後10日以上の避妊（海外添付文書）。リバウンドに注意して切り替える",preg:"中止する",lact:"使わない"},
+ ofa:{plan:"国内：投与中と最終投与後6ヵ月は避妊（適正使用ガイド）。海外では：受胎前の最終投与で妊娠中の病勢を抑える考え",preg:"中止。第2〜3三半期の曝露では新生児のB細胞を確認",lact:"海外では授乳中の投与を可とする考え（IgGで経口吸収が少ない）"},
+ ntz:{plan:"病勢が高ければ妊娠中も継続を考える",preg:"海外では：高活動性なら30〜34週まで継続（6週間隔も）。第3三半期の曝露では出生時に血算（貧血・血小板減少）",lact:"海外では授乳中の投与を可とする考え"}
+};
+function rPg(){
+  const d=S.pg,el=$("#pgV"),p=prof();
+  if(p.sex==="m"){ el.innerHTML=V("info","男性","この場面は女性向け",ul(["男性の妊活：多くのDMTは継続可とされるが、薬ごとに電子添文で確認"+UV])); setKC("pg",null,"女性のときに使います");return; }
+  if(!d.st||!d.drug){ el.innerHTML=W("段階と今のDMTを選ぶと、休薬・継続の考え方が出ます。");setKC("pg",null,"段階と今のDMTを選ぶとコピーできます");return; }
+  const t=PG[d.drug][d.st],hi=d.act==="hi",name=d.drug==="none"?"DMTなし":DR[d.drug].g;
+  const extra=[];
+  if(d.st==="plan"){ extra.push("葉酸・ビタミンD。MRIで病勢を確認してから計画（目安：1年再発なし）"); if(hi) extra.push("病勢が高い：妊娠を延ばして高有効性薬で落ち着かせる、または妊娠と両立できる高有効性薬（抗CD20抗体の受胎前投与・ナタリズマブ継続）を相談"); }
+  if(d.st==="preg"){ extra.push("再発時はメチルプレドニゾロンのパルス（第1三半期は慎重に）。MRIは非造影で"); if(hi&&d.drug!=="ntz") extra.push("病勢が高い：妊娠中の再発に備え、産後すぐにDMTを再開する計画を"); }
+  if(d.st==="lact"){ extra.push("産後3ヵ月は再発が増える：早めにDMTを再開"); extra.push("授乳と両立しやすい：IFNβ・グラチラマー・抗CD20抗体・ナタリズマブ"); }
+  const bad=/禁忌|中止|使わない/.test(t);
+  el.innerHTML=V(bad?"warn":"ok",({plan:"妊娠を考えている",preg:"妊娠中",lact:"授乳中・産後"}[d.st])+"・"+name,esc(t),ul(extra.map(esc))+'<p class="refs">薬ごとの相対乳児用量・新生児の注意は '+appLink("preg","妊娠・授乳と神経疾患薬ナビ")+'</p>');
+  setKC("pg",{subject:"多発性硬化症ナビ：妊娠・授乳",ev:["段階："+({plan:"妊娠を考えている",preg:"妊娠中",lact:"授乳中・産後"}[d.st]),"今のDMT："+name,"病勢："+(hi?"高い":(d.act==="lo"?"落ち着いている":"未入力"))],plan:[t].concat(extra)});
+}
+
+/* ---------- 早見表 ---------- */
+function drawQuick(){
+  $("#qtDmt").innerHTML='<tr><th>一般名（商品名）</th><th>区分</th><th>投与</th><th>注意</th></tr>'+DORDER.map(k=>{const x=DR[k];return `<tr><td>${esc(x.g)}<br><span class="mut">${esc(x.b)}</span></td><td><span class="badge ${CLSB[x.cls]}" style="margin:0">${x.cls}</span></td><td>${esc(x.dose)}${x.ver==="v"?VV:UV}</td><td>${esc(x.cau)}</td></tr>`;}).join("");
+  $("#qtRed").innerHTML=RF.map(x=>"<li>"+esc(x[1])+"</li>").join("");
+  $("#dxRf").innerHTML=RF.map(x=>`<button data-v="${x[0]}">${esc(x[1])}</button>`).join("");
+  const opts=DORDER.map(k=>`<button data-v="${k}">${esc(DR[k].g)}<small>${esc(DR[k].b.split("・")[0].replace(/（.*$/,""))}</small></button>`).join("");
+  $("#labDrug").innerHTML=opts;
+  $("#pgDrug").innerHTML='<button data-v="none">なし</button>'+opts;
+}
+
+/* ---------- 画面 ---------- */
+const PAGES=["p-home","p-dx","p-rel","p-dmt","p-lab","p-preg","p-ref"];
+function setTab(i,noScroll){
+  S.tab=i;
+  document.querySelectorAll("#tabs [role=tab]").forEach(b=>b.setAttribute("aria-selected",+b.dataset.t===i?"true":"false"));
+  PAGES.forEach((id,j)=>$("#"+id).classList.toggle("on",j===i));
+  if(!noScroll)window.scrollTo(0,0);
+}
+function sync(){
+  document.querySelectorAll("[data-k]").forEach(gp=>{const v=g(gp.dataset.k);gp.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v?"true":"false"));});
+  document.querySelectorAll("[data-m]").forEach(gp=>{const a=g(gp.dataset.m)||[];gp.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",a.includes(b.dataset.v)?"true":"false"));});
+}
+function render(){
+  /* プロファイルの妊娠・授乳を取り込む（未入力のときだけ） */
+  const p=prof();
+  if(p.preg==="preg"||p.preg==="lact"){ if(!S.pg.st)S.pg.st=p.preg; if(!S.dmt.preg)S.dmt.preg=p.preg; }
+  sync();
+  for(const f of [rDx,rRel,rDmt,rLab,rPg]){try{f();}catch(e){console.error(e);}}
+  save();
+}
+document.addEventListener("click",e=>{
+  const tb=e.target.closest("#tabs [role=tab]");if(tb){setTab(+tb.dataset.t);return;}
+  const go=e.target.closest("[data-go]");if(go){setTab(+go.dataset.go);return;}
+  const b=e.target.closest(".seg button");if(!b)return;
+  const one=b.closest("[data-k]"),mu=b.closest("[data-m]");
+  if(one){const k=one.dataset.k;sv(k,g(k)===b.dataset.v?null:b.dataset.v);render();return;}
+  if(mu){const k=mu.dataset.m,a=(g(k)||[]).slice(),i=a.indexOf(b.dataset.v);if(i>=0)a.splice(i,1);else a.push(b.dataset.v);sv(k,a);render();}
+});
+["dx","rel","dmt","lab","pg"].forEach(k=>WardCopy.bind($("#"+k+"-kcb"),()=>kcText(k),{status:$("#"+k+"-kct")}));
+$("#forceUpdate").addEventListener("click",()=>{toast("最新版を確認しています…");
+  let pr=Promise.resolve();try{if("serviceWorker" in navigator)pr=navigator.serviceWorker.getRegistration("../").then(r=>{if(r)return r.update();}).catch(()=>{});}catch(x){}
+  pr.then(()=>fetch(location.href,{cache:"reload"})).then(()=>setTimeout(()=>location.reload(),800),()=>toast("通信できないため更新を確認できません"));});
+
+/* ---------- 起動 ---------- */
+$("#appVer").textContent=APP_VER;
+$("#refList").innerHTML=Object.keys(R).map(k=>{const x=R[k];return `<li><span class="badge b-in" style="margin:0 4px 0 0">${esc(x.tag)}</span>${esc(x.t)}：<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.u)}</a></li>`;}).join("");
+document.querySelectorAll("[data-app]").forEach(s=>{s.outerHTML=appLink(s.dataset.app,s.textContent);});
+drawQuick();load();setTab(0,true);render();
+window.addEventListener("load",()=>{try{if(window.WardProfile)WardProfile.onChange(()=>render());}catch(e){}render();});
+(function(){try{
+  const h=location.hostname,secure=location.protocol==="https:"||h==="localhost"||h==="127.0.0.1";
+  const onClaude=/(^|\.)claude\.ai$/.test(h)||/claudeusercontent|claude\.site/.test(h)||!!window.claude;
+  if(!("serviceWorker" in navigator)||!secure||onClaude)return;
+  navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
+  }).catch(function(){});
+}catch(e){}})();
+window.__ms={S,render,dxEval,dmtEval,kcText,setTab};
+})();
+</script>
+<!-- wc-sum:start（病棟アプリ共通の結果の固定表示。編集時はこのブロックごと差し替える。書き換えるのは SRC と HOST だけ） -->
+<style>
+#wcSum{display:none;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 10px;min-height:34px;border:0;border-left:5px solid #6B7A86;border-radius:8px;background:#FFFFFF;color:#1B2428;font:700 13.5px/1.35 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#wcSum.on{display:flex}
+#wcSum .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wcSum .p{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#6B7A86;color:#fff}
+#wcSum .g{flex:none;font-size:12px;color:#6B7A86;font-weight:500}
+#wcSum.ok{border-left-color:#1F7A4D;background:#E9F6EF}#wcSum.ok .p{background:#1F7A4D}
+#wcSum.warn{border-left-color:#B7791F;background:#FFF5E0}#wcSum.warn .p{background:#B7791F}
+#wcSum.crit{border-left-color:#B42318;background:#FDECEA}#wcSum.crit .p{background:#B42318}
+#wcSum.info{border-left-color:#1E5FA8;background:#EAF2FB}#wcSum.info .p{background:#1E5FA8}
+@media (prefers-color-scheme: dark){
+  #wcSum{background:#1F2427;color:#ECEFF0}#wcSum .g{color:#A9B3B6}
+  #wcSum.ok{background:#12301F}#wcSum.warn{background:#3A2C0C}#wcSum.crit{background:#3A1512}#wcSum.info{background:#122A45}
+}
+@media print{#wcSum{display:none!important}}
+</style>
+<script>
+(function(){
+  /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
+  var SRC=[".verdict"];
+  /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
+  var HOST="header";
+  var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");
+  if(!h||document.getElementById("wcSum"))return;
+  var b=document.createElement("button");b.type="button";b.id="wcSum";b.setAttribute("aria-live","polite");
+  b.innerHTML='<span class="p"></span><span class="t"></span><span class="g">▼</span>';
+  h.appendChild(b);
+  var manual=null,cur=null,last="";
+  function vis(e){return !!(e&&e.getClientRects().length)&&!e.closest("[hidden]");}
+  function tone(e){var c=" "+(e.className||"")+" ";
+    if(/ (crit|red|danger|ng|bad) /.test(c))return"crit";if(/ (warn|caution|yellow|amber) /.test(c))return"warn";
+    if(/ (ok|green|safe|good) /.test(c))return"ok";if(/ (info|blue) /.test(c))return"info";return"";}
+  function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),a=[],x;while((x=w.nextNode()))a.push(x.nodeValue);return a.join(" ");}
+  function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+  function pick(){
+    for(var i=0;i<SRC.length;i++){var l=document.querySelectorAll(SRC[i]);
+      for(var j=0;j<l.length;j++)if(vis(l[j])&&!b.contains(l[j]))return l[j];}
+    return null;
+  }
+  function draw(){
+    var t="",p="",tn="",e=null;
+    if(manual){t=manual.text;p=manual.pill||"";tn=manual.tone||"";}
+    else{e=pick();if(e){var bg=e.querySelector(".big"),pl=e.querySelector(".pill");
+      t=clean(txt(bg||e));if(t.length>120)t=t.slice(0,118)+"…";p=clean(pl?pl.textContent:"");tn=tone(e);}}
+    cur=e;var key=t+"|"+p+"|"+tn;if(key===last)return;last=key;
+    if(!t){b.className="";return;}
+    b.className="on "+tn;b.querySelector(".t").textContent=t;
+    var pe=b.querySelector(".p");pe.textContent=p;pe.style.display=p?"":"none";
+    b.querySelector(".g").style.display=e?"":"none";
+  }
+  var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;draw();});}
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(!b.contains(ms[i].target)){sched();return;}}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","aria-selected"]});}catch(e){}
+  document.addEventListener("input",sched,true);document.addEventListener("change",sched,true);document.addEventListener("click",function(){setTimeout(sched,0);},true);
+  b.addEventListener("click",function(){if(!cur)return;try{cur.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){cur.scrollIntoView();}});
+  /* アプリ側から直接指定するとき：wcSum.set("文", {tone:"crit", pill:"レッド"})、自動に戻す：wcSum.set(null) */
+  window.wcSum={set:function(t,o){manual=t?{text:String(t),tone:o&&o.tone,pill:o&&o.pill}:null;last="";draw();},refresh:function(){last="";draw();}};
+  draw();
+})();
+</script>
+<!-- wc-sum:end -->
+<!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->
+<style>
+#wcClrBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);z-index:2147483000;display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:8px 11px;min-height:34px;border-radius:999px;border:1.5px solid #D9534F;background:#FFFFFF;color:#B42318;box-shadow:0 1px 5px rgba(0,0,0,.18);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wcClrBtn svg{width:14px;height:14px}
+#wcClrDlg{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:24px}
+#wcClrDlg.on{display:flex}
+#wcClrDlg .bx{background:#FFFFFF;color:#1B2428;border-radius:14px;max-width:340px;width:100%;padding:18px 16px 14px;font:15px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#wcClrDlg .bx b{display:block;font-size:16px;margin-bottom:4px}
+#wcClrDlg .bx p{margin:0 0 14px;font-size:13.5px;color:#5B666B}
+#wcClrDlg .rw{display:flex;gap:8px;justify-content:flex-end}
+#wcClrDlg button{font:inherit;font-size:15px;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #D0D7DA;background:#FFFFFF;color:#1B2428}
+#wcClrDlg button.dg{background:#B42318;border-color:#B42318;color:#FFFFFF;font-weight:700}
+@media (prefers-color-scheme: dark){
+  #wcClrBtn{background:#1F2427;color:#FF8A80;border-color:#FF8A80}
+  #wcClrDlg .bx{background:#1F2427;color:#ECEFF0}
+  #wcClrDlg .bx p{color:#A9B3B6}
+  #wcClrDlg button{background:#2A3034;color:#ECEFF0;border-color:#3A4246}
+  #wcClrDlg button.dg{background:#D9534F;border-color:#D9534F;color:#fff}
+}
+[data-wc-pad]{padding-right:calc(108px + env(safe-area-inset-right))!important;box-sizing:border-box}
+@media (max-width:430px){[data-wc-hs] small{display:none!important}[data-wc-hs] h1{white-space:normal!important;line-height:1.3}}
+@media print{#wcClrBtn,#wcClrDlg{display:none!important}}
+</style>
+<button type="button" id="wcClrBtn" aria-label="入力をすべてクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>入力クリア</button>
+<div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
+<script>
+(function(){
+  var KEYS=["ms-v1"];
+  try{document.querySelectorAll("header.top .brand").forEach(function(e){e.setAttribute("data-wc-pad","");if(false)e.setAttribute("data-wc-hs","");});}catch(e){}
+  var btn=document.getElementById("wcClrBtn"),dlg=document.getElementById("wcClrDlg");
+  function close(){dlg.classList.remove("on");}
+  btn.addEventListener("click",function(){dlg.classList.add("on");document.getElementById("wcClrNo").focus();});
+  document.getElementById("wcClrNo").addEventListener("click",close);
+  dlg.addEventListener("click",function(e){if(e.target===dlg)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  document.getElementById("wcClrYes").addEventListener("click",function(){
+    try{
+      var ls=window.localStorage,orig=ls.setItem.bind(ls);
+      var names=[];
+      KEYS.forEach(function(k){try{
+        if(typeof k==="string"){ls.removeItem(k);names.push(k);return;}
+        /* 保存した記録・ケースなど keep に挙げた項目は残し、入力だけ消す */
+        var o=null;try{o=JSON.parse(ls.getItem(k.k)||"null");}catch(e){}
+        var n={};if(o&&k.keep)k.keep.forEach(function(f){if(f in o)n[f]=o[f];});
+        if(Object.keys(n).length)orig(k.k,JSON.stringify(n));else ls.removeItem(k.k);
+        names.push(k.k);
+      }catch(e){}});
+      /* 再読み込み前の自動保存で書き戻されないように止める */
+      Storage.prototype.setItem=function(k,v){if(this===ls&&names.indexOf(k)>=0)return;return orig(k,v);};
+    }catch(e){}
+    try{Array.prototype.forEach.call(document.querySelectorAll("input,select,textarea"),function(el){
+      if(el.closest&&el.closest("#wcClrDlg"))return;
+      if(el.type==="checkbox"||el.type==="radio")el.checked=el.defaultChecked;
+      else if(el.tagName==="SELECT")el.selectedIndex=Math.max(0,Array.prototype.findIndex.call(el.options,function(o){return o.defaultSelected;}));
+      else if(el.type!=="button"&&el.type!=="submit"&&el.type!=="hidden"&&el.type!=="file")el.value=el.defaultValue;
+    });}catch(e){}
+    try{window.scrollTo(0,0);}catch(e){}
+    location.reload();
+  });
+})();
+</script>
+<!-- wc-clear:end -->
+<script src="../profile.js" defer></script>
+<script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
+</body>
+</html>
