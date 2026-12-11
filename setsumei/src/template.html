@@ -27,22 +27,35 @@ header.top .hact{display:flex;align-items:center;gap:10px}
 .hbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .hbtn.main{background:#fff;color:var(--c);font-weight:700;border-color:#fff}
 .hbtn:disabled{opacity:.45;cursor:default}
-.wrap{display:grid;grid-template-columns:330px 1fr;gap:0;min-height:calc(100vh - 50px)}
-aside{border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;height:calc(100vh - 50px);position:sticky;top:50px}
+/* 項目一覧：内側でスクロールさせず、ページ全体のスクロールで並べる（幅1100px以上は左に一覧、右に用紙） */
+.wrap{display:block}
+aside{background:var(--card);border-bottom:1px solid var(--line)}
+@media (min-width:1100px){
+ .wrap{display:grid;grid-template-columns:minmax(380px,36%) 1fr;align-items:start}
+ aside{border-bottom:0;border-right:1px solid var(--line);min-height:calc(100vh - 50px)}
+ main{position:sticky;top:50px;max-height:calc(100vh - 50px);overflow:auto}
+ .toList{display:none!important}
+}
 .srch{padding:10px;border-bottom:1px solid var(--line)}
-.srch input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:3px 9px;font-size:12.5px;cursor:pointer}
+.srch input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
 .chip.on{background:var(--c);border-color:var(--c);color:#fff}
-.list{overflow:auto;flex:1;padding:4px 0}
-.item{display:flex;align-items:center;gap:6px;padding:8px 10px 8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.list{padding:0 0 4px}
+.gh{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:var(--c2);color:var(--fg);font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+.gh .ar{display:inline-block;width:1em;color:var(--c);transition:transform .15s}
+.gh[aria-expanded=true] .ar{transform:rotate(90deg)}
+.gh .n{margin-left:auto;font-size:13px;font-weight:400;color:var(--mut)}
+.item{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:16px}
 .item:hover{background:var(--c2)}
 .item.sel{background:var(--c2);box-shadow:inset 4px 0 0 var(--c)}
-.item .nm{flex:1;line-height:1.35}
-.item .ct{font-size:11px;color:var(--mut)}
-.item .add{border:1px solid var(--line);background:var(--card);border-radius:6px;font-size:12px;padding:2px 7px;cursor:pointer}
+.item .nm{flex:1;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.item .add{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:13px;min-height:44px;min-width:64px;padding:0 8px;cursor:pointer}
 .item .add.in{background:var(--c);color:#fff;border-color:var(--c)}
-.cnt{font-size:12px;color:var(--mut);padding:6px 12px}
+.cnt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--mut);padding:6px 12px;min-height:44px}
+.cnt .lk{border:1px solid var(--c);background:var(--card);color:var(--c);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:36px}
+.cnt .sp{flex:1}
+aside details.opt{margin:12px 10px}
 main{padding:14px 18px 60px;min-width:0}
 details.opt{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
 details.opt>summary{padding:10px 14px;cursor:pointer;font-weight:700}
@@ -82,6 +95,15 @@ details.opt>summary{padding:10px 14px;cursor:pointer;font-weight:700}
 .sh-meta .lb{font-size:.8em;color:#555;display:block;line-height:1.2}
 .sheet h2{font-size:1.12em;margin:12px 0 4px;padding:2px 0 2px 8px;border-left:5px solid #2f6b5e;background:#eef5f3;break-after:avoid;page-break-after:avoid}
 .sheet p{margin:0 0 4px;text-indent:1em}
+/* 添付文書の要点：画面では最初たたむ（印刷・コピーでは div.pi に置き換えて全部出す／外す） */
+.sheet details.pi>summary{font-size:1.12em;font-weight:700;margin:12px 0 4px;padding:2px 0 2px 8px;border-left:5px solid #2f6b5e;background:#eef5f3;cursor:pointer;list-style:none}
+.sheet details.pi>summary::-webkit-details-marker{display:none}
+.sheet details.pi>summary::after{content:"　▼ 開く";font-size:.8em;font-weight:400;color:#2f6b5e}
+.sheet details.pi[open]>summary::after{content:"　▲ 閉じる"}
+.sheet .pi h3.pih{font-size:.95em;font-weight:700;color:#2f6b5e;margin:6px 0 1px;padding:0;break-after:avoid;page-break-after:avoid}
+.sheet .pi ul{margin-bottom:2px}
+.sheet .pi p.pisrc{text-indent:0;font-size:.85em;color:#444;margin-top:6px}
+.tool label.pich{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;min-height:44px}
 .sheet ul{margin:0 0 4px;padding-left:1.4em}
 .sheet li{margin:1px 0}
 .sh-box{border:1.5px solid #2f6b5e;border-radius:4px;padding:6px 10px;margin:12px 0 6px;break-inside:avoid;page-break-inside:avoid}
@@ -110,7 +132,6 @@ details.opt>summary{padding:10px 14px;cursor:pointer;font-weight:700}
 }
 @media (max-width:900px){
  .wrap{grid-template-columns:1fr}
- aside{position:static;height:auto;max-height:46vh;border-right:0;border-bottom:1px solid var(--line)}
  main{padding:10px}
  .sheet{transform-origin:top left}
 }
@@ -139,14 +160,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <div class="wrap">
 <aside>
  <div class="srch">
-  <input id="q" type="search" placeholder="病名・検査・治療で検索（例：てんかん、髄液、IVIg）" autocomplete="off">
+  <input id="q" type="search" placeholder="病名・薬の一般名・商品名で検索（例：てんかん、イーケプラ、髄液）" autocomplete="off" aria-label="項目を検索">
   <div class="chips" id="chips"></div>
  </div>
  <div class="cnt" id="cnt"></div>
  <div class="list" id="list"></div>
-</aside>
-<main>
- <details class="opt" id="optBox" open>
+ <details class="opt" id="optBox">
   <summary>印刷の設定</summary>
   <div class="optb">
    <label class="f">施設名・診療科（この端末に保存）<input id="fac" placeholder="例：〇〇病院 脳神経内科"></label>
@@ -166,12 +185,17 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
    <label class="f full">担当医からの説明（この患者さんの場合。空欄なら手書き用の罫線になります・保存しません）<textarea id="memo" placeholder="例：今回の脳梗塞は心房細動が原因と考えられます。エリキュース 5mg 1日2回を始めます。"></textarea></label>
   </div>
  </details>
- <div class="tool">
+</aside>
+<main>
+ <div class="tool" id="tool">
+  <button class="btn toList" id="toListBtn" type="button">↑ 項目を選び直す</button>
+  <button class="btn" id="optBtn" type="button">印刷の設定（氏名・処方・説明欄）</button>
   <span class="seg"><button class="btn on2" id="pvPt">患者配布用</button><button class="btn" id="pvK">カルテ保存用</button></span>
   <button class="btn" id="editBtn">本文を直接編集</button>
   <button class="btn" id="addBtn">この内容で印刷リストに追加</button>
   <button class="btn" id="cpTxt" disabled title="用紙の全文を文字だけでコピー（電子カルテ向け）">カルテに貼る（文字）</button>
   <button class="btn" id="cpWord" disabled title="見出し・太字・箇条書き・表を保ったままコピー（Word 向け）">Wordに貼る（書式付き）</button>
+  <label class="pich" id="piWrap" hidden><input type="checkbox" id="oPI" checked> 添付文書の要点を印刷・コピーに入れる</label>
   <button class="btn" id="resetBtn">元の文面に戻す</button>
   <span class="note" id="editNote"></span>
  </div>
@@ -201,15 +225,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <script>
 (function(){
 "use strict";
-var APP_VER="ver3_2026-12-11d";
+var APP_VER="ver3_2026-12-11f";
 var VERSION=APP_VER;
 var K="pis-v1-";
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);if(v===null)localStorage.removeItem(K+k);else localStorage.setItem(K+k,v);}catch(e){return null;}}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function hira(s){return String(s||"").toLowerCase().replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);}).replace(/[\s・（）()「」]/g,"");}
+function hira(s){s=String(s||"");try{s=s.normalize("NFKC");}catch(e){}return s.toLowerCase().replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);}).replace(/[\s・（）()「」、，,：:／\/]/g,"");}
 var catName={};CATS.forEach(function(c){catName[c[0]]=c[1];});
-var pv="pt",cur=null,cat="all",editing=false,secOff={},cart=[];
+var pv="pt",cur=null,cat="all",editing=false,secOff={},cart=[],piOpen=false;
 $("ver").textContent="版 "+VERSION+"（"+DATA.length+"項目）";
 
 // 設定の読み込み
@@ -225,38 +249,89 @@ $("copies").addEventListener("change",function(){ls("copies",this.value);});
 // 分類
 var chips=$("chips");
 CATS.forEach(function(c){var b=document.createElement("button");b.className="chip"+(c[0]==="all"?" on":"");b.textContent=c[1];b.dataset.c=c[0];
- b.onclick=function(){cat=c[0];Array.prototype.forEach.call(chips.children,function(x){x.classList.toggle("on",x===b);});list();};chips.appendChild(b);});
+ b.onclick=function(){setCat(c[0]);};chips.appendChild(b);});
 $("q").addEventListener("input",list);
 
+// 一覧：分類ごとの見出し（薬は grp ごと）。見出しを押すと開閉。検索中は該当のある見出しをすべて開く
+var GORD=[];DATA.forEach(function(d){if(d.cat==="drug"&&d.grp&&GORD.indexOf(d.grp)<0)GORD.push(d.grp);});
+var gOpen={}; // 開閉の状態（この画面を開いている間だけ）
+function gKey(d,c){if(d.cat==="drug")return "g:"+(d.grp||"その他");return c==="all"?"c:"+d.cat:"";}
+function gTitle(k){if(k.indexOf("g:")===0)return (cat==="all"?"薬：":"")+k.slice(2);return catName[k.slice(2)]||"";}
+function gIsOpen(k){return k in gOpen?gOpen[k]:k.indexOf("g:")!==0;} // 薬の分類は最初たたむ、病名などの分類は開く
+var HAY={};
+function hay(d){if(!HAY[d.id])HAY[d.id]=hira([d.t,d.y,d.k,catName[d.cat]||"",d.grp||""].concat((d.pi||[]).map(function(x){return x.b;})).join(" "));return HAY[d.id];}
+function hit(d,q,c){if(c!=="all"&&d.cat!==c)return false;return !q||hay(d).indexOf(q)>=0;}
 function list(){
- var q=hira($("q").value),el=$("list"),n=0;el.innerHTML="";
+ var q=hira($("q").value),el=$("list"),n=0,groups=[],gm={};
  DATA.forEach(function(d){
-  if(cat!=="all"&&d.cat!==cat)return;
-  if(q){var hay=hira(d.t+" "+d.y+" "+d.k+" "+(catName[d.cat]||""));if(hay.indexOf(q)<0)return;}
-  n++;
-  var it=document.createElement("div");it.className="item"+(cur&&cur.id===d.id?" sel":"");it.dataset.id=d.id;
-  it.innerHTML='<div class="nm">'+esc(d.t)+'<div class="ct">'+esc(catName[d.cat])+'</div></div>';
-  var a=document.createElement("button");a.className="add";a.textContent="＋リスト";a.title="この用紙を今の設定で印刷リストに追加";
-  a.onclick=function(ev){ev.stopPropagation();select(d.id,true);addCart();};
-  it.appendChild(a);
-  it.onclick=function(){select(d.id);};
-  el.appendChild(it);
+  if(!hit(d,q,cat))return;
+  n++;var k=gKey(d,cat);if(!gm[k]){gm[k]=[];groups.push(k);}gm[k].push(d);
  });
- $("cnt").textContent=n+" 件";
- if(!n)el.innerHTML='<div class="note" style="padding:12px">該当する項目がありません。</div>';
+ // 並び：すべて＝分類の順（薬は最後に grp の順）、薬の説明＝grp の順
+ function ord(k){if(k.indexOf("c:")===0){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===k.slice(2))return i;return 99;}if(k.indexOf("g:")===0)return 100+GORD.indexOf(k.slice(2));return 0;}
+ groups.sort(function(a,b){return ord(a)-ord(b);});
+ el.innerHTML="";
+ var heads=groups.length>1||(groups.length===1&&groups[0]!=="");
+ groups.forEach(function(k){
+  var open=q?true:(k===""||gIsOpen(k));
+  if(heads&&k!==""){
+   var gh=document.createElement("button");gh.type="button";gh.className="gh";gh.dataset.k=k;gh.setAttribute("aria-expanded",open?"true":"false");
+   gh.innerHTML='<span class="ar">▶</span><span>'+esc(gTitle(k))+'</span><span class="n">'+gm[k].length+' 件</span>';
+   gh.onclick=function(){if(q)return;gOpen[k]=!gIsOpen(k);list();};
+   el.appendChild(gh);
+  }
+  if(!open)return;
+  gm[k].forEach(function(d){
+   var it=document.createElement("div");it.className="item"+(cur&&cur.id===d.id?" sel":"");it.dataset.id=d.id;it.setAttribute("role","button");it.tabIndex=0;
+   it.innerHTML='<div class="nm">'+esc(d.t)+'</div>';
+   var a=document.createElement("button");a.type="button";a.className="add";a.textContent="＋リスト";a.title="この用紙を今の設定で印刷リストに追加";
+   a.onclick=function(ev){ev.stopPropagation();select(d.id,true);addCart();};
+   it.appendChild(a);
+   it.onclick=function(){select(d.id,false,true);};
+   it.onkeydown=function(ev){if(ev.target===it&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();select(d.id,false,true);}};
+   el.appendChild(it);
+  });
+ });
+ // 件数・すべて開閉・ほかの分類の該当
+ var c=$("cnt");c.innerHTML='<span>'+n+' 件</span><span class="sp"></span>';
+ var hk=groups.filter(function(k){return k!=="";});
+ if(!q&&hk.length>1){var allOpen=hk.every(gIsOpen);var b=document.createElement("button");b.type="button";b.className="lk";b.textContent=allOpen?"見出しをすべて閉じる":"見出しをすべて開く";
+  b.onclick=function(){hk.forEach(function(k){gOpen[k]=!allOpen;});list();};c.appendChild(b);}
+ if(q&&cat!=="all"){var m=0;DATA.forEach(function(d){if(hit(d,q,"all"))m++;});
+  if(m>n){var b2=document.createElement("button");b2.type="button";b2.className="lk";b2.textContent="ほかの分類も含めて探す（"+m+" 件）";
+   b2.onclick=function(){setCat("all");};c.appendChild(b2);}}
+ if(!n)el.insertAdjacentHTML("beforeend",'<div class="note" style="padding:12px">該当する項目がありません。</div>');
 }
+function setCat(c){cat=c;Array.prototype.forEach.call(chips.children,function(x){x.classList.toggle("on",x.dataset.c===c);});list();}
+// 縦に並ぶ画面（幅1100px未満）か
+function stacked(){return window.innerWidth<1100;}
+function hdrBottom(){var t=document.querySelector("header.top");return t?Math.max(0,t.getBoundingClientRect().bottom):0;}
+function scrollToEl(e){if(!e)return;var y=e.getBoundingClientRect().top+window.pageYOffset-hdrBottom()-6;window.scrollTo(0,Math.max(0,y));}
+// 幅1100px以上：右の用紙欄をヘッダーの下に止める（帯 bar.js の分も実測）
+function pinMain(){var m=document.querySelector("main");if(!m)return;
+ if(stacked()){m.style.top="";m.style.maxHeight="";return;}
+ var b=hdrBottom();m.style.top=b+"px";m.style.maxHeight="calc(100vh - "+b+"px)";}
+window.addEventListener("resize",pinMain);window.addEventListener("load",function(){pinMain();setTimeout(pinMain,400);setTimeout(pinMain,1500);});
+pinMain();
+$("toListBtn").onclick=function(){var s=document.querySelector("#list .item.sel");scrollToEl(s?s:$("q"));};
+$("optBtn").onclick=function(){$("optBox").open=true;scrollToEl($("optBox"));};
 
-function select(id,keep){
+function select(id,keep,go){
  var d=null;DATA.forEach(function(x){if(x.id===id)d=x;});if(!d)return;
  if(editing&&!keep&&!confirm("編集中の内容は破棄されます。切り替えますか？"))return;
- cur=d;secOff={};setEdit(false);
+ cur=d;secOff={};piOpen=false;setEdit(false);$("piWrap").hidden=!d.pis;
  var sc=$("secs");sc.innerHTML="";
  d.s.forEach(function(s,i){var l=document.createElement("label");l.innerHTML='<input type="checkbox" checked> '+esc(s[0]);
   l.firstChild.onchange=function(){secOff[i]=!this.checked;render();};sc.appendChild(l);});
  if(d.u&&d.u.length){var l2=document.createElement("label");l2.innerHTML='<input type="checkbox" checked> すぐに受診してほしい症状';l2.firstChild.onchange=function(){secOff.u=!this.checked;render();};sc.appendChild(l2);}
- Array.prototype.forEach.call($("list").children,function(x){x.classList.toggle("sel",x.dataset&&x.dataset.id===id);});
+ if(d.pis){var l3=document.createElement("label");l3.innerHTML='<input type="checkbox" id="oPI2"> 添付文書の要点（印刷・コピー）';l3.firstChild.checked=$("oPI").checked;l3.firstChild.onchange=function(){$("oPI").checked=this.checked;};sc.appendChild(l3);}
+ var gk=gKey(d,cat);
+ if(!document.querySelector('#list .item[data-id="'+id+'"]')&&gk&&!gIsOpen(gk)&&hit(d,hira($("q").value),cat)){gOpen[gk]=true;list();}
+ Array.prototype.forEach.call(document.querySelectorAll("#list .item"),function(x){x.classList.toggle("sel",x.dataset.id===id);});
  try{history.replaceState(null,"","#"+id);}catch(e){}
  render();
+ if(go&&stacked())scrollToEl($("tool"));
+ else if(go){var m=document.querySelector("main");if(m)m.scrollTop=0;}
 }
 
 function fmtDate(v){if(!v)return "　　年　　月　　日";var p=v.split("-");return p[0]+"年"+(+p[1])+"月"+(+p[2])+"日";}
@@ -264,6 +339,25 @@ function block(b){
  if(typeof b==="string")return "<p>"+esc(b)+"</p>";
  return "<ul>"+b.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ul>";
 }
+// 添付文書の要点：小見出し（警告・効能…）ごとの箇条書き＋最後に出典1行。画面では details（最初たたむ）
+var PI_T="添付文書の要点（電子添文より）";
+function piBlock(p){
+ var h='<details class="pi"'+(piOpen?" open":"")+'><summary>'+PI_T+'</summary>';
+ p.g.forEach(function(g){h+='<h3 class="pih">'+esc(g[0])+'</h3>'+block(g[1]);});
+ return h+'<p class="pisrc">'+esc(p.src)+'</p></details>';
+}
+// 印刷・コピー用：details.pi を開いた形（div.pi＋h2）に置き換える。入れない設定なら外す
+function piFix(el){
+ Array.prototype.forEach.call(el.querySelectorAll("details.pi"),function(dt){
+  if(!$("oPI").checked){dt.parentNode.removeChild(dt);return;}
+  var dv=document.createElement("div");dv.className="pi";var h2=document.createElement("h2");
+  var sm=dt.querySelector("summary");h2.textContent=sm?sm.textContent:PI_T;dv.appendChild(h2);
+  Array.prototype.slice.call(dt.childNodes).forEach(function(n){if(n!==sm)dv.appendChild(n);});
+  dt.parentNode.replaceChild(dv,dt);});
+ return el;
+}
+document.addEventListener("toggle",function(e){if(e.target&&e.target.classList&&e.target.classList.contains("pi")&&e.target.closest("#paper"))piOpen=e.target.open;},true);
+$("oPI").addEventListener("change",function(){var b=$("oPI2");if(b)b.checked=this.checked;});
 function sheetHTML(d){
  var fac=$("fac").value.trim(),tel=$("tel").value.trim(),pn=$("pname").value.trim(),doc=$("pdoc").value.trim(),memo=$("memo").value;
  var isX=d.cat==="exam",isT=d.cat==="treat";
@@ -274,6 +368,7 @@ function sheetHTML(d){
  h+='<table class="sh-meta"><tr><td style="width:44%"><span class="lb">患者氏名</span>'+(pn?esc(pn):"&nbsp;")+'<span style="float:right">様</span></td><td style="width:26%"><span class="lb">説明日</span>'+esc(fmtDate($("pdate").value))+'</td><td><span class="lb">説明医師</span>'+(doc?esc(doc):"&nbsp;")+'</td></tr></table>';
  if(d.cat==="drug"){var rx=$("rx").value.trim();h+='<div class="sh-box"><div class="bt">あなたのお薬（処方の内容）</div>'+(rx?'<div class="sh-memo">'+esc(rx)+'</div>':'<div class="sh-rx">薬の名前・規格：<span class="ul"></span><br>1回 <span class="ul s"></span>　1日 <span class="ul s"></span> 回（朝・昼・夕・寝る前・頭痛のとき・その他：<span class="ul s"></span>）</div>')+'</div>';}
  d.s.forEach(function(s,i){if(secOff[i])return;h+="<h2>"+esc(s[0])+"</h2>"+block(s[1]);});
+ if(d.pis)h+=piBlock(d.pis);
  if($("oMemo").checked){
   h+='<div class="sh-box"><div class="bt">担当医からの説明（あなたの場合）</div>'+(memo.trim()?'<div class="sh-memo">'+esc(memo)+'</div>':'<div class="sh-lines"></div>')+'</div>';
  }
@@ -290,11 +385,11 @@ function sheetHTML(d){
 }
 function render(){
  $("cpTxt").disabled=$("cpWord").disabled=!cur;
- if(!cur){$("paper").innerHTML='<div class="note" style="padding:30px;text-align:center">左の一覧から、病名・検査・治療を選んでください。</div>';$("refscr").innerHTML="";return;}
+ if(!cur){$("paper").innerHTML='<div class="note" style="padding:30px;text-align:center">一覧から、病名・検査・治療・薬を選んでください。</div>';$("refscr").innerHTML="";return;}
  if(editing)return;
  $("paper").innerHTML=pv==="k"?makeCopy(sheetHTML(cur),"k"):sheetHTML(cur);
  var r="";if(cur.g&&cur.g.length){r="根拠："+cur.g.map(function(k){var g=GL[k];if(!g)return "";return g.u?'<a href="'+esc(g.u)+'" target="_blank" rel="noopener">'+esc(g.t)+'</a>':esc(g.t);}).join("／");}
- if(cur.cat==="drug"){var pt=cur.pi&&cur.pi.length?'<br><b style="color:#2f6b5e">添付文書の要点：電子添文（'+cur.pi.map(function(x){return esc(x.b+" "+x.rev);}).join("、")+'）と照合（2026年12月確認）。「（未照合）」とある値は原典で確かめてください</b>':'';r=(cur.v?'<b style="color:#2f6b5e">用量：PMDA添付文書と照合済み（2026年11〜12月）</b>':'<b style="color:#b3261e">用量：未照合（成書・一般的な目安）。印刷前に最新の添付文書で確認してください</b>')+pt+'<br>'+r;}
+ if(cur.cat==="drug"){var pt=cur.pi&&cur.pi.length?'<br><b style="color:#2f6b5e">添付文書の要点：電子添文と照合（2026年12月）。「（未照合）」は原典で確認</b>':'';r=(cur.v?'<b style="color:#2f6b5e">用量：PMDA添付文書と照合済み（2026年11〜12月）</b>':'<b style="color:#b3261e">用量：未照合（成書・一般的な目安）。印刷前に最新の添付文書で確認してください</b>')+pt+'<br>'+r;}
  else{var rel=related(cur);if(rel.length)r='<div style="margin-bottom:6px">関連する薬の説明：'+rel.map(function(x){return '<a href="#" data-go="'+x.id+'">'+esc(x.t.replace(/（.*$/,''))+'</a>';}).join('　')+'</div>'+r;}
  $("refscr").innerHTML=r;
  fit();
@@ -302,11 +397,11 @@ function render(){
 function brands(d){var m=d.t.match(/（(.+)）/);var out=[];var inner=m?m[1]:"";(inner+"、"+d.t.replace(/（.*$/,"")).split(/[、・：,]/).forEach(function(x){x=x.replace(/[（）]/g,"").trim();if(x.length>=3&&!/^(など|本態性振戦の薬|筋肉のこわばり|立ちくらみ|ALSの薬|スタチン|トリプタン|CGRP関連抗体薬|起立性低血圧)/.test(x))out.push(x);});return out;}
 var BR=null;function related(d){if(!BR){BR=[];DATA.forEach(function(x){if(x.cat==="drug")BR.push({id:x.id,t:x.t,b:brands(x)});});}
  var txt=JSON.stringify(d.s);return BR.filter(function(x){return x.b.some(function(b){return txt.indexOf(b)>=0;});});}
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-go]");if(a){e.preventDefault();select(a.getAttribute("data-go"));var it=document.querySelector('.item[data-id="'+a.getAttribute("data-go")+'"]');if(it)it.scrollIntoView({block:"nearest"});}});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-go]");if(a){e.preventDefault();select(a.getAttribute("data-go"),false,true);var it=document.querySelector('.item[data-id="'+a.getAttribute("data-go")+'"]');if(it&&!stacked())it.scrollIntoView({block:"nearest"});}});
 function fit(){
  var s=document.querySelector("#paper .sheet");if(!s)return;
  var w=$("paper").parentNode.clientWidth,pw=s.offsetWidth;
- if(window.innerWidth<=900&&pw>w){var k=w/pw;s.style.transform="scale("+k+")";s.parentNode.style.height=(s.offsetHeight*k+10)+"px";}
+ if(pw>w){var k=w/pw;s.style.transform="scale("+k+")";s.parentNode.style.height=(s.offsetHeight*k+10)+"px";}
  else{s.style.transform="";s.parentNode.style.height="";}
 }
 window.addEventListener("resize",fit);
@@ -340,7 +435,7 @@ function makeCopy(html,kind){
  return s.outerHTML;
 }
 function copies(html){var c=$("copies").value;if(c==="pt")return makeCopy(html,"pt");if(c==="k")return makeCopy(html,"k");return makeCopy(html,"k")+makeCopy(html,"pt");}
-function curSheet(){if(pv==="k"&&cur)return sheetHTML(cur);var s=document.querySelector("#paper .sheet");if(!s)return "";var c=s.cloneNode(true);c.removeAttribute("contenteditable");c.style.transform="";return c.outerHTML;}
+function curSheet(){var c;if(pv==="k"&&cur){var w=document.createElement("div");w.innerHTML=sheetHTML(cur);c=w.firstElementChild;}else{var s=document.querySelector("#paper .sheet");if(!s)return "";c=s.cloneNode(true);}c.removeAttribute("contenteditable");c.style.transform="";return piFix(c).outerHTML;}
 /* ===== Word・電子カルテに貼るためのコピー（いま画面に出ている用紙をそのまま写す。コピーした文字は保存しない） ===== */
 function sheetEl(){
  var s=document.querySelector("#paper .sheet");if(!s)return null;
@@ -350,7 +445,7 @@ function sheetEl(){
   for(var i=0;i<ac.length&&i<bc.length;i++){var cs=null;try{cs=getComputedStyle(ac[i]);}catch(e){}
    if(cs&&cs.display==="none")rm.push(bc[i]);else strip(ac[i],bc[i]);}
   rm.forEach(function(x){x.parentNode.removeChild(x);});})(s,c);
- c.removeAttribute("contenteditable");c.style.transform="";
+ c.removeAttribute("contenteditable");c.style.transform="";piFix(c);
  return c;
 }
 function hasCls(n,c){return n.nodeType===1&&n.classList&&n.classList.contains(c);}
@@ -395,6 +490,7 @@ function sheetText(el){
    L.push((bt?"【"+bt+"】":"")+(bt&&ft?"　":"")+ft);return;}
   if(hasCls(n,"sh-meta")){push(metaCells(n));return;}
   if(hasCls(n,"sh-lines")){L.push("＿＿＿＿＿＿＿＿＿＿");return;}
+  if(hasCls(n,"pih")){L.push("［"+lines(n).join(" ")+"］");return;}
   if(tg==="H1"||tg==="H2"||tg==="H3"){blank();L.push("■"+lines(n).join(" "));return;}
   if(tg==="LI"){var li=lines(n);if(li.length){L.push("・"+li[0]);push(li.slice(1));}return;}
   if(tg==="TABLE"){push(cellPairs(n));return;}
@@ -423,7 +519,7 @@ var WS={
  top:"margin:0 0 4pt",title:"margin:6pt 0 0;text-align:center;font-weight:bold;font-size:16pt",sub:"margin:0 0 6pt;text-align:center",
  tbl:"border-collapse:collapse;width:100%;margin:4pt 0",td:"border:1px solid #888;padding:3pt 5pt;vertical-align:bottom",lb:"font-size:8.5pt;color:#444",
  h2:"font-size:12pt;font-weight:bold;border-left:4pt solid #2f6b5e;padding-left:4pt;margin:8pt 0 2pt",
- p:"margin:0 0 2pt",ul:"margin:0 0 2pt;padding-left:18pt",li:"margin:0",
+ p:"margin:0 0 2pt",pih:"margin:4pt 0 0;color:#2f6b5e",ul:"margin:0 0 2pt;padding-left:18pt",li:"margin:0",
  box:"border-collapse:collapse;width:100%;margin:8pt 0 4pt",
  boxTd:"border:1.5pt solid #2f6b5e;padding:4pt 6pt",urgTd:"border:2pt solid #b3261e;padding:4pt 6pt",
  bt:"margin:0 0 2pt;font-weight:bold",ref:"margin:8pt 0 0;font-size:8.5pt;color:#444",foot:"margin:10pt 0 0;padding-top:3pt;border-top:1px solid #bbb;font-size:8.5pt;color:#555"
@@ -467,6 +563,8 @@ function sheetWordHTML(el){
   if(hasCls(n,"sh-sub")){h+=P(WS.sub,ihtml(n).trim());return;}
   if(hasCls(n,"sh-meta")){h+=wTable(n,"meta");return;}
   if(hasCls(n,"sh-lines")){h+=P(WS.p,"＿＿＿＿＿＿＿＿＿＿");return;}
+  if(hasCls(n,"pih")){h+=P(WS.pih,"<b>"+ihtml(n).trim()+"</b>");return;}
+  if(hasCls(n,"pisrc")){h+=P(WS.ref,ihtml(n).trim());return;}
   if(tg==="H1"||tg==="H2"||tg==="H3"){h+='<h2 style="'+WS.h2+'">'+ihtml(n).trim()+"</h2>";return;}
   if(tg==="UL"||tg==="OL"){h+="<"+tg.toLowerCase()+' style="'+WS.ul+'">';
    Array.prototype.forEach.call(n.children,function(li){h+='<li style="'+WS.li+'">'+ihtml(li).trim()+"</li>";});h+="</"+tg.toLowerCase()+">";return;}
@@ -507,7 +605,7 @@ window.addEventListener("afterprint",function(){filled=false;$("printArea").inne
 
 list();
 var h=(location.hash||"").slice(1);
-if(h)select(h);else render();
+if(h)select(h,false,true);else render();
 })();
 </script>
 <!--WARD_BODY-->
