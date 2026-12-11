@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2A6F86">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="めまい・失神ナビ">
+<title>めまい・失神ナビ</title>
+<script src="../karte-copy.js"></script>
+<style>
+/* 基調色：深い青緑（めまい・失神）。prion と同じ形（下部タブ・場面→最小入力→結論固定→カルテ用コピー） */
+:root{
+  --bg:#F3F7F8; --surface:#FFFFFF; --ink:#16232A; --muted:#4F5F66; --line:#D8E3E7;
+  --accent:#2A6F86; --accent-strong:#1D566A; --accent-soft:#E3F1F5;
+  --ok:#2E7D4F; --ok-soft:#E5F3EA; --warn:#A45A06; --warn-soft:#FDEEDC; --crit:#B42318; --crit-soft:#FDE7E5; --info:#2B5B9A; --info-soft:#E7EEF8;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Meiryo","Noto Sans JP",system-ui,sans-serif;
+  --r:12px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#11181B; --surface:#1A2327; --ink:#E8F0F2; --muted:#A7B7BD; --line:#2F3D43;
+  --accent:#7CC3DA; --accent-strong:#A5D8E8; --accent-soft:#16313A;
+  --ok:#5CC48A; --ok-soft:#173326; --warn:#F0A35A; --warn-soft:#3A2614; --crit:#F27A6E; --crit-soft:#3D1C1A; --info:#8DB7F2; --info-soft:#18263A;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:var(--info)}
+.app{max-width:680px;margin:0 auto;padding:0 calc(14px + env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:19px;font-weight:900;margin:0;white-space:nowrap}
+.brand small{color:var(--muted);font-size:13px;margin-left:auto}
+@media (max-width:420px){.brand small{display:none}}
+section.view{display:none;padding-top:12px}
+section.view.active{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 8px;line-height:1.4}
+.card h2 small{font-size:13px;color:var(--muted);font-weight:500}
+.card h3{font-size:16px;margin:14px 0 6px;color:var(--accent-strong)}
+.q{margin-top:12px}
+.q:first-of-type{margin-top:0}
+.ql{font-size:16px;font-weight:700;color:var(--muted)}
+.ql small{font-size:13px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;line-height:1.3;text-align:left}
+.chip small{display:block;font-size:13px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.9}
+@media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#0B1A20}}
+details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+details.more>summary{cursor:pointer;font-weight:700;font-size:16px;color:var(--accent-strong);min-height:44px;display:flex;align-items:center;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"＋";margin-right:.3em}
+details.more[open]>summary::before{content:"－"}
+.verdict{border:1.5px solid var(--line);border-left-width:6px;border-radius:var(--r);padding:12px 14px;margin-bottom:8px;background:var(--surface)}
+.verdict.ok{border-color:var(--ok);background:var(--ok-soft)}.verdict.warn{border-color:var(--warn);background:var(--warn-soft)}.verdict.crit{border-color:var(--crit);background:var(--crit-soft)}.verdict.info{border-color:var(--info);background:var(--info-soft)}
+.pill{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:1px 9px;border:1px solid currentColor;color:var(--accent-strong);white-space:nowrap}
+.verdict .big{font-size:17px;font-weight:800;line-height:1.45;margin-top:4px}
+.verdict .sub{font-size:16px;margin-top:6px}
+.verdict ul{margin:4px 0 0;padding-left:1.2em}
+.verdict li{margin:2px 0}
+.wait{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:var(--muted);background:var(--surface)}
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 12px}
+.kc-btn{flex:none;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+@media (prefers-color-scheme: dark){.kc-btn{color:#0B1A20}}
+.kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kc-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.4;color:var(--muted)}
+.it{border:1px solid var(--line);border-left:5px solid var(--info);border-radius:10px;padding:8px 10px;margin-top:8px;background:var(--bg)}
+.it.ok{border-left-color:var(--ok)}.it.warn{border-left-color:var(--warn);background:var(--warn-soft)}.it.crit{border-left-color:var(--crit);background:var(--crit-soft)}
+.it .h{font-weight:800;font-size:16px;line-height:1.4}
+.it .m{font-size:16px;line-height:1.6;margin-top:3px}
+.it .m ul{margin:2px 0 0;padding-left:1.15em}
+.st{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.st.off{color:var(--warn)}
+.st.v{color:var(--ok)}
+.st.ov{color:var(--info)}
+.note{background:var(--info-soft);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6;margin-top:8px}
+.caution{background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6;margin-top:8px}
+ul.plain{margin:4px 0 0;padding-left:1.2em}
+ul.plain li{margin:3px 0}
+table.tb{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+table.tb th,table.tb td{border-top:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:top}
+table.tb th{font-size:13px;color:var(--muted)}
+table.tb td:first-child{font-weight:700}
+.wrapx{overflow-x:auto}
+.btn{font:inherit;font-size:16px;font-weight:700;border:1px solid var(--accent);background:var(--surface);color:var(--accent-strong);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.row-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.scn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scn button{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px;min-height:76px;cursor:pointer}
+.scn button b{display:block;font-size:17px;color:var(--accent-strong)}
+.scn button span{font-size:13px;color:var(--muted);line-height:1.4;display:block}
+.xl{font-weight:700}
+.refs{padding-left:1.3em;margin:0;font-size:14px}
+.refs li{margin:6px 0}
+.refs a{word-break:break-all}
+.src{font-size:13px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.lead{font-size:16px;color:var(--muted);margin:0 0 6px}
+.calc{font-size:14px;color:var(--muted);margin-top:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{font:inherit;font-size:13px;border:0;background:none;color:var(--muted);padding:8px 0 10px;min-height:56px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+nav.tabs button b{font-size:16px}
+nav.tabs button[aria-selected="true"]{color:var(--accent-strong)}
+nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:16px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media print{nav.tabs,.kc,.toast{display:none!important}header.top{position:static}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+nav.tabs .in{grid-template-columns:repeat(4,1fr)}
+.scn button{min-height:92px}
+/* 手技の模式図 */
+.man .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.step{margin:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 6px 8px;position:relative}
+.step .sn{position:absolute;top:4px;left:6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+@media (prefers-color-scheme: dark){.step .sn{color:#0B1A20}}
+.step figcaption{font-size:14px;line-height:1.45;margin-top:2px}
+svg.fig{width:100%;height:auto;display:block}
+svg.fig .hd{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+svg.fig .ns{fill:var(--accent);stroke:var(--accent-strong);stroke-width:1}
+svg.fig .ear{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+svg.fig .ear.er{fill:var(--warn-soft);stroke:var(--warn)}
+svg.fig .bed{stroke:var(--muted);stroke-width:3;stroke-linecap:round}
+svg.fig .bedf{fill:var(--line)}
+svg.fig .bd{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+svg.fig .arw{fill:none;stroke:var(--crit);stroke-width:2.2}
+svg.fig .lb2{font-size:10px;fill:var(--muted)}
+svg.fig .lb3{font-size:11px;font-weight:700;fill:var(--ink)}
+svg.fig .lb3.er{fill:var(--warn)}
+@media print{.man .steps{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><h1>めまい・失神ナビ</h1><small>急性めまい・頭位めまい・失神</small></div>
+</header>
+
+<!-- ===================== はじめ（場面未選択） ===================== -->
+<section class="view active" id="v-home">
+  <div class="wait">下の場面（急性めまい・頭位めまい・失神）を選ぶと、ここに結論が出ます。</div>
+  <div class="card">
+    <h2>場面を選ぶ</h2>
+    <div class="scn">
+      <button type="button" data-go="v-avs"><b>急性めまい</b><span>続くめまい：HINTS＋（頭位インパルス・眼振・斜偏倚・聴力）と歩行で中枢を見分ける</span></button>
+      <button type="button" data-go="v-bppv"><b>頭位めまい</b><span>頭位で起こる反復性めまい：BPPV の型と、Epley・Lempert・Gufoni の手順図</span></button>
+      <button type="button" data-go="v-syn"><b>失神</b><span>本当に失神か・心原性の危険サイン・Canadian Syncope Risk Score で帰宅か入院か</span></button>
+      <button type="button" data-go="v-ref"><b>資料</b><span>基準・点数表・出典・代表例</span></button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>早見表 <small>入力なしで使う要点</small></h2>
+    <div class="caution"><b>印の意味：</b><span class="st v">照合済</span> は出典（資料タブ）の要旨・本文と照らし合わせたもの、<span class="st off">未照合</span> はまだのもの。最終判断は診察と原典で行う。</div>
+    <div class="wrapx"><table class="tb" style="margin-top:8px">
+      <tr><th>項目</th><th>要点</th></tr>
+      <tr><td>まず分ける</td><td>めまいの性状より、<b>時間経過と誘因</b>で分ける：①持続する（急性前庭症候群）②頭位で誘発される短い反復 ③誘因のない反復（TIA を考える）<span class="st v">照合済</span>（海外 GRACE-3）</td></tr>
+      <tr><td>急性めまい：眼振あり</td><td>HINTS を使う（訓練を受けた医師が、眼振のある患者に）。中枢のしるし：<b>頭位インパルスが正常</b>・<b>注視で向きが変わる眼振</b>・<b>斜偏倚</b>。1つでもあれば中枢を疑う <span class="st v">照合済</span></td></tr>
+      <tr><td>HINTS＋</td><td>新たな片側の難聴を加える（AICA 梗塞）。中枢病変に対し HINTS 感度96.8%・特異度98.5%、HINTS＋ 感度99.2%・特異度97.0%（Newman-Toker 2013）<span class="st v">照合済</span></td></tr>
+      <tr><td>急性めまい：眼振なし</td><td>HINTS は使えない。<b>歩行・体幹の不安定さ</b>で判断（支えなしで歩けない・立っていられない→中枢を疑う）<span class="st v">照合済</span>（GRACE-3、Carmona 2016）</td></tr>
+      <tr><td>画像</td><td>脳卒中を見つける目的の頭部CTは勧めない。MRI は HINTS が中枢か判断に迷う例の確認に。発症48時間以内の拡散強調画像は12〜14%で偽陰性 <span class="st v">照合済</span></td></tr>
+      <tr><td>BPPV</td><td>後半規管型は Dix-Hallpike で回旋性＋上眼瞼向きの眼振、外側半規管型は仰臥位の左右頭位で水平性の方向交代性眼振（向地性・背地性）<span class="st v">照合済</span>。治療は頭位治療（耳石置換法）を強く推奨、治療後の体位制限は不要 <span class="st v">照合済</span>（国内 BPPV 診療GL 2023・海外 AAO-HNS 2017）</td></tr>
+      <tr><td>失神</td><td>まず本当に失神か（てんかん・低血糖・転倒・脳卒中と区別）。心原性の危険サインがあれば点数に関係なく精査・入院。なければ Canadian Syncope Risk Score（16歳以上・発症24時間以内・救急外来で原因不明）で30日の重篤なできごとの危険度 <span class="st v">照合済</span>（項目と閾値。点数は <span class="st off">未照合</span>）</td></tr>
+    </table></div>
+  </div>
+  <div class="note">診療判断の補助です。最終判断は診察と原典で行ってください。入力はこの端末にだけ保存し、送信しません。患者の氏名・IDは入れないでください。</div>
+</section>
+
+<!-- ===================== 急性めまい（急性前庭症候群） ===================== -->
+<section class="view" id="v-avs">
+  <div id="avsOut" aria-live="polite"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="avs-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="avs-kct"></span></div>
+  <div class="card">
+    <h2>急性めまい <small>続くめまい・嘔気・頭を動かすと悪化・歩行不安定</small></h2>
+    <div class="note" id="avsProf" hidden></div>
+    <div class="q"><div class="ql">経過</div><div class="chips" data-one="avs.course">
+      <button type="button" class="chip" data-v="cont">続いている<small>数時間〜数日、ずっと</small></button>
+      <button type="button" class="chip" data-v="pos">頭を動かしたときだけ短く起こる<small>→ 頭位めまいへ</small></button>
+      <button type="button" class="chip" data-v="spon">誘因なく起こり、数分〜数時間でおさまる<small>反復</small></button>
+    </div></div>
+    <div class="q"><div class="ql">自発眼振 <small>正面視と左右の注視で</small></div><div class="chips" data-one="avs.nys">
+      <button type="button" class="chip" data-v="none">なし</button>
+      <button type="button" class="chip" data-v="uni">一方向の水平性<small>どちらを見ても同じ向き</small></button>
+      <button type="button" class="chip" data-v="dc">注視で向きが変わる<small>右を見ると右向き・左を見ると左向き</small></button>
+      <button type="button" class="chip" data-v="vt">垂直性・純回旋性</button>
+    </div></div>
+    <div class="q" id="avsHintsQ"><div class="ql">頭位インパルス試験 <small>水平・左右</small></div><div class="chips" data-one="avs.hit">
+      <button type="button" class="chip" data-v="abn">異常<small>片側で追いつきのサッケード</small></button>
+      <button type="button" class="chip" data-v="nor">正常<small>両側とも目が固視を保つ</small></button>
+      <button type="button" class="chip" data-v="u">未施行・判断できない</button>
+    </div></div>
+    <div class="q"><div class="ql">斜偏倚 <small>交代遮閉試験で上下のずれ</small></div><div class="chips" data-one="avs.skew">
+      <button type="button" class="chip" data-v="y">あり</button>
+      <button type="button" class="chip" data-v="n">なし</button>
+      <button type="button" class="chip" data-v="u">未施行</button>
+    </div></div>
+    <div class="q"><div class="ql">新たな片側の聴力低下 <small>指こすり・音叉など</small></div><div class="chips" data-one="avs.hear">
+      <button type="button" class="chip" data-v="y">あり</button>
+      <button type="button" class="chip" data-v="n">なし</button>
+      <button type="button" class="chip" data-v="u">未確認</button>
+    </div></div>
+    <div class="q"><div class="ql">歩行・体幹 <small>Carmona の分け方</small></div><div class="chips" data-one="avs.gait">
+      <button type="button" class="chip" data-v="g1">自力で歩ける<small>ふらつきは軽〜中等度（grade 0〜1）</small></button>
+      <button type="button" class="chip" data-v="g2">支えなしでは歩けない<small>立つと強くふらつく（grade 2）</small></button>
+      <button type="button" class="chip" data-v="g3">座っても立っても倒れる<small>（grade 3）</small></button>
+      <button type="button" class="chip" data-v="u">評価できない</button>
+    </div></div>
+    <details class="more"><summary>詳しく（ほかの神経症状・頭頸部痛）</summary>
+      <div class="q"><div class="ql">ほかの神経症状 <small>あるものをすべて</small></div><div class="chips" data-multi="avs.fx">
+        <button type="button" class="chip" data-v="dys">構音障害・嚥下障害</button>
+        <button type="button" class="chip" data-v="dip">複視</button>
+        <button type="button" class="chip" data-v="sen">顔面・半身の感覚障害</button>
+        <button type="button" class="chip" data-v="atx">四肢の運動失調</button>
+        <button type="button" class="chip" data-v="wk">麻痺</button>
+        <button type="button" class="chip" data-v="hor">Horner 徴候</button>
+        <button type="button" class="chip" data-v="loc">意識障害</button>
+      </div></div>
+      <div class="q"><div class="ql">頭痛・後頸部痛</div><div class="chips" data-one="avs.pain">
+        <button type="button" class="chip" data-v="y">新たな頭痛・後頸部痛あり<small>椎骨動脈解離・小脳出血</small></button>
+        <button type="button" class="chip" data-v="n">なし</button>
+      </div></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>HINTS のとり方 <small>要点（自分の言葉でまとめた）</small></h2>
+    <ul class="plain">
+      <li><b>頭位インパルス</b>：正面の目標を見させ、頭を左右に小さく速く（10〜20°）回す。末梢障害の側に回したとき、目が遅れて追いつきのサッケードが出る＝<b>異常（末梢らしい）</b>。急性めまいで<b>正常なら中枢を疑う</b> <span class="st v">照合済</span>（考え方）</li>
+      <li><b>眼振</b>：前庭神経炎は一方向の水平（回旋混じり）で、健側を見ると強くなる。注視で向きが変わる・垂直・純回旋は中枢 <span class="st off">未照合</span>（細かい性状）</li>
+      <li><b>斜偏倚</b>：片目ずつ交互に覆い、覆いを外した目が上下に動けば陽性＝中枢（とくに脳幹）<span class="st v">照合済</span></li>
+      <li>HINTS は<b>眼振のある急性前庭症候群</b>に使う検査。誘発性・反復性のめまいや、眼振のない例に当てはめない <span class="st v">照合済</span>（GRACE-3）</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 頭位めまい（BPPV） ===================== -->
+<section class="view" id="v-bppv">
+  <div id="bpOut" aria-live="polite"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="bp-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="bp-kct"></span></div>
+  <div class="card">
+    <h2>頭位で誘発される反復性めまい</h2>
+    <div class="q"><div class="ql">頭位検査で見えた眼振</div><div class="chips" data-one="bp.type">
+      <button type="button" class="chip" data-v="pc">Dix-Hallpike で回旋性＋上眼瞼向き<small>数秒遅れて出て、1分以内に弱まる</small></button>
+      <button type="button" class="chip" data-v="geo">仰臥位で左右に頭を向けると水平性・向地性<small>下になった耳の方へ打つ（左右とも）</small></button>
+      <button type="button" class="chip" data-v="apo">仰臥位で左右に頭を向けると水平性・背地性<small>上になった耳の方へ打つ（左右とも）</small></button>
+      <button type="button" class="chip" data-v="none">眼振は見えない<small>めまいの訴えだけ</small></button>
+      <button type="button" class="chip" data-v="atyp">合わない眼振<small>下眼瞼向き・弱まらず続く・頭位と合わない</small></button>
+    </div></div>
+    <div class="q" id="bpSideQ"><div class="ql" id="bpSideL">患側</div><div class="chips" data-one="bp.side">
+      <button type="button" class="chip" data-v="R" id="bpR">右</button>
+      <button type="button" class="chip" data-v="L" id="bpL">左</button>
+    </div><p class="calc" id="bpSideH"></p></div>
+    <details class="more"><summary>詳しく（中枢を疑う所見・手技ができるか）</summary>
+      <div class="q"><div class="ql">中枢を疑う所見 <small>あるものをすべて</small></div><div class="chips" data-multi="bp.red">
+        <button type="button" class="chip" data-v="neuro">ほかの神経症状<small>構音・複視・失調・麻痺</small></button>
+        <button type="button" class="chip" data-v="ha">新たな頭痛・後頸部痛</button>
+        <button type="button" class="chip" data-v="vomit">頭位と関係なく強い嘔吐が続く</button>
+        <button type="button" class="chip" data-v="fail">頭位治療を数回しても良くならない</button>
+      </div></div>
+      <div class="q"><div class="ql">手技を控える・工夫する事情</div><div class="chips" data-multi="bp.lim">
+        <button type="button" class="chip" data-v="neck">頸椎の病気・頸部を後屈できない</button>
+        <button type="button" class="chip" data-v="back">腰・体を動かしにくい</button>
+        <button type="button" class="chip" data-v="fall">転倒の危険が高い・見守りがない</button>
+      </div></div>
+    </details>
+  </div>
+  <div id="bpFig"></div>
+</section>
+
+<!-- ===================== 失神 ===================== -->
+<section class="view" id="v-syn">
+  <div id="synOut" aria-live="polite"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="syn-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="syn-kct"></span></div>
+  <div class="card">
+    <h2>1 本当に失神か</h2>
+    <div class="note" id="synProf" hidden></div>
+    <div class="chips" data-one="syn.tloc">
+      <button type="button" class="chip" data-v="syn">失神らしい<small>短い意識消失で、自然に速やかに元に戻った</small></button>
+      <button type="button" class="chip" data-v="sz">てんかん発作を疑う<small>発作後もうろうが長い・舌の側面を咬む</small></button>
+      <button type="button" class="chip" data-v="pers">意識障害が続いている</button>
+      <button type="button" class="chip" data-v="fall">転倒だけ・意識は保たれていた</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>2 心原性・重い原因の危険サイン <small>あるものをすべて</small></h2>
+    <div class="chips" data-multi="syn.red">
+      <button type="button" class="chip" data-v="exer">労作中・臥位での失神</button>
+      <button type="button" class="chip" data-v="palp">直前の動悸</button>
+      <button type="button" class="chip" data-v="nopro">前ぶれなし・突然</button>
+      <button type="button" class="chip" data-v="chest">胸痛・呼吸困難・腹痛・頭痛を伴う</button>
+      <button type="button" class="chip" data-v="shd">重い構造的心疾患・冠動脈疾患・心不全</button>
+      <button type="button" class="chip" data-v="fam">若年の突然死の家族歴</button>
+      <button type="button" class="chip" data-v="ecg">心電図異常<small>房室ブロック・徐脈・VT・QT延長・Brugada型・虚血</small></button>
+      <button type="button" class="chip" data-v="bleed">出血・貧血（下血・吐血）</button>
+      <button type="button" class="chip" data-v="sbp">収縮期血圧 90 未満が続く</button>
+    </div>
+    <p class="calc">危険サインは ESC 2018・ACC/AHA/HRS 2017・国内 JCS/JHRS 2022 に共通する主なものを自分の言葉で並べた <span class="st off">未照合</span>（各ガイドラインの表と1対1ではない）</p>
+  </div>
+  <div class="card">
+    <h2>3 Canadian Syncope Risk Score <small>救急外来の評価で原因が分からないとき</small></h2>
+    <div class="q"><div class="ql">血管迷走神経反射を起こしやすい状況<small>暑い・混んだ場所、長い立位、恐怖・感情・痛み</small></div><div class="chips" data-one="syn.vv">
+      <button type="button" class="chip" data-v="y">あり</button><button type="button" class="chip" data-v="n">なし</button></div></div>
+    <div class="q"><div class="ql">心疾患の既往<small>冠動脈疾患・心房細動/粗動・心不全・弁膜症</small></div><div class="chips" data-one="syn.hd">
+      <button type="button" class="chip" data-v="y">あり</button><button type="button" class="chip" data-v="n">なし</button></div></div>
+    <div class="q"><div class="ql">救急外来での収縮期血圧が一度でも 90 未満または 180 超</div><div class="chips" data-one="syn.bp">
+      <button type="button" class="chip" data-v="y">あり</button><button type="button" class="chip" data-v="n">なし</button></div></div>
+    <div class="q"><div class="ql">トロポニンが健常者の99パーセンタイル超</div><div class="chips" data-one="syn.tn">
+      <button type="button" class="chip" data-v="y">上昇</button><button type="button" class="chip" data-v="n">基準内</button><button type="button" class="chip" data-v="u">未測定</button></div></div>
+    <div class="q"><div class="ql">心電図 <small>あるものをすべて（なければ空のまま）</small></div><div class="chips" data-multi="syn.ekg">
+      <button type="button" class="chip" data-v="axis">QRS軸 −30°未満 または 100°超</button>
+      <button type="button" class="chip" data-v="qrs">QRS幅 130ms 超</button>
+      <button type="button" class="chip" data-v="qtc">QTc 480ms 超</button>
+    </div><div class="chips" data-one="syn.ekgdone" style="margin-top:6px">
+      <button type="button" class="chip" data-v="y">心電図は確認済み</button><button type="button" class="chip" data-v="n">未施行</button></div></div>
+    <div class="q"><div class="ql">救急外来での診断</div><div class="chips" data-one="syn.dx">
+      <button type="button" class="chip" data-v="vv">血管迷走神経性失神</button>
+      <button type="button" class="chip" data-v="card">心原性失神</button>
+      <button type="button" class="chip" data-v="oth">どちらでもない<small>起立性など・不明</small></button>
+    </div></div>
+    <p class="calc">項目と閾値は原著の要旨と照合 <span class="st v">照合済</span>。各項目の点数・点数ごとの危険度・区分の境目は <span class="st off">未照合</span>（本文の表を読めていない）。</p>
+  </div>
+</section>
+
+<!-- ===================== 資料 ===================== -->
+<section class="view" id="v-ref">
+  <div class="card">
+    <h2>急性めまい：HINTS と HINTS＋ <small>海外では（原著）</small></h2>
+    <div class="wrapx"><table class="tb">
+      <tr><th>項目</th><th>末梢らしい</th><th>中枢を疑う</th></tr>
+      <tr><td>頭位インパルス</td><td>片側で異常</td><td>両側とも正常</td></tr>
+      <tr><td>眼振</td><td>一方向の水平性</td><td>注視で向きが変わる（垂直・純回旋も）</td></tr>
+      <tr><td>斜偏倚</td><td>なし</td><td>あり</td></tr>
+      <tr><td>聴力（＋）</td><td>変化なし</td><td>新たな片側の難聴</td></tr>
+    </table></div>
+    <ul class="plain">
+      <li>Kattah 2009：血管危険因子のある急性前庭症候群101例で、3つのうち1つでも中枢所見があれば脳卒中に感度100%・特異度96%。発症48時間以内の拡散強調画像は12%で偽陰性 <span class="st v">照合済</span></li>
+      <li>Newman-Toker 2013：190例。脳卒中に対し HINTS 感度96.5%・特異度84.4%。中枢病変全体に HINTS 感度96.8%・特異度98.5%、HINTS＋ 感度99.2%・特異度97.0%。ABCD2（4点以上）は感度61.1%で役に立たない。初回MRIは梗塞の14.3%で偽陰性 <span class="st v">照合済</span></li>
+      <li>Carmona 2016：体幹失調 grade 3 は脳卒中だけ。grade 2〜3 は AICA/PICA 梗塞に感度92.9%・特異度61.1% <span class="st v">照合済</span></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>海外では：GRACE-3（米国救急医学会系、2023） <small>急性めまい・回転性めまい</small></h2>
+    <ul class="plain">
+      <li>急性前庭症候群で眼振あり：HINTS（訓練を受けた医師）、指こすりで聴力も確認</li>
+      <li>眼振なし：歩行の不安定さの程度で判断</li>
+      <li>脳卒中の判断に頭部CTは使わない。HINTS ができる医師がいれば MRI をルーチンの初回検査にしない。中枢・判断に迷う HINTS では MRI で確認</li>
+      <li>誘因のない反復性めまい：脳虚血の症状・所見を探し、TIA が心配なら CTA・MRA</li>
+      <li>頭位で誘発される反復性めまい：Dix-Hallpike で後半規管型 BPPV を診断。CT は使わず、MRI も典型例ではルーチンにしない</li>
+      <li>前庭神経炎：短期間のステロイドを選択肢として考える</li>
+    </ul>
+    <p class="src">GRACE-3 の要旨（15の推奨）と照合 <span class="st v">照合済</span>。HINTS は訓練なしの救急医では不正確になりうる、という注意も要旨にある。</p>
+  </div>
+  <div class="card">
+    <h2>国内：BPPV の分類と治療 <small>日本めまい平衡医学会</small></h2>
+    <ul class="plain">
+      <li>後半規管型：Dix-Hallpike 法で回旋性眼振。外側半規管型：仰臥位の頭位で水平性の向地性または背地性眼振 <span class="st v">照合済</span>（Imai 2017。学会の診療指針に基づく総説）</li>
+      <li>BPPV 診療ガイドライン 2023年版（学会）：頭位治療（耳石置換法）を強く推奨。手技中の乳突部振動・治療後の体位制限は上乗せ効果なし。自然に治ることが多いので、発症から1週間は頭位治療をせずに経過をみてもよい。危険因子は女性・ビタミンD低値・骨粗鬆症・片頭痛・頭部外傷・総コレステロール高値。ビタミンD低値の例ではビタミンD・カルシウム補充で再発が減る <span class="st v">照合済</span>（学会委員会の英文要約 Imai 2026 の要旨）</li>
+      <li>ガイドライン本文（2023年版）そのものは読めていない <span class="st off">未照合</span></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>海外では：BPPV <small>AAO-HNS 2017・Bárány 学会 2015</small></h2>
+    <ul class="plain">
+      <li>後半規管型は Dix-Hallpike（座位→仰臥位、頭を45°回し約20°後屈）で回旋性・上眼瞼向きの眼振で診断し、頭位治療を行う（強い推奨）。治療後の体位制限はしない（強い推奨）<span class="st v">照合済</span></li>
+      <li>Dix-Hallpike で水平性または眼振なしなら仰臥位の左右頭位（supine roll test）で外側半規管型を調べる <span class="st v">照合済</span></li>
+      <li>典型例に画像・前庭機能検査をルーチンにしない。前庭抑制薬（抗ヒスタミン薬・ベンゾジアゼピン）をルーチンに使わない。1か月以内に再評価 <span class="st v">照合済</span></li>
+      <li>外側半規管型（向地性）：barbecue（Lempert）法 69.1%、Gufoni 法 60.9%、偽手技 35.4%（初日・最大2回）<span class="st v">照合済</span>（Kim 2012）</li>
+      <li>外側半規管型（背地性）：Gufoni 法（患側を下にして横になり、頭を上へ回す）73.1%、頭振り法 62.3%、偽手技 34.7% <span class="st v">照合済</span>（Kim 2012）</li>
+    </ul>
+    <p class="calc">患側の決め方（向地性は眼振が強い側、背地性は弱い側）と、各手技の保持時間は <span class="st off">未照合</span>。</p>
+  </div>
+  <div class="card">
+    <h2>失神：Canadian Syncope Risk Score <small>海外では（カナダ、救急外来）</small></h2>
+    <div class="wrapx"><table class="tb">
+      <tr><th>項目</th><th>点</th></tr>
+      <tr><td>血管迷走神経反射を起こしやすい状況</td><td>−1</td></tr>
+      <tr><td>心疾患の既往</td><td>＋1</td></tr>
+      <tr><td>収縮期血圧 90未満 または 180超</td><td>＋2</td></tr>
+      <tr><td>トロポニン 99パーセンタイル超</td><td>＋2</td></tr>
+      <tr><td>QRS軸 −30°未満 または 100°超</td><td>＋1</td></tr>
+      <tr><td>QRS幅 130ms超</td><td>＋1</td></tr>
+      <tr><td>QTc 480ms超</td><td>＋2</td></tr>
+      <tr><td>救急外来の診断：血管迷走神経性</td><td>−2</td></tr>
+      <tr><td>救急外来の診断：心原性</td><td>＋2</td></tr>
+    </table></div>
+    <div class="wrapx"><table class="tb" style="margin-top:8px">
+      <tr><th>区分</th><th>点</th><th>30日の重篤なできごと（推定）</th></tr>
+      <tr><td>とても低い</td><td>−3〜−2</td><td>0.4〜0.7%</td></tr>
+      <tr><td>低い</td><td>−1〜0</td><td>1.2〜1.9%</td></tr>
+      <tr><td>中等度</td><td>1〜3</td><td>3.1〜8.1%</td></tr>
+      <tr><td>高い</td><td>4〜5</td><td>12.9〜19.7%</td></tr>
+      <tr><td>とても高い</td><td>6〜11</td><td>28.9〜83.6%</td></tr>
+    </table></div>
+    <ul class="plain">
+      <li>導出（2016）：16歳以上・発症24時間以内に救急外来を受診した失神4030例。重篤なできごと＝30日以内の死亡・心筋梗塞・不整脈・構造的心疾患・肺塞栓・重い出血・処置。9項目、合計 −3〜11点、危険度は −3点 0.4% 〜 11点 83.6%。−1点以上を陽性とすると感度97.7% <span class="st v">照合済</span></li>
+      <li>検証（2020）：3819例。とても低い群 0.3%（3/1631）〜とても高い群 51.3%（40/78）。とても低い・低い群に死亡・心室性不整脈なし。−1点を閾値に感度97.8%・特異度44.3%。結論：救急外来で重い原因が見つからないときに使い、とても低い・低い群は概ね帰宅、高い群は短期入院を考える <span class="st v">照合済</span></li>
+      <li>上の点数表と区分ごとの推定値（−3・11点以外）は記憶に基づく <span class="st off">未照合</span>。使う前に原著の表で確かめる</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>失神のガイドライン <small>国内と海外</small></h2>
+    <ul class="plain">
+      <li>国内：JCS/JHRS 2022 不整脈の診断とリスク評価に関するガイドライン（失神の評価を含む）。本文は読めていない <span class="st off">未照合</span></li>
+      <li>海外では：2018 ESC 失神ガイドライン、2017 ACC/AHA/HRS 失神ガイドライン。初期評価（病歴・診察・起立時血圧・12誘導心電図）と高リスク所見での入院・精査が骨格 <span class="st off">未照合</span>（本文の表は読めていない）</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>未照合の一覧</h2>
+    <ul class="plain" id="todoList"></ul>
+  </div>
+  <div class="card">
+    <h2>出典</h2>
+    <p class="lead">PubMed でタイトル・雑誌・巻頁を確かめた（2026年12月11日）。<span class="st v">確認済</span></p>
+    <ol class="refs" id="refList"></ol>
+  </div>
+  <div class="card">
+    <h2>代表例で確かめる</h2>
+    <div class="row-btn" id="exBtns"></div>
+  </div>
+  <div class="card">
+    <h2>このアプリについて</h2>
+    <p style="margin:0">場面を選び、少しの入力で結論を上に出す。入力はこの端末にだけ保存し、送信しない。患者の氏名・IDは入力しない。診療判断の補助であり、最終判断は診察と原典で行う。手技の図は自作の模式図。</p>
+    <p style="margin-top:10px">関連：<a class="xl" href="../er/">ER業務支援ナビ</a>　<a class="xl" href="../ans/">自律神経ナビ（起立性低血圧）</a>　<a class="xl" href="../aed/">抗てんかん薬ナビ</a>　<a class="xl" href="../rpt/">再開通療法適応チェッカー</a></p>
+    <p style="margin-top:10px">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  </div>
+</section>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path id="ahp" d="M0 0L10 5L0 10z" fill="#B42318"/></marker></defs></svg>
+<div class="toast" id="toast" role="status"></div>
+<nav class="tabs" role="tablist" aria-label="場面"><div class="in">
+  <button type="button" role="tab" data-view="v-avs" aria-selected="false"><b>急性</b>HINTS＋</button>
+  <button type="button" role="tab" data-view="v-bppv" aria-selected="false"><b>頭位</b>BPPV</button>
+  <button type="button" role="tab" data-view="v-syn" aria-selected="false"><b>失神</b>帰宅か入院</button>
+  <button type="button" role="tab" data-view="v-ref" aria-selected="false"><b>資料</b>基準・出典</button>
+</div></nav>
+
+<script>
+var APP_VER="ver1_2026-12-11a";
+(function(){
+"use strict";
+var KEY="dizzy-v1";
+var FILE=location.protocol==="file:";
+function $(id){return document.getElementById(id);}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+var OFF='<span class="st off">未照合</span>',OK='<span class="st v">照合済</span>';
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},2200);}
+
+/* ---------- 出典（PubMed でタイトル・雑誌・巻頁を確かめたもの） ---------- */
+var R=[
+  {t:"Kattah JC, et al. HINTS to diagnose stroke in the acute vestibular syndrome: three-step bedside oculomotor examination more sensitive than early MRI diffusion-weighted imaging. Stroke. 2009;40:3504-10.",u:"https://pubmed.ncbi.nlm.nih.gov/19762709/"},
+  {t:"Newman-Toker DE, et al. HINTS outperforms ABCD2 to screen for stroke in acute continuous vertigo and dizziness. Acad Emerg Med. 2013;20:986-96.",u:"https://pubmed.ncbi.nlm.nih.gov/24127701/"},
+  {t:"Carmona S, et al. The Diagnostic Accuracy of Truncal Ataxia and HINTS as Cardinal Signs for Acute Vestibular Syndrome. Front Neurol. 2016;7:125.",u:"https://pubmed.ncbi.nlm.nih.gov/27551274/"},
+  {t:"Tarnutzer AA, et al. Does my dizzy patient have a stroke? A systematic review of bedside diagnosis in acute vestibular syndrome. CMAJ. 2011;183:E571-92.",u:"https://pubmed.ncbi.nlm.nih.gov/21576300/"},
+  {t:"Edlow JA, et al. Guidelines for reasonable and appropriate care in the emergency department 3 (GRACE-3): Acute dizziness and vertigo in the emergency department. Acad Emerg Med. 2023;30:442-486.",u:"https://pubmed.ncbi.nlm.nih.gov/37166022/"},
+  {t:"Imai T, et al. Classification, diagnostic criteria and management of benign paroxysmal positional vertigo. Auris Nasus Larynx. 2017;44:1-6.（日本めまい平衡医学会 診断基準化委員会）",u:"https://pubmed.ncbi.nlm.nih.gov/27174206/"},
+  {t:"Imai T, et al. Therapeutic strategies for benign paroxysmal positional vertigo of the Japan Society for Equilibrium Research. Auris Nasus Larynx. 2026;53:554-557.（BPPV 診療ガイドライン 2023年版の要約）",u:"https://pubmed.ncbi.nlm.nih.gov/42259062/"},
+  {t:"Bhattacharyya N, et al. Clinical Practice Guideline: Benign Paroxysmal Positional Vertigo (Update). Otolaryngol Head Neck Surg. 2017;156(3_suppl):S1-S47.",u:"https://pubmed.ncbi.nlm.nih.gov/28248609/"},
+  {t:"von Brevern M, et al. Benign paroxysmal positional vertigo: Diagnostic criteria. J Vestib Res. 2015;25:105-17.",u:"https://pubmed.ncbi.nlm.nih.gov/26756126/"},
+  {t:"Kim JS, Zee DS. Clinical practice. Benign paroxysmal positional vertigo. N Engl J Med. 2014;370:1138-47.",u:"https://pubmed.ncbi.nlm.nih.gov/24645946/"},
+  {t:"Epley JM. The canalith repositioning procedure: for treatment of benign paroxysmal positional vertigo. Otolaryngol Head Neck Surg. 1992;107:399-404.",u:"https://pubmed.ncbi.nlm.nih.gov/1408225/"},
+  {t:"Lempert T, Tiel-Wilck K. A positional maneuver for treatment of horizontal-canal benign positional vertigo. Laryngoscope. 1996;106:476-8.",u:"https://pubmed.ncbi.nlm.nih.gov/8614224/"},
+  {t:"Ciniglio Appiani G, et al. A liberatory maneuver for the treatment of horizontal canal paroxysmal positional vertigo. Otol Neurotol. 2001;22:66-9.（Gufoni 法）",u:"https://pubmed.ncbi.nlm.nih.gov/11314719/"},
+  {t:"Kim JS, et al. Randomized clinical trial for geotropic horizontal canal benign paroxysmal positional vertigo. Neurology. 2012;79:700-7.",u:"https://pubmed.ncbi.nlm.nih.gov/22855868/"},
+  {t:"Kim JS, et al. Randomized clinical trial for apogeotropic horizontal canal benign paroxysmal positional vertigo. Neurology. 2012;78:159-66.",u:"https://pubmed.ncbi.nlm.nih.gov/22170885/"},
+  {t:"Takase B, et al. JCS/JHRS 2022 Guideline on Diagnosis and Risk Assessment of Arrhythmia. Circ J. 2024;88:1509-1595.（日本循環器学会・日本不整脈心電学会）",u:"https://pubmed.ncbi.nlm.nih.gov/37690816/"},
+  {t:"Brignole M, et al. 2018 ESC Guidelines for the diagnosis and management of syncope. Eur Heart J. 2018;39:1883-1948.",u:"https://pubmed.ncbi.nlm.nih.gov/29562304/"},
+  {t:"Shen WK, et al. 2017 ACC/AHA/HRS Guideline for the Evaluation and Management of Patients With Syncope. Circulation. 2017;136:e60-e122.",u:"https://pubmed.ncbi.nlm.nih.gov/28280231/"},
+  {t:"Thiruganasambandamoorthy V, et al. Development of the Canadian Syncope Risk Score to predict serious adverse events after emergency department assessment of syncope. CMAJ. 2016;188:E289-E298.",u:"https://pubmed.ncbi.nlm.nih.gov/27378464/"},
+  {t:"Thiruganasambandamoorthy V, et al. Multicenter Emergency Department Validation of the Canadian Syncope Risk Score. JAMA Intern Med. 2020;180:737-744.",u:"https://pubmed.ncbi.nlm.nih.gov/32202605/"}
+];
+var TODO=[
+  "Canadian Syncope Risk Score の各項目の点数、点数ごとの推定危険度（−3点 0.4%・11点 83.6% 以外）、5区分の境目（原著 CMAJ 2016 の表）",
+  "失神の危険サインの並び（ESC 2018・ACC/AHA/HRS 2017・JCS/JHRS 2022 の表との対応）と、中等度の扱い（自作の目安）",
+  "国内の BPPV 診療ガイドライン 2023年版の本文（今は学会委員会の英文要約の要旨で照合）",
+  "BPPV 外側半規管型の患側の決め方（向地性は強い側・背地性は弱い側）と、各手技の保持時間・Gufoni 法（向地性）の頭の向き",
+  "前庭神経炎の眼振の細かい性状（健側注視で増強など）",
+  "急性めまいで「支えなしで歩けない（grade 2）」を末梢パターンでも MRI・経過観察とする扱い（自作の目安）"
+];
+
+/* ---------- 状態 ---------- */
+var S={view:"v-home",avs:{fx:[]},bp:{red:[],lim:[]},syn:{red:[],ekg:[]}};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"){["avs","bp","syn"].forEach(function(k){if(o[k])S[k]=o[k];});if(o.view)S.view=o.view;}}catch(e){}
+  S.avs.fx=S.avs.fx||[];S.bp.red=S.bp.red||[];S.bp.lim=S.bp.lim||[];S.syn.red=S.syn.red||[];S.syn.ekg=S.syn.ekg||[];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function get(p){var a=p.split(".");return S[a[0]][a[1]];}
+function setp(p,v){var a=p.split(".");if(v==null)delete S[a[0]][a[1]];else S[a[0]][a[1]]=v;}
+function prof(){var p={};try{if(window.WardProfile)p=WardProfile.get()||{};}catch(e){}return p;}
+function paint(){
+  document.querySelectorAll("[data-one]").forEach(function(g){var v=get(g.dataset.one);g.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===v));});});
+  document.querySelectorAll("[data-multi]").forEach(function(g){var v=get(g.dataset.multi)||[];g.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",String(v.indexOf(b.dataset.v)>=0));});});
+}
+function box(cls,pill,big,body){return '<div class="verdict '+cls+'"><span class="pill">'+esc(pill)+'</span><div class="big">'+big+'</div>'+(body?'<div class="sub">'+body+'</div>':'')+'</div>';}
+function wait(t){return '<div class="wait">'+esc(t)+'</div>';}
+function it(cls,h,m){return '<div class="it '+cls+'"><div class="h">'+h+'</div><div class="m">'+m+'</div></div>';}
+function ul(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul>';}
+function strip(h){var d=document.createElement("div");d.innerHTML=h;d.querySelectorAll(".st.v").forEach(function(s){s.remove();});d.querySelectorAll(".st").forEach(function(s){s.textContent="（"+s.textContent+"）";});return d.textContent.replace(/\s+/g," ").trim();}
+
+/* ---------- 急性めまい ---------- */
+var FX={dys:"構音障害・嚥下障害",dip:"複視",sen:"感覚障害",atx:"四肢失調",wk:"麻痺",hor:"Horner 徴候",loc:"意識障害"};
+var NYS={none:"自発眼振なし",uni:"一方向の水平性眼振",dc:"注視で向きが変わる眼振",vt:"垂直性・純回旋性眼振"};
+var HIT={abn:"頭位インパルス異常",nor:"頭位インパルス正常",u:"頭位インパルス未施行"};
+var GAIT={g1:"自力歩行可（grade 0〜1）",g2:"支えなしで歩けない（grade 2）",g3:"立位・座位で倒れる（grade 3）",u:"歩行評価できず"};
+function avsEval(a){
+  var r={cls:"info",pill:"",big:"",why:[],plan:[],cen:[]};
+  var fx=a.fx||[];
+  if(a.course==="pos"){r.cls="info";r.pill="頭位めまい";r.big="頭位で誘発される短いめまい → 頭位めまい（BPPV）の場面へ";r.why.push("HINTS は持続するめまい（急性前庭症候群）に使う検査で、頭位めまいには当てはめない "+OK);return r;}
+  if(a.course==="spon"){r.cls="warn";r.pill="TIA を考える";r.big="誘因のない反復性めまい：椎骨脳底動脈系の TIA を考える";
+    r.why.push("誘因のない反復性めまいでは脳虚血の症状・所見を探し、TIA が心配なら CTA・MRA（頭部CTは使わない） "+OK+"（GRACE-3）");
+    r.plan.push("神経症状・血管危険因子・発作の持続時間を確認。片頭痛性めまい・メニエール病・不整脈も鑑別 "+OFF);
+    if(fx.length)r.cls="crit";return r;}
+  if(!a.course)return null;
+  if(fx.length){r.cen.push(fx.map(function(k){return FX[k];}).join("・"));}
+  if(a.gait==="g3")r.cen.push("立位・座位で倒れる体幹失調（grade 3）");
+  var hasN=a.nys&&a.nys!=="none";
+  if(hasN){
+    if(a.nys==="dc"||a.nys==="vt")r.cen.push(NYS[a.nys]);
+    if(a.hit==="nor")r.cen.push("頭位インパルス正常");
+    if(a.skew==="y")r.cen.push("斜偏倚あり");
+    if(a.hear==="y")r.cen.push("新たな片側の難聴（HINTS＋：AICA 梗塞）");
+  }else if(a.nys==="none"){
+    if(a.gait==="g2")r.cen.push("眼振なしで支えなしでは歩けない");
+    if(a.hear==="y")r.cen.push("新たな片側の難聴");
+  }
+  if(a.pain==="y")r.plan.push("新たな頭痛・後頸部痛：椎骨動脈解離・小脳出血を考える "+OFF);
+  if(r.cen.length){
+    r.cls="crit";r.pill="中枢を疑う";r.big="中枢（脳幹・小脳の梗塞・出血）を疑う";
+    r.why.push("中枢のしるし："+esc(r.cen.join("、")));
+    if(hasN)r.why.push("HINTS は中枢所見が1つでもあれば脳卒中に感度100%・特異度96%（Kattah 2009） "+OK);
+    r.plan.push("脳卒中として対応：発症時刻・NIHSS、再開通療法の適応を確認（再開通療法適応チェッカー）");
+    r.plan.push("MRI（拡散強調画像）で確認。発症48時間以内は12〜14%で偽陰性 → 陰性でも中枢所見があれば入院・MRI 再検 "+OK);
+    r.plan.push("脳卒中の判断に頭部CTは使わない（出血の除外には役立つ） "+OK+"（GRACE-3。括弧内は自作）");
+    return r;
+  }
+  if(hasN){
+    var allPer=a.nys==="uni"&&a.hit==="abn"&&a.skew==="n";
+    if(!allPer){r.cls="warn";r.pill="判定できない";r.big="HINTS がそろっていない：まだ末梢とは言えない";
+      var miss=[];if(!a.hit||a.hit==="u")miss.push("頭位インパルス");if(!a.skew||a.skew==="u")miss.push("斜偏倚");
+      r.why.push("末梢と言えるのは、頭位インパルス異常・一方向の水平性眼振・斜偏倚なしの3つがそろったとき "+OK);
+      if(miss.length)r.why.push("未施行："+miss.join("・"));
+      r.plan.push("HINTS に慣れた医師がいなければ MRI で確認、または神経内科へ相談 "+OK+"（GRACE-3 の考え方）");
+      if(a.hear!=="n")r.plan.push("聴力（指こすり）も確認（HINTS＋）");
+      return r;}
+    if(a.gait==="g2"){r.cls="warn";r.pill="末梢パターン・要注意";r.big="HINTS は末梢パターン。ただし支えなしで歩けない";
+      r.why.push("HINTS：頭位インパルス異常・一方向の水平性眼振・斜偏倚なし "+OK);
+      r.why.push("体幹失調 grade 2 には前庭神経炎も小脳梗塞も含まれる（Carmona 2016：grade 2 の38例中11例が脳卒中） "+OK);
+      r.plan.push("帰宅させずに経過をみる。歩けないまま・ほかの所見が出れば MRI "+OFF+"（自作の目安）");
+      if(a.hear!=="n")r.plan.push("聴力（指こすり）を確認：新たな難聴なら中枢（AICA）を疑う "+OK);
+      return r;}
+    r.cls="ok";r.pill="末梢パターン";r.big="HINTS は末梢パターン：前庭神経炎として矛盾しない";
+    r.why.push("頭位インパルス異常・一方向の水平性眼振・斜偏倚なし"+(a.hear==="n"?"・新たな難聴なし（HINTS＋も末梢）":"")+" "+OK);
+    if(a.hear!=="n")r.why.push("聴力が未確認：新たな片側の難聴があれば中枢（AICA 梗塞）を疑う（HINTS＋） "+OK);
+    r.plan.push("HINTS に慣れた医師の所見なら、ルーチンの MRI は不要 "+OK+"（GRACE-3）");
+    r.plan.push("前庭神経炎には短期間のステロイドを選択肢として考える "+OK+"（GRACE-3。量は本ナビでは扱わない）");
+    r.plan.push("制吐薬・前庭抑制薬は急性期の短期間にとどめ、早めに動いて前庭リハビリ "+OFF);
+    r.plan.push("歩行が悪くなる・神経症状が出る・頭痛があれば再診（中枢の見逃しに備える） "+OFF);
+    return r;
+  }
+  if(a.nys==="none"){
+    if(a.gait==="g1"){r.cls="info";r.pill="眼振なし";r.big="眼振なし・自力歩行可：HINTS は使えない。ほかの原因も探す";
+      r.why.push("眼振のない急性めまいでは歩行の不安定さで判断する "+OK+"（GRACE-3）");
+      r.plan.push("起立性低血圧・不整脈・貧血・低血糖・薬剤（降圧薬・抗てんかん薬・鎮静薬）も確認 "+OFF);
+      r.plan.push("ほかの神経症状・頭痛があれば中枢を考えて MRI "+OFF);return r;}
+    if(!a.gait||a.gait==="u"){r.cls="warn";r.pill="歩行を評価";r.big="眼振なし：歩行（支えなしで歩けるか）を評価する";r.why.push("眼振のない急性めまいでは歩行の不安定さで判断する "+OK+"（GRACE-3）");return r;}
+  }
+  return {cls:"",pill:"",big:"",why:[],plan:[],cen:[],wait:"自発眼振（なし・あり）と歩行を選ぶと出ます。"};
+}
+function renderAvs(){
+  var a=S.avs,el=$("avsOut"),p=prof();
+  var pn=[];if(p.age==="65-74"||p.age==="ge75")pn.push("プロファイル："+(p.age==="ge75"?"75歳以上":"65〜74歳")+"。血管危険因子があれば中枢の可能性が上がる（HINTS の研究は危険因子のある例が対象）");
+  if(p.at&&p.at!=="none")pn.push("プロファイル：抗血栓薬内服中。小脳出血も考える");
+  $("avsProf").hidden=!pn.length;$("avsProf").innerHTML=pn.map(esc).join("<br>");
+  var hn=a.nys&&a.nys!=="none";$("avsHintsQ").style.opacity=(a.nys==="none")?".5":"";
+  var r=avsEval(a);
+  if(!r){el.innerHTML=wait("経過を選ぶと出ます。");setKC("avs",null,"経過を選ぶとコピーできます");return;}
+  if(r.wait){el.innerHTML=wait(r.wait);setKC("avs",null,"入力が足りません");return;}
+  if(p.at&&p.at!=="none"&&r.cls==="crit")r.plan.push("抗血栓薬内服中：出血の除外に頭部CTを先に "+OFF);
+  el.innerHTML=box(r.cls,r.pill,esc(r.big),ul(r.why)+(r.plan.length?'<div style="margin-top:6px"><b>方針</b>'+ul(r.plan)+'</div>':'')+(r.cls==="crit"?'<div class="row-btn"><a class="btn xl" href="../rpt/">再開通療法適応チェッカー</a><a class="btn xl" href="../nih/">NIHSS</a></div>':''))
+    +(r.pill==="頭位めまい"?'<div class="row-btn"><button type="button" class="btn" data-go="v-bppv">頭位めまいへ</button></div>':'');
+  var ev=["経過："+({cont:"持続するめまい（急性前庭症候群）",pos:"頭位で誘発される短いめまい",spon:"誘因のない反復性めまい"}[a.course]),
+    [a.nys?NYS[a.nys]:null,hn&&a.hit?HIT[a.hit]:null,a.skew?("斜偏倚"+{y:"あり",n:"なし",u:"未施行"}[a.skew]):null,a.hear?("新たな難聴"+{y:"あり",n:"なし",u:"未確認"}[a.hear]):null,a.gait?GAIT[a.gait]:null].filter(Boolean).join("、"),
+    (a.fx&&a.fx.length?"ほかの神経症状："+a.fx.map(function(k){return FX[k];}).join("・"):"")].filter(Boolean);
+  ev.push("判定："+r.big);
+  setKC("avs",{subject:"急性めまい",ev:ev,plan:r.plan.map(strip).concat(r.why.map(strip).filter(function(x){return /^中枢のしるし/.test(x);}))});
+}
+
+/* ---------- 手技の模式図（自作 SVG）----------
+   寝た姿勢は「足もとから見た頭」：上が天井、下がベッド。鼻（▲）が顔の向き。耳に「右」「左」を書く。
+   角度は画面上の時計回り（0＝天井向き）。患者の右は見る人の左なので、右へ回すと負の角度。 */
+function headSVG(deg,arrow,bed){
+  var cx=75,cy=58,r=24,rad=function(d){return (d-90)*Math.PI/180;};
+  function pt(d,rr){return [cx+Math.cos(rad(d))*rr,cy+Math.sin(rad(d))*rr];}
+  var n1=pt(deg,r+11),n2=pt(deg-14,r-1),n3=pt(deg+14,r-1);
+  var eR=pt(deg-90,r+1),eL=pt(deg+90,r+1),tR=pt(deg-90,r+13),tL=pt(deg+90,r+13);
+  var s='<svg viewBox="0 0 150 118" class="fig" aria-hidden="true">';
+  s+='<text x="75" y="11" class="lb2" text-anchor="middle">天井</text>';
+  if(bed!==false)s+='<line x1="12" y1="104" x2="138" y2="104" class="bed"/><text x="75" y="116" class="lb2" text-anchor="middle">ベッド・床</text>';
+  if(arrow){var a0=pt(arrow[0],r+20),a1=pt(arrow[1],r+20),sw=arrow[1]>arrow[0]?1:0,lg=Math.abs(arrow[1]-arrow[0])>180?1:0;
+    s+='<path d="M'+a0[0].toFixed(1)+' '+a0[1].toFixed(1)+' A'+(r+20)+' '+(r+20)+' 0 '+lg+' '+sw+' '+a1[0].toFixed(1)+' '+a1[1].toFixed(1)+'" class="arw" marker-end="url(#ah)"/>';}
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="hd"/>';
+  s+='<polygon points="'+[n1,n2,n3].map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ")+'" class="ns"/>';
+  s+='<circle cx="'+eR[0].toFixed(1)+'" cy="'+eR[1].toFixed(1)+'" r="5" class="ear er"/><circle cx="'+eL[0].toFixed(1)+'" cy="'+eL[1].toFixed(1)+'" r="5" class="ear"/>';
+  s+='<text x="'+tR[0].toFixed(1)+'" y="'+(tR[1]+4).toFixed(1)+'" class="lb3 er" text-anchor="middle">右</text><text x="'+tL[0].toFixed(1)+'" y="'+(tL[1]+4).toFixed(1)+'" class="lb3" text-anchor="middle">左</text>';
+  return s+'</svg>';
+}
+function sitSVG(turn){
+  /* 座位：横から見た姿と、上から見た頭（上が前） */
+  var s='<svg viewBox="0 0 150 118" class="fig" aria-hidden="true">';
+  s+='<rect x="18" y="74" width="50" height="8" rx="2" class="bedf"/><line x1="22" y1="82" x2="22" y2="104" class="bed"/><line x1="64" y1="82" x2="64" y2="104" class="bed"/>';
+  s+='<line x1="40" y1="44" x2="40" y2="74" class="bd"/><line x1="40" y1="74" x2="62" y2="74" class="bd"/><line x1="62" y1="74" x2="62" y2="100" class="bd"/><circle cx="40" cy="34" r="10" class="hd"/>';
+  s+='<text x="112" y="16" class="lb2" text-anchor="middle">上から見た頭</text>';
+  var cx=112,cy=58,r=18,d=turn||0,rad=function(x){return (x-90)*Math.PI/180;};
+  function pt(x,rr){return [cx+Math.cos(rad(x))*rr,cy+Math.sin(rad(x))*rr];}
+  var n1=pt(d,r+9),n2=pt(d-16,r-1),n3=pt(d+16,r-1),eR=pt(d+90,r+1),eL=pt(d-90,r+1),tR=pt(d+90,r+12),tL=pt(d-90,r+12);
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="hd"/><polygon points="'+[n1,n2,n3].map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ")+'" class="ns"/>';
+  s+='<circle cx="'+eR[0].toFixed(1)+'" cy="'+eR[1].toFixed(1)+'" r="4" class="ear er"/><circle cx="'+eL[0].toFixed(1)+'" cy="'+eL[1].toFixed(1)+'" r="4" class="ear"/>';
+  s+='<text x="'+tR[0].toFixed(1)+'" y="'+(tR[1]+4).toFixed(1)+'" class="lb3 er" text-anchor="middle">右</text><text x="'+tL[0].toFixed(1)+'" y="'+(tL[1]+4).toFixed(1)+'" class="lb3" text-anchor="middle">左</text>';
+  s+='<text x="112" y="100" class="lb2" text-anchor="middle">前</text>';
+  return s+'</svg>';
+}
+/* 手順：[種類, 角度, 矢印, 説明]。角度は「右が患側」のとき。左が患側なら符号を反転 */
+var MAN={
+  epley:{t:"Epley 法（後半規管型）",n:"患側の Dix-Hallpike の姿勢から始め、頭を健側へ順に回して座位に戻す。",steps:[
+    ["sit",-45,null,"座位で、頭を<b>患側（右）へ45°</b>回す"],
+    ["lie",-45,null,"頭を回したまま素早く仰向けに。肩の下に枕を入れ、頭を<b>約20°後ろへ下げる</b>（右の Dix-Hallpike の姿勢）。眼振・めまいがおさまるまで"],
+    ["lie",45,[-45,45],"頭を<b>健側（左）へ90°</b>回す（左へ45°向いた姿勢）"],
+    ["lie",135,[45,135],"体ごと<b>健側（左）を下</b>にして横向きに。頭はさらに90°回し、顔は斜め下（床）を向く"],
+    ["sit",45,null,"頭の向きを保ったまま、ゆっくり座位に戻り、あごを軽く引く"]]},
+  lempert:{t:"Lempert 法（barbecue 法。外側半規管型・向地性）",n:"仰向けから、健側の耳の方へ90°ずつ3回まわる（計270°）。",steps:[
+    ["lie",0,null,"仰向け、顔は天井"],
+    ["lie",90,[0,90],"頭を<b>健側（左）へ90°</b>：左耳が下"],
+    ["lie",180,[90,180],"体ごとうつ伏せ（肘をつく）：顔は下"],
+    ["lie",270,[180,270],"さらに<b>同じ向き</b>へ90°：右耳が下（体も横向き）"],
+    ["sit",0,null,"座位に戻る"]]},
+  gufoniG:{t:"Gufoni 法（外側半規管型・向地性）",n:"座位から<b>健側を下</b>に素早く横になり、頭を床の方へ45°回す。",steps:[
+    ["sit",0,null,"ベッドの端に座り、正面を向く"],
+    ["lie",90,null,"素早く<b>健側（左）を下</b>にして横になる：左耳が下"],
+    ["lie",135,[90,135],"頭を<b>床の方へ45°</b>回す（顔は斜め下）"],
+    ["sit",0,null,"ゆっくり座位に戻る"]]},
+  gufoniA:{t:"Gufoni 法（外側半規管型・背地性）",n:"座位から<b>患側を下</b>に素早く横になり、頭を天井の方へ45°回す（Kim 2012 の手順）。",steps:[
+    ["sit",0,null,"ベッドの端に座り、正面を向く"],
+    ["lie",-90,null,"素早く<b>患側（右）を下</b>にして横になる：右耳が下"],
+    ["lie",-45,[-90,-45],"頭を<b>天井の方へ45°</b>回す（顔は斜め上）"],
+    ["sit",0,null,"ゆっくり座位に戻る"]]}
+};
+function manHTML(k,side){
+  var m=MAN[k],sg=side==="L"?-1:1,R=side==="L"?["左","右"]:["右","左"];
+  var h='<div class="card man"><h2>'+esc(m.t)+' <small>'+(side==="L"?"左":"右")+'が患側・自作の模式図</small></h2><p class="lead">'+m.n+'</p><div class="steps">';
+  m.steps.forEach(function(s,i){
+    var deg=s[1]*sg,ar=s[2]?[s[2][0]*sg,s[2][1]*sg]:null;
+    var cap=s[3].replace(/患側（右）/g,"患側（"+R[0]+"）").replace(/健側（左）/g,"健側（"+R[1]+"）").replace(/右の Dix-Hallpike/g,R[0]+"の Dix-Hallpike");
+    if(side==="L")cap=cap.replace(/左耳が下/g,"@@").replace(/右耳が下/g,"左耳が下").replace(/@@/g,"右耳が下").replace(/左へ45°向いた/g,"右へ45°向いた");
+    var svg=s[0]==="sit"?sitSVG(-deg):headSVG(deg,ar); /* 座位の図は上から見た頭（患者の右＝見る人の右）なので符号が逆 */
+    h+='<figure class="step"><div class="sn">'+(i+1)+'</div>'+svg+'<figcaption>'+cap+'</figcaption></figure>';
+  });
+  h+='</div><p class="calc">各姿勢は眼振・めまいがおさまるまで（目安30秒〜1分）保つ '+OFF+'。図は足もとから見た頭（上が天井）。鼻（▲）が顔の向き。</p></div>';
+  return h;
+}
+function renderBp(){
+  var b=S.bp,el=$("bpOut"),fg=$("bpFig");
+  var needSide=b.type==="pc"||b.type==="geo"||b.type==="apo";
+  $("bpSideQ").hidden=!needSide;
+  $("bpSideL").textContent=b.type==="pc"?"Dix-Hallpike で眼振が出た側（下にした耳）":b.type==="geo"?"眼振が強かった側（下にした耳）":b.type==="apo"?"眼振が弱かった側（下にした耳）":"患側";
+  $("bpSideH").innerHTML=b.type==="pc"?"下にした耳の側が患側。":b.type==="geo"?"向地性は、眼振が強く出る側が患側 "+OFF:b.type==="apo"?"背地性は、眼振が弱い側が患側（強く出るのは健側を下にしたとき） "+OFF:"";
+  fg.innerHTML="";
+  if(!b.type){el.innerHTML=wait("頭位検査で見えた眼振を選ぶと出ます。");setKC("bp",null,"眼振の型を選ぶとコピーできます");return;}
+  var red=b.red||[],lim=b.lim||[],why=[],plan=[],cls,pill,big;
+  var redTxt={neuro:"ほかの神経症状",ha:"新たな頭痛・後頸部痛",vomit:"頭位と関係ない強い嘔吐",fail:"頭位治療に反応しない"};
+  if(b.type==="atyp"||red.some(function(k){return k!=="fail";})){
+    cls="crit";pill="中枢を疑う";big="典型的な BPPV ではない：中枢性頭位眼振（小脳・脳幹）を疑う";
+    if(b.type==="atyp")why.push("下眼瞼向き・弱まらず続く・頭位と合わない眼振は BPPV の型に合わない "+OFF);
+    if(red.length)why.push("所見："+red.map(function(k){return redTxt[k];}).join("・"));
+    plan.push("MRI で後頭蓋窩を確認。神経内科へ "+OFF);
+    plan.push("BPPV と、ほかのめまいの原因を見分ける "+OK+"（AAO-HNS 2017）");
+  }else if(b.type==="none"){
+    cls="info";pill="BPPV 疑い";big="頭位でめまいはあるが眼振が見えない：BPPV の疑い（確定しない）";
+    why.push("BPPV の診断には頭位・頭位変換眼振を見ることが欠かせない "+OK+"（Imai 2017）");
+    plan.push("フレンツェル眼鏡・赤外線カメラで再検。眼振を見てから型を決める "+OFF);
+    plan.push("発症から1週間は頭位治療をせずに経過をみてもよい（自然に治ることが多い） "+OK+"（国内GL 2023）");
+  }else{
+    if(!b.side){el.innerHTML=wait("患側（右・左）を選ぶと、手技と図が出ます。");setKC("bp",null,"患側を選ぶとコピーできます");return;}
+    var sd=b.side==="R"?"右":"左",hd=b.side==="R"?"左":"右";
+    if(b.type==="pc"){cls="ok";pill="後半規管型";big=sd+"後半規管型 BPPV → "+sd+"の Epley 法";
+      why.push("Dix-Hallpike（"+sd+"下）で回旋性＋上眼瞼向きの眼振 "+OK);
+      plan.push(sd+"の Epley 法（頭位治療）を行う。頭位治療は強く推奨 "+OK+"（国内GL 2023・AAO-HNS 2017）");
+      fg.innerHTML=manHTML("epley",b.side);}
+    else if(b.type==="geo"){cls="ok";pill="外側半規管型・向地性";big=sd+"外側半規管型（向地性） → Lempert 法（"+hd+"へ回す）か Gufoni 法（"+hd+"を下に）";
+      why.push("仰臥位の左右頭位で水平性・向地性の方向交代性眼振、"+sd+"下で強い "+OK+"（型）／患側の決め方 "+OFF);
+      plan.push("Lempert（barbecue）法：健側（"+hd+"）の耳の方へ90°ずつ回す。または Gufoni 法 "+OK+"（Kim 2012：どちらも偽手技より有効）");
+      fg.innerHTML=manHTML("lempert",b.side)+manHTML("gufoniG",b.side);}
+    else{cls="ok";pill="外側半規管型・背地性";big=sd+"外側半規管型（背地性） → Gufoni 法（"+sd+"を下に、頭を天井へ）";
+      why.push("仰臥位の左右頭位で水平性・背地性の方向交代性眼振、"+sd+"下で弱い "+OK+"（型）／患側の決め方 "+OFF);
+      plan.push("Gufoni 法：患側（"+sd+"）を下に横になり、頭を天井の方へ回す。または頭振り法 "+OK+"（Kim 2012）");
+      plan.push("背地性が続くときは中枢性頭位眼振も考える "+OFF);
+      fg.innerHTML=manHTML("gufoniA",b.side);}
+    plan.push("治療後の体位制限（寝る向きの制限・枕を高く）は不要 "+OK);
+    plan.push("前庭抑制薬をルーチンに使わない。画像・前庭機能検査も典型例では不要 "+OK+"（AAO-HNS 2017）");
+    plan.push("1か月以内に再評価。治らなければ型の見直し・ほかの原因を探す "+OK+"（AAO-HNS 2017）");
+    plan.push("再発予防：ビタミンD低値ならビタミンD・カルシウム補充で再発が減る "+OK+"（国内GL 2023）");
+    if(red.indexOf("fail")>=0){cls="warn";pill+="・効かない";plan.unshift("頭位治療に反応しない：型・患側の見直し、中枢性頭位眼振の除外（MRI） "+OFF);}
+  }
+  if(lim.length){plan.push("手技の事情（"+lim.map(function(k){return {neck:"頸部後屈できない",back:"体を動かしにくい",fall:"転倒の危険"}[k];}).join("・")+"）：ティルトテーブル・介助者2人で行う、または経過観察と転倒予防の説明 "+OFF);
+    if(lim.indexOf("fall")>=0)plan.push("BPPV は転倒の危険と関係する。安全と再発について説明する "+OK+"（AAO-HNS 2017）");}
+  el.innerHTML=box(cls,pill,esc(big),ul(why)+'<div style="margin-top:6px"><b>方針</b>'+ul(plan)+'</div>');
+  var ev=["頭位眼振："+({pc:"Dix-Hallpike で回旋性・上眼瞼向き",geo:"仰臥位頭位で水平性・向地性",apo:"仰臥位頭位で水平性・背地性",none:"眼振みえず",atyp:"非典型（下眼瞼向き・持続など）"}[b.type])+(needSide&&b.side?"（患側 "+(b.side==="R"?"右":"左")+"）":""),"判定："+big];
+  if(red.length)ev.push("所見："+red.map(function(k){return redTxt[k];}).join("・"));
+  setKC("bp",{subject:"頭位めまい（BPPV）",ev:ev,plan:plan.map(strip)});
+}
+
+/* ---------- 失神 ---------- */
+var RED={exer:"労作中・臥位での失神",palp:"直前の動悸",nopro:"前ぶれなし",chest:"胸痛・呼吸困難・腹痛・頭痛",shd:"構造的心疾患・冠動脈疾患・心不全",fam:"若年突然死の家族歴",ecg:"心電図異常",bleed:"出血・貧血",sbp:"収縮期血圧90未満が続く"};
+/* CSRS：点数は原著の表と未照合（項目・閾値は要旨で照合済） */
+var CS_RISK={"-3":0.4,"-2":0.7,"-1":1.2,"0":1.9,"1":3.1,"2":5.1,"3":8.1,"4":12.9,"5":19.7,"6":28.9,"7":40.3,"8":52.8,"9":65.0,"10":75.5,"11":83.6};
+function csrs(s){
+  var pts=0,items=[],miss=[];
+  if(s.vv==="y"){pts-=1;items.push("血管迷走神経反射の状況 −1");}else if(!s.vv)miss.push("血管迷走神経反射の状況");
+  if(s.hd==="y"){pts+=1;items.push("心疾患の既往 ＋1");}else if(!s.hd)miss.push("心疾患の既往");
+  if(s.bp==="y"){pts+=2;items.push("収縮期血圧 90未満/180超 ＋2");}else if(!s.bp)miss.push("血圧");
+  if(s.tn==="y"){pts+=2;items.push("トロポニン上昇 ＋2");}else if(!s.tn||s.tn==="u")miss.push("トロポニン");
+  var e=s.ekg||[];
+  if(e.indexOf("axis")>=0){pts+=1;items.push("QRS軸異常 ＋1");}
+  if(e.indexOf("qrs")>=0){pts+=1;items.push("QRS幅130ms超 ＋1");}
+  if(e.indexOf("qtc")>=0){pts+=2;items.push("QTc480ms超 ＋2");}
+  if(!e.length&&s.ekgdone!=="y")miss.push("心電図");
+  if(s.dx==="vv"){pts-=2;items.push("診断：血管迷走神経性 −2");}else if(s.dx==="card"){pts+=2;items.push("診断：心原性 ＋2");}else if(!s.dx)miss.push("救急外来での診断");
+  var cat=pts<=-2?["とても低い","ok"]:pts<=0?["低い","ok"]:pts<=3?["中等度","warn"]:pts<=5?["高い","crit"]:["とても高い","crit"];
+  return {pts:pts,items:items,miss:miss,cat:cat,risk:CS_RISK[String(pts)]};
+}
+function renderSyn(){
+  var s=S.syn,el=$("synOut"),p=prof();
+  var pn=[];if(p.age==="ge75")pn.push("プロファイル：75歳以上。転倒・外傷と起立性低血圧（降圧薬・利尿薬）も確認");
+  if(p.at==="ac"||p.at==="both")pn.push("プロファイル：抗凝固薬内服中。頭部外傷があれば頭部CTの閾値を下げる（ER業務支援ナビの頭部外傷）");
+  $("synProf").hidden=!pn.length;$("synProf").innerHTML=pn.map(esc).join("<br>");
+  if(!s.tloc){el.innerHTML=wait("「本当に失神か」を選ぶと出ます。");setKC("syn",null,"選ぶとコピーできます");return;}
+  if(s.tloc!=="syn"){
+    var m={sz:["warn","てんかん発作を疑う","失神ではなく、てんかん発作を考える",["けいれん様の短いぴくつきは失神でもよく起こる。発作後もうろうが長い・舌の側面の咬傷はてんかん寄り "+OFF,"抗てんかん薬ナビ・脳波へ"]],
+      pers:["crit","意識障害が続く","失神ではない：意識障害として評価する",["低血糖・脳卒中・てんかん重積・中毒などを考える。失神の点数は使わない "+OFF]],
+      fall:["info","転倒","意識消失がなければ失神ではない（転倒として評価）",["高齢者は失神を覚えていないことがある。目撃情報を確認 "+OFF]]}[s.tloc];
+    el.innerHTML=box(m[0],m[1],esc(m[2]),ul(m[3])+(s.tloc==="sz"?'<div class="row-btn"><a class="btn xl" href="../aed/">抗てんかん薬ナビ</a></div>':''));
+    setKC("syn",{subject:"一過性意識消失",ev:["判定："+m[2]],plan:m[3].map(strip)});return;}
+  var red=s.red||[],c=csrs(s),why=[],plan=[],cls,pill,big;
+  var csLine="Canadian Syncope Risk Score "+c.pts+"点（"+c.cat[0]+"）"+(c.risk!=null?"・30日の重篤なできごと 推定"+c.risk+"%":"");
+  if(red.length){
+    cls="crit";pill="危険サインあり";big="心原性・重い原因を疑う：点数に関係なく精査・入院を考える";
+    why.push("危険サイン："+red.map(function(k){return RED[k];}).join("・")+" "+OFF);
+    plan.push("心電図モニター、心エコー、採血（Hb・トロポニン・電解質）。循環器へ相談 "+OFF);
+    if(red.indexOf("chest")>=0)plan.push("胸痛・呼吸困難：急性冠症候群・肺塞栓・大動脈解離。頭痛：くも膜下出血 "+OFF);
+    if(red.indexOf("bleed")>=0)plan.push("消化管出血を探す（直腸診・Hb の推移） "+OFF);
+    if(!c.miss.filter(function(x){return x!=="トロポニン";}).length)why.push("参考："+csLine+" "+OFF+"（点数）");
+  }else{
+    if(c.miss.filter(function(x){return x!=="トロポニン";}).length){el.innerHTML=wait("Canadian Syncope Risk Score の未入力："+c.miss.join("・")+"。危険サインがなければ入力すると出ます。");setKC("syn",null,"入力が足りません");return;}
+    cls=c.cat[1];pill="CSRS "+c.pts+"点・"+c.cat[0];
+    big=c.pts<=0?"危険度は"+c.cat[0]+"：帰宅を考えてよい":c.pts<=3?"危険度は中等度：経過観察と早めの精査":"危険度は"+c.cat[0]+"：入院（短期）での精査を考える";
+    why.push(csLine+" "+OFF+"（点数・推定値）");
+    why.push("内訳："+(c.items.join("、")||"該当なし（0点）"));
+    if(c.miss.indexOf("トロポニン")>=0)why.push("トロポニン未測定：0点として計算（上昇なら＋2点）");
+    why.push("検証研究：とても低い群 0.3%・とても高い群 51.3%。とても低い・低い群は概ね帰宅、高い群は短期入院を考える "+OK);
+    if(c.pts<=0)plan.push("帰宅時：再発時の受診目安（労作時・動悸・胸痛）、脱水を避ける、起立時はゆっくり "+OFF);
+    else if(c.pts<=3)plan.push("救急外来で経過観察し、心電図モニター。外来で心エコー・ホルター心電図を早めに "+OFF+"（自作の目安）");
+    else plan.push("入院・心電図モニターで不整脈を探す。心エコー "+OFF);
+    plan.push("対象：16歳以上・発症24時間以内・救急外来の評価で重い原因が見つからない失神 "+OK);
+  }
+  plan.push("12誘導心電図と起立時の血圧（臥位→立位）は全例 "+OFF);
+  plan.push("運転は再発の危険と原因が分かるまで控えるよう説明し、記録する "+OFF);
+  if(p.age==="ge75")plan.push("高齢：降圧薬・利尿薬・α遮断薬など薬剤性の起立性低血圧を見直す "+OFF);
+  el.innerHTML=box(cls,pill,esc(big),ul(why)+'<div style="margin-top:6px"><b>方針</b>'+ul(plan)+'</div><div class="row-btn"><a class="btn xl" href="../ans/">自律神経ナビ（起立性低血圧）</a></div>');
+  var ev=["失神（一過性意識消失、自然に速やかに回復）",red.length?"危険サイン："+red.map(function(k){return RED[k];}).join("・"):"危険サインなし"];
+  if(!c.miss.filter(function(x){return x!=="トロポニン";}).length)ev.push(csLine+"（"+(c.items.join("、")||"該当なし")+"）"+(c.miss.length?"、トロポニン未測定":""));
+  ev.push("判定："+big);
+  setKC("syn",{subject:"失神",ev:ev,plan:plan.map(strip)});
+}
+
+/* ---------- カルテ用コピー（共通の ../karte-copy.js） ---------- */
+var KCO={};
+function setKC(k,o,hint){KCO[k]=o;var b=$(k+"-kcb");if(!b)return;b.disabled=!o;b.setAttribute("aria-disabled",String(!o));$(k+"-kct").textContent=o?"":(hint||"");}
+function kcText(k){var o=KCO[k];if(!o)return "";
+  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],footer:"めまい・失神ナビ "+APP_VER+" 参照（基準・数値は原典で確認）"});}
+
+/* ---------- 画面 ---------- */
+function render(){renderAvs();renderBp();renderSyn();paint();save();}
+var VIEWS={avs:"v-avs",bppv:"v-bppv",syn:"v-syn",ref:"v-ref"};
+function show(id){
+  S.view=id;
+  document.querySelectorAll("section.view").forEach(function(v){v.classList.toggle("active",v.id===id);});
+  document.querySelectorAll("nav.tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===id?"true":"false");});
+  save();window.scrollTo(0,0);
+}
+
+/* ---------- 代表例 ---------- */
+var EX={
+ "急性：前庭神経炎（末梢）":{avs:{course:"cont",nys:"uni",hit:"abn",skew:"n",hear:"n",gait:"g1",fx:[]},v:"v-avs"},
+ "急性：頭位インパルス正常（中枢）":{avs:{course:"cont",nys:"uni",hit:"nor",skew:"n",hear:"n",gait:"g1",fx:[]},v:"v-avs"},
+ "急性：方向交代性眼振（中枢）":{avs:{course:"cont",nys:"dc",hit:"abn",skew:"n",hear:"n",gait:"g2",fx:[]},v:"v-avs"},
+ "急性：末梢パターン＋難聴（AICA）":{avs:{course:"cont",nys:"uni",hit:"abn",skew:"n",hear:"y",gait:"g1",fx:[]},v:"v-avs"},
+ "急性：眼振なし・歩けない":{avs:{course:"cont",nys:"none",gait:"g2",fx:[]},v:"v-avs"},
+ "急性：HINTS 未完":{avs:{course:"cont",nys:"uni",hit:"u",skew:"n",gait:"g1",fx:[]},v:"v-avs"},
+ "頭位：右後半規管型":{bp:{type:"pc",side:"R",red:[],lim:[]},v:"v-bppv"},
+ "頭位：左外側・向地性":{bp:{type:"geo",side:"L",red:[],lim:[]},v:"v-bppv"},
+ "頭位：右外側・背地性":{bp:{type:"apo",side:"R",red:[],lim:[]},v:"v-bppv"},
+ "頭位：下眼瞼向き（中枢）":{bp:{type:"atyp",red:[],lim:[]},v:"v-bppv"},
+ "失神：血管迷走神経性（とても低い）":{syn:{tloc:"syn",red:[],vv:"y",hd:"n",bp:"n",tn:"n",ekg:[],ekgdone:"y",dx:"vv"},v:"v-syn"},
+ "失神：中等度":{syn:{tloc:"syn",red:[],vv:"n",hd:"y",bp:"n",tn:"n",ekg:["qrs"],ekgdone:"y",dx:"oth"},v:"v-syn"},
+ "失神：高い":{syn:{tloc:"syn",red:[],vv:"n",hd:"y",bp:"y",tn:"y",ekg:[],ekgdone:"y",dx:"oth"},v:"v-syn"},
+ "失神：労作時（危険サイン）":{syn:{tloc:"syn",red:["exer","shd"],ekg:[]},v:"v-syn"}
+};
+$("exBtns").innerHTML=Object.keys(EX).map(function(k){return '<button type="button" class="btn" data-ex="'+esc(k)+'">'+esc(k)+'</button>';}).join("");
+
+/* ---------- イベント ---------- */
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  if(t.dataset.view&&t.closest("nav.tabs")){show(t.dataset.view);return;}
+  if(t.dataset.go){show(t.dataset.go);return;}
+  if(t.dataset.ex){var x=EX[t.dataset.ex];["avs","bp","syn"].forEach(function(k){if(x[k])S[k]=JSON.parse(JSON.stringify(x[k]));});render();show(x.v);return;}
+  var one=t.closest("[data-one]");
+  if(one&&t.classList.contains("chip")){var k=one.dataset.one;setp(k,get(k)===t.dataset.v?null:t.dataset.v);
+    if(k==="avs.course"&&t.dataset.v==="pos"&&get(k)==="pos"){render();return;}
+    if(k==="syn.ekgdone"&&get(k)==="n")S.syn.ekg=[];
+    render();return;}
+  var mu=t.closest("[data-multi]");
+  if(mu&&t.classList.contains("chip")){var key=mu.dataset.multi,arr=(get(key)||[]).slice(),v=t.dataset.v,i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);setp(key,arr);
+    if(key==="syn.ekg"&&arr.length)S.syn.ekgdone="y";render();return;}
+});
+["avs","bp","syn"].forEach(function(k){WardCopy.bind($(k+"-kcb"),function(){return kcText(k);},{status:$(k+"-kct")});});
+$("appVer").textContent=APP_VER;
+$("refList").innerHTML=R.map(function(x){return '<li>'+esc(x.t)+' <span class="st v">確認済</span><br><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.u)+'</a></li>';}).join("");
+$("todoList").innerHTML=TODO.map(function(x){return '<li>'+esc(x)+'</li>';}).join("");
+if(FILE)document.querySelectorAll('a.xl').forEach(function(a){if(/^\.\.\//.test(a.getAttribute("href"))&&!window.KARTE_LINKS)a.hidden=true;});
+$("forceUpdate").addEventListener("click",function(){
+  toast("最新版を確認しています…");
+  (async function(){
+    try{if("serviceWorker" in navigator){var rg=await navigator.serviceWorker.getRegistration("../");if(rg)await rg.update();}}catch(x){}
+    try{await fetch(location.href,{cache:"reload"});}catch(x){toast("通信できないため更新を確認できません");return;}
+    setTimeout(function(){location.reload();},800);
+  })();
+});
+load();
+var hv=VIEWS[(location.hash||"").replace("#","")];
+render();show(hv||(S.view&&$(S.view)?S.view:"v-home"));
+window.addEventListener("hashchange",function(){var v=VIEWS[(location.hash||"").replace("#","")];if(v)show(v);});
+window.addEventListener("load",function(){try{if(window.WardProfile)WardProfile.onChange(function(){render();});}catch(e){}render();});
+window.__dizzy={state:S,render:render,avsEval:avsEval,csrs:csrs,kc:kcText,show:show};
+})();
+
+/* ---------- PWA：service worker（ward-apps 共通） ---------- */
+(function(){
+  try{
+    var h=location.hostname;
+    var secure=location.protocol==="https:"||h==="localhost"||h==="127.0.0.1";
+    var onClaude=/(^|\.)claude\.ai$/.test(h)||/claudeusercontent|claude\.site/.test(h)||!!window.claude;
+    if(!("serviceWorker" in navigator)||!secure||onClaude)return;
+    navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+
+<!-- wc-sum:start（病棟アプリ共通の結果の固定表示。編集時はこのブロックごと差し替える。書き換えるのは SRC と HOST だけ） -->
+<style>
+#wcSum{display:none;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 10px;min-height:34px;border:0;border-left:5px solid #6B7A86;border-radius:8px;background:#FFFFFF;color:#1B2428;font:700 13.5px/1.35 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#wcSum.on{display:flex}
+#wcSum .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wcSum .p{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#6B7A86;color:#fff}
+#wcSum .g{flex:none;font-size:12px;color:#6B7A86;font-weight:500}
+#wcSum.ok{border-left-color:#1F7A4D;background:#E9F6EF}#wcSum.ok .p{background:#1F7A4D}
+#wcSum.warn{border-left-color:#B7791F;background:#FFF5E0}#wcSum.warn .p{background:#B7791F}
+#wcSum.crit{border-left-color:#B42318;background:#FDECEA}#wcSum.crit .p{background:#B42318}
+#wcSum.info{border-left-color:#1E5FA8;background:#EAF2FB}#wcSum.info .p{background:#1E5FA8}
+@media (prefers-color-scheme: dark){
+  #wcSum{background:#1F2427;color:#ECEFF0}#wcSum .g{color:#A9B3B6}
+  #wcSum.ok{background:#12301F}#wcSum.warn{background:#3A2C0C}#wcSum.crit{background:#3A1512}#wcSum.info{background:#122A45}
+}
+@media print{#wcSum{display:none!important}}
+</style>
+<script>
+(function(){
+  /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
+  var SRC=[".verdict"];
+  /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
+  var HOST="header.top";
+  var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");
+  if(!h||document.getElementById("wcSum"))return;
+  var b=document.createElement("button");b.type="button";b.id="wcSum";b.setAttribute("aria-live","polite");
+  b.innerHTML='<span class="p"></span><span class="t"></span><span class="g">▼</span>';
+  h.appendChild(b);
+  var manual=null,cur=null,last="";
+  function vis(e){return !!(e&&e.getClientRects().length)&&!e.closest("[hidden]");}
+  function tone(e){var c=" "+(e.className||"")+" ";
+    if(/ (crit|red|danger|ng|bad) /.test(c))return"crit";if(/ (warn|caution|yellow|amber) /.test(c))return"warn";
+    if(/ (ok|green|safe|good) /.test(c))return"ok";if(/ (info|blue) /.test(c))return"info";return"";}
+  function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),a=[],x;while((x=w.nextNode()))a.push(x.nodeValue);return a.join(" ");}
+  function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+  function pick(){
+    for(var i=0;i<SRC.length;i++){var l=document.querySelectorAll(SRC[i]);
+      for(var j=0;j<l.length;j++)if(vis(l[j])&&!b.contains(l[j]))return l[j];}
+    return null;
+  }
+  function draw(){
+    var t="",p="",tn="",e=null;
+    if(manual){t=manual.text;p=manual.pill||"";tn=manual.tone||"";}
+    else{e=pick();if(e){var bg=e.querySelector(".big"),pl=e.querySelector(".pill");
+      t=clean(txt(bg||e));if(t.length>120)t=t.slice(0,118)+"…";p=clean(pl?pl.textContent:"");tn=tone(e);}}
+    cur=e;var key=t+"|"+p+"|"+tn;if(key===last)return;last=key;
+    if(!t){b.className="";return;}
+    b.className="on "+tn;b.querySelector(".t").textContent=t;
+    var pe=b.querySelector(".p");pe.textContent=p;pe.style.display=p?"":"none";
+    b.querySelector(".g").style.display=e?"":"none";
+  }
+  var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;draw();});}
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(!b.contains(ms[i].target)){sched();return;}}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","aria-selected"]});}catch(e){}
+  document.addEventListener("input",sched,true);document.addEventListener("change",sched,true);document.addEventListener("click",function(){setTimeout(sched,0);},true);
+  b.addEventListener("click",function(){if(!cur)return;try{cur.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){cur.scrollIntoView();}});
+  /* アプリ側から直接指定するとき：wcSum.set("文", {tone:"crit", pill:"レッド"})、自動に戻す：wcSum.set(null) */
+  window.wcSum={set:function(t,o){manual=t?{text:String(t),tone:o&&o.tone,pill:o&&o.pill}:null;last="";draw();},refresh:function(){last="";draw();}};
+  draw();
+})();
+</script>
+<!-- wc-sum:end -->
+<!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->
+<style>
+#wcClrBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);z-index:2147483000;display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:8px 11px;min-height:34px;border-radius:999px;border:1.5px solid #D9534F;background:#FFFFFF;color:#B42318;box-shadow:0 1px 5px rgba(0,0,0,.18);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wcClrBtn svg{width:14px;height:14px}
+#wcClrDlg{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:24px}
+#wcClrDlg.on{display:flex}
+#wcClrDlg .bx{background:#FFFFFF;color:#1B2428;border-radius:14px;max-width:340px;width:100%;padding:18px 16px 14px;font:15px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#wcClrDlg .bx b{display:block;font-size:16px;margin-bottom:4px}
+#wcClrDlg .bx p{margin:0 0 14px;font-size:13.5px;color:#5B666B}
+#wcClrDlg .rw{display:flex;gap:8px;justify-content:flex-end}
+#wcClrDlg button{font:inherit;font-size:15px;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #D0D7DA;background:#FFFFFF;color:#1B2428}
+#wcClrDlg button.dg{background:#B42318;border-color:#B42318;color:#FFFFFF;font-weight:700}
+@media (prefers-color-scheme: dark){
+  #wcClrBtn{background:#1F2427;color:#FF8A80;border-color:#FF8A80}
+  #wcClrDlg .bx{background:#1F2427;color:#ECEFF0}
+  #wcClrDlg .bx p{color:#A9B3B6}
+  #wcClrDlg button{background:#2A3034;color:#ECEFF0;border-color:#3A4246}
+  #wcClrDlg button.dg{background:#D9534F;border-color:#D9534F;color:#fff}
+}
+[data-wc-pad]{padding-right:calc(108px + env(safe-area-inset-right))!important;box-sizing:border-box}
+@media (max-width:430px){[data-wc-hs] small{display:none!important}[data-wc-hs] h1{white-space:normal!important;line-height:1.3}}
+@media print{#wcClrBtn,#wcClrDlg{display:none!important}}
+</style>
+<button type="button" id="wcClrBtn" aria-label="入力をすべてクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>入力クリア</button>
+<div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
+<script>
+(function(){
+  var KEYS=["dizzy-v1"];
+  try{document.querySelectorAll("header.top .brand").forEach(function(e){e.setAttribute("data-wc-pad","");if(true)e.setAttribute("data-wc-hs","");});}catch(e){}
+  var btn=document.getElementById("wcClrBtn"),dlg=document.getElementById("wcClrDlg");
+  function close(){dlg.classList.remove("on");}
+  btn.addEventListener("click",function(){dlg.classList.add("on");document.getElementById("wcClrNo").focus();});
+  document.getElementById("wcClrNo").addEventListener("click",close);
+  dlg.addEventListener("click",function(e){if(e.target===dlg)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  document.getElementById("wcClrYes").addEventListener("click",function(){
+    try{
+      var ls=window.localStorage,orig=ls.setItem.bind(ls);
+      var names=[];
+      KEYS.forEach(function(k){try{
+        if(typeof k==="string"){ls.removeItem(k);names.push(k);return;}
+        /* 保存した記録・ケースなど keep に挙げた項目は残し、入力だけ消す */
+        var o=null;try{o=JSON.parse(ls.getItem(k.k)||"null");}catch(e){}
+        var n={};if(o&&k.keep)k.keep.forEach(function(f){if(f in o)n[f]=o[f];});
+        if(Object.keys(n).length)orig(k.k,JSON.stringify(n));else ls.removeItem(k.k);
+        names.push(k.k);
+      }catch(e){}});
+      /* 再読み込み前の自動保存で書き戻されないように止める */
+      Storage.prototype.setItem=function(k,v){if(this===ls&&names.indexOf(k)>=0)return;return orig(k,v);};
+    }catch(e){}
+    try{Array.prototype.forEach.call(document.querySelectorAll("input,select,textarea"),function(el){
+      if(el.closest&&el.closest("#wcClrDlg"))return;
+      if(el.type==="checkbox"||el.type==="radio")el.checked=el.defaultChecked;
+      else if(el.tagName==="SELECT")el.selectedIndex=Math.max(0,Array.prototype.findIndex.call(el.options,function(o){return o.defaultSelected;}));
+      else if(el.type!=="button"&&el.type!=="submit"&&el.type!=="hidden"&&el.type!=="file")el.value=el.defaultValue;
+    });}catch(e){}
+    try{window.scrollTo(0,0);}catch(e){}
+    location.reload();
+  });
+})();
+</script>
+<!-- wc-clear:end -->
+<script src="../profile.js" defer></script>
+<script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
+</body>
+</html>
