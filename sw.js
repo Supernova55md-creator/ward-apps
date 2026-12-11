@@ -8,7 +8,7 @@
    - 必須ファイル（REQUIRED）が取れないときは install を失敗させ、前の版のまま動かす（次に開いたときにもう一度試す）。
    - 前の版の保存を消すのは、新しい版の install が終わってから（activate）。
    - 画面（HTML）はネット優先（応答が遅いときは保存版）。共通部品（SHARED）はネット優先・3秒で保存版。保存のキーはクエリなしのURL。 */
-const VERSION = "ward-2026-12-11k";
+const VERSION = "ward-2026-12-11l";
 const ICON_REV = "1";
 const APPS = ["er", "rpt", "nih", "atn", "ssp", "str", "exam", "loc", "sign", "mmt", "ltr", "pnt", "csf", "ncs", "eeg", "aed", "ha", "imm", "enc", "dementia", "updrs", "pd", "pdadv", "preg", "scr", "dm", "htn", "lipid", "inf", "kampo", "ren", "na", "tf", "nan", "iken", "shi", "lab", "setsumei", "byomei", "shokai", "referral", "ext", "qc", "study", "mac", "ans", "ms", "amy", "prion"];
 const ROOT = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "share.js", "profile.js", "karte-copy.js", "bar.js"];

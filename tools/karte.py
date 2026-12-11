@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """病棟ナビのアプリから、カルテ端末（院内共有フォルダ）用の単体HTMLを作る。全アプリ共通。
 
-使い方:  python3 tools/karte.py <slug> [出力フォルダ]
+使い方:  python3 tools/karte.py <slug> [出力フォルダ] [--link]
+        python3 tools/karte.py --all [出力フォルダ]
   例:    python3 tools/karte.py setsumei /tmp/karte
+        python3 tools/karte.py --all /tmp/karte     （全アプリを一括。アプリ間リンクも付け替える）
 出力:   <出力フォルダ>/<アプリの<title>>_<版>.html  （既定の出力フォルダは ./karte-dist）
         版は本体の APP_VER / APPVER（"verN_YYYY-MM-DDx"）。見つからなければ <title>.html
 
@@ -12,17 +14,99 @@
   - ../share.js（QR）と ../bar.js（上端の帯・一覧ボタン）を外す（カルテ端末では公開URLのQRと一覧は不要）
   - アイコンを data URI にする（ファイル1つで完結させる）
   - service worker の登録は file:// では元のガードで動かないので、そのまま残す
-  - 外部ファイルを読む箇所が残っていれば警告する（例：lab/data.enc は別に持ち込む）
+  - <slug>/data.enc（暗号化データ：lab・ext）があれば、暗号化したまま埋め込み、fetch("data.enc") をその中身で返す
+    （file:// でもパスフレーズ入力で復号できる。平文は出力に入らない）
+  - --link / --all：アプリ内の ../<slug>/ へのリンクを、同じフォルダに置く相手のカルテ端末版ファイル名に書き換える
+    （--link は出力フォルダに今の版の相手ファイルがあるときだけ。相手が無ければ今の表示のまま）
+  - 外部ファイルを読む箇所が残っていれば警告する
   - <slug>/src/karte_hook.py があれば hook(html, app) を呼ぶ（アプリ独自の内蔵処理。例：byomei の文字認識）
 """
-import base64, os, re, sys
+import base64, json, os, re, sys
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# カルテ端末版を作らないもの：study（家族用）、mac（Mac の画面で一覧を並べる入口用）
+SKIP = {"study", "mac"}
+VER_RE = re.compile(r'\bAPP_?VER\s*=\s*["\'](ver[0-9.]+_\d{4}-\d{2}-\d{2}[a-z]?)["\']')
 
 
-def build(slug, outdir):
+def all_slugs():
+    return sorted(d for d in os.listdir(ROOT)
+                  if d not in SKIP and os.path.isfile(os.path.join(ROOT, d, "index.html")))
+
+
+def out_name(html):
+    title = re.search(r"<title>(.*?)</title>", html, re.S).group(1).strip()
+    ver = VER_RE.search(html)
+    return re.sub(r'[\\/:*?"<>|]', "_", title) + ("_" + ver.group(1) if ver else "") + ".html"
+
+
+def name_of(slug):
+    return out_name(open(os.path.join(ROOT, slug, "index.html"), encoding="utf-8").read())
+
+
+def link_map(outdir=None):
+    """slug → カルテ端末版のファイル名（URLエンコード済み）。outdir を渡すと、そこに今の版があるものだけ。"""
+    m = {}
+    for s in all_slugs():
+        n = name_of(s)
+        if outdir is None or os.path.exists(os.path.join(outdir, n)):
+            m[s] = quote(n)
+    return m
+
+
+LINK_JS = r"""<script>
+/* カルテ端末版：アプリ間リンク（../slug/ → 同じフォルダの相手ファイル）。tools/karte.py が追加 */
+window.KARTE_LINKS=%s;
+(function(){var L=window.KARTE_LINKS,re=/^\.\.\/([a-z0-9]+)\/(#.*)?$/,F={};
+Object.keys(L).forEach(function(k){F[L[k]]=1;});
+function fix(a){var h=a.getAttribute("href"),m=h&&re.exec(h);if(m&&L[m[1]])a.setAttribute("href",L[m[1]]+(m[2]||""));}
+function scan(n){if(n.nodeType!==1)return;if(n.tagName==="A")fix(n);if(n.querySelectorAll)n.querySelectorAll('a[href^="../"]').forEach(fix);}
+new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes"){if(m.target.tagName==="A")fix(m.target);}else m.addedNodes.forEach(scan);});})
+ .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["href"]});
+window.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest("[data-xl]");if(!x)return;
+ var h=x.getAttribute("data-xl")||"",m=re.exec(h),u=m&&L[m[1]]?L[m[1]]+(m[2]||""):(F[h.split("#")[0]]?h:null);
+ if(u){e.preventDefault();e.stopImmediatePropagation();location.href=u;}},true);
+})();
+</script>"""
+
+ENC_JS = r"""<script>
+/* カルテ端末版：data.enc を暗号化したまま内蔵（復号はパスフレーズで、端末の中だけ）。tools/karte.py が追加 */
+(function(){var E=%s,f=window.fetch;window.KARTE_ENC=true;
+window.fetch=function(u){if(typeof u==="string"&&/^(\.\/)?data\.enc([?#]|$)/.test(u))
+ return Promise.resolve(new Response(JSON.stringify(E),{status:200,headers:{"Content-Type":"application/json"}}));
+ return f?f.apply(this,arguments):Promise.reject(new TypeError("fetch"));};
+document.addEventListener("DOMContentLoaded",function(){var r=document.getElementById("dlRow"),b=document.getElementById("dlBtn"),p=document.getElementById("impPass");
+ if(!r||!b)return;b.textContent="内蔵のデータを取り込む";
+ /* 取り込み画面が出たら内蔵データを選んだ状態にして、パスフレーズ欄を出す */
+ new MutationObserver(function(){if(!r.classList.contains("hide")&&p&&p.classList.contains("hide")&&!r.dataset.k){r.dataset.k=1;b.click();setTimeout(function(){var n=document.getElementById("fileName");if(n&&n.textContent==="ダウンロードしました")n.textContent="内蔵のデータ（暗号化）";},50);}
+  if(r.classList.contains("hide"))delete r.dataset.k;}).observe(r,{attributes:true,attributeFilter:["class"]});});
+})();
+</script>"""
+
+
+def build(slug, outdir, links=None):
     app = os.path.join(ROOT, slug)
     html = open(os.path.join(app, "index.html"), encoding="utf-8").read()
+    fname = out_name(html)
+
+    # アプリ間リンク：文字列の "../slug/" / "../slug/#..." を相手ファイル名に（../byomei/ocr/ のような中のファイルは対象外）
+    if links:
+        lk = {k: v for k, v in links.items() if k != slug}
+        html = re.sub(r'(["\'`])\.\./([a-z0-9]+)/(?=[#"\'`])',
+                      lambda m: m.group(1) + lk[m.group(2)] if m.group(2) in lk else m.group(0), html)
+        html = html.replace("</title>", "</title>\n" + LINK_JS % json.dumps(lk, ensure_ascii=False), 1)
+
+    # 暗号化データ（data.enc）を暗号化したまま内蔵
+    enc_p = os.path.join(app, "data.enc")
+    embedded = False
+    if os.path.exists(enc_p) and re.search(r'fetch\(\s*["\']data\.enc["\']', html):
+        enc = json.load(open(enc_p, encoding="utf-8"))
+        assert set(enc) <= {"v", "app", "kdf", "it", "salt", "iv", "ct"} and enc.get("ct") and enc.get("kdf") == "PBKDF2-SHA256", \
+            "data.enc が暗号化データの形ではありません（平文を埋め込まないため中止）"
+        js = json.dumps(enc, ensure_ascii=True, separators=(",", ":")).replace("</", "<\\/")
+        html = html.replace("</title>", "</title>\n" + ENC_JS % js, 1)
+        embedded = True
 
     def inline_js(name):
         p = os.path.join(ROOT, name)
@@ -54,10 +138,9 @@ def build(slug, outdir):
 
     warn = sorted(set(re.findall(r'(?:src|href)="(?!data:|https?:|#|mailto:)([^"]+)"', html)))
     warn += sorted(set(re.findall(r'fetch\(\s*["\']([^"\']+)["\']', html)))
-    warn = [w for w in warn if "'" not in w and "+" not in w]
-    title = re.search(r"<title>(.*?)</title>", html, re.S).group(1).strip()
-    ver = re.search(r'\bAPP_?VER\s*=\s*["\'](ver[0-9.]+_\d{4}-\d{2}-\d{2}[a-z]?)["\']', html)
-    fname = re.sub(r'[\\/:*?"<>|]', "_", title) + ("_" + ver.group(1) if ver else "") + ".html"
+    warn = [w for w in warn if "'" not in w and "+" not in w and not (embedded and w == "data.enc")]
+    if links:
+        warn = [w for w in warn if w.split("#")[0] not in links.values()]
     os.makedirs(outdir, exist_ok=True)
     out = os.path.join(outdir, fname)
     open(out, "w", encoding="utf-8").write(html)
@@ -68,6 +151,17 @@ def build(slug, outdir):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    if "--all" in flags:
+        outdir = args[0] if args else os.path.join(ROOT, "karte-dist")
+        lk = link_map()
+        for s in all_slugs():
+            build(s, outdir, lk)
+        missing = [s for s in lk if not os.path.exists(os.path.join(outdir, name_of(s)))]
+        print("全%d本。リンク先が無いもの：%s" % (len(lk), ", ".join(missing) or "なし"))
+    elif args:
+        outdir = args[1] if len(args) > 1 else os.path.join(ROOT, "karte-dist")
+        build(args[0], outdir, link_map(outdir) if "--link" in flags else None)
+    else:
         print(__doc__); sys.exit(1)
-    build(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "karte-dist"))

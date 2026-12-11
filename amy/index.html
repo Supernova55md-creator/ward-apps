@@ -387,7 +387,7 @@ table.tb td:first-child{font-weight:700}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-11x";
+const APP_VER="ver1_2026-12-11b";
 const KEY="amy-v1";
 const FILE=location.protocol==="file:";
 const $=s=>document.querySelector(s);
@@ -459,7 +459,7 @@ function prof(){try{return window.WardProfile?WardProfile.get():{};}catch(e){ret
 const V=(cls,pill,big,body)=>`<div class="verdict ${cls}"><span class="pill">${esc(pill)}</span><div class="big">${big}</div>${body||""}</div>`;
 const W=t=>`<div class="wait">${t}</div>`;
 const ul=a=>{a=a.filter(Boolean);return a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"";};
-function appLink(slug,name){return FILE?`${esc(name)}（病棟アプリ ${slug}）`:`<a class="xl" href="../${slug}/">${esc(name)}</a>`;}
+function appLink(slug,name){return FILE&&!(window.KARTE_LINKS||{})[slug]?`${esc(name)}（病棟アプリ ${slug}）`:`<a class="xl" href="../${slug}/">${esc(name)}</a>`;}
 const KC={};
 function setKC(k,spec,hint){KC[k]=spec;const b=$("#"+k+"-kcb");b.disabled=!spec;$("#"+k+"-kct").textContent=spec?"評価・方針の定型文をコピー":(hint||"");}
 const strip=h=>String(h).replace(/<span class="st v">照合<\/span>/g,"（照合）").replace(/<span class="st">未照合<\/span>/g,"（未照合）").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
