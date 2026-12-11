@@ -356,7 +356,7 @@ function piFix(el){
   dt.parentNode.replaceChild(dv,dt);});
  return el;
 }
-document.addEventListener("toggle",function(e){if(e.target&&e.target.classList&&e.target.classList.contains("pi")&&e.target.closest("#paper"))piOpen=e.target.open;},true);
+document.addEventListener("toggle",function(e){if(e.target&&e.target.classList&&e.target.classList.contains("pi")&&e.target.closest("#paper")){piOpen=e.target.open;fit();}},true);
 $("oPI").addEventListener("change",function(){var b=$("oPI2");if(b)b.checked=this.checked;});
 function sheetHTML(d){
  var fac=$("fac").value.trim(),tel=$("tel").value.trim(),pn=$("pname").value.trim(),doc=$("pdoc").value.trim(),memo=$("memo").value;
