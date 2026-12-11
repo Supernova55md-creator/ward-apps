@@ -763,7 +763,7 @@ const REFS = [
 <script>
 (function(){
 "use strict";
-var APP_VER="ver1_2026-12-11d";
+var APP_VER="ver1_2026-12-11e";
 var KEY="er-nav-v1";
 var st={tab:"cc",cid:null,q:"",g:"",rq:"",rg:"",sc:"heart",scv:{},inf:{i:0,d:"",r:"",last:"d"},infc:{},recent:[]};
 try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(var k in o)st[k]=o[k];}catch(e){}
@@ -836,7 +836,7 @@ document.querySelectorAll("nav.tabs button").forEach(function(b){b.addEventListe
 
 /* ───── 主訴 ───── */
 var CAT=["注射","内服","外用・吸入","処置"];
-var LINKS={stroke:[["rpt/","再開通療法適応チェッカー"]],lyte:[["na/","低Na・電解質補正ナビ"],["ren/","腎機能・用量調整ナビ"]],fever:[["pd/","PD薬剤調整ナビ（悪性症候群）"]],delirium:[["pd/","PD薬剤調整ナビ"]],seizure:[["preg/","妊娠・授乳と神経疾患薬ナビ"]]};
+var LINKS={stroke:[["rpt/","再開通療法適応チェッカー"]],lyte:[["na/","低Na・電解質補正ナビ"],["ren/","腎機能・用量調整ナビ"]],fever:[["pd/","PD薬剤調整ナビ（悪性症候群）"]],delirium:[["pd/","PD薬剤調整ナビ"]],seizure:[["preg/","妊娠・授乳と神経疾患薬ナビ"]],vertigo:[["dizzy/#avs","めまい・失神ナビ（HINTS＋）"],["dizzy/#bppv","めまい・失神ナビ（BPPV の手技）"]],syncope:[["dizzy/#syn","めまい・失神ナビ（失神の帰宅判断）"]]};
 function cById(id){return C.filter(function(x){return x.id===id;})[0];}
 function renderGroups(el,cur,list,cb){el.innerHTML="";["すべて"].concat(list).forEach(function(g){var b=document.createElement("button");b.type="button";b.textContent=g;var v=g==="すべて"?"":g;b.setAttribute("aria-pressed",cur===v?"true":"false");b.addEventListener("click",function(){cb(v);});el.appendChild(b);});}
 function ccText(c){return [c.t,c.k,c.g,(c.red||[]).join(" "),(c.rx||[]).map(function(r){return r[1]+r[3];}).join(" ")].join(" ");}

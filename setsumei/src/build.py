@@ -46,7 +46,7 @@ sw = """<script>
 })();
 </script>"""
 
-body = wc + "\n" + sw + '\n<script src="../share.js" defer></script>\n<script src="../bar.js" defer></script>'
+body = wc + "\n" + sw + '\n<script src="../profile.js" defer></script>\n<script src="../share.js" defer></script>\n<script src="../bar.js" defer></script>'
 out = t.replace("/*DATA*/", d).replace("<!--WARD_HEAD-->", head).replace("<!--WARD_BODY-->", body)
 open(os.path.join(APP, "index.html"), "w", encoding="utf-8").write(out)
 print("wrote", os.path.join(APP, "index.html"), len(out))

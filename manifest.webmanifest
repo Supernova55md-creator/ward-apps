@@ -29,6 +29,18 @@
   ],
   "shortcuts": [
     {
+      "name": "めまい・失神ナビ",
+      "short_name": "めまい・失神",
+      "url": "dizzy/",
+      "icons": [
+        {
+          "src": "dizzy/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "ER業務支援ナビ",
       "short_name": "ERナビ",
       "url": "er/",

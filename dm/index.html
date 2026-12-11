@@ -227,6 +227,10 @@ input[type=number],select{min-height:44px}
   .actbar{background:linear-gradient(to top,var(--bg) 70%,rgba(16,21,27,0))}
   .scene:active{background:var(--blue-l)}
 }
+/* 患者プロファイルの帯（profile.js）はヘッダーの下段に1行で */
+header{flex-wrap:wrap}
+header>#wpBand,header>#wpBandWrap{flex:1 1 100%}
+.linkbtn{font:inherit;font-size:14px;border:0;background:none;color:inherit;text-decoration:underline;padding:6px 2px;min-height:36px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -275,11 +279,12 @@ input[type=number],select{min-height:44px}
     </div>
     <div class="fld" data-f="body">
       <div class="grid3">
-        <div><span class="lbl">年齢</span><input type="number" id="age" inputmode="numeric" placeholder="歳"></div>
-        <div><span class="lbl">体重 kg</span><input type="number" id="wt" inputmode="decimal"></div>
+        <div id="ageWrap"><span class="lbl">年齢</span><input type="number" id="age" inputmode="numeric" placeholder="歳"></div>
+        <div><span class="lbl">体重 kg</span><input type="number" id="wt" inputmode="decimal" data-wp="weight"></div>
         <div><span class="lbl">身長 cm</span><input type="number" id="ht" inputmode="decimal"></div>
       </div>
       <div id="bmiOut" class="calc hidden"></div>
+      <div id="ageProf" class="calc hidden"></div>
     </div>
     <div class="fld" data-f="glu">
       <div class="grid2">
@@ -292,14 +297,15 @@ input[type=number],select{min-height:44px}
       </div>
     </div>
     <div class="fld" data-f="renal">
-      <div class="grid2">
+      <div id="renProf" class="calc hidden"></div>
+      <div class="grid2" id="renWrap">
         <div><span class="lbl">eGFR（直接入力）</span><input type="number" id="egfr" inputmode="decimal" placeholder="または Cr から"></div>
         <div><span class="lbl">血清Cr mg/dL</span><input type="number" id="cr" inputmode="decimal" step="0.01"></div>
       </div>
       <div id="egfrOut" class="calc hidden"></div>
       <div class="seg" style="margin-top:8px">
-        <label><input type="radio" name="sex" value="m"><span>男性</span></label>
-        <label><input type="radio" name="sex" value="f"><span>女性</span></label>
+        <label><input type="radio" name="sex" value="m" data-wp="sex" data-wp-v="m"><span>男性</span></label>
+        <label><input type="radio" name="sex" value="f" data-wp="sex" data-wp-v="f"><span>女性</span></label>
       </div>
       <div class="hint">性別は Cr から eGFR を計算するときだけ使います。</div>
     </div>
@@ -549,17 +555,50 @@ function liveCalc(){
   else eo.classList.add("hidden");
   var c=getCPI(), co=$("cpiOut");
   if(c!==null){ co.textContent="CPI "+c.toFixed(2)+(c<0.8?"（インスリン治療が必要な水準）":c<1.2?"（境界域）":"（経口薬で管理できる可能性）"); co.classList.remove("hidden"); } else co.classList.add("hidden");
-  var age=num("age"); $("catWrap").style.display=(age!==null&&age<65)?"none":"";
+  var age=ageVal(); $("catWrap").style.display=(age!==null&&age<65)?"none":"";
+  wpPaint();
   $("pslWrap").classList.toggle("hidden", !/psl|dex/.test($("ster").value));
   $("insWrap").classList.toggle("hidden", !document.querySelector('.med[value="ins"]').checked);
+}
+
+/* ---------- 患者プロファイル（../profile.js）：年齢・腎機能・体重 ----------
+   年齢・eGFR の数値が空なら、プロファイルの区分で判定する（アプリ内で聞き直さない）。
+   年齢の区分は境界（65・75歳）を含むので、65歳未満→60、65〜74→65、75以上→75 として既存の判定に渡す（70歳の境界は実年齢がないと判定しない）。
+   腎機能の区分は区分の下限で判定する（60以上→60、30〜59→30、15〜29→15、15未満・透析→10）。数値を入れれば数値を優先し、区分をプロファイルに書き戻す。 */
+var WP_AGE={"lt65":[60,"65歳未満"],"65-74":[65,"65〜74歳"],"ge75":[75,"75歳以上"]};
+var WP_REN={"ge60":[60,"eGFR 60以上"],"30-59":[30,"eGFR 30〜59"],"15-29":[15,"eGFR 15〜29"],"lt15":[10,"eGFR 15未満・透析"]};
+function wpP(){ try{ return window.WardProfile?WardProfile.get():null; }catch(e){ return null; } }
+function ageVal(){ var a=num("age"); if(a!==null) return a; var p=wpP(); return (p&&WP_AGE[p.age])?WP_AGE[p.age][0]:null; }
+function ageTxt(){ var a=num("age"); if(a!==null) return a+"歳"; var p=wpP(); return (p&&WP_AGE[p.age])?WP_AGE[p.age][1]+"（プロファイルの区分）":null; }
+function egfrVal(){ var e=getEGFR(); if(e!==null) return e; var p=wpP(); return (p&&WP_REN[p.renal])?WP_REN[p.renal][0]:null; }
+function egfrTxt(){ var e=getEGFR(); if(e!==null) return "eGFR "+e.toFixed(0); var p=wpP(); return (p&&WP_REN[p.renal])?WP_REN[p.renal][1]+"（プロファイルの区分。下限で判定）":null; }
+var wpOpen={age:false,ren:false};
+function setH(el,h){ if(el.innerHTML!==h) el.innerHTML=h; } /* 書き換えるとタップ中のボタンが消えるので、変わったときだけ */
+function wpPaint(){
+  var p=wpP()||{}, ap=$("ageProf"), rp=$("renProf");
+  var useA=!!WP_AGE[p.age]&&num("age")===null&&!wpOpen.age;
+  $("ageWrap").classList.toggle("hidden",useA);
+  if(WP_AGE[p.age]&&num("age")===null){ setH(ap,"年齢："+WP_AGE[p.age][1]+"（患者プロファイル）"+(p.age==="65-74"?"。70歳以上で開始量を少なめにする判定は、実年齢がないため使いません":"")+(useA?' <button type="button" class="linkbtn" data-wpopen="age">実年齢を入れる</button>':"")); ap.classList.remove("hidden"); }
+  else ap.classList.add("hidden");
+  var useR=!!WP_REN[p.renal]&&getEGFR()===null&&num("cr")===null&&!wpOpen.ren;
+  $("renWrap").classList.toggle("hidden",useR);
+  if(WP_REN[p.renal]&&getEGFR()===null){ setH(rp,"腎機能："+WP_REN[p.renal][1]+"（患者プロファイル）。区分の下限で判定します"+(useR?' <button type="button" class="linkbtn" data-wpopen="ren">数値（eGFR・Cr）を入れる</button>':"")); rp.classList.remove("hidden"); }
+  else rp.classList.add("hidden");
+}
+function wpBack(){
+  if(!window.WardProfile) return;
+  try{
+    var a=num("age"); if(a!==null&&a>=18) WardProfile.set({age:a<65?"lt65":a<75?"65-74":"ge75"});
+    var e=getEGFR(); if(e!==null&&e>0) WardProfile.set({renal:e<15?"lt15":e<30?"15-29":e<60?"30-59":"ge60"});
+  }catch(err){}
 }
 
 function collect(){
   var meds={}; document.querySelectorAll(".med").forEach(function(m){ meds[m.value]=m.checked; });
   var bmi=calcBMI();
   return {
-    type:radio("type"), age:num("age"), wt:num("wt"), bmi:bmi, a1c:num("a1c"), bg:num("bg"),
-    bg180x2:chk("bg180x2"), hypoNow:chk("hypoNow"), egfr:getEGFR(), cpr:num("cpr"), cpi:getCPI(),
+    type:radio("type"), age:ageVal(), ageTxt:ageTxt(), wt:num("wt"), bmi:bmi, a1c:num("a1c"), bg:num("bg"),
+    bg180x2:chk("bg180x2"), hypoNow:chk("hypoNow"), egfr:egfrVal(), egfrTxt:egfrTxt(), cpr:num("cpr"), cpi:getCPI(),
     liver:+radio("liver"), ketone:chk("ketone"), hhs:chk("hhs"),
     ward:radio("ward"), nutr:$("nutr").value, stroke:$("stroke").value, ster:$("ster").value, psl:num("psl"),
     surg:chk("surg"), contrast:chk("contrast"), infect:chk("infect"), dysph:chk("dysph"),
@@ -594,6 +633,7 @@ function load(){
   }catch(err){}
 }
 function clearAll(){
+  wpOpen={age:false,ren:false};
   document.querySelectorAll("#v-input input[type=number]").forEach(function(e){e.value="";});
   document.querySelectorAll("#v-input input[type=checkbox]").forEach(function(e){e.checked=false;});
   ["type","liver","ward"].forEach(function(n){ var f=document.querySelector('input[name="'+n+'"]'); if(f) f.checked=true; });
@@ -666,7 +706,7 @@ function judge(p){
   if(p.cpr!==null && p.cpr<0.5) abs.push("空腹時CPR "+p.cpr+" ng/mL（&lt;0.5：インスリン依存状態の目安）");
   if(p.ketone||p.hhs) abs.push("高血糖緊急症（DKA・HHS）の疑い");
   if(p.liver===2) abs.push("重度の肝障害");
-  if(E!==null && E<30) abs.push("高度腎機能障害（eGFR "+fmt(E)+"）で経口薬の選択肢が限られる");
+  if(E!==null && E<30) abs.push("高度腎機能障害（"+p.egfrTxt+"）で経口薬の選択肢が限られる");
   if(p.infect) abs.push("重症感染症・重度外傷");
   if(p.surg) abs.push("中等度以上の手術（周術期）");
   if(p.preg) abs.push("妊娠");
@@ -934,11 +974,11 @@ function render(p,o){
   copy.push("【糖尿病治療ナビ 判定メモ】");
   // サマリー
   var sm=[];
-  if(p.age!==null) sm.push(p.age+"歳");
+  if(p.ageTxt) sm.push(p.ageTxt);
   sm.push({t2:"2型",t1:"1型",other:"膵性・その他",new:"未診断の高血糖"}[p.type]);
   if(p.bmi) sm.push("BMI "+p.bmi.toFixed(1));
   if(p.a1c!==null) sm.push("HbA1c "+p.a1c+"%");
-  if(p.egfr!==null) sm.push("eGFR "+p.egfr.toFixed(0));
+  if(p.egfrTxt) sm.push(p.egfrTxt);
   if(p.bg!==null) sm.push("最高血糖 "+p.bg);
   copy.push(sm.join("、"));
 
@@ -1012,7 +1052,7 @@ function render(p,o){
 }
 
 /* ---------- 場面（入力欄の出し分け・結果の要約・カルテ文） ---------- */
-const APP_VER="ver2_2026-12-11c";
+const APP_VER="ver2_2026-12-11d";
 var APPVER=APP_VER;
 var SKEY="dmWardNavi.scene.v1";
 var SCENES={
@@ -1154,11 +1194,11 @@ function sceneResult(sc,p,o){
   var ev=[];
   ev.push({t2:"2型糖尿病",t1:"1型糖尿病",other:"膵性・その他の糖尿病",new:"未診断の高血糖"}[p.type]);
   var vals=[];
-  if(p.age!==null) vals.push(p.age+"歳");
+  if(p.ageTxt) vals.push(p.ageTxt);
   if(p.wt!==null) vals.push("体重 "+p.wt+"kg");
   if(p.bmi) vals.push("BMI "+p.bmi.toFixed(1));
   if(p.a1c!==null) vals.push("HbA1c "+p.a1c+"%");
-  if(p.egfr!==null) vals.push("eGFR "+p.egfr.toFixed(0));
+  if(p.egfrTxt) vals.push(p.egfrTxt);
   if(p.bg!==null) vals.push("最高血糖 "+p.bg+"mg/dL");
   if(p.bg180x2) vals.push("180mg/dL以上が24時間に2回以上");
   if(p.hypoNow) vals.push("24時間以内に70mg/dL未満あり");
@@ -1718,6 +1758,10 @@ document.querySelectorAll("#v-input input, #v-input select").forEach(function(e)
   e.addEventListener("change", function(){ liveCalc(); save(); });
 });
 $("runBtn").addEventListener("click", runScene);
+["age","egfr","cr"].forEach(function(id){ $(id).addEventListener("change", wpBack); });
+document.querySelectorAll('input[name="sex"]').forEach(function(r){ r.addEventListener("change", wpBack); });
+document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-wpopen]"); if(!b) return; wpOpen[b.dataset.wpopen]=true; wpPaint(); var f=$(b.dataset.wpopen==="age"?"age":"egfr"); if(f) f.focus(); });
+(function hookProfile(n){ if(window.WardProfile){ try{ WardProfile.onChange(function(){ setTimeout(liveCalc,0); }); }catch(e){} liveCalc(); } else if(n<25) setTimeout(function(){ hookProfile(n+1); },200); })(0);
 document.querySelectorAll(".scene").forEach(function(b){ b.addEventListener("click", function(){ setScene(b.dataset.sc); }); });
 document.querySelectorAll("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.go); }); });
 $("homeTit").addEventListener("click", openTit);
@@ -1792,6 +1836,7 @@ renderTable(); renderRefs();
 })();
 </script>
 <!-- wc-clear:end -->
+<script src="../profile.js" defer></script>
 <script src="../share.js" defer></script>
 <script src="../bar.js" defer></script>
 </body>

@@ -9,9 +9,9 @@
    - 前の版の保存を消すのは、新しい版の install が終わってから（activate）。
    - scene.js（場面の記憶・検索からの移動・更新内容の1行）・find.js と search-index.json（入口の中身検索）は共通部品として保存する（REQUIRED ではない）。
    - 画面（HTML）はネット優先（応答が遅いときは保存版）。共通部品（SHARED）はネット優先・3秒で保存版。保存のキーはクエリなしのURL。 */
-const VERSION = "ward-2026-12-11s";
+const VERSION = "ward-2026-12-11u";
 const ICON_REV = "1";
-const APPS = ["er", "rpt", "nih", "atn", "ssp", "str", "exam", "loc", "sign", "mmt", "ltr", "pnt", "csf", "ncs", "eeg", "aed", "ha", "imm", "enc", "dementia", "updrs", "pd", "pdadv", "preg", "scr", "dm", "htn", "lipid", "inf", "kampo", "ren", "na", "tf", "nan", "iken", "shi", "lab", "setsumei", "byomei", "shokai", "referral", "ext", "qc", "study", "mac", "ans", "ms", "amy", "prion"];
+const APPS = ["er", "rpt", "nih", "atn", "ssp", "str", "exam", "loc", "sign", "mmt", "ltr", "pnt", "csf", "ncs", "eeg", "aed", "ha", "imm", "enc", "dementia", "updrs", "pd", "pdadv", "preg", "scr", "dm", "htn", "lipid", "inf", "kampo", "ren", "na", "tf", "nan", "iken", "shi", "lab", "setsumei", "byomei", "shokai", "referral", "ext", "qc", "study", "mac", "ans", "ms", "amy", "prion", "dizzy"];
 const ROOT = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "share.js", "profile.js", "karte-copy.js", "bar.js", "scene.js", "find.js", "search-index.json"];
 const PER_APP = ["", "index.html", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const ASSETS = ROOT.concat(...APPS.map((a) => PER_APP.map((f) => a + "/" + f)));

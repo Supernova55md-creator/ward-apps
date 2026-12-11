@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="妊娠授乳ナビ">
 <title>妊娠・授乳と神経疾患薬ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11b","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11c","カルテ用にコピー（評価・方針の文）を判定の下に追加"],["ver1_2026-12-11b","患者プロファイル（年齢・妊娠授乳など）と連動"]]</script>
 <style>
 :root{
   /* 妊娠・授乳ナビ＝ラベンダー。妊娠（P）と授乳（L）は5段階で色分け */
@@ -205,6 +205,7 @@ details.dz .in h4{font-size:16px}
   <section class="card">
     <h2>1. いまの段階</h2>
     <div class="chips" id="stages"></div>
+    <p class="hint" id="wpNote" style="margin:6px 0 0">患者プロファイル（上の帯）の「妊娠・授乳」と連動します。ここで変えると帯にも反映します。</p>
     <div id="gaBox" class="row2 hidden" style="margin-top:10px">
       <label for="ga" class="lb" style="margin:0">妊娠週数</label>
       <input type="number" id="ga" min="0" max="42" step="1" inputmode="numeric" placeholder="週">
@@ -251,7 +252,7 @@ details.dz .in h4{font-size:16px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../karte-copy.js"></script>
 <script>
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-11c";
 /* ===== データ（2026年11月時点。数値は代表的な報告値で、最新の電子添文・文献で確認すること） =====
  p：妊娠  1 使える／2 使用可（データ限定・条件付き）／3 慎重（利益が上回るときに）／4 避ける（切替を検討）／5 禁忌
  l：授乳  1 授乳可／2 可（児の観察・データ限定）／3 慎重（代替を検討）／4 避ける／5 授乳不可
@@ -986,6 +987,19 @@ $("mq").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("msugg").qu
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),3500);}
 load();$("q").value=S.q||"";renderCats();renderList();renderPtInputs();renderPt();renderDz();renderPre();renderEx();renderLac();renderRef();setTab(S.tab||"drug");
 document.getElementById("appVer").textContent=APP_VER;
+/* ---- 患者プロファイル（../profile.js）の「妊娠・授乳」と段階を連動 ----
+   プロファイル→アプリ：妊娠中→妊娠中、授乳中→授乳中、なし→（妊娠中・授乳中を選んでいたら）妊娠可能年齢。65歳以上・男性では「なし」で段階を選ばない
+   アプリ→プロファイル：妊娠中→妊娠中、授乳中→授乳中、妊娠可能年齢・計画中→なし（利用者が選んだときだけ） */
+function wpGet(){try{return window.WardProfile?WardProfile.get():null;}catch(e){return null;}}
+function wpSync(){
+  const p=wpGet();if(!p)return;let st=S.stage;
+  if(p.preg==="preg")st="preg";else if(p.preg==="lact")st="lact";
+  else if(p.preg==="none"&&(S.stage==="preg"||S.stage==="lact"||!S.stage))st=(p.sex==="m"||(p.age&&p.age!=="lt65"))?(S.stage==="preg"||S.stage==="lact"?"":S.stage):"repro";
+  const n=$("wpNote");if(n)n.textContent=p.sex==="m"?"患者プロファイルは男性です（妊娠・授乳の段階は連動しません）。":"患者プロファイル（上の帯）の「妊娠・授乳」と連動します。ここで変えると帯にも反映します。";
+  if(st!==S.stage){S.stage=st;save();renderPtInputs();renderPt();}
+}
+$("stages").addEventListener("change",e=>{if(!e.isTrusted||!window.WardProfile)return;const v=e.target.value;try{WardProfile.set({preg:v==="preg"?"preg":v==="lact"?"lact":"none"});}catch(x){}});
+(function hookProfile(n){if(window.WardProfile){try{WardProfile.onChange(()=>setTimeout(wpSync,0));}catch(e){}wpSync();}else if(n<25)setTimeout(()=>hookProfile(n+1),200);})(0);
 document.getElementById("forceUpdate").addEventListener("click",async()=>{toast("最新版を確認しています…");try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(e){}try{await fetch(location.href,{cache:"reload"});}catch(e){toast("通信できないため更新を確認できません");return;}setTimeout(()=>location.reload(),800);});
 
 </script>
@@ -1063,6 +1077,7 @@ document.getElementById("forceUpdate").addEventListener("click",async()=>{toast(
 })();
 </script>
 <!-- wc-clear:end -->
+<script src="../profile.js" defer></script>
 <script src="../share.js" defer></script>
 <script src="../bar.js" defer></script>
 </body>
