@@ -16,6 +16,14 @@ header.top{position:sticky;top:0;z-index:20;background:var(--c);color:#fff;displ
 header.top h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
 header.top .ver{font-size:11px;opacity:.8}
 header.top .sp{flex:1}
+header.top .hact{display:flex;align-items:center;gap:10px}
+/* 狭い画面：右上の固定ボタン（QR・入力クリア）の分だけ右が空くので、題名を1行目、ボタンを2行目に折り返し、2行目は幅いっぱいに使う */
+@media (max-width:500px){
+  header.top{flex-wrap:wrap;row-gap:8px}
+  header.top h1{white-space:normal;flex:1 1 100%;min-height:34px;display:flex;align-items:center;line-height:1.25}
+  header.top .sp{display:none}
+  header.top .hact{flex:0 0 auto;width:calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right));justify-content:flex-end;gap:8px}
+}
 .hbtn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 .hbtn.main{background:#fff;color:var(--c);font-weight:700;border-color:#fff}
 .hbtn:disabled{opacity:.45;cursor:default}
@@ -48,6 +56,7 @@ details.opt>summary{padding:10px 14px;cursor:pointer;font-weight:700}
 .tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .btn{border:1px solid var(--c);background:var(--card);color:var(--c);border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600}
 .btn.p{background:var(--c);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
 .btn.on{background:#c77700;border-color:#c77700;color:#fff}
 .seg{display:inline-flex}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:8px 0 0 8px}.seg .btn:last-child{border-radius:0 8px 8px 0;border-left:0}.seg .btn.on2{background:var(--c);color:#fff}
 .note{font-size:12.5px;color:var(--mut)}
@@ -122,8 +131,10 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <header class="top">
  <h1>神経疾患 説明用紙</h1><span class="ver" id="ver"></span>
  <span class="sp"></span>
+ <div class="hact">
  <button class="hbtn" id="cartBtn" disabled>印刷リスト（0）</button>
  <button class="hbtn main" id="printBtn">印刷</button>
+ </div>
 </header>
 <div class="wrap">
 <aside>
@@ -159,6 +170,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <span class="seg"><button class="btn on2" id="pvPt">患者配布用</button><button class="btn" id="pvK">カルテ保存用</button></span>
   <button class="btn" id="editBtn">本文を直接編集</button>
   <button class="btn" id="addBtn">この内容で印刷リストに追加</button>
+  <button class="btn" id="cpTxt" disabled title="用紙の全文を文字だけでコピー（電子カルテ向け）">カルテに貼る（文字）</button>
+  <button class="btn" id="cpWord" disabled title="見出し・太字・箇条書き・表を保ったままコピー（Word 向け）">Wordに貼る（書式付き）</button>
   <button class="btn" id="resetBtn">元の文面に戻す</button>
   <span class="note" id="editNote"></span>
  </div>
@@ -184,10 +197,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <script>
 /*DATA*/
 </script>
+<script src="../karte-copy.js"></script>
 <script>
 (function(){
 "use strict";
-var VERSION="ver1_2026-11-25a";
+var APP_VER="ver3_2026-12-11b";
+var VERSION=APP_VER;
 var K="pis-v1-";
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);if(v===null)localStorage.removeItem(K+k);else localStorage.setItem(K+k,v);}catch(e){return null;}}
 function $(id){return document.getElementById(id);}
@@ -274,11 +289,12 @@ function sheetHTML(d){
  return h;
 }
 function render(){
+ $("cpTxt").disabled=$("cpWord").disabled=!cur;
  if(!cur){$("paper").innerHTML='<div class="note" style="padding:30px;text-align:center">左の一覧から、病名・検査・治療を選んでください。</div>';$("refscr").innerHTML="";return;}
  if(editing)return;
  $("paper").innerHTML=pv==="k"?makeCopy(sheetHTML(cur),"k"):sheetHTML(cur);
  var r="";if(cur.g&&cur.g.length){r="根拠："+cur.g.map(function(k){var g=GL[k];if(!g)return "";return g.u?'<a href="'+esc(g.u)+'" target="_blank" rel="noopener">'+esc(g.t)+'</a>':esc(g.t);}).join("／");}
- if(cur.cat==="drug"){r=(cur.v?'<b style="color:#2f6b5e">用量：PMDA添付文書と照合済み（2026年11月）</b>':'<b style="color:#b3261e">用量：未照合（成書・一般的な目安）。印刷前に最新の添付文書で確認してください</b>')+'<br>'+r;}
+ if(cur.cat==="drug"){var pt=cur.pi&&cur.pi.length?'<br><b style="color:#2f6b5e">添付文書の要点：電子添文（'+cur.pi.map(function(x){return esc(x.b+" "+x.rev);}).join("、")+'）と照合（2026年12月確認）。「（未照合）」とある値は原典で確かめてください</b>':'';r=(cur.v?'<b style="color:#2f6b5e">用量：PMDA添付文書と照合済み（2026年11〜12月）</b>':'<b style="color:#b3261e">用量：未照合（成書・一般的な目安）。印刷前に最新の添付文書で確認してください</b>')+pt+'<br>'+r;}
  else{var rel=related(cur);if(rel.length)r='<div style="margin-bottom:6px">関連する薬の説明：'+rel.map(function(x){return '<a href="#" data-go="'+x.id+'">'+esc(x.t.replace(/（.*$/,''))+'</a>';}).join('　')+'</div>'+r;}
  $("refscr").innerHTML=r;
  fit();
@@ -325,6 +341,154 @@ function makeCopy(html,kind){
 }
 function copies(html){var c=$("copies").value;if(c==="pt")return makeCopy(html,"pt");if(c==="k")return makeCopy(html,"k");return makeCopy(html,"k")+makeCopy(html,"pt");}
 function curSheet(){if(pv==="k"&&cur)return sheetHTML(cur);var s=document.querySelector("#paper .sheet");if(!s)return "";var c=s.cloneNode(true);c.removeAttribute("contenteditable");c.style.transform="";return c.outerHTML;}
+/* ===== Word・電子カルテに貼るためのコピー（いま画面に出ている用紙をそのまま写す。コピーした文字は保存しない） ===== */
+function sheetEl(){
+ var s=document.querySelector("#paper .sheet");if(!s)return null;
+ var c=s.cloneNode(true);
+ // 見えていない要素（display:none・空の .sh-badge／.sh-sign）を外す：画面の用紙と並べてたどる
+ (function strip(a,b){var ac=a.children,bc=b.children,rm=[];
+  for(var i=0;i<ac.length&&i<bc.length;i++){var cs=null;try{cs=getComputedStyle(ac[i]);}catch(e){}
+   if(cs&&cs.display==="none")rm.push(bc[i]);else strip(ac[i],bc[i]);}
+  rm.forEach(function(x){x.parentNode.removeChild(x);});})(s,c);
+ c.removeAttribute("contenteditable");c.style.transform="";
+ return c;
+}
+function hasCls(n,c){return n.nodeType===1&&n.classList&&n.classList.contains(c);}
+var BLOCK=/^(DIV|P|H[1-6]|UL|OL|LI|TABLE|TBODY|THEAD|TR|TD|TH|BLOCKQUOTE|SECTION)$/;
+function ulMark(n){return hasCls(n,"s")?"＿＿":"＿＿＿＿";}
+// 文字：行内の文（.ul は下線の代わりに＿、br は改行。pre は改行を保つ）
+function itext(n,pre){
+ if(n.nodeType===3){var t=n.nodeValue;return pre?t:t.replace(/[ \t\r\n]+/g," ");}
+ if(n.nodeType!==1)return "";
+ if(n.tagName==="BR")return "\n";
+ if(hasCls(n,"ul"))return ulMark(n);
+ var p=pre||hasCls(n,"sh-memo"),o="";
+ for(var c=n.firstChild;c;c=c.nextSibling){var t=itext(c,p);if(c.nodeType===1&&BLOCK.test(c.tagName)&&o&&!/\n$/.test(o))o+="\n";o+=t;}
+ return o;
+}
+function lines(n,pre){return itext(n,pre).split("\n").map(function(x){return x.replace(/^[ 　]+|[ 　]+$/g,"");}).filter(function(x){return x!=="";});}
+function cellPairs(tbl){ // 表：行ごとに「ラベル：値」。空の欄は＿＿＿＿（続柄は＿＿）
+ var out=[];Array.prototype.forEach.call(tbl.querySelectorAll("tr"),function(tr){
+  var cells=Array.prototype.slice.call(tr.children),parts=[];
+  for(var i=0;i<cells.length;i++){var td=cells[i];
+   if(hasCls(td,"lb")){var lb=lines(td).join(" "),v=cells[i+1]&&!hasCls(cells[i+1],"lb")?lines(cells[i+1]).join(" "):"";if(cells[i+1]&&!hasCls(cells[i+1],"lb"))i++;
+    parts.push(lb+"："+(v||(lb==="続柄"?"＿＿":"＿＿＿＿")));}
+   else{var t=lines(td).join(" ");if(t)parts.push(t);}}
+  if(parts.length)out.push(parts.join("　"));});
+ return out;
+}
+function metaCells(tbl){ // .sh-meta：「患者氏名：○○ 様」など各1行
+ var out=[];Array.prototype.forEach.call(tbl.querySelectorAll("td"),function(td){
+  var c=td.cloneNode(true),lbE=c.querySelector(".lb"),lb=lbE?lines(lbE).join(" "):"";if(lbE)lbE.parentNode.removeChild(lbE);
+  var v=lines(c).join(" ").replace(/[ 　]+/g," ").trim(),sama=/様$/.test(v);if(sama)v=v.replace(/\s*様$/,"");
+  v=v.trim()||"＿＿＿＿";out.push((lb?lb+"：":"")+v+(sama?" 様":""));});
+ return out;
+}
+function sheetText(el){
+ var L=[];function blank(){if(L.length&&L[L.length-1]!=="")L.push("");}
+ function push(a){a.forEach(function(x){L.push(x);});}
+ function walk(n){
+  if(n.nodeType===3){var t=n.nodeValue.replace(/\s+/g," ").trim();if(t)L.push(t);return;}
+  if(n.nodeType!==1||n.tagName==="BR")return;
+  var tg=n.tagName;
+  if(hasCls(n,"sh-top")){var b=n.querySelector(".sh-badge"),f=n.querySelector(".sh-fac"),bt=b?lines(b).join(""):"",ft=f?lines(f).join(" "):"";
+   L.push((bt?"【"+bt+"】":"")+(bt&&ft?"　":"")+ft);return;}
+  if(hasCls(n,"sh-meta")){push(metaCells(n));return;}
+  if(hasCls(n,"sh-lines")){L.push("＿＿＿＿＿＿＿＿＿＿");return;}
+  if(tg==="H1"||tg==="H2"||tg==="H3"){blank();L.push("■"+lines(n).join(" "));return;}
+  if(tg==="LI"){var li=lines(n);if(li.length){L.push("・"+li[0]);push(li.slice(1));}return;}
+  if(tg==="TABLE"){push(cellPairs(n));return;}
+  if(hasCls(n,"sh-box")||hasCls(n,"sh-urg")){blank();var bt2=n.querySelector(".bt");L.push("□"+(bt2?lines(bt2).join(" "):""));
+   for(var c=n.firstChild;c;c=c.nextSibling)if(c!==bt2)walk(c);return;}
+  if(hasCls(n,"sh-sign")){if(!lines(n).length&&!n.querySelector("table"))return;blank();for(var c2=n.firstChild;c2;c2=c2.nextSibling)walk(c2);return;}
+  if(hasCls(n,"sh-ref")){blank();for(var c3=n.firstChild;c3;c3=c3.nextSibling){if(c3.nodeType===3){var t3=c3.nodeValue.trim();if(t3)L.push(t3);}else walk(c3);}return;}
+  if(hasCls(n,"sh-foot")){blank();push(lines(n));return;}
+  // 中に段落・箇条書きなどを含む要素はたどる。含まなければ1行（.sh-memo・.sh-rx は改行を保つ）
+  var hasBlock=false;for(var k=n.firstChild;k;k=k.nextSibling)if(k.nodeType===1&&BLOCK.test(k.tagName)){hasBlock=true;break;}
+  if(hasBlock&&!hasCls(n,"sh-memo")){var buf="";
+   for(var d=n.firstChild;d;d=d.nextSibling){
+    if(d.nodeType===1&&BLOCK.test(d.tagName)){if(buf.trim())buf.split("\n").forEach(function(x){x=x.trim();if(x)L.push(x);});buf="";walk(d);}
+    else buf+=itext(d);}
+   if(buf.trim())buf.split("\n").forEach(function(x){x=x.trim();if(x)L.push(x);});
+   return;}
+  push(lines(n));
+ }
+ for(var c=el.firstChild;c;c=c.nextSibling)walk(c);
+ while(L.length&&L[L.length-1]==="")L.pop();
+ return L.join("\n");
+}
+// 書式付き（Word）：class の CSS は付いてこないので、書式はすべて style 属性で書く
+var WS={
+ wrap:"font-family:'Yu Gothic','Meiryo',sans-serif;font-size:10.5pt;line-height:1.5",
+ top:"margin:0 0 4pt",title:"margin:6pt 0 0;text-align:center;font-weight:bold;font-size:16pt",sub:"margin:0 0 6pt;text-align:center",
+ tbl:"border-collapse:collapse;width:100%;margin:4pt 0",td:"border:1px solid #888;padding:3pt 5pt;vertical-align:bottom",lb:"font-size:8.5pt;color:#444",
+ h2:"font-size:12pt;font-weight:bold;border-left:4pt solid #2f6b5e;padding-left:4pt;margin:8pt 0 2pt",
+ p:"margin:0 0 2pt",ul:"margin:0 0 2pt;padding-left:18pt",li:"margin:0",
+ box:"border-collapse:collapse;width:100%;margin:8pt 0 4pt",
+ boxTd:"border:1.5pt solid #2f6b5e;padding:4pt 6pt",urgTd:"border:2pt solid #b3261e;padding:4pt 6pt",
+ bt:"margin:0 0 2pt;font-weight:bold",ref:"margin:8pt 0 0;font-size:8.5pt;color:#444",foot:"margin:10pt 0 0;padding-top:3pt;border-top:1px solid #bbb;font-size:8.5pt;color:#555"
+};
+function ihtml(n,pre){ // 行内：文字・改行・太字などだけ残す（属性は付けない）
+ if(n.nodeType===3){var t=esc(n.nodeValue);return pre?t.replace(/\r?\n/g,"<br>"):t.replace(/[ \t\r\n]+/g," ");}
+ if(n.nodeType!==1)return "";
+ var tg=n.tagName;if(tg==="BR")return "<br>";
+ if(hasCls(n,"ul"))return ulMark(n);
+ var p=pre||hasCls(n,"sh-memo"),o="";
+ for(var c=n.firstChild;c;c=c.nextSibling){if(c.nodeType===1&&BLOCK.test(c.tagName)&&o&&!/<br>$/.test(o))o+="<br>";o+=ihtml(c,p);}
+ if(tg==="B"||tg==="STRONG")return "<b>"+o+"</b>";
+ if(tg==="I"||tg==="EM")return "<i>"+o+"</i>";
+ if(tg==="U")return "<u>"+o+"</u>";
+ return o;
+}
+function P(st,inner){return '<p style="'+st+'">'+inner+'</p>';}
+function sheetWordHTML(el){
+ var h="";
+ function wTable(n,cls){ // 表（.sh-meta・.sh-sign）
+  var o='<table style="'+WS.tbl+'">';
+  Array.prototype.forEach.call(n.querySelectorAll("tr"),function(tr){o+="<tr>";
+   Array.prototype.forEach.call(tr.children,function(td){var sp=td.getAttribute("colspan");
+    var st=WS.td+(hasCls(td,"lb")?";background:#f3f3f3;font-size:9pt;width:9em":"")+(cls==="sign"&&!hasCls(td,"lb")?";height:20pt":"");
+    var inner;
+    if(cls==="meta"){var c=td.cloneNode(true),lbE=c.querySelector(".lb"),lb=lbE?ihtml(lbE):"";if(lbE)lbE.parentNode.removeChild(lbE);
+     var v=ihtml(c).replace(/\s*様\s*$/,"").trim(),sama=/様\s*$/.test(c.textContent);
+     inner=(lb?'<span style="'+WS.lb+'">'+lb+'</span><br>':"")+(v&&v!=="&nbsp;"&&v!==" "?v:"&nbsp;")+(sama?"　様":"");}
+    else inner=ihtml(td).trim()||"&nbsp;";
+    o+='<td'+(sp?' colspan="'+(+sp)+'"':"")+' style="'+st+'">'+inner+"</td>";});
+   o+="</tr>";});
+  return o+"</table>";
+ }
+ function walk(n){
+  if(n.nodeType===3){var t=n.nodeValue.trim();if(t)h+=P(WS.p,esc(t));return;}
+  if(n.nodeType!==1||n.tagName==="BR")return;
+  var tg=n.tagName;
+  if(hasCls(n,"sh-top")){var b=n.querySelector(".sh-badge"),f=n.querySelector(".sh-fac"),bt=b?lines(b).join(""):"",ft=f?lines(f).join(" "):"";
+   h+=P(WS.top,(bt?"<b>【"+esc(bt)+"】</b>":"")+(bt&&ft?"　":"")+esc(ft));return;}
+  if(hasCls(n,"sh-title")){h+=P(WS.title,ihtml(n).trim());return;}
+  if(hasCls(n,"sh-sub")){h+=P(WS.sub,ihtml(n).trim());return;}
+  if(hasCls(n,"sh-meta")){h+=wTable(n,"meta");return;}
+  if(hasCls(n,"sh-lines")){h+=P(WS.p,"＿＿＿＿＿＿＿＿＿＿");return;}
+  if(tg==="H1"||tg==="H2"||tg==="H3"){h+='<h2 style="'+WS.h2+'">'+ihtml(n).trim()+"</h2>";return;}
+  if(tg==="UL"||tg==="OL"){h+="<"+tg.toLowerCase()+' style="'+WS.ul+'">';
+   Array.prototype.forEach.call(n.children,function(li){h+='<li style="'+WS.li+'">'+ihtml(li).trim()+"</li>";});h+="</"+tg.toLowerCase()+">";return;}
+  if(tg==="TABLE"){h+=wTable(n,"sign");return;}
+  if(hasCls(n,"sh-box")||hasCls(n,"sh-urg")){var bt2=n.querySelector(".bt");
+   h+='<table style="'+WS.box+'"><tr><td style="'+(hasCls(n,"sh-urg")?WS.urgTd:WS.boxTd)+'">'+P(WS.bt+";color:"+(hasCls(n,"sh-urg")?"#b3261e":"#2f6b5e"),"<b>"+(bt2?ihtml(bt2).trim():"")+"</b>");
+   for(var c=n.firstChild;c;c=c.nextSibling)if(c!==bt2)walk(c);h+="</td></tr></table>";return;}
+  if(hasCls(n,"sh-sign")){if(!lines(n).length&&!n.querySelector("table"))return;h+='<div style="margin:8pt 0 0">';for(var c2=n.firstChild;c2;c2=c2.nextSibling)walk(c2);h+="</div>";return;}
+  if(hasCls(n,"sh-ref")){h+='<div style="'+WS.ref+'">';for(var c3=n.firstChild;c3;c3=c3.nextSibling){if(c3.nodeType===3){var t3=c3.nodeValue.trim();if(t3)h+=P("margin:0",esc(t3));}else walk(c3);}h+="</div>";return;}
+  if(hasCls(n,"sh-foot")){h+=P(WS.foot,ihtml(n).trim());return;}
+  var hasBlock=false;for(var k=n.firstChild;k;k=k.nextSibling)if(k.nodeType===1&&BLOCK.test(k.tagName)){hasBlock=true;break;}
+  if(hasBlock&&!hasCls(n,"sh-memo")){var buf="";
+   for(var d=n.firstChild;d;d=d.nextSibling){if(d.nodeType===1&&BLOCK.test(d.tagName)){if(buf.trim())h+=P(WS.p,buf.trim());buf="";walk(d);}else buf+=ihtml(d);}
+   if(buf.trim())h+=P(WS.p,buf.trim());return;}
+  var x=ihtml(n).trim();if(x)h+=P(WS.p,x);
+ }
+ for(var c=el.firstChild;c;c=c.nextSibling)walk(c);
+ return '<div style="'+WS.wrap+'">'+h+"</div>";
+}
+function copyText(){var el=sheetEl();if(!cur||!el){toast("項目を選んでください");return;}WardCopy.copy(sheetText(el),{button:$("cpTxt")});}
+function copyWord(){var el=sheetEl();if(!cur||!el){toast("項目を選んでください");return;}WardCopy.rich(sheetWordHTML(el),sheetText(el),{button:$("cpWord")});}
+$("cpTxt").onclick=copyText;$("cpWord").onclick=copyWord;
 window.pisToast=function(t){toast(t);};
 function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(function(){e.classList.remove("on");},1800);}
 function addCart(){if(!cur)return;cart.push({t:cur.t,h:curSheet()});updCart();toast("印刷リストに追加しました（"+cart.length+"件）");}

@@ -9,7 +9,7 @@ import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)
 ROOT = os.path.dirname(APP)
-DATA = ["data1.js", "data2.js", "data3.js", "data4.js", "data5.js", "data6.js", "data7.js"]
+DATA = ["data1.js", "data2.js", "data3.js", "data4.js", "data5.js", "data6.js", "data7.js", "data8.js"]
 
 t = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
 d = "".join(open(os.path.join(HERE, f), encoding="utf-8").read() for f in DATA)
@@ -38,12 +38,6 @@ sw = """<script>
     var onClaude = /(^|\\.)claude\\.ai$/.test(h) || /claudeusercontent|claude\\.site/.test(h) || !!window.claude;
     if(!('serviceWorker' in navigator) || !secure || onClaude) return;
     navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
-      reg.addEventListener('updatefound', function(){
-        var w=reg.installing; if(!w) return;
-        w.addEventListener('statechange', function(){
-          if(w.state==='installed' && navigator.serviceWorker.controller && window.pisToast) pisToast('新しい版を取り込みました。次に開いたときに反映されます');
-        });
-      });
     }).catch(function(){});
     var u=document.createElement('button');u.className='btn';u.type='button';u.textContent='最新版に更新';u.style.marginLeft='8px';
     u.onclick=async function(){try{var r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}catch(e){}try{await fetch(location.href,{cache:"reload"});}catch(e){if(window.pisToast)pisToast("通信できないため更新を確認できません");return;}setTimeout(function(){location.reload();},800);};
@@ -52,7 +46,7 @@ sw = """<script>
 })();
 </script>"""
 
-body = wc + "\n" + sw + '\n<script src="../share.js" defer></script>'
+body = wc + "\n" + sw + '\n<script src="../share.js" defer></script>\n<script src="../bar.js" defer></script>'
 out = t.replace("/*DATA*/", d).replace("<!--WARD_HEAD-->", head).replace("<!--WARD_BODY-->", body)
 open(os.path.join(APP, "index.html"), "w", encoding="utf-8").write(out)
 print("wrote", os.path.join(APP, "index.html"), len(out))
