@@ -49,7 +49,7 @@
 - file:// で開き、pageerror がないこと、主な機能が動くこと、横長の画面で崩れないことを確かめる。
 - 院内申請（USB持ち込み）：院内申請の手順はリポジトリの外の指示書に書く。
 - 院内の情報を含むアプリ（院内内線 ext・外注検査 lab など）は、カルテ端末版でも平文にしない（暗号化データ方式のまま）。家族用のアプリ（study）はカルテ端末版を作らない。
-- 権利のある尺度の設問文（score）は、公開版は暗号文だけ（score/tools/scoretext.py で埋め込む）、カルテ端末版は SCORE_QTEXT=<リポジトリ外の平文.json> または SCORE_PASS で karte.py を回して平文で内蔵する（score/src/karte_hook.py）。平文 JSON・平文入りの出力・パスフレーズはコミットしない（手順は README「score について」）。
+- 権利のある尺度の設問文（score）は、公開版は暗号文だけ（score/tools/scoretext.py で埋め込む）、カルテ端末版は SCORE_QTEXT=<リポジトリ外の平文.json> または SCORE_PASS で karte.py を回して平文で内蔵する（score/src/karte_hook.py）。平文 JSON・平文入りの出力・パスフレーズはコミットしない（手順は README「score について」）。設問文は本人が正式な用紙から雛形（score/src/qtext-template_4.json：MMSE・MoCA-J・PDQ-8・ESS）をリポジトリの外で埋め、本人の Mac で `SCORE_PASS='…' python3 score/tools/scoretext.py encrypt <埋めた.json>` で暗号化して埋め込む。Claude は設問文をネットから探して写さない・雛形に本文を入れない・パスフレーズを求めない。
 
 ## 7. 確認
 - python3 -m http.server で配信し、Playwright で確かめる：共通 sw.js が制御している、入力→オフライン→再読み込みで値が残る、主な判定が正しい、pageerror がない、入力クリアが動く、claude.ai 専用機能が隠れる、プロファイルが連動する、幅390pxのスクリーンショット。

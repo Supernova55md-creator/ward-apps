@@ -1,0 +1,394 @@
+{
+ "_howto": [
+  "このファイルは MMSE・MoCA-J・PDQ-8・ESS（JESS）の設問文を自分で入力するための雛形。設問文の本文は入っていない。",
+  "埋め方：手元の正式な用紙（使用許諾を得たもの）から、各項目の text に設問文（検者が読む文・教示）を写す。intro には検査全体の教示（任意）。options があれば選択肢の文を上から順に（任意。空なら画面の自作の選択肢のまま）。",
+  "変えないもの：id・no・label・points（アプリの項目と対応させるキー。label と points は画面の自作の項目名と配点で、参考）。空のままの text は画面に出ない。",
+  "保存先：埋めたファイルは公開リポジトリに置かない（Mac の手元の、リポジトリの外のフォルダ）。",
+  "暗号化して埋め込む（Mac のターミナル、ward-apps フォルダで）：SCORE_PASS='パスフレーズ' python3 score/tools/scoretext.py encrypt ~/どこか/qtext_4.json   … score/index.html に暗号文だけが入る。確かめ：SCORE_PASS='…' python3 score/tools/scoretext.py decrypt /tmp/check.json",
+  "そのあと score/index.html の APP_VER と wc-log、sw.js の VERSION を上げて commit・push（平文 JSON は commit しない）。カルテ端末版：SCORE_QTEXT=~/どこか/qtext_4.json python3 tools/karte.py score <出力先>",
+  "パスフレーズはリポジトリ・コミット・会話に書かない。lab・ext と同じ形式（AES-256-GCM／PBKDF2-SHA256 60万回）。"
+ ],
+ "_example": {
+  "no": 1,
+  "id": "ot",
+  "label": "時間の見当識",
+  "points": "0〜5点",
+  "text": "（ここに用紙の設問文を写す。例の形：「〜を教えてください」のような検者の読み上げ文。改行は \\n）"
+ },
+ "v": 1,
+ "scales": {
+  "mmse": {
+   "name": "MMSE（MMSE-J）",
+   "intro": "",
+   "items": [
+    {
+     "no": 1,
+     "id": "ot",
+     "label": "時間の見当識",
+     "points": "0〜5点",
+     "text": ""
+    },
+    {
+     "no": 2,
+     "id": "op",
+     "label": "場所の見当識",
+     "points": "0〜5点",
+     "text": ""
+    },
+    {
+     "no": 3,
+     "id": "reg",
+     "label": "記銘（3つの言葉）",
+     "points": "0〜3点",
+     "text": ""
+    },
+    {
+     "no": 4,
+     "id": "att",
+     "label": "注意と計算",
+     "points": "0〜5点",
+     "text": ""
+    },
+    {
+     "no": 5,
+     "id": "rec",
+     "label": "再生（3つの言葉）",
+     "points": "0〜3点",
+     "text": ""
+    },
+    {
+     "no": 6,
+     "id": "nam",
+     "label": "呼称",
+     "points": "0〜2点",
+     "text": ""
+    },
+    {
+     "no": 7,
+     "id": "rep",
+     "label": "復唱",
+     "points": "0〜1点",
+     "text": ""
+    },
+    {
+     "no": 8,
+     "id": "cmd",
+     "label": "3段階の口頭命令",
+     "points": "0〜3点",
+     "text": ""
+    },
+    {
+     "no": 9,
+     "id": "rd",
+     "label": "読んで従う",
+     "points": "0〜1点",
+     "text": ""
+    },
+    {
+     "no": 10,
+     "id": "wr",
+     "label": "文を書く",
+     "points": "0〜1点",
+     "text": ""
+    },
+    {
+     "no": 11,
+     "id": "cp",
+     "label": "図形の模写",
+     "points": "0〜1点",
+     "text": ""
+    }
+   ]
+  },
+  "moca": {
+   "name": "MoCA-J",
+   "intro": "",
+   "items": [
+    {
+     "no": 1,
+     "id": "vs",
+     "label": "視空間・遂行機能（線つなぎ・立方体・時計）",
+     "points": "0〜5点",
+     "text": ""
+    },
+    {
+     "no": 2,
+     "id": "nm",
+     "label": "命名",
+     "points": "0〜3点",
+     "text": ""
+    },
+    {
+     "no": 3,
+     "id": "at",
+     "label": "注意（数唱・タッピング・計算）",
+     "points": "0〜6点",
+     "text": ""
+    },
+    {
+     "no": 4,
+     "id": "ln",
+     "label": "言語（復唱・語想起）",
+     "points": "0〜3点",
+     "text": ""
+    },
+    {
+     "no": 5,
+     "id": "ab",
+     "label": "抽象概念",
+     "points": "0〜2点",
+     "text": ""
+    },
+    {
+     "no": 6,
+     "id": "dr",
+     "label": "遅延再生",
+     "points": "0〜5点",
+     "text": ""
+    },
+    {
+     "no": 7,
+     "id": "or",
+     "label": "見当識",
+     "points": "0〜6点",
+     "text": ""
+    },
+    {
+     "no": 8,
+     "id": "ed",
+     "label": "教育年数 12年以下（1点加える）",
+     "points": "0〜1点",
+     "text": ""
+    }
+   ]
+  },
+  "pdq8": {
+   "name": "PDQ-8（PD 生活の質・短縮版）",
+   "intro": "",
+   "items": [
+    {
+     "no": 1,
+     "id": "mob",
+     "label": "外出時の移動",
+     "points": "0〜4点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 2,
+     "id": "adl",
+     "label": "着替え",
+     "points": "0〜4点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 3,
+     "id": "emo",
+     "label": "気分の落ち込み",
+     "points": "0〜4点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 4,
+     "id": "sti",
+     "label": "人前での気まずさ",
+     "points": "0〜4点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 5,
+     "id": "soc",
+     "label": "親しい人との関係",
+     "points": "0〜4点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 6,
+     "id": "cog",
+     "label": "集中",
+     "points": "0〜4点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 7,
+     "id": "com",
+     "label": "気持ちを伝えにくい",
+     "points": "0〜4点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 8,
+     "id": "bod",
+     "label": "痛み・こむら返り",
+     "points": "0〜4点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ]
+  },
+  "ess": {
+   "name": "Epworth 眠気尺度（JESS）",
+   "intro": "",
+   "items": [
+    {
+     "no": 1,
+     "id": "e1",
+     "label": "1 座って読書",
+     "points": "0〜3点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 2,
+     "id": "e2",
+     "label": "2 テレビを見る",
+     "points": "0〜3点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 3,
+     "id": "e3",
+     "label": "3 公共の場で静かに座る",
+     "points": "0〜3点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 4,
+     "id": "e4",
+     "label": "4 車に同乗して1時間",
+     "points": "0〜3点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 5,
+     "id": "e5",
+     "label": "5 午後に横になって休む",
+     "points": "0〜3点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 6,
+     "id": "e6",
+     "label": "6 座って人と話す",
+     "points": "0〜3点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 7,
+     "id": "e7",
+     "label": "7 昼食後（飲酒なし）に静かに座る",
+     "points": "0〜3点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "no": 8,
+     "id": "e8",
+     "label": "8 座って書きもの（JESS）／渋滞で止まった車内（原版）",
+     "points": "0〜3点",
+     "text": "",
+     "options": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   ]
+  }
+ }
+}

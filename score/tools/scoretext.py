@@ -3,15 +3,17 @@
 
   暗号化して埋め込む: SCORE_PASS=… python3 score/tools/scoretext.py encrypt <平文.json> [score/index.html]
   解読して確かめる:   SCORE_PASS=… python3 score/tools/scoretext.py decrypt <出力.json> [score/index.html]
-  雛形を作る:         python3 score/tools/scoretext.py template <出力.json>     （score/src/qtext-template.json と同じもの）
+  雛形を作る:         python3 score/tools/scoretext.py template <出力.json> [4]  （4 を付けると MMSE・MoCA-J・PDQ-8・ESS だけの雛形 score/src/qtext-template_4.json）
 
 - 形式は lab・ext と同じ：AES-256-GCM／PBKDF2-SHA256 60万回。{"v":1,"app":"score","kdf","it","salt","iv","ct"}。
 - 埋め込み先は index.html の <!-- score-qtext:start --> 〜 <!-- score-qtext:end --> の間の <script id="qenc">。
 - 既に暗号文があれば salt を引き継ぐ（「この端末で記憶する」を選んだ端末は、同じパスフレーズなら次に開いたとき自動で新しい設問文を読む）。
 - パスフレーズは環境変数 SCORE_PASS で渡す（リポジトリ・コード・コミットに書かない。Claude にも渡さない）。
 - 平文 JSON（設問文の全文）は公開リポジトリに置かない。保存先は使う人が選ぶ（リポジトリの外）。
-- 平文の形：{"v":1,"scales":{"mmse":{"intro":"…","items":{"ot":"設問文…",…},"opts":{"ot":["選択肢0の文",…]}},…}}
-  キー（尺度 id・項目 id）は雛形（score/src/qtext-template.json）と同じ。_name・_labels は参考で、無くてよい。
+- 平文の形は2通りどちらでもよい（暗号化の前に下の normalize で1つの形にそろえる）：
+  a) 雛形 qtext-template_4.json の形：items が [{"no","id","label","points","text","options":[…]}, …] の並び
+  b) {"v":1,"scales":{"mmse":{"intro":"…","items":{"ot":"設問文…",…},"opts":{"ot":["選択肢0の文",…]}},…}}
+  キー（尺度 id・項目 id）は雛形と同じ。_ で始まるキー・label・points は参考で、暗号文には入れない。空の text は入れない。
 """
 import base64, json, os, re, sys
 
@@ -42,6 +44,28 @@ def decrypt(enc, pw):
     return json.loads(pt)
 
 
+def normalize(o):
+    """雛形（items が並び）でも辞書でも {"v":1,"scales":{id:{"intro","items":{id:文},"opts":{id:[…]}}}} にそろえる"""
+    out = {"v": 1, "scales": {}}
+    for sid, sc in (o.get("scales") or {}).items():
+        if sid.startswith("_") or not isinstance(sc, dict):
+            continue
+        items, opts = {}, dict(sc.get("opts") or {})
+        src = sc.get("items") or {}
+        if isinstance(src, list):
+            for it in src:
+                if it.get("text"):
+                    items[it["id"]] = it["text"]
+                if any(it.get("options") or []):
+                    opts[it["id"]] = list(it["options"])
+        else:
+            items = {k: v for k, v in src.items() if v}
+        opts = {k: v for k, v in opts.items() if any(v)}
+        if items or opts or sc.get("intro"):
+            out["scales"][sid] = {"intro": sc.get("intro") or "", "items": items, "opts": opts}
+    return out
+
+
 def check_plain(o):
     assert isinstance(o, dict) and isinstance(o.get("scales"), dict) and o["scales"], "scales がない"
     n = sum(1 for s in o["scales"].values() for v in (s.get("items") or {}).values() if v)
@@ -52,9 +76,9 @@ def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     cmd, path = sys.argv[1], sys.argv[2]
-    html_p = sys.argv[3] if len(sys.argv) > 3 else DEF_HTML
+    html_p = sys.argv[3] if len(sys.argv) > 3 and sys.argv[1] != "template" else DEF_HTML
     if cmd == "template":
-        tp = os.path.join(os.path.dirname(HERE), "src", "qtext-template.json")
+        tp = os.path.join(os.path.dirname(HERE), "src", "qtext-template_4.json" if sys.argv[3:4] == ["4"] else "qtext-template.json")
         open(path, "w", encoding="utf-8").write(open(tp, encoding="utf-8").read())
         print("wrote", path); return
     pw = os.environ.get("SCORE_PASS")
@@ -69,7 +93,7 @@ def main():
     elif cmd == "encrypt":
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
         import unicodedata
-        payload = json.load(open(path, encoding="utf-8"))
+        payload = normalize(json.load(open(path, encoding="utf-8")))
         n = check_plain(payload)
         old = read_enc(html)
         salt = base64.b64decode(old["salt"]) if old else os.urandom(16)

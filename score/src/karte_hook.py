@@ -10,13 +10,13 @@ import importlib.util, json, os, sys
 
 def hook(html, app):
     plain = None
+    spec = importlib.util.spec_from_file_location("scoretext", os.path.join(app, "tools", "scoretext.py"))
+    st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
     qp = os.environ.get("SCORE_QTEXT")
     if qp:
-        plain = json.load(open(qp, encoding="utf-8"))
+        plain = st.normalize(json.load(open(qp, encoding="utf-8")))  # 雛形の形（items が並び）でもよい
         src = "SCORE_QTEXT"
     elif os.environ.get("SCORE_PASS"):
-        spec = importlib.util.spec_from_file_location("scoretext", os.path.join(app, "tools", "scoretext.py"))
-        st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
         enc = st.read_enc(html)
         if not enc:
             print("  score：暗号文が埋め込まれていないため、設問の全文なしで作ります")

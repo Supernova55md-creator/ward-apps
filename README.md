@@ -168,10 +168,13 @@ ward-apps/
 ## スコア計算ナビ（score/）について
 - 権利者の使用許諾が要る尺度（MMSE・MoCA-J・DASC-21・NPI-Q・NMSQ・PDQ-8・WOQ-9・RBDSQ-J・ESS・SCOPA-AUT）は、**設問文の平文をこのリポジトリに置かない。** 画面の項目名・選択肢は要点を自分の言葉で書いたもので、パスフレーズなしでも採点できる。
 - 設問文は `score/index.html` の `<script id="qenc">`（score-qtext:start〜end）に暗号文で埋め込む。形式は lab・ext と同じ AES-256-GCM／PBKDF2-SHA256 60万回。開いた端末でパスフレーズを入れると全文が出る（「この端末で記憶する」で IndexedDB `score-db` に取り出せない鍵を保存）。
-- 作り方（本人の Mac で）：
-  1. 雛形 `score/src/qtext-template.json`（尺度 id・項目 id・自作の項目名だけ）をリポジトリの外に写し、手元の正式な用紙から items（設問文）・intro（教示）・opts（選択肢の文、任意）を書く。
-  2. `SCORE_PASS='パスフレーズ' python3 score/tools/scoretext.py encrypt <平文.json>` で index.html に埋め込む（既存の salt を引き継ぐ）。確かめは `decrypt`。
-  3. APP_VER・wc-log・sw.js の VERSION を上げて commit（暗号文だけが入る。平文 JSON は commit しない）。
+- 作り方（本人の Mac で。まず MMSE・MoCA-J・PDQ-8・ESS の4尺度）：
+  1. 雛形 `score/src/qtext-template_4.json` をリポジトリの外（例 `~/score-private/qtext_4.json`）に写す（`python3 score/tools/scoretext.py template ~/score-private/qtext_4.json 4` でもよい）。中身は尺度ごとに項目番号 no・項目 id・自作の項目名 label・配点 points と空欄 `"text": ""`。先頭の `_howto`・`_example` に埋め方と記入例がある。
+  2. 手元の正式な用紙を見て、各項目の `"text"` に設問文、尺度の `"intro"` に教示文、PDQ-8・ESS は `"options"` に選択肢の文（0点から順）を入れる。no・id・label・points は変えない。空欄のままの項目は暗号文に入らない（画面は自作の項目名のまま）。
+  3. 最新の main を取り、`cd ward-apps && SCORE_PASS='パスフレーズ' python3 score/tools/scoretext.py encrypt ~/score-private/qtext_4.json` で `score/index.html` に暗号文を埋め込む（雛形の並びの形のまま読める。既存の salt を引き継ぐ）。パスフレーズはこのときに入れるだけで、ファイル・コミット・メモ・Claude との会話に書かない（シェル履歴に残したくなければ先頭に空白を入れる、または `read -s SCORE_PASS; export SCORE_PASS` で入れる）。
+  4. 確かめ：`SCORE_PASS='…' python3 score/tools/scoretext.py decrypt /tmp/check.json` で復号でき、確かめたら /tmp/check.json は消す。`git diff score/index.html` が qenc の1行（暗号文）だけで、平文が出ていないこと。
+  5. APP_VER・wc-log・sw.js の VERSION を上げて commit・push（暗号文だけが入る。平文 JSON は commit しない）。
+  6. 残りの6尺度（DASC-21・NPI-Q・NMSQ・WOQ-9・RBDSQ-J・SCOPA-AUT）も足すときは `score/src/qtext-template.json`（辞書の形）を同じ手順で埋め、4尺度と1つのファイルにまとめて暗号化する（暗号化のたびに埋め込みは丸ごと置き換わる）。
 - カルテ端末版：`SCORE_QTEXT=<平文.json> python3 tools/karte.py score <出力先>`（または `SCORE_PASS=… python3 tools/karte.py score …` で埋め込んだ暗号文をビルド時に復号）で、設問文を平文で内蔵した単体HTMLになる（処理は `score/src/karte_hook.py`）。どちらも無ければ暗号文のまま（開いてパスフレーズで表示）。出力は平文を含むので karte-dist/（.gitignore 済み）など、リポジトリの外かコミットしない場所に作る。
 - パスフレーズはリポジトリ・コード・コミット・Claude との会話に書かない。
 
