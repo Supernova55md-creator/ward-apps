@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="スコア計算">
 <title>スコア計算ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11b","照合：数値・区分を原典と公的資料で照合し照合済に（SOFA・QMG・EDSS 7.0・DASC-21 の領域を修正、出典を追加）"],["ver1_2026-12-11a","新規：神経内科・内科のスコア41種（合計・解釈・カルテ用コピー、権利のある尺度の設問文は暗号化）"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-12a","追加：PDSS-2（PD 睡眠スケール2、3領域の小計、18点・日本語版15点の基準。設問文は暗号化の対象）"],["ver1_2026-12-11b","照合：数値・区分を原典と公的資料で照合し照合済に（SOFA・QMG・EDSS 7.0・DASC-21 の領域を修正、出典を追加）"],["ver1_2026-12-11a","新規：神経内科・内科のスコア41種（合計・解釈・カルテ用コピー、権利のある尺度の設問文は暗号化）"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 /* 基調色：紫（スコア計算）。dizzy と同じ部品（下部タブ・一覧→入力→結論固定→カルテ用コピー） */
@@ -220,7 +220,7 @@ nav.tabs button b{font-size:15px}
 <script type="application/json" id="qenc">null</script>
 <!-- score-qtext:end -->
 <script>
-var APP_VER="ver1_2026-12-11b";
+var APP_VER="ver1_2026-12-12a";
 /* ===== スコアの定義（項目名・選択肢は要点を自分の言葉で。原典の設問文は置かない） =====
    item: {id, lb(項目名), o:[[点, 選択肢, カルテ用の短い語]], n:「正常・なし」の選択肢の番号, kc:カルテ用の項目名, when:表示条件, num:数値入力, grp:小見出し, pf:プロファイルから}
    scale: {id, cat, nm, ab, kw, lic(設問文を暗号化する尺度), items, mode(gain=加点を残す/loss=失点を残す/none), bands:[[下限,上限,cls,文,照合済?]], calc(独自計算), src, jsrc} */
@@ -309,6 +309,13 @@ var REF={
  ess:{t:"Johns MW. A new method for measuring daytime sleepiness: the Epworth sleepiness scale. Sleep. 1991;14:540-5.",u:"https://pubmed.ncbi.nlm.nih.gov/1798888/"},
  ess2:{t:"Johns M, Hocking B. Daytime sleepiness and sleep habits of Australian workers. Sleep. 1997;20:844-9.（10点超を過度の眠気）",u:"https://pubmed.ncbi.nlm.nih.gov/9415943/"},
  jess:{t:"Takegami M, et al. Development of a Japanese version of the Epworth Sleepiness Scale (JESS) based on item response theory. Sleep Med. 2009;10:556-65.",u:"https://pubmed.ncbi.nlm.nih.gov/18824408/"},
+ pdss2:{t:"Trenkwalder C, et al. Parkinson's disease sleep scale--validation of the revised version PDSS-2. Mov Disord. 2011;26:644-52.",u:"https://pubmed.ncbi.nlm.nih.gov/21312275/"},
+ pdss2r:{t:"Trenkwalder C, et al. Rotigotine effects on early morning motor function and sleep in Parkinson's disease: a double-blind, randomized, placebo-controlled study (RECOVER). Mov Disord. 2011;26:90-9.（PDSS-2 の用紙・配点・3領域の項目）",u:"https://pubmed.ncbi.nlm.nih.gov/21322021/"},
+ pdss2c:{t:"Muntean ML, et al. Clinically relevant cut-off values for the Parkinson's Disease Sleep Scale-2 (PDSS-2): a validation study. Sleep Med. 2016;24:87-92.（18点以上）",u:"https://pubmed.ncbi.nlm.nih.gov/27810191/"},
+ pdss2m:{t:"Horváth K, et al. Minimal Clinically Important Difference on Parkinson's Disease Sleep Scale 2nd Version. Parkinsons Dis. 2015;2015:970534.",u:"https://pubmed.ncbi.nlm.nih.gov/26539303/"},
+ pdss2j:{t:"Suzuki K, et al. Nocturnal disturbances and restlessness in Parkinson's disease: using the Japanese version of the Parkinson's disease sleep scale-2. J Neurol Sci. 2012;318:76-81.",u:"https://pubmed.ncbi.nlm.nih.gov/22534309/"},
+ pdss2jc:{t:"Suzuki K, et al. Evaluation of cutoff scores for the Parkinson's disease sleep scale-2. Acta Neurol Scand. 2015;131:426-30.（日本語版、15点以上）",u:"https://pubmed.ncbi.nlm.nih.gov/25402773/"},
+ pdss2j2:{t:"Suzuki K, et al. BMC Neurol. 2013;13:18.（日本語版を使った研究。3領域の項目）",u:"https://pubmed.ncbi.nlm.nih.gov/23394437/"},
  scopa:{t:"Visser M, et al. Assessment of autonomic dysfunction in Parkinson's disease: the SCOPA-AUT. Mov Disord. 2004;19:1306-12.",u:"https://pubmed.ncbi.nlm.nih.gov/15390007/"},
  scopa2:{t:"Westergren A, et al. Novel insights regarding the measurement properties of the SCOPA-AUT. BMC Neurol. 2022;22:478.（25項目・0〜69点・領域の項目数）",u:"https://pubmed.ncbi.nlm.nih.gov/36514012/"},
  scopaj:{t:"Matsushima M, et al. Reliability of the Japanese version of the scales for outcomes in Parkinson's disease-autonomic questionnaire. Clin Neurol Neurosurg. 2014.",u:"https://pubmed.ncbi.nlm.nih.gov/25064153/"},
@@ -622,6 +629,15 @@ S.push({id:"ess",cat:"pd",nm:"Epworth 眠気尺度（JESS）",ab:"ESS",kw:"エ�
  items:ESS.map(function(l,i){return O("e"+(i+1),(i+1)+" "+l,[[0,"0 眠らない"],[1,"1 まれに"],[2,"2 ときどき"],[3,"3 よく"]],{kc:l});}),
  bands:[[0,10,"ok","10点以下：正常範囲",true],[11,24,"warn","11点以上：日中の過度の眠気",true]],
  src:["ess","ess2"],jsrc:["jess"],note:"0〜24点。10点超（11点以上）を過度の眠気とするのは Johns 1997 の要旨で照合 "+OKT+"。JESS の要旨にはカットオフが無い"});
+
+var PDS=["よく眠れたか（逆転項目）","寝付きが悪い","夜中に目が覚める","腕や脚の落ち着かない不快感","手足を動かしたくて眠れない","不快な夢","夜の幻覚","夜間にトイレに起きる","寝返りできず寝苦しい","手足の痛みで目が覚める","筋肉のつりで目が覚める","早朝に手足が動かず痛む","目覚めたときのふるえ","起床後の疲れと眠気","いびき・息苦しさで目が覚める"];
+var PDSG=[["睡眠障害",[1,2,3,8,14]],["夜間の運動症状",[4,5,6,12,13]],["夜間の PD 症状",[7,9,10,11,15]]];
+var PDF=[[0,"0 なし"],[1,"1 週1回"],[2,"2 週2〜3回"],[3,"3 週4〜5回"],[4,"4 週6〜7回"]],PDF1=[[0,"0 週6〜7回"],[1,"1 週4〜5回"],[2,"2 週2〜3回"],[3,"3 週1回"],[4,"4 なし"]];
+S.push({id:"pdss2",cat:"pd",nm:"PDSS-2（PD 睡眠スケール2）",ab:"PDSS-2",kw:"PDSS PDSS2 パーキンソン病 睡眠 不眠 夜間 中途覚醒 夜間頻尿 むずむず 早朝ジストニア 寝返り",lic:1,mode:"gain",
+ items:PDS.map(function(l,i){return O("q"+(i+1),(i+1)+" "+l,i===0?PDF1:PDF,{n:0,kc:l.replace(/（.*$/,"")});}),
+ extra:function(a,sc){return [PDSG.map(function(g){return g[0]+" "+g[1].reduce(function(t,n){return t+(pts(sc,a,"q"+n)||0);},0)+"/20";}).join("・")];},
+ bands:[[0,14,"ok","14点以下：基準未満",true],[15,17,"info","15点以上：睡眠不良の疑い（日本語版で PSQI と比べた基準 15）",true],[18,60,"warn","18点以上：臨床的に問題となる PD に特有の睡眠障害（Muntean 2016）",true]],
+ src:["pdss2","pdss2r","pdss2c","pdss2m"],jsrc:["pdss2j","pdss2jc","pdss2j2"],note:"15項目・各0〜4点（先週について、頻度5段階）・合計0〜60点、項目1は逆転、3領域（睡眠障害 1〜3・8・14／夜間の運動症状 4〜6・12・13／夜間の PD 症状 7・9〜11・15、各0〜20）は原典と同じグループの論文（RECOVER 2011・Suzuki 2013）で照合 "+OKT+"。合計18以上（Muntean 2016）・日本語版15以上（Suzuki 2015）は要旨で照合 "+OKT+"。領域の項目の並びを検証論文（Trenkwalder 2011）本文で直接は見ていない。領域ごとの基準と重症度の区分は見つからず、置かない。改善の最小臨床的重要差は −3.44 点（Horváth 2015）"});
 
 var SCO=[["gi","消化管",["飲みこみにくさ・むせ","よだれ","食べ物がつかえる","すぐ満腹になる","便秘","排便にいきむ","便失禁"]],["ur","排尿",["尿をがまんしにくい","尿失禁","残尿感","尿の勢いが弱い","2時間以内にまた排尿","夜間の排尿"]],["cv","心血管",["立ち上がるとふらつく","しばらく立っているとふらつく","失神"]],["th","体温調節",["昼の多汗","夜の多汗","寒さに弱い","暑さに弱い"]],["pu","瞳孔",["まぶしさに弱い"]],["se","性機能",["性機能1（男性：勃起／女性：潤滑）","性機能2（男性：射精／女性：オーガズム）"]]];
 var SI=[],sn=1;SCO.forEach(function(g){g[2].forEach(function(l){var o=[[0,"0 ない"],[1,"1 ときどき"],[2,"2 よく"],[3,"3 とても多い"]];if(g[0]==="ur")o.push([3,"導尿・カテーテル（3点）"]);if(g[0]==="se")o.push([0,"該当しない（性的に活動していない）"]);SI.push(O("s"+sn,sn+" "+l,o,{n:0,kc:l,grp:g[1],g:g[0]}));sn++;});});

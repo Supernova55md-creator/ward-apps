@@ -3,7 +3,7 @@
 
   暗号化して埋め込む: SCORE_PASS=… python3 score/tools/scoretext.py encrypt <平文.json> [score/index.html]
   解読して確かめる:   SCORE_PASS=… python3 score/tools/scoretext.py decrypt <出力.json> [score/index.html]
-  雛形を作る:         python3 score/tools/scoretext.py template <出力.json> [4]  （4 を付けると MMSE・MoCA-J・PDQ-8・ESS だけの雛形 score/src/qtext-template_4.json）
+  雛形を作る:         python3 score/tools/scoretext.py template <出力.json> [4]  （4 を付けると MMSE・MoCA-J・PDQ-8・ESS・PDSS-2 の雛形 score/src/qtext-template_4.json）
 
 - 形式は lab・ext と同じ：AES-256-GCM／PBKDF2-SHA256 60万回。{"v":1,"app":"score","kdf","it","salt","iv","ct"}。
 - 埋め込み先は index.html の <!-- score-qtext:start --> 〜 <!-- score-qtext:end --> の間の <script id="qenc">。

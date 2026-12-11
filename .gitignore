@@ -1,1 +1,5 @@
 karte-dist/
+# score：権利のある尺度の設問文の平文（リポジトリの外に置く。誤って写しても入れない）
+qtext_*.json
+score_qtext/
+check.json
