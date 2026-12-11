@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="頭痛ナビ">
 <title>頭痛ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11b","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
 <style>
 :root{
   /* 頭痛ナビ＝ワインレッド。急性期（橙）・予防（青）で薬効群を色分け */
@@ -244,6 +245,12 @@ details.more .cnt{font-size:13px}
 #v-ref{display:flex;flex-direction:column;gap:12px}
 .sub{display:flex;flex-direction:column;gap:12px}
 .sub.hidden{display:none}
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:10px 0}
+.kc-btn{flex:none;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kc-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.4;color:var(--muted)}
+@media print{.kc{display:none!important}}
 
 </style>
 </head>
@@ -574,6 +581,7 @@ details.more .cnt{font-size:13px}
 </div>
 </div>
 </main>
+<script src="../karte-copy.js"></script>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -627,8 +635,26 @@ const $=id=>document.getElementById(id);
 const val=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:""};
 const num=id=>{const e=$(id);let v;if(e)v=parseFloat(e.value);else v=parseFloat(val(id));return isNaN(v)?null:v};
 const lab=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?(e.dataset.l||""):""};
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 const ck=id=>{const e=$(id);return !!(e&&e.checked)};
+
+/* ============ カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ============
+   各場面の判定の直下に kcRow() でボタンを出す。文は 評価（判断を変えた入力）＋方針、合わせて6行まで。 */
+const KC={};
+function kcRow(k,o,hint){
+  KC[k]=o||null;
+  return `<div class="kc"><button type="button" class="kc-btn" data-kc="${k}"${o?"":` disabled aria-disabled="true"`}>カルテ用にコピー</button><span class="kc-t">${o?"":esc(hint||"")}</span></div>`;
+}
+function kcText(k){
+  const o=KC[k]; if(!o) return "";
+  const ev=(o.ev||[]).filter(Boolean).slice(0,3);
+  const plan=(o.plan||[]).filter(Boolean).slice(0,6-ev.length);
+  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:ev},{h:"方針",lines:plan}],footer:"頭痛ナビ "+APP_VER+" 参照"});
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-kc]");if(!b||b.disabled)return;WardCopy.copy(kcText(b.dataset.kc),{button:b});});
+/* 選んだ区分ボタンの表示文字 */
+const chipL=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);const sp=e&&e.parentNode.querySelector("span");return sp?sp.textContent:""};
+const chkL=id=>{const e=$(id);const sp=e&&e.parentNode.querySelector("span");return e&&e.checked&&sp?sp.textContent:""};
 
 /* ============ タブ ============ */
 let curTab="ac";
@@ -704,7 +730,16 @@ function renderDx(){
   }else{
     v=verdict("info","未入力あり",`${FLAGS.length-done}項目が未入力`,"");
   }
-  $("x-out").innerHTML=v;
+  let kx=null;
+  if(hit.length){
+    const ds=[...new Set(hit.flatMap(f=>f.s.split("・")))];
+    kx={subject:"頭痛：二次性頭痛の危険信号（SNNOOP10）",ev:["危険信号あり："+hit.map(f=>f.t).join("、"),"考える疾患："+ds.join("・")],
+      plan:[XF.O1===1?"雷鳴頭痛：すぐに頭部CT、陰性でも髄液検査またはMRI/MRA（RCVS・解離・静脈洞血栓症）":"二次性頭痛を疑い、一次性頭痛と決める前に検査する",
+        "検査の目安：頭部CT、MRI（造影・MRV・MRA）、赤沈・CRP（50歳以上は巨細胞性動脈炎）、髄液検査"]};
+  }else if(done===FLAGS.length){
+    kx={subject:"頭痛：二次性頭痛の危険信号（SNNOOP10）",ev:["危険信号：すべてなし"],plan:["一次性頭痛として診断を進める","経過中に新しい特徴が出たら見直す"]};
+  }
+  $("x-out").innerHTML=v+kcRow("x",kx,"全項目を入れるか、当てはまる危険信号を押すとコピーできます");
 
   /* 一次性頭痛 */
   const dur=val("x-dur");
@@ -763,7 +798,10 @@ function renderAc(){
           item("do","純酸素 7〜12 L/分、リザーバー付きフェイスマスクで15分","鼻カニューラ・低流量・スポーツ用酸素は効かない。在宅酸素療法（HOT）が群発頭痛に保険適用（2018年度〜）。COPDでCO₂貯留がある人は避ける。",["COHEN","HOT","BOOK"],"ok"),
           item("caution","経口トリプタン・NSAIDsは発作に間に合わないことが多い","ゾルミトリプタン 5 mg 経口が使われることはあるが適応外。",["BOOK"],"bk"),
           item("note","予防（ベラパミル・ステロイド）は「群発・特殊」タブへ","",[],"")])));
-    $("a-out").innerHTML=out.join("");return;
+    $("a-out").innerHTML=out.join("")+kcRow("a",{subject:"群発頭痛：発作時の治療",
+      ev:["群発頭痛の発作"+(ci.length?"、トリプタン禁忌（"+ci.join("・")+"）":"")],
+      plan:[ci.length?"スマトリプタン皮下注は禁忌あり（"+ci.join("・")+"）":"スマトリプタン皮下注 3 mg（イミグラン注・キット皮下注）、追加は1時間以上あけ1日6 mgまで",
+        "純酸素 7〜12 L/分、リザーバー付きフェイスマスクで15分"]});return;
   }
   if(type==="tth"){
     const L=[];
@@ -772,7 +810,13 @@ function renderAc(){
     L.push(item("caution","カフェイン配合の市販薬は効くが使いすぎに注意","月15日以上（複合鎮痛薬は10日以上）で薬剤の使用過多による頭痛になりうる。",["BOOK"],"bk"));
     L.push(item("avoid","トリプタンは緊張型頭痛には効かない","スマトリプタン〈イミグラン〉、リザトリプタン〈マクサルト〉など。片頭痛が混在していないか頭痛ダイアリーで確認する。",["GL21"],"sec"));
     if(warnMoh) L.push(item("avoid",`急性期薬が${lab("a-days")}`,"使用過多タブで評価。月に頭痛が多い場合は予防（アミトリプチリン）を考える。",["BOOK"],"bk"));
-    $("a-out").innerHTML=card("緊張型頭痛の急性期",ul(L));return;
+    const tm=[ck("a-asthma")?"アスピリン喘息・NSAIDs過敏":"",preg==="p3"?"妊娠28週以降":"",nsaidCare?"消化管・腎・心血管リスクあり":"",warnMoh?"急性期薬 "+lab("a-days"):""].filter(Boolean);
+    $("a-out").innerHTML=card("緊張型頭痛の急性期",ul(L))+kcRow("a",{subject:"緊張型頭痛：急性期治療",
+      ev:["緊張型頭痛"+(tm.length?"："+tm.join("、"):"")],
+      plan:[nsaidNG?"":"NSAIDs 頓用：イブプロフェン（ブルフェン）200〜400 mg、ロキソプロフェン（ロキソニン）60 mg など"+(nsaidCare?"（短期・最小量）":""),
+        "アセトアミノフェン（カロナール）500〜1000 mg 頓用、1日4000 mgまで",
+        warnMoh?"使用過多を評価し、予防（アミトリプチリン〈トリプタノール〉）を考える":"",
+        "トリプタンは緊張型頭痛には効かない（片頭痛の混在を頭痛ダイアリーで確認）"]});return;
   }
 
   /* 片頭痛 */
@@ -781,7 +825,7 @@ function renderAc(){
   const tri=[], other=[], care=[], avoid=[];
   /* トリプタンの可否と剤選び */
   const tripOK=ci.length===0;
-  const pick=[];
+  const pick=[], pickT=[];
   if(tripOK){
     const exclude={};
     if(ck("a-prop"))exclude.riz="プロプラノロール併用で禁忌";
@@ -806,7 +850,7 @@ function renderAc(){
     order.forEach(k=>{
       const base=k.startsWith("sum")?"sum":k;
       if(exclude[base]){avoid.push(item("avoid",T[k][0]+"は使わない",exclude[base],["BOOK"],"bk"));return}
-      pick.push(item("do",T[k][0],T[k][1],["BOOK"],"bk"));
+      pick.push(item("do",T[k][0],T[k][1],["BOOK"],"bk")); pickT.push(T[k][0]);
     });
     if(ck("a-ssri"))care.push(item("caution","SSRI/SNRIとトリプタン","SSRI（セルトラリン〈ジェイゾロフト〉、エスシタロプラム〈レクサプロ〉）、SNRI（デュロキセチン〈サインバルタ〉）など。セロトニン症候群は理論上の注意。併用は通常可能だが、初回は症状（発汗・振戦・興奮）を説明する。",["GL21"],"sec"));
   }else{
@@ -828,14 +872,24 @@ function renderAc(){
     other.push(item("do","メトクロプラミド 10 mg","悪心・嘔吐に。ドンペリドンは妊婦禁忌。",["BOOK"],"bk"));
     if(tripOK) other.push(item("caution","トリプタンは有益性が上回るときに（スマトリプタンの情報が最も多い）","妊娠初期の使用で奇形の増加は報告されていない。",["BOOK","GL21"],"bk"));
     avoid.push(item("avoid","エルゴタミン〈クリアミン〉（妊婦禁忌）、ラスミジタン〈レイボー〉・リメゲパント〈ナルティーク〉（データ不足）","",["L_cle","L_rim","L_las"],"ok"));
-    $("a-out").innerHTML=verdict("warn","妊娠中","アセトアミノフェンを第一に、必要ならスマトリプタン","")+card("使える薬",ul(other))+card("避ける薬",ul(avoid));return;
+    $("a-out").innerHTML=verdict("warn","妊娠中","アセトアミノフェンを第一に、必要ならスマトリプタン","")+kcRow("a",{subject:"片頭痛：急性期治療（妊娠中）",
+      ev:["片頭痛発作、妊娠"+(preg==="p1"?"27週まで":"28週以降")+(ci.length?"、トリプタン禁忌（"+ci.join("・")+"）":"")],
+      plan:["アセトアミノフェン（カロナール）1000 mg（体重に応じ500〜1000 mg）を第一に、1日4000 mgまで",
+        tripOK?"必要ならスマトリプタン（イミグラン）、有益性が上回るときに":"",
+        preg==="p3"?"NSAIDsは禁忌（妊娠28週以降、動脈管収縮）":!ck("a-asthma")?"NSAIDsは妊娠中期まで短期に限る":"",
+        "悪心・嘔吐にメトクロプラミド（プリンペラン）10 mg（ドンペリドンは妊婦禁忌）",
+        "エルゴタミン（クリアミン）は妊婦禁忌、ラスミジタン（レイボー）・リメゲパント（ナルティーク）はデータ不足"]})+card("使える薬",ul(other))+card("避ける薬",ul(avoid));return;
   }
   if(preg==="lac"){
     other.push(apap);
     other.push(item("do","イブプロフェン 200〜400 mg","乳汁移行が少ない。",["GL21"],"sec"));
     if(tripOK) other.push(item("do","スマトリプタン・エレトリプタン","乳汁移行は少ない。スマトリプタンは添付文書に服用後の授乳を控える期間（12時間）の記載がある（最新版を確認）。",["BOOK"],"bk"));
     other.push(item("caution","リメゲパント","乳汁中の相対的乳児投与量は1%未満。授乳継続の可否を有益性で判断。",["L_rim"],"ok"));
-    $("a-out").innerHTML=verdict("info","授乳中","アセトアミノフェン・イブプロフェン、必要ならスマトリプタン","")+card("使える薬",ul(other))+(avoid.length?card("避ける薬",ul(avoid)):"");return;
+    $("a-out").innerHTML=verdict("info","授乳中","アセトアミノフェン・イブプロフェン、必要ならスマトリプタン","")+kcRow("a",{subject:"片頭痛：急性期治療（授乳中）",
+      ev:["片頭痛発作、授乳中"+(ci.length?"、トリプタン禁忌（"+ci.join("・")+"）":"")],
+      plan:["アセトアミノフェン（カロナール）、イブプロフェン（ブルフェン）200〜400 mg",
+        tripOK?"必要ならスマトリプタン（イミグラン）・エレトリプタン（レルパックス）。スマトリプタンは服用後12時間の授乳を控える記載あり（最新版を確認）":"",
+        "リメゲパント（ナルティーク）は有益性で授乳継続を判断"]})+card("使える薬",ul(other))+(avoid.length?card("避ける薬",ul(avoid)):"");return;
   }
 
   /* 救急 */
@@ -876,7 +930,19 @@ function renderAc(){
   if(mens) care.push(item("note","月経時片頭痛","ナラトリプタンなど半減期の長いトリプタン。月経周期が規則的なら月経2日前から5〜6日間の短期予防（ナラトリプタン 1日2回など、適応外）もある。",["BOOK"],"bk"));
   care.push(item("note","効果判定は3回の発作で","1回で無効と決めない。服用タイミング・用量・剤型を変えてから他剤へ。",["BOOK"],"bk"));
 
-  $("a-out").innerHTML=verdict(cls,"片頭痛の急性期",big,"")+er+
+  const SEVL={mild:"軽度〜中等度",sev:"中等度〜重度"}, NVL=["","悪心","嘔吐で飲めない"];
+  const ex1=[late?"服用が遅れた・ピーク後":"",status?"72時間以上続く（重積）":"",recur?"24時間以内に再発しやすい":"",mens?"月経時片頭痛":"",nsfail?"NSAIDs・アセトアミノフェン無効":"",tfail?"トリプタン2剤以上が無効・不耐":"",days!==null?"急性期薬 "+lab("a-days"):""].filter(Boolean);
+  const ex2=[ci.length?"トリプタン禁忌（"+ci.join("・")+"）":"",ck("a-asthma")?"アスピリン喘息・NSAIDs過敏":"",ck("a-prop")?"プロプラノロール併用":"",ck("a-maoi")?"MAO阻害薬併用":"",ck("a-cyp")?"強いCYP3A4阻害薬併用":"",tripOK&&ck("a-renal")?"重度腎障害":""].filter(Boolean);
+  const ka={subject:"片頭痛：急性期治療",
+    ev:["片頭痛発作："+[SEVL[sev],NVL[nv],set==="er"?"救急・病棟":""].filter(Boolean).join("、"),ex1.join("、"),ex2.join("、")],
+    plan:[big,
+      pickT.length?"トリプタン："+pickT[0]+(pickT.length>1?"、次に"+pickT[1]:""):"",
+      er?"救急：輸液＋メトクロプラミド（プリンペラン）10 mg 静注"+(tripOK&&!ck("a-maoi")?"、スマトリプタン 3 mg 皮下注":"")+"、再発予防にデキサメタゾン 6.6〜9.9 mg 静注":"",
+      nv&&!er?"制吐薬を先に：メトクロプラミド（プリンペラン）5〜10 mg、ドンペリドン（ナウゼリン）10 mg":"",
+      nsaidNG?"NSAIDsは使わない（アスピリン喘息・NSAIDs過敏）":"",
+      warnMoh?"急性期薬が"+lab("a-days")+"：予防療法を始める":(days!==null&&days>=6)?"急性期薬が"+lab("a-days")+"：予防療法を考える":"",
+      "効果判定は3回の発作で"]};
+  $("a-out").innerHTML=verdict(cls,"片頭痛の急性期",big,"")+kcRow("a",ka)+er+
     (pick.length?card("トリプタン（この順に試す）",ul(pick)):"")+
     (other.length?card(tripOK?"併用・代わりの薬":"使える薬",ul(other)):"")+
     (care.length?card("注意すること",ul(care)):"")+
@@ -907,7 +973,7 @@ function renderPv(){
   /* 候補 */
   const C=[];const X=[];
   const isPreg=preg==="preg",plan=preg==="plan",cb=preg==="cb",lac=preg==="lac";
-  const add=(score,cls,t,d,keys,st,tag)=>C.push({score,html:item(cls,t+(tag?` <span class="st ${tag[0]}" style="margin-left:4px">${tag[1]}</span>`:""),d,keys,st)});
+  const add=(score,cls,t,d,keys,st,tag)=>C.push({score,t,html:item(cls,t+(tag?` <span class="st ${tag[0]}" style="margin-left:4px">${tag[1]}</span>`:""),d,keys,st)});
   const rej=(t,d,keys,st)=>X.push(item("avoid",t,d,keys,st));
   const INS=["ok","保険適用"],SHI=["sec","審査上認める"],OFF=["na","適応外"],GL=["ok","最適使用推進GL"];
   /* ロメリジン */
@@ -981,7 +1047,22 @@ function renderPv(){
     item("caution","薬が必要ならプロプラノロール（少量）またはアミトリプチリン（少量）","",["BOOK","GL21"],"bk"),
     item("avoid","バルプロ酸・トピラマート・カンデサルタン・ロメリジンは避ける","",["BOOK"],"bk"),
     item("caution","CGRP関連抗体は半減期が約1か月で、体内から消えるまで数か月かかる","妊娠を計画するときは早めに中止を相談。ゲパントは半減期が短い（リメゲパント約11時間）。",["EHF22","CROOP21"],"sec")]));
-  $("p-out").innerHTML=v+head+pregCard+
+  let kp=null;
+  if(!(lev<0&&!noac&&!spec)){
+    const fq=[hd!==null?"頭痛 月"+chipL("p-hd"):"",mmd!==null?"うち片頭痛 "+chipL("p-mmd"):"",amd!==null?"急性期薬 "+chipL("p-amd"):""].filter(Boolean).join("、");
+    const PL={cb:"妊娠の可能性のある年代",plan:"妊娠を希望",preg:"妊娠中",lac:"授乳中"};
+    const bg=[...document.querySelectorAll("#p-cm input:checked")].map(e=>e.parentNode.querySelector("span").textContent).concat([PL[preg]||"",noac?"急性期薬が使えない・効かない":"",spec?"片麻痺性・脳幹性・遷延性前兆":""]).filter(Boolean);
+    const fl=["p-f-lom","p-f-pro","p-f-vpa","p-f-ami","p-f-oth","p-f-gep","p-f-mab"].map(chkL).filter(Boolean);
+    kp={subject:"片頭痛：予防療法",
+      ev:[(fq?fq+"（最近3か月）":"")+(cm?"、慢性片頭痛":"")+(dis?"、急性期治療でも支障あり":""),bg.length?"背景："+bg.join("、"):"",fl.length?"使えなかった予防薬："+fl.join("、"):""],
+      plan:[lev===2?"予防療法の適応：予防療法を行う":lev===1?"相対適応：予防療法を検討（支障の程度と希望で決める）":"予防は不要：急性期治療の最適化と誘因の調整",
+        lev>=1&&C[0]?"候補："+C[0].t:"",
+        lev>=1&&C[1]?"次の候補："+C[1].t:"",
+        allOK?"CGRP関連抗体薬：最適使用推進GLの投与対象（医師・施設要件も確認）":ck("p-f-mab")?"抗体薬1剤が無効：別の抗体薬への変更を検討":"",
+        (isPreg||plan)?"バルプロ酸・トピラマート・カンデサルタン・ロメリジンは避ける":"",
+        lev>=1?"単剤・少量から漸増し、2〜3か月で判定":""]};
+  }
+  $("p-out").innerHTML=v+kcRow("p",kp,"頻度を入れるとコピーできます")+head+pregCard+
     card("候補（背景に合わせた順）",ul(C.map(c=>c.html))+`<p class="hint">始め方：単剤・少量から、副作用がなければ十分量までゆっくり増量し、2〜3か月で判定。効けば6〜12か月続け、ゆっくり減量。</p>${src(["BOOK","GL21","IHSP"],"bk")}`)+
     mabCard+(X.length?card("避ける・注意する",ul(X)):"");
 }
@@ -1001,7 +1082,7 @@ function renderMoh(){
   if(!types.length&&tot>=10)types.push("8.2.6 単独では乱用に該当しない複数医薬品による");
   const anyIn=hd!==null||trip||comb||simp||erg||opi||nw||tot;
   let v;
-  if(!anyIn){$("m-out").innerHTML=verdict("info","入力待ち","頭痛日数と薬ごとの服用日数を入れると判定します","")+mohCards(false);return}
+  if(!anyIn){$("m-out").innerHTML=verdict("info","入力待ち","頭痛日数と薬ごとの服用日数を入れると判定します","")+kcRow("m",null,"入力するとコピーできます")+mohCards(false);return}
   const crit=hd!==null&&hd>=15&&m3&&pr&&types.length>0;
   if(crit) v=verdict("crit","薬剤の使用過多による頭痛","ICHD-3の基準を満たす",ul(types.map(t=>item("avoid",esc(t),"",[],""))));
   else if(types.length) v=verdict("warn","乱用の閾値を超えている",(hd!==null&&hd<15?"頭痛は月15日未満：使用過多の予備群":"頭痛日数・3か月超・もとの頭痛の確認が必要"),ul(types.map(t=>item("caution",esc(t),"",[],""))));
@@ -1011,7 +1092,15 @@ function renderMoh(){
    <tr><td>単一の鎮痛薬（アセトアミノフェン・NSAIDs）</td><td class="day">15日/月以上</td></tr>
    <tr><td>複数の薬の合計（単独では閾値未満）</td><td class="day">10日/月以上</td></tr></table></div>
    <p class="hint">いずれも3か月を超えて定期的に使い、頭痛が月15日以上あること。もとの頭痛と別に診断する。</p>${src(["ICHD3","BOOK"],"ok")}`;
-  $("m-out").innerHTML=v+card("ICHD-3の閾値",thr)+mohCards(crit||types.length>0);
+  const MN=[["m-trip","トリプタン"],["m-comb","複合鎮痛薬"],["m-simp","単一の鎮痛薬"],["m-erg","エルゴタミン"],["m-opi","オピオイド"],["m-new","ラスミジタン・ゲパント"],["m-tot","急性期薬の合計"]];
+  const mu=MN.filter(([n])=>val(n)).map(([n,t])=>t+" "+chipL(n));
+  const mcx=ck("m-psy")||ck("m-opiuse")||ck("m-fail");
+  const km={subject:"頭痛：薬剤の使用過多（ICHD-3 8.2）",
+    ev:[hd!==null?"頭痛 月"+chipL("m-hd")+(m3?"、3か月を超えて続く":"")+(pr?"、もとの頭痛あり":""):"",mu.length?"服用日数（月）："+mu.join("、"):"",mcx?"複雑型（うつ・不安・依存、オピオイド乱用、外来での離脱失敗のいずれか）":""],
+    plan:[crit?"薬剤の使用過多による頭痛（ICHD-3の基準を満たす）："+types.join("、"):types.length?"乱用の閾値を超えている："+(hd!==null&&hd<15?"頭痛は月15日未満、使用過多の予備群":"頭痛日数・3か月超・もとの頭痛の確認が必要")+"（"+types.join("、")+"）":"乱用の閾値未満",
+      (crit||types.length)?"説明と頭痛ダイアリー、原因薬を中止し同時に予防薬を始める":"トリプタン・複合鎮痛薬・エルゴタミン・オピオイドは月10日未満、単一鎮痛薬は15日未満を守る",
+      (crit||types.length)&&mcx?"入院での離脱、精神科との連携を考える":""]};
+  $("m-out").innerHTML=v+kcRow("m",km)+card("ICHD-3の閾値",thr)+mohCards(crit||types.length>0);
 }
 function mohCards(on){
   const cx=ck("m-psy")||ck("m-opiuse")||ck("m-fail");

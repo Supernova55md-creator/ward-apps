@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="妊娠授乳ナビ">
 <title>妊娠・授乳と神経疾患薬ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11b","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
 <style>
 :root{
   /* 妊娠・授乳ナビ＝ラベンダー。妊娠（P）と授乳（L）は5段階で色分け */
@@ -125,6 +126,12 @@ details.dz .in h4{font-size:13px;color:var(--accent);margin:10px 0 2px}
 .note{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}
 @media (max-width:420px){nav.tabs button{font-size:11px}}
 @media print{header.top{position:static}nav.tabs{display:none}}
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:10px 0}
+.kc-btn{flex:none;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kc-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.4;color:var(--muted)}
+@media print{.kc{display:none!important}}
 /* 第3段 画面の統一（タップ44px・本文16px） */
 header.top small{font-size:13px}
 nav.tabs button{min-height:44px;font-size:13px;letter-spacing:-.1em;padding-left:0;padding-right:0}
@@ -242,8 +249,9 @@ details.dz .in h4{font-size:16px}
 
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../karte-copy.js"></script>
 <script>
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 /* ===== データ（2026年11月時点。数値は代表的な報告値で、最新の電子添文・文献で確認すること） =====
  p：妊娠  1 使える／2 使用可（データ限定・条件付き）／3 慎重（利益が上回るときに）／4 避ける（切替を検討）／5 禁忌
  l：授乳  1 授乳可／2 可（児の観察・データ限定）／3 慎重（代替を検討）／4 避ける／5 授乳不可
@@ -784,9 +792,26 @@ function renderSugg(){
   ul.classList.remove("hidden");
 }
 function li(a){return"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>";}
+/* ---- カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー）：判定の注意の下にボタンを出す ---- */
+let KCP=null;
+const kbD=d=>d.b?d.n+"（"+d.b.split(/[、・]/)[0]+"）":d.n;
+function kcRow(o,hint){KCP=o||null;return '<div class="kc"><button type="button" class="kc-btn" data-kc="pt"'+(o?"":' disabled aria-disabled="true"')+'>カルテ用にコピー</button><span class="kc-t">'+(o?"":esc(hint||""))+"</span></div>";}
+function kcText(){
+  const o=KCP;if(!o)return "";
+  const ev=o.ev.filter(Boolean).slice(0,3),plan=o.plan.filter(Boolean).slice(0,6-ev.length);
+  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:ev},{h:"方針",lines:plan}],footer:"妊娠・授乳と神経疾患薬ナビ "+APP_VER+" 参照"});
+}
+/* 画面の注意（alert）の箇条を1行に。薬名は「一般名（商品名）」に */
+function kcAlert(a,meds){
+  const items=(a[2].match(/<li>[\s\S]*?<\/li>/g)||[]).slice(0,2).map(x=>x.replace(/<[^>]+>/g,""));
+  let t=a[1]+"："+items.join("；");
+  meds.filter(d=>d.b).forEach(d=>{const n=esc(d.n).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");t=t.replace(new RegExp(n+"(?![〈（(])","g"),kbD(d));});
+  return t;
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-kc]");if(!b||b.disabled)return;WardCopy.copy(kcText(),{button:b});});
 function renderPt(){
   const out=$("ptOut");
-  if(!S.stage){out.innerHTML='<h2>4. 判定</h2><p class="hint">段階を選ぶと、薬ごとの扱いと注意点がここに出ます。</p>';return;}
+  if(!S.stage){out.innerHTML='<h2>4. 判定</h2><p class="hint">段階を選ぶと、薬ごとの扱いと注意点がここに出ます。</p>'+kcRow(null,"段階を選ぶとコピーできます");return;}
   const meds=S.meds.filter(id=>BY[id]).map(id=>BY[id]);
   const T=tri(null);const g=parseFloat(S.ga);
   let h="<h2>4. 判定："+esc(STAGES.find(s=>s[0]===S.stage)[1])+(S.stage==="preg"&&!isNaN(g)?"（"+g+"週）":"")+"</h2>";
@@ -813,6 +838,16 @@ function renderPt(){
   if(S.dz.indexOf("mg")>=0&&S.stage==="preg")A.push(["warn","MGの妊娠",li(["子癇前症になっても硫酸マグネシウムは原則使わない","分娩は区域麻酔を勧める","新生児一過性MG（10〜20%）：生後72時間〜数日の哺乳・呼吸を観察"])]);
   if(S.dz.indexOf("epi")>=0&&S.stage==="preg"&&!isNaN(g)&&g>=20)A.push(["crit","20週以降のけいれん",li(["まず子癇を考える：硫酸マグネシウム・降圧、産科へ","子癇でなければ通常の重積治療（ロラゼパム／ジアゼパム→ホスフェニトイン・LEV）"])]);
   h+=A.map(a=>'<div class="alert '+a[0]+'"><b>'+a[1]+"</b>"+a[2]+"</div>").join("");
+  {
+    const stl=STAGES.find(s=>s[0]===S.stage)[1];
+    const dzn=S.dz.map(id=>DZ.find(x=>x.id===id)).filter(Boolean).map(z=>z.t);
+    const kk=vs.length&&vs[0][1].k==="授"?"授乳":"妊娠";
+    const kp=(meds.length||A.length||dzn.length)?{subject:"妊娠・授乳と神経疾患の薬（"+stl+"）",
+      ev:[stl+(S.stage==="preg"&&!isNaN(g)?" "+g+"週（"+(g<14?"第1三半期":g<28?"第2三半期":"第3三半期")+"）":"")+(S.stage==="lact"&&S.inf?"、児："+(S.inf==="neo"?"新生児・早産児":"生後1か月以降"):"")+(dzn.length?"、疾患："+dzn.join("・"):""),
+        vs.length?"薬の判定（"+kk+"）："+vs.map(x=>kbD(x[0])+"＝"+x[1].lbl).join("、"):""],
+      plan:A.map(a=>a[0]==="crit"&&a===A[0]&&bad.length?(a[1]+"："+bad.map(x=>kbD(x[0])+"（"+x[1].lbl+"）"+(x[0].alt&&x[0].alt.length?"→候補："+x[0].alt.filter(c=>BY[c]).map(c=>kbD(BY[c])).join("・"):"")).join("、")):kcAlert(a,meds))}:null;
+    h+=kcRow(kp,"薬か疾患を入れるとコピーできます");
+  }
   if(meds.length){
     h+='<div class="res">'+vs.map(x=>{const d=x[0],v=x[1];return '<div class="rc v'+v.v+'"><div class="h"><b>'+esc(d.n)+'</b><span class="badge b'+v.v+'">'+v.k+" "+esc(v.lbl)+"</span></div><div>"+esc(v.t)+'</div><div style="margin-top:4px"><button type="button" class="lnk" data-go="'+d.id+'">詳細を開く</button></div></div>';}).join("")+"</div>";
   }else h+='<p class="hint">薬を追加すると、ここに薬ごとの扱いが出ます。</p>';
