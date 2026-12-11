@@ -376,7 +376,7 @@ table.tb td:first-child{font-weight:700}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-11x";
+const APP_VER="ver1_2026-12-11b";
 const KEY="ms-v1";
 const FILE=location.protocol==="file:";
 const $=s=>document.querySelector(s);
@@ -440,7 +440,7 @@ function prof(){try{return window.WardProfile?WardProfile.get():{};}catch(e){ret
 const V=(cls,pill,big,body)=>`<div class="verdict ${cls}"><span class="pill">${esc(pill)}</span><div class="big">${big}</div>${body||""}</div>`;
 const W=t=>`<div class="wait">${t}</div>`;
 const ul=a=>a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"";
-function appLink(slug,name){return FILE?`${esc(name)}（病棟アプリ ${slug}）`:`<a class="xl" href="../${slug}/">${esc(name)}</a>`;}
+function appLink(slug,name){return FILE&&!(window.KARTE_LINKS||{})[slug]?`${esc(name)}（病棟アプリ ${slug}）`:`<a class="xl" href="../${slug}/">${esc(name)}</a>`;}
 const KC={};
 function setKC(k,spec,hint){KC[k]=spec;const b=$("#"+k+"-kcb");b.disabled=!spec;$("#"+k+"-kct").textContent=spec?"評価・方針の定型文をコピー":(hint||"");}
 function kcText(k){const s=KC[k];if(!s)return "";return WardCopy.build({title:"評価・方針",subject:s.subject,sections:[{h:"評価",lines:s.ev},{h:"方針",lines:s.plan}],footer:"多発性硬化症ナビ "+APP_VER+" 参照（診療判断の補助）"});}
