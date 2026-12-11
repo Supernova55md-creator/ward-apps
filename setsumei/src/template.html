@@ -106,6 +106,11 @@ details.opt>summary{padding:10px 14px;cursor:pointer;font-weight:700}
 .tool label.pich{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;min-height:44px}
 .sheet ul{margin:0 0 4px;padding-left:1.4em}
 .sheet li{margin:1px 0}
+/* この患者での注意（患者プロファイルの腎・肝・妊娠授乳から、添付文書の要点の該当行を出す） */
+.sh-pt{border:1.5px dashed #b06a00;border-radius:4px;padding:5px 10px;margin:10px 0 6px;break-inside:avoid;page-break-inside:avoid}
+.sh-pt .bt{font-weight:700;color:#8a5200}
+.sh-pt ul{margin:2px 0}
+.sh-pt .ptsrc{font-size:.85em;color:#555;margin:2px 0 0}
 .sh-box{border:1.5px solid #2f6b5e;border-radius:4px;padding:6px 10px;margin:12px 0 6px;break-inside:avoid;page-break-inside:avoid}
 .sh-box .bt{font-weight:700;color:#2f6b5e;margin-bottom:2px}
 .sh-memo{white-space:pre-wrap}
@@ -195,6 +200,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <button class="btn" id="addBtn">この内容で印刷リストに追加</button>
   <button class="btn" id="cpTxt" disabled title="用紙の全文を文字だけでコピー（電子カルテ向け）">カルテに貼る（文字）</button>
   <button class="btn" id="cpWord" disabled title="見出し・太字・箇条書き・表を保ったままコピー（Word 向け）">Wordに貼る（書式付き）</button>
+  <label class="pich" id="ptWrap" hidden><input type="checkbox" id="oPT"> この患者での注意を印刷・コピーに入れる</label>
   <label class="pich" id="piWrap" hidden><input type="checkbox" id="oPI" checked> 添付文書の要点を印刷・コピーに入れる</label>
   <button class="btn" id="resetBtn">元の文面に戻す</button>
   <span class="note" id="editNote"></span>
@@ -225,7 +231,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <script>
 (function(){
 "use strict";
-var APP_VER="ver3_2026-12-11f";
+var APP_VER="ver3_2026-12-11g";
 var VERSION=APP_VER;
 var K="pis-v1-";
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);if(v===null)localStorage.removeItem(K+k);else localStorage.setItem(K+k,v);}catch(e){return null;}}
@@ -346,8 +352,28 @@ function piBlock(p){
  p.g.forEach(function(g){h+='<h3 class="pih">'+esc(g[0])+'</h3>'+block(g[1]);});
  return h+'<p class="pisrc">'+esc(p.src)+'</p></details>';
 }
+// この患者での注意：患者プロファイル（../profile.js）の腎・肝・妊娠授乳に当てはまる行を、添付文書の要点（d.pis）から1行ずつ抜き出す
+// 腎・肝は「警告・用量・禁忌」の欄、妊娠・授乳は「妊娠・授乳」の欄から。該当が無ければその旨（電子添文の9.2／9.3項で確認）
+var PT_REN={"30-59":"eGFR 30〜59","15-29":"eGFR 15〜29","lt15":"eGFR 15未満・透析"},PT_LIV={"cpB":"Child-Pugh B","cpC":"Child-Pugh C"};
+function wpP(){try{return window.WardProfile?WardProfile.get():null;}catch(e){return null;}}
+function ptPick(d,groups,re,max){var o=[];d.pis.g.forEach(function(g){if(groups.test(g[0]))g[1].forEach(function(x){if(!re.test(x)||o.length>=max)return;
+ var ss=x.split(/(?<=。)/),hit=ss.filter(function(t){return re.test(t);});/* 1つの行に腎と肝が混ざるときは該当する文だけ */
+ var y=(g[0]!=="妊娠・授乳"&&hit.length&&hit.length<ss.length)?((/^[^：]{1,12}：/.test(x)&&!/^[^：]{1,12}：/.test(hit[0])?x.match(/^[^：]{1,12}：/)[0]:"")+hit.join("")):x;
+ o.push((g[0]==="妊娠・授乳"?"":g[0]+"：")+y.replace(/。$/,""));});});return o;}
+function ptLines(d){
+ var p=wpP();if(!p||!d||!d.pis)return [];var L=[],G=/^(警告|用量|禁忌)$/;
+ if(PT_REN[p.renal]){var r=ptPick(d,G,/腎|透析|クレアチニン/,2);L.push(["腎機能（"+PT_REN[p.renal]+"）",r.length?r.join("／"):"添付文書の要点に、腎機能による量の調整・禁忌の記載はありません（電子添文の「9.2 腎機能障害患者」で確認）"]);}
+ if(PT_LIV[p.liver]){var l=ptPick(d,G,/肝/,2);L.push(["肝機能（"+PT_LIV[p.liver]+"）",l.length?l.join("／"):"添付文書の要点に、肝機能による量の調整・禁忌の記載はありません（電子添文の「9.3 肝機能障害患者」で確認）"]);}
+ if(p.preg==="preg"||p.preg==="lact"){var pr=p.preg==="preg";var q=ptPick(d,/^妊娠・授乳$/,pr?/妊/:/授乳|母乳|乳汁/,2);L.push([pr?"妊娠中":"授乳中",q.length?q.join("／"):"添付文書の要点に記載がありません（電子添文の「9.5 妊婦」「9.6 授乳婦」で確認）"]);}
+ return L;
+}
+function ptBlock(d){
+ var L=ptLines(d);if(!L.length)return "";
+ return '<div class="sh-pt"><div class="bt">この患者さんで注意すること（添付文書の要点から）</div><ul>'+L.map(function(x){return "<li>"+esc(x[0])+"："+esc(x[1])+"</li>";}).join("")+'</ul><p class="ptsrc">患者プロファイル（腎・肝・妊娠授乳）に当てはまる行を抜き出しました。最終判断は電子添文の原文で行ってください。</p></div>';
+}
 // 印刷・コピー用：details.pi を開いた形（div.pi＋h2）に置き換える。入れない設定なら外す
 function piFix(el){
+ if(!$("oPT").checked)Array.prototype.forEach.call(el.querySelectorAll(".sh-pt"),function(x){x.parentNode.removeChild(x);});
  Array.prototype.forEach.call(el.querySelectorAll("details.pi"),function(dt){
   if(!$("oPI").checked){dt.parentNode.removeChild(dt);return;}
   var dv=document.createElement("div");dv.className="pi";var h2=document.createElement("h2");
@@ -358,6 +384,9 @@ function piFix(el){
 }
 document.addEventListener("toggle",function(e){if(e.target&&e.target.classList&&e.target.classList.contains("pi")&&e.target.closest("#paper")){piOpen=e.target.open;fit();}},true);
 $("oPI").addEventListener("change",function(){var b=$("oPI2");if(b)b.checked=this.checked;});
+$("oPT").checked=ls("oPT")==="1";
+$("oPT").addEventListener("change",function(){ls("oPT",this.checked?"1":"0");});
+(function hookProfile(n){if(window.WardProfile){try{WardProfile.onChange(function(){setTimeout(function(){if(!editing)render();},0);});}catch(e){}if(!editing)render();}else if(n<25)setTimeout(function(){hookProfile(n+1);},200);})(0);
 function sheetHTML(d){
  var fac=$("fac").value.trim(),tel=$("tel").value.trim(),pn=$("pname").value.trim(),doc=$("pdoc").value.trim(),memo=$("memo").value;
  var isX=d.cat==="exam",isT=d.cat==="treat";
@@ -368,6 +397,7 @@ function sheetHTML(d){
  h+='<table class="sh-meta"><tr><td style="width:44%"><span class="lb">患者氏名</span>'+(pn?esc(pn):"&nbsp;")+'<span style="float:right">様</span></td><td style="width:26%"><span class="lb">説明日</span>'+esc(fmtDate($("pdate").value))+'</td><td><span class="lb">説明医師</span>'+(doc?esc(doc):"&nbsp;")+'</td></tr></table>';
  if(d.cat==="drug"){var rx=$("rx").value.trim();h+='<div class="sh-box"><div class="bt">あなたのお薬（処方の内容）</div>'+(rx?'<div class="sh-memo">'+esc(rx)+'</div>':'<div class="sh-rx">薬の名前・規格：<span class="ul"></span><br>1回 <span class="ul s"></span>　1日 <span class="ul s"></span> 回（朝・昼・夕・寝る前・頭痛のとき・その他：<span class="ul s"></span>）</div>')+'</div>';}
  d.s.forEach(function(s,i){if(secOff[i])return;h+="<h2>"+esc(s[0])+"</h2>"+block(s[1]);});
+ if(d.cat==="drug")h+=ptBlock(d);
  if(d.pis)h+=piBlock(d.pis);
  if($("oMemo").checked){
   h+='<div class="sh-box"><div class="bt">担当医からの説明（あなたの場合）</div>'+(memo.trim()?'<div class="sh-memo">'+esc(memo)+'</div>':'<div class="sh-lines"></div>')+'</div>';
@@ -385,6 +415,7 @@ function sheetHTML(d){
 }
 function render(){
  $("cpTxt").disabled=$("cpWord").disabled=!cur;
+ $("ptWrap").hidden=!(cur&&cur.cat==="drug"&&ptLines(cur).length);
  if(!cur){$("paper").innerHTML='<div class="note" style="padding:30px;text-align:center">一覧から、病名・検査・治療・薬を選んでください。</div>';$("refscr").innerHTML="";return;}
  if(editing)return;
  $("paper").innerHTML=pv==="k"?makeCopy(sheetHTML(cur),"k"):sheetHTML(cur);
