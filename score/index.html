@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="スコア計算">
 <title>スコア計算ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11a","新規：神経内科・内科のスコア41種（合計・解釈・カルテ用コピー、権利のある尺度の設問文は暗号化）"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11b","照合：数値・区分を原典と公的資料で照合し照合済に（SOFA・QMG・EDSS 7.0・DASC-21 の領域を修正、出典を追加）"],["ver1_2026-12-11a","新規：神経内科・内科のスコア41種（合計・解釈・カルテ用コピー、権利のある尺度の設問文は暗号化）"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 /* 基調色：紫（スコア計算）。dizzy と同じ部品（下部タブ・一覧→入力→結論固定→カルテ用コピー） */
@@ -156,7 +156,7 @@ nav.tabs button b{font-size:15px}
 <section class="view active" id="v-list">
   <div class="srch"><input type="search" id="q" placeholder="スコア名・略称・病名で検索（例 MG、肺炎、認知症）" aria-label="検索" autocomplete="off"></div>
   <div id="listOut"></div>
-  <div class="note">診療判断の補助です。最終判断は診察と原典で行ってください。入力はこの端末にだけ保存し、送信しません。患者の氏名・IDは入れないでください。<span class="st v">照合済</span>は出典（PubMed の要旨）と照らしたもの、<span class="st off">未照合</span>はまだのもの。</div>
+  <div class="note">診療判断の補助です。最終判断は診察と原典で行ってください。入力はこの端末にだけ保存し、送信しません。患者の氏名・IDは入れないでください。<span class="st v">照合済</span>は出典（PubMed の要旨・本文、公的機関の資料）と照らしたもの、<span class="st off">未照合</span>はまだのもの。</div>
 </section>
 
 <!-- 計算 -->
@@ -220,7 +220,7 @@ nav.tabs button b{font-size:15px}
 <script type="application/json" id="qenc">null</script>
 <!-- score-qtext:end -->
 <script>
-var APP_VER="ver1_2026-12-11a";
+var APP_VER="ver1_2026-12-11b";
 /* ===== スコアの定義（項目名・選択肢は要点を自分の言葉で。原典の設問文は置かない） =====
    item: {id, lb(項目名), o:[[点, 選択肢, カルテ用の短い語]], n:「正常・なし」の選択肢の番号, kc:カルテ用の項目名, when:表示条件, num:数値入力, grp:小見出し, pf:プロファイルから}
    scale: {id, cat, nm, ab, kw, lic(設問文を暗号化する尺度), items, mode(gain=加点を残す/loss=失点を残す/none), bands:[[下限,上限,cls,文,照合済?]], calc(独自計算), src, jsrc} */
@@ -282,25 +282,35 @@ var REF={
  mmse:{t:"Folstein MF, et al. \"Mini-mental state\". A practical method for grading the cognitive state of patients for the clinician. J Psychiatr Res. 1975;12:189-98.",u:"https://pubmed.ncbi.nlm.nih.gov/1202204/"},
  moca:{t:"Nasreddine ZS, et al. The Montreal Cognitive Assessment, MoCA: a brief screening tool for mild cognitive impairment. J Am Geriatr Soc. 2005;53:695-9.",u:"https://pubmed.ncbi.nlm.nih.gov/15817019/"},
  mocaj:{t:"Fujiwara Y, et al. Brief screening tool for mild cognitive impairment in older Japanese: validation of the Japanese version of the Montreal Cognitive Assessment. Geriatr Gerontol Int. 2010.",u:"https://pubmed.ncbi.nlm.nih.gov/20141536/"},
- hdsr:{t:"加藤伸司ほか. 改訂長谷川式簡易知能評価スケール（HDS-R）の作成. 老年精神医学雑誌. 1991;2:1339-47.（PubMed に収載なし。題名は未確認）"},
+ hdsr:{t:"加藤伸司ほか. 改訂長谷川式簡易知能評価スケール（HDS-R）の作成. 老年精神医学雑誌. 1991;2:1339-47.（PubMed に収載なし。CiNii の書誌）",u:"https://cir.nii.ac.jp/crid/1571417125532614016"},
+ hdsrmh:{t:"厚生労働省. 参考資料7-2 層別化の指標についての補足説明と HDS-R 評価用紙（2009）（HDS-R の配点。表1の基準点は MCI を拾うための別の区分）",u:"https://www.mhlw.go.jp/topics/2009/05/dl/tp0501-sankou7-2.pdf"},
+ hdsr2:{t:"Yamakami K, et al. Identification of Hasegawa Dementia Scale-Revised Cutoff Scores Associated With Mini-Mental State Examination Thresholds for Anti-Amyloid β Therapies in Patients With Amnesia. Psychogeriatrics. 2025;25:e70107.（20/21 と原典の感度90%・特異度82%を引用）",u:"https://pubmed.ncbi.nlm.nih.gov/41139981/"},
  cdr:{t:"Morris JC. The Clinical Dementia Rating (CDR): current version and scoring rules. Neurology. 1993;43:2412-4.",u:"https://pubmed.ncbi.nlm.nih.gov/8232972/"},
+ cdrsb:{t:"O'Bryant SE, et al. Staging dementia using Clinical Dementia Rating Scale Sum of Boxes scores: a Texas Alzheimer's research consortium study. Arch Neurol. 2008;65:1091-5.（CDR-SB 0〜18）",u:"https://pubmed.ncbi.nlm.nih.gov/18695059/"},
  fab:{t:"Dubois B, et al. The FAB: a Frontal Assessment Battery at bedside. Neurology. 2000;55:1621-6.",u:"https://pubmed.ncbi.nlm.nih.gov/11113214/"},
+ fab2:{t:"Kopp B, et al. Performance on the Frontal Assessment Battery is sensitive to frontal lobe damage in stroke patients. BMC Neurol. 2013;13:179.（Dubois の採点規則の表）",u:"https://pubmed.ncbi.nlm.nih.gov/24237624/"},
  fabj:{t:"Kugo A, et al. Japanese version of the Frontal Assessment Battery for dementia. Psychiatry Res. 2007;153:69-75.",u:"https://pubmed.ncbi.nlm.nih.gov/17599465/"},
- dasc:{t:"粟田主一ほか. 地域包括ケアシステムにおける認知症アセスメントシート（DASC-21）の信頼性と妥当性. 老年精神医学雑誌. 2015;26:675-86.（PubMed に収載なし。題名は未確認）"},
+ dasc:{t:"Awata S, et al. Development of the dementia assessment sheet for community-based integrated care system. Geriatr Gerontol Int. 2016;16 Suppl 1:123-31.（DASC-21 の原著。カットオフ 30/31）",u:"https://pubmed.ncbi.nlm.nih.gov/27018290/"},
+ dasc2:{t:"Hashimoto S, et al. Usefulness of assessment of the Clinical Frailty Scale and the Dementia Assessment Sheet for Community-based Integrated Care System 21-items at the time of initiation of maintenance hemodialysis in older patients with chronic kidney disease. PLoS One. 2024;19:e0301715.（領域ごとの項目数）",u:"https://pubmed.ncbi.nlm.nih.gov/38781188/"},
  dasc8:{t:"Toyoshima K, et al. Development of the DASC-8（DASC-21 の短縮版）. Geriatr Gerontol Int. 2018;18:1458-62.（参考）",u:"https://pubmed.ncbi.nlm.nih.gov/30225857/"},
  npiq:{t:"Kaufer DI, et al. Validation of the NPI-Q, a brief clinical form of the Neuropsychiatric Inventory. J Neuropsychiatry Clin Neurosci. 2000;12:233-9.",u:"https://pubmed.ncbi.nlm.nih.gov/11001602/"},
+ nmsq2:{t:"Chaudhuri KR, et al. The burden of non-motor symptoms in Parkinson's disease using a self-completed non-motor questionnaire: a simple grading system. Parkinsonism Relat Disord. 2015;21:287-91.（5段階の重症度）",u:"https://pubmed.ncbi.nlm.nih.gov/25616694/"},
  hy:{t:"Hoehn MM, Yahr MD. Parkinsonism: onset, progression and mortality. Neurology. 1967;17:427-42.",u:"https://pubmed.ncbi.nlm.nih.gov/6067254/"},
  hy2:{t:"Goetz CG, et al. Movement Disorder Society Task Force report on the Hoehn and Yahr staging scale: status and recommendations. Mov Disord. 2004;19:1020-8.",u:"https://pubmed.ncbi.nlm.nih.gov/15372591/"},
  hymh:{t:"厚生労働省. 指定難病6 パーキンソン病 概要・診断基準等（Hoehn-Yahr 3度以上かつ生活機能障害度2度以上）",u:"https://www.mhlw.go.jp/content/10905000/001173440.pdf"},
  nmsq:{t:"Chaudhuri KR, et al. International multicenter pilot study of the first comprehensive self-completed nonmotor symptoms questionnaire for Parkinson's disease: the NMSQuest study. Mov Disord. 2006;21:916-23.",u:"https://pubmed.ncbi.nlm.nih.gov/16547944/"},
  pdq8:{t:"Jenkinson C, et al. The PDQ-8: development and validation of a short-form Parkinson's disease questionnaire. Psychol Health. 1997;12:805-14.（PubMed に収載なし。書誌は引用文献で確認）"},
  pdqj:{t:"Kohmoto J, et al. [Validation of the Japanese version of the Parkinson's Disease Questionnaire]. Rinsho Shinkeigaku. 2003;43:71-6.（PDQ-39 日本語版）",u:"https://pubmed.ncbi.nlm.nih.gov/12820553/"},
- woq:{t:"Stacy M, et al. End-of-dose wearing off in Parkinson disease: a 9-question survey assessment. Clin Neuropharmacol. 2006;29:312-21.（PubMed の記録そのものは未確認）"},
+ woq:{t:"Stacy M, et al. End-of-dose wearing off in Parkinson disease: a 9-question survey assessment. Clin Neuropharmacol. 2006;29:312-21.",u:"https://pubmed.ncbi.nlm.nih.gov/17095894/"},
+ woqj:{t:"Fukae J, et al. Utility of the Japanese version of the 9-item Wearing-off Questionnaire. Clin Neurol Neurosurg. 2015;134:110-5.",u:"https://pubmed.ncbi.nlm.nih.gov/25985062/"},
+ woqj2:{t:"Kondo T, et al. [Translation and linguistic validation of the Japanese version of the wearing-off questionnaires (WOQ-19 and WOQ-9)]. Brain Nerve. 2011;63:1285-92.",u:"https://pubmed.ncbi.nlm.nih.gov/22068482/"},
  rbd:{t:"Stiasny-Kolster K, et al. The REM sleep behavior disorder screening questionnaire--a new diagnostic instrument. Mov Disord. 2007;22:2386-93.",u:"https://pubmed.ncbi.nlm.nih.gov/17894337/"},
  rbdj:{t:"Miyamoto T, et al. The REM sleep behavior disorder screening questionnaire: validation study of a Japanese version. Sleep Med. 2009.",u:"https://pubmed.ncbi.nlm.nih.gov/19604719/"},
  ess:{t:"Johns MW. A new method for measuring daytime sleepiness: the Epworth sleepiness scale. Sleep. 1991;14:540-5.",u:"https://pubmed.ncbi.nlm.nih.gov/1798888/"},
+ ess2:{t:"Johns M, Hocking B. Daytime sleepiness and sleep habits of Australian workers. Sleep. 1997;20:844-9.（10点超を過度の眠気）",u:"https://pubmed.ncbi.nlm.nih.gov/9415943/"},
  jess:{t:"Takegami M, et al. Development of a Japanese version of the Epworth Sleepiness Scale (JESS) based on item response theory. Sleep Med. 2009;10:556-65.",u:"https://pubmed.ncbi.nlm.nih.gov/18824408/"},
  scopa:{t:"Visser M, et al. Assessment of autonomic dysfunction in Parkinson's disease: the SCOPA-AUT. Mov Disord. 2004;19:1306-12.",u:"https://pubmed.ncbi.nlm.nih.gov/15390007/"},
+ scopa2:{t:"Westergren A, et al. Novel insights regarding the measurement properties of the SCOPA-AUT. BMC Neurol. 2022;22:478.（25項目・0〜69点・領域の項目数）",u:"https://pubmed.ncbi.nlm.nih.gov/36514012/"},
  scopaj:{t:"Matsushima M, et al. Reliability of the Japanese version of the scales for outcomes in Parkinson's disease-autonomic questionnaire. Clin Neurol Neurosurg. 2014.",u:"https://pubmed.ncbi.nlm.nih.gov/25064153/"},
  sep3:{t:"Singer M, et al. The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA. 2016;315:801-10.",u:"https://pubmed.ncbi.nlm.nih.gov/26903338/"},
  seym:{t:"Seymour CW, et al. Assessment of Clinical Criteria for Sepsis: For the Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA. 2016;315:762-74.",u:"https://pubmed.ncbi.nlm.nih.gov/26903335/"},
@@ -509,7 +519,7 @@ S.push({id:"mmse",cat:"dem",nm:"MMSE（MMSE-J）",ab:"MMSE",kw:"ミニメンタ�
  items:[R("ot","時間の見当識",5,{kc:"時間の見当識"}),R("op","場所の見当識",5,{kc:"場所の見当識"}),R("reg","記銘（3つの言葉）",3,{kc:"記銘"}),R("att","注意と計算",5,{kc:"注意と計算"}),R("rec","再生（3つの言葉）",3,{kc:"再生"}),
   R("nam","呼称",2,{kc:"呼称"}),R("rep","復唱",1,{kc:"復唱"}),R("cmd","3段階の口頭命令",3,{kc:"口頭命令"}),R("rd","読んで従う",1,{kc:"読字"}),R("wr","文を書く",1,{kc:"書字"}),R("cp","図形の模写",1,{kc:"図形模写"})],
  bands:[[0,23,"crit","23点以下：認知症の疑い",false],[24,27,"warn","24〜27点：軽度認知障害（MCI）の疑い",false],[28,30,"ok","28〜30点：正常範囲",false]],max:30,
- src:["mmse"],note:"区分の境目（23/24・27/28）は MMSE-J でよく使う目安。教育歴・視聴覚の影響を受ける "+OFFT});
+ src:["mmse","hdsr2","hdsrmh"],note:"11領域の満点（計30）は照合 "+OKT+"。区分の境目 23/24・27/28 は MMSE-J でよく使う目安で、日本語版の原典では確かめられず "+OFFT+"（厚労省の資料は 28以上 健常・27〜23 MCI・22以下 認知症とし、認知症の境目が1点違う）。教育歴・視聴覚の影響を受ける"});
 
 S.push({id:"moca",cat:"dem",nm:"MoCA-J",ab:"MoCA-J",kw:"モカ 軽度認知障害 MCI 認知症 スクリーニング",lic:1,mode:"loss",
  items:[R("vs","視空間・遂行機能（線つなぎ・立方体・時計）",5,{kc:"視空間・遂行"}),R("nm","命名",3,{kc:"命名"}),R("at","注意（数唱・タッピング・計算）",6,{kc:"注意"}),R("ln","言語（復唱・語想起）",3,{kc:"言語"}),R("ab","抽象概念",2,{kc:"抽象概念"}),R("dr","遅延再生",5,{kc:"遅延再生"}),R("or","見当識",6,{kc:"見当識"}),
@@ -527,8 +537,8 @@ S.push({id:"hdsr",cat:"dem",nm:"改訂長谷川式簡易知能評価スケール
   R("q7","7 3つの言葉の遅延再生（自発 各2点・ヒントで 各1点）",6,{kc:"遅延再生"}),
   R("q8","8 5つの物品を見せて隠し、何があったか（各1点）",5,{kc:"物品記銘"}),
   O("q9","9 野菜の名前（10個まで）",[[5,"5 10個"],[4,"4 9個"],[3,"3 8個"],[2,"2 7個"],[1,"1 6個"],[0,"0 5個以下"]],{n:0,kc:"語流暢性"})],
- bands:[[0,20,"crit","20点以下：認知症の疑い",false],[21,30,"ok","21点以上：非認知症の範囲",false]],max:30,
- src:["hdsr"],note:"カットオフ 20/21 は広く使われる値（原典 PubMed 未収載のため未照合）"+OFFT});
+ bands:[[0,20,"crit","20点以下：認知症の疑い",true],[21,30,"ok","21点以上：非認知症の範囲",true]],max:30,
+ src:["hdsr","hdsrmh","hdsr2"],note:"9問の配点は厚労省の資料の評価用紙、カットオフ 20/21（原典の感度90%・特異度82%）は原典を引く論文で照合 "+OKT+"。原典（加藤 1991）の本文は未見"});
 
 var CDRO=[[0,"0 なし"],[0.5,"0.5 疑い"],[1,"1 軽度"],[2,"2 中等度"],[3,"3 重度"]];
 function cdrGlobal(M,s){
@@ -547,7 +557,7 @@ S.push({id:"cdr",cat:"dem",nm:"Clinical Dementia Rating",ab:"CDR",kw:"認知症 
  items:[O("m","記憶",CDRO,{n:0,kc:"記憶"}),O("o","見当識",CDRO,{n:0,kc:"見当識"}),O("j","判断力と問題解決",CDRO,{n:0,kc:"判断"}),O("c","地域社会の活動",CDRO,{n:0,kc:"社会"}),O("h","家庭生活と趣味",CDRO,{n:0,kc:"家庭"}),O("p","身の回りの世話",[[0,"0 自立"],[1,"1 促しが要る"],[2,"2 着衣・衛生に介助"],[3,"3 多くの介助・失禁が多い"]],{n:0,kc:"身の回り"})],
  calc:function(a,sc){var M=pts(sc,a,"m"),s=["o","j","c","h","p"].map(function(k){return pts(sc,a,k);}),g=cdrGlobal(M,s),sb=M+s.reduce(function(x,y){return x+y;},0);
   return {val:g,disp:"CDR "+g+"（CDR-SB "+sb+"）",parts:["記憶"+M+" 見当識"+s[0]+" 判断"+s[1]+" 社会"+s[2]+" 家庭"+s[3]+" 身の回り"+s[4]],interp:{cls:g===0?"ok":g===0.5?"info":g===1?"warn":"crit",txt:{0:"認知症なし",0.5:"認知症の疑い・ごく軽度",1:"軽度認知症",2:"中等度認知症",3:"重度認知症"}[g],ok:false}};},
- src:["cdr"],note:"全体の CDR は Morris 1993 の採点規則（記憶を主にし、他5項目の分布で決める）を実装。規則の細部は原典で確認 "+OFFT});
+ src:["cdr","cdrsb"],note:"全体の CDR は Morris 1993 の採点規則（記憶を主にし、他5項目の分布で決める）を実装。主な規則（3項目以上が同じなら記憶の値、M＝0.5 は3項目以上が1以上で1、0にならない）と CDR-SB 0〜18 は後の文献で照合 "+OKT+"。同点のときの扱い・M＝0 の規則・身の回りに0.5がないことは原典の全文で確かめられず "+OFFT});
 
 S.push({id:"fab",cat:"dem",nm:"Frontal Assessment Battery",ab:"FAB",kw:"前頭葉機能 前頭側頭型認知症 進行性核上性麻痺 PSP 遂行機能",mode:"loss",
  items:[O("f1","1 類似（概念化）3組",[[3,"3 3組正答"],[2,"2 2組"],[1,"1 1組"],[0,"0 正答なし"]],{n:0,kc:"類似"}),
@@ -556,16 +566,16 @@ S.push({id:"fab",cat:"dem",nm:"Frontal Assessment Battery",ab:"FAB",kw:"前頭�
   O("f4","4 葛藤指示（1回なら2回、2回なら1回たたく）",[[3,"3 誤りなし"],[2,"2 誤り1〜2回"],[1,"1 誤り3回以上"],[0,"0 4回以上続けて検者をまねる"]],{n:0,kc:"葛藤指示"}),
   O("f5","5 Go/No-Go（1回なら1回、2回ならたたかない）",[[3,"3 誤りなし"],[2,"2 誤り1〜2回"],[1,"1 誤り3回以上"],[0,"0 4回以上続けて検者をまねる"]],{n:0,kc:"Go/No-Go"}),
   O("f6","6 把握行動（触れても握らないよう指示）",[[3,"3 握らない"],[2,"2 ためらって尋ねる"],[1,"1 ためらわず握る"],[0,"0 握らないよう言われても握る"]],{n:0,kc:"把握行動"})],
- bands:[[0,18,"info","0〜18点（低いほど前頭葉機能の低下）。カットオフは文献・対象で異なる",false]],max:18,
- src:["fab"],jsrc:["fabj"],note:"日本語版のカットオフは原典で確認 "+OFFT});
+ bands:[[0,18,"info","0〜18点（低いほど前頭葉機能の低下）。カットオフは文献・対象で異なる",true]],max:18,
+ src:["fab","fab2"],jsrc:["fabj"],note:"6項目の採点規則（各0〜3、計0〜18）は Dubois の規則を載せた文献で照合 "+OKT+"。日本語版のカットオフは要旨に無く、区分は出していない"});
 
-var DASCG=[["記憶",4],["見当識",3],["問題解決・判断力",3],["家庭外の IADL",3],["家庭内の IADL",3],["身体的 ADL①",3],["身体的 ADL②",2]];
+var DASCG=[["記憶",3],["見当識",3],["問題解決・判断力",3],["家庭外の IADL",3],["家庭内の IADL",3],["身体的 ADL①",3],["身体的 ADL②",3]];
 var DI=[],dn=1;DASCG.forEach(function(g){for(var i=0;i<g[1];i++){DI.push(O("d"+dn,"項目"+dn,[[1,"1 問題なし・まったくない"],[2,"2 だいたいできる・ときどきある"],[3,"3 あまりできない・頻繁にある"],[4,"4 できない・いつもそうだ"]],{n:0,kc:"項目"+dn,grp:g[0]}));dn++;}});
 S.push({id:"dasc",cat:"dem",nm:"DASC-21（地域包括ケアシステムにおける認知症アセスメントシート）",ab:"DASC-21",kw:"ダスク 認知症 アセスメント 生活機能 IADL ADL 家族",lic:1,
  items:DI,mode:"gain",
  calc:function(a,sc){var t=sumOf(sc,a),hi=DI.filter(function(it){return a[it.id]>=2;}).map(function(it){return it.id.slice(1);});
-  return {val:t,disp:t+"/84",parts:hi.length?["3〜4点の項目："+DI.filter(function(it){return a[it.id]>=2;}).map(function(it){return it.id.slice(1);}).join("・")]:[],interp:t>=31?{cls:"warn",txt:"31点以上：認知症の可能性あり",ok:false}:{cls:"ok",txt:"30点以下",ok:false}};},
- src:["dasc"],jsrc:["dasc8"],note:"21〜84点。カットオフ 30/31 と、領域の区切り（項目数）は記憶に基づく "+OFFT});
+  return {val:t,disp:t+"/84",parts:hi.length?["3〜4点の項目："+DI.filter(function(it){return a[it.id]>=2;}).map(function(it){return it.id.slice(1);}).join("・")]:[],interp:t>=31?{cls:"warn",txt:"31点以上：認知症の可能性あり",ok:true}:{cls:"ok",txt:"30点以下",ok:true}};},
+ src:["dasc","dasc2"],jsrc:["dasc8"],note:"21項目・各1〜4点・21〜84点、カットオフ 30/31（Awata 2016 の要旨）、領域ごとの項目数（記憶3・見当識3・問題解決3・家庭外 IADL 3・家庭内 IADL 3・身体的 ADL 3＋3）は照合 "+OKT+"。導入の A・B は採点しない"});
 
 var NPI=[["de","妄想"],["ha","幻覚"],["ag","興奮・攻撃性"],["dp","うつ・不快"],["an","不安"],["el","多幸"],["ap","無関心・アパシー"],["di","脱抑制"],["ir","易刺激性"],["mo","異常な行動（徘徊・繰り返し）"],["ni","夜間の行動"],["ea","食欲・食行動の変化"]];
 var NI=[];NPI.forEach(function(x){NI.push(O(x[0],x[1],[[0,"なし"],[1,"軽度"],[2,"中等度"],[3,"重度"]],{kc:x[1]}));
@@ -573,8 +583,8 @@ var NI=[];NPI.forEach(function(x){NI.push(O(x[0],x[1],[[0,"なし"],[1,"軽度"]
 S.push({id:"npiq",cat:"dem",nm:"NPI-Q（神経精神症状評価・簡易版）",ab:"NPI-Q",kw:"BPSD 行動心理症状 妄想 幻覚 興奮 アパシー 介護負担",lic:1,
  items:NI,
  calc:function(a,sc){var sev=0,dis=0,pr=[];NPI.forEach(function(x){var v=a[x[0]];if(v>0){sev+=v;var d=a[x[0]+"_d"]||0;dis+=d;pr.push(x[1]+["","軽","中","重"][v]);}});
-  return {val:sev,disp:"重症度 "+sev+"/36・負担 "+dis+"/60",parts:pr.length?["あり："+pr.join("・")]:["症状なし"],interp:{cls:sev===0?"ok":sev<=6?"info":"warn",txt:sev===0?"神経精神症状なし":"あり "+pr.length+"領域。区分の基準はなく、経時比較と介護者の負担の把握に使う",ok:false}};},
- src:["npiq"]});
+  return {val:sev,disp:"重症度 "+sev+"/36・負担 "+dis+"/60",parts:pr.length?["あり："+pr.join("・")]:["症状なし"],interp:{cls:sev===0?"ok":sev<=6?"info":"warn",txt:sev===0?"神経精神症状なし":"あり "+pr.length+"領域。区分の基準はなく、経時比較と介護者の負担の把握に使う",ok:true}};},
+ src:["npiq"],note:"12領域・重症度1〜3（計0〜36）・負担0〜5（計0〜60）は後の文献で照合 "+OKT});
 
 /* ============ パーキンソン病 ============ */
 S.push({id:"hy",cat:"pd",nm:"Hoehn-Yahr 重症度（modified）",ab:"Hoehn-Yahr",kw:"ホーン・ヤール パーキンソン病 PD 重症度 指定難病",mode:"none",
@@ -585,21 +595,21 @@ S.push({id:"hy",cat:"pd",nm:"Hoehn-Yahr 重症度（modified）",ab:"Hoehn-Yahr"
 var NMQ=["よだれ","味覚・嗅覚の低下","飲みこみにくさ・むせ","吐き気・嘔吐","便秘","便失禁","排便後の残便感","尿意切迫","夜間の排尿","説明のつかない痛み","説明のつかない体重変化","もの忘れ","興味の喪失","幻覚","集中しにくい","気分の落ち込み","不安","性的関心の変化","性行為の困難","立ちくらみ","転倒","日中の眠気","寝つき・眠りの悪さ","鮮明な夢","睡眠中の行動化（寝言・手足の動き）","夜の脚の不快感","脚のむくみ","汗が多い","複視","事実でないことを信じる"];
 S.push({id:"nmsq",cat:"pd",nm:"NMSQ（非運動症状質問票）",ab:"NMSQ",kw:"非運動症状 パーキンソン病 PD 便秘 起立性 自律神経 睡眠",lic:1,
  items:NMQ.map(function(l,i){return Y("n"+(i+1),(i+1)+" "+l,1,l);}),
- bands:[[0,0,"ok","0項目",false],[1,5,"info","1〜5項目：軽度",false],[6,9,"warn","6〜9項目：中等度",false],[10,13,"warn","10〜13項目：重度",false],[14,30,"crit","14項目以上：非常に重度",false]],unit:"項目",
- src:["nmsq"],note:"0〜30項目（過去1か月に「あり」の数）。重症度の5区分は後の研究による目安。項目の並びと語は要点のみ "+OFFT,rel:["../ans/","自律神経症状ナビ"]});
+ bands:[[0,0,"ok","0項目",true],[1,5,"info","1〜5項目：軽度",true],[6,9,"warn","6〜9項目：中等度",true],[10,13,"warn","10〜13項目：重度",true],[14,30,"crit","14項目以上：非常に重度",true]],unit:"項目",
+ src:["nmsq","nmsq2"],note:"0〜30項目（過去1か月に「あり」の数）。重症度の5区分は Chaudhuri 2015（要旨で5段階）とその区分を使う文献で照合 "+OKT+"。項目の並びと語は要点のみ",rel:["../ans/","自律神経症状ナビ"]});
 
 var PDQ=[["mob","外出時の移動"],["adl","着替え"],["emo","気分の落ち込み"],["sti","人前での気まずさ"],["soc","親しい人との関係"],["cog","集中"],["com","気持ちを伝えにくい"],["bod","痛み・こむら返り"]];
 S.push({id:"pdq8",cat:"pd",nm:"PDQ-8（PD 生活の質・短縮版）",ab:"PDQ-8",kw:"QOL 生活の質 パーキンソン病 PD",lic:1,mode:"gain",
  items:PDQ.map(function(x){return O(x[0],x[1],[[0,"0 まったくない"],[1,"1 たまに"],[2,"2 ときどき"],[3,"3 よく"],[4,"4 いつも・できない"]],{kc:x[1]});}),
- calc:function(a,sc){var t=sumOf(sc,a),si=Math.round(t/32*1000)/10;return {val:si,disp:"PDQ-8 SI "+si+"（合計 "+t+"/32）",interp:{cls:si<25?"ok":si<50?"warn":"crit",txt:"0〜100（高いほど生活の質が低い）。区分の基準はなく経時比較に使う",ok:false}};},
- src:["pdq8"],jsrc:["pdqj"],note:"SI＝合計÷32×100。日本語版は PDQ-39 日本語版の文献を挙げる "+OFFT});
+ calc:function(a,sc){var t=sumOf(sc,a),si=Math.round(t/32*1000)/10;return {val:si,disp:"PDQ-8 SI "+si+"（合計 "+t+"/32）",interp:{cls:si<25?"ok":si<50?"warn":"crit",txt:"0〜100（高いほど生活の質が低い）。区分の基準はなく経時比較に使う",ok:true}};},
+ src:["pdq8"],jsrc:["pdqj"],note:"各0〜4点・合計0〜32・SI＝合計÷32×100 は後の文献（合計11で SI 34.4 など）で照合 "+OKT+"。原典（Jenkinson 1997）と PDQ-8 日本語版の文献は PubMed に無く未見。日本語版は PDQ-39 日本語版の文献を挙げる"});
 
 var WOQ=["ふるえ","気分の変化","動作の遅さ","痛み","こわばり","手先の器用さの低下","頭がすっきりしない・考えが遅い","不安・パニック","筋のけいれん（こむら返り）"];
 S.push({id:"woq9",cat:"pd",nm:"WOQ-9（wearing-off 質問票）",ab:"WOQ-9",kw:"ウェアリングオフ wearing-off 日内変動 レボドパ パーキンソン病",lic:1,mode:"gain",
  items:WOQ.map(function(l,i){return O("w"+(i+1),(i+1)+" "+l,[[0,"なし"],[0,"あり・次の服薬でよくならない","あり（改善なし）"],[1,"あり・次の服薬でよくなる","改善"]],{n:0,kc:l});}),
  calc:function(a,sc){var imp=WOQ.filter(function(l,i){return a["w"+(i+1)]===2;}),pr=WOQ.filter(function(l,i){return a["w"+(i+1)]>=1;}).length;
-  return {val:imp.length,disp:"服薬で改善 "+imp.length+"/9（症状あり "+pr+"）",parts:imp.length?["改善する症状："+imp.join("・")]:[],interp:imp.length>=2?{cls:"warn",txt:"2症状以上が次の服薬で改善：wearing-off の疑い",ok:false}:{cls:"ok",txt:"wearing-off を示す回答は2症状未満",ok:false}};},
- src:["woq"],note:"陽性の基準（服薬で改善する症状が2つ以上）は記憶に基づく "+OFFT,rel:["../pd/","PD薬剤調整ナビ"]});
+  return {val:imp.length,disp:"服薬で改善 "+imp.length+"/9（症状あり "+pr+"）",parts:imp.length?["改善する症状："+imp.join("・")]:[],interp:imp.length>=2?{cls:"warn",txt:"2症状以上が次の服薬で改善：wearing-off の疑い",ok:false}:imp.length===1?{cls:"info",txt:"1症状が次の服薬で改善：原版（Stacy 2006）では1症状から陽性と読める。国内・韓国の研究には2症状以上を基準とするものがある",ok:false}:{cls:"ok",txt:"次の服薬で改善する症状なし",ok:false}};},
+ src:["woq","woqj","woqj2"],note:"陽性の基準は文献で異なる：原版は改善する症状1つ以上と読め、国内（福岡大学のグループ）・韓国の研究は2つ以上。日本語版（Fukae 2015）の基準は要旨に無い "+OFFT,rel:["../pd/","PD薬剤調整ナビ"]});
 
 var RBDQ=["夢をよく見る・鮮明","攻撃的・活動的な夢","夢の内容と夜の行動が一致する","眠っているとき手足が動く","寝ている相手をけがさせた・させそう","6.1 寝言・叫ぶ","6.2 手足が急に動く・けんかのような動き","6.3 寝ている間の身ぶり・複雑な動き","6.4 ベッドの周りの物が落ちる","自分の動きで目が覚める","夢の内容をよく覚えている","眠りが妨げられている","神経の病気がある"];
 S.push({id:"rbdsq",cat:"pd",nm:"RBDSQ-J（レム睡眠行動障害スクリーニング質問票）",ab:"RBDSQ-J",kw:"RBD レム睡眠行動障害 寝言 パーキンソン病 レビー小体型認知症 睡眠",lic:1,
@@ -610,16 +620,16 @@ S.push({id:"rbdsq",cat:"pd",nm:"RBDSQ-J（レム睡眠行動障害スクリー�
 var ESS=["座って読書","テレビを見る","公共の場で静かに座る","車に同乗して1時間","午後に横になって休む","座って人と話す","昼食後（飲酒なし）に静かに座る","座って書きもの（JESS）／渋滞で止まった車内（原版）"];
 S.push({id:"ess",cat:"pd",nm:"Epworth 眠気尺度（JESS）",ab:"ESS",kw:"エプワース 日中の眠気 過眠 睡眠時無呼吸 突発的睡眠 ドパミンアゴニスト JESS",lic:1,mode:"gain",
  items:ESS.map(function(l,i){return O("e"+(i+1),(i+1)+" "+l,[[0,"0 眠らない"],[1,"1 まれに"],[2,"2 ときどき"],[3,"3 よく"]],{kc:l});}),
- bands:[[0,10,"ok","10点以下：正常範囲",false],[11,24,"warn","11点以上：日中の過度の眠気",false]],
- src:["ess"],jsrc:["jess"],note:"0〜24点。11点以上を過度の眠気とする目安 "+OFFT});
+ bands:[[0,10,"ok","10点以下：正常範囲",true],[11,24,"warn","11点以上：日中の過度の眠気",true]],
+ src:["ess","ess2"],jsrc:["jess"],note:"0〜24点。10点超（11点以上）を過度の眠気とするのは Johns 1997 の要旨で照合 "+OKT+"。JESS の要旨にはカットオフが無い"});
 
 var SCO=[["gi","消化管",["飲みこみにくさ・むせ","よだれ","食べ物がつかえる","すぐ満腹になる","便秘","排便にいきむ","便失禁"]],["ur","排尿",["尿をがまんしにくい","尿失禁","残尿感","尿の勢いが弱い","2時間以内にまた排尿","夜間の排尿"]],["cv","心血管",["立ち上がるとふらつく","しばらく立っているとふらつく","失神"]],["th","体温調節",["昼の多汗","夜の多汗","寒さに弱い","暑さに弱い"]],["pu","瞳孔",["まぶしさに弱い"]],["se","性機能",["性機能1（男性：勃起／女性：潤滑）","性機能2（男性：射精／女性：オーガズム）"]]];
 var SI=[],sn=1;SCO.forEach(function(g){g[2].forEach(function(l){var o=[[0,"0 ない"],[1,"1 ときどき"],[2,"2 よく"],[3,"3 とても多い"]];if(g[0]==="ur")o.push([3,"導尿・カテーテル（3点）"]);if(g[0]==="se")o.push([0,"該当しない（性的に活動していない）"]);SI.push(O("s"+sn,sn+" "+l,o,{n:0,kc:l,grp:g[1],g:g[0]}));sn++;});});
 S.push({id:"scopa",cat:"pd",nm:"SCOPA-AUT（自律神経症状）",ab:"SCOPA-AUT",kw:"自律神経 パーキンソン病 多系統萎縮症 MSA 起立性低血圧 便秘 排尿 発汗",lic:1,mode:"gain",
  items:SI,
  extra:function(a,sc){var g={};SI.forEach(function(it){var v=a[it.id];g[it.g]=(g[it.g]||0)+(v==null?0:it.o[v][0]);});return [SCO.map(function(x){return x[1]+g[x[0]];}).join("・")];},
- bands:[[0,69,"info","0〜69点（高いほど自律神経症状が強い）。区分の基準はなく経時比較に使う",false]],
- src:["scopa"],jsrc:["scopaj"],note:"項目の要点のみ。性機能の項目は男女で設問が別 "+OFFT,rel:["../ans/","自律神経症状ナビ"]});
+ bands:[[0,69,"info","0〜69点（高いほど自律神経症状が強い）。区分の基準はなく経時比較に使う",true]],
+ src:["scopa","scopa2"],jsrc:["scopaj"],note:"25項目（回答は23）・各0〜3点・0〜69点と領域ごとの項目数は照合 "+OKT+"。導尿・カテーテルを3点とする扱いは原典で確かめられず、欠測や除外とする報告もある "+OFFT+"。性機能の項目は男女で設問が別",rel:["../ans/","自律神経症状ナビ"]});
 
 S.push({id:"updlink",cat:"pd",nm:"MDS-UPDRS",ab:"MDS-UPDRS",kw:"UPDRS パーキンソン病 運動症状",link:"../updrs/",linkName:"MDS-UPDRS 評価ツール"});
 
@@ -840,7 +850,7 @@ function renderCalc(){
   $("infoOut").innerHTML=inf;
   hideXL();
 }
-function refLi(k){var x=REF[k];if(!x)return "";return '<li>'+esc(x.t)+(x.u?' <a href="'+esc(x.u)+'" target="_blank" rel="noopener">PubMed</a>':' <span class="st off">リンクなし</span>')+'</li>';}
+function refLi(k){var x=REF[k];if(!x)return "";return '<li>'+esc(x.t)+(x.u?' <a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+(/pubmed/.test(x.u)?"PubMed":/jstage/.test(x.u)?"J-STAGE":/mhlw/.test(x.u)?"厚労省":/cir\.nii/.test(x.u)?"CiNii":"リンク")+'</a>':' <span class="st off">リンクなし</span>')+'</li>';}
 var KC=false;function setKC(on,hint){KC=on;var b=$("kcb");b.disabled=!on;b.setAttribute("aria-disabled",String(!on));$("kct").textContent=hint||"";}
 function renderRef(){
   $("lockRef").innerHTML=lockHTML("r");
@@ -857,9 +867,9 @@ function show(v){ST.view=v;["v-list","v-calc","v-ref"].forEach(function(id){$(id
 /* 履歴：スコアを開くと1段積む（戻るで一覧へ）。分類タブは履歴を積まない（bar.js の SELF に score） */
 function open(id,push){var sc=BY[id];if(!sc||sc.link)return;ST.cur=id;ST.cat=sc.cat;
   var u=location.pathname+location.search+"#"+id;
-  if(push)history.pushState({sc:id},"",u);else history.replaceState({sc:id},"",u);
+  if(push)history.pushState({sc:id,p:1},"",u);else history.replaceState({sc:id},"",u);
   show("v-calc");window.scrollTo(0,0);}
-function inCalcEntry(){var s=history.state;return !!(s&&s.sc);}
+function inCalcEntry(){var s=history.state;return !!(s&&s.sc&&s.p);}/* 自分で積んだ履歴だけ戻る（#id で直接開いたときは戻らない） */
 function toList(){if(inCalcEntry())history.back();else{if(location.hash)history.replaceState({},"",location.pathname+location.search);show("v-list");}}
 function hideXL(){if(FILE&&!window.KARTE_LINKS)document.querySelectorAll('a.xl').forEach(function(a){if(/^\.\.\//.test(a.getAttribute("href")))a.hidden=true;});}
 
@@ -867,7 +877,7 @@ function hideXL(){if(FILE&&!window.KARTE_LINKS)document.querySelectorAll('a.xl')
 document.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;
   if(t.dataset.open){e.preventDefault();open(t.dataset.open,true);return;}
   if(t.dataset.cat){var c=t.dataset.cat;$("q").value="";
-    if(c==="ref"){if(inCalcEntry()){PEND="v-ref";history.back();}else show("v-ref");return;}
+    if(c==="ref"){if(inCalcEntry()){PEND="v-ref";history.back();}else{if(location.hash&&!/^#wq=/.test(location.hash))history.replaceState({},"",location.pathname+location.search);show("v-ref");}return;}
     ST.cat=c;toList();window.scrollTo(0,0);return;}
   if(t.dataset.act==="unlock"){var w=t.dataset.w,p=$("pw-"+w).value;if(!p){toast("パスフレーズを入れてください");return;}unlock(p,$("rem-"+w).checked);return;}
   if(t.dataset.act==="forget"){forget();return;}
@@ -898,7 +908,7 @@ $("licList").textContent=S.filter(function(s){return s.lic;}).map(function(s){re
 var used={};S.forEach(function(s){(s.src||[]).concat(s.jsrc||[]).forEach(function(k){used[k]=1;});});
 $("refList").innerHTML=Object.keys(REF).filter(function(k){return used[k];}).map(function(k){var x=REF[k];return '<li>'+esc(x.t)+(x.u?' <span class="st v">確認済</span><br><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.u)+'</a>':' <span class="st off">リンクなし</span>')+'</li>';}).join("");
 var TODO=S.filter(function(s){return !s.link;}).map(function(s){var b=(s.bands||[]).some(function(x){return !x[4];});return {ab:s.ab,off:/未照合/.test(s.note||"")||b||!s.bands&&!/照合済/.test(s.note||"")};}).filter(function(x){return x.off;}).map(function(x){return x.ab;});
-$("todoList").innerHTML='<li>カットオフ・区分・配点の数値で未照合を含むもの：'+esc(TODO.join("、"))+'</li><li>各スコアの項目名・選択肢は要点を自分の言葉で書いたもの。原典の採点表と1対1で照らしていない</li><li>QMG・WOQ-9・DASC-21 の原著は PubMed の記録そのものを確かめられていない（引用文献で書誌を確認）</li><li>JCS・HDS-R・DASC-21・PDQ-8 の原典は PubMed に収載なし</li>';
+$("todoList").innerHTML='<li>カットオフ・区分・配点の数値で未照合を含むもの：'+esc(TODO.join("、"))+'</li><li>各スコアの項目名・選択肢は要点を自分の言葉で書いたもの。原典の採点表と1対1で照らしていない</li><li>HDS-R（加藤 1991）・PDQ-8（Jenkinson 1997）・PDQ-8 日本語版の原典は PubMed に無く、本文は未見（HDS-R は CiNii の書誌と厚労省の評価用紙で確認）</li><li>照合に後の文献（原典を引く論文）を使ったものがある。各スコアの注に書いた</li>';
 $("forceUpdate").addEventListener("click",function(){toast("最新版を確認しています…");(async function(){
   try{if("serviceWorker" in navigator){var rg=await navigator.serviceWorker.getRegistration("../");if(rg)await rg.update();}}catch(x){}
   try{await fetch(location.href,{cache:"reload"});}catch(x){toast("通信できないため更新を確認できません");return;}
