@@ -859,7 +859,7 @@ DATA.push(
 );
 CATS.splice(CATS.length,0,["life","生活・制度"]);
 // 説明文データ（7）薬の説明（1剤1枚）
-// v: true = 用法・用量をPMDA添付文書（2026年11月確認）と照合済み / false = 未照合（成書・一般的な目安）
+// v: true = 用法・用量をPMDA添付文書（2026年11月・12月確認）と照合済み / false = 未照合（成書・一般的な目安）
 function DRUG(o){
  var dz=o.dose.concat(["実際に使う量は、患者さんごとに担当医が決めます。上の「あなたのお薬」欄と処方どおりに使ってください"]);
  var s=[["どんな薬？",o.what],["使われる主な病気",o.dis],["通常の用量（添付文書より）",dz],["主な副作用",o.se]];
@@ -868,7 +868,7 @@ function DRUG(o){
  DATA.push({id:"d-"+o.id,cat:"drug",t:o.t,y:o.y,k:o.k||"",s:s,u:o.u||[],g:[],v:!!o.v,grp:o.grp});
 }
 // ---- 抗血栓薬 ----
-DRUG({id:"aspirin",grp:"抗血栓薬",t:"アスピリン（バイアスピリン）",y:"あすぴりん ばいあすぴりん",k:"抗血小板薬 脳梗塞 予防",
+DRUG({id:"aspirin",grp:"抗血栓薬",v:true,t:"アスピリン（バイアスピリン）",y:"あすぴりん ばいあすぴりん",k:"抗血小板薬 脳梗塞 予防",
  what:"血小板の働きを抑えて血の塊（血栓）ができるのを防ぐ薬（抗血小板薬）です。脳梗塞・心筋梗塞の再発を予防します。痛み止めとして使う量よりずっと少ない量で使います。",
  dis:["脳梗塞・一過性脳虚血発作（動脈硬化によるもの）の再発予防","狭心症・心筋梗塞、ステント治療後"],
  dose:["通常、1日1回100mgを飲みます。症状により1回300mgまで増やすことがあります","腸で溶けるように作られた錠剤なので、かんだり砕いたりせずに飲んでください"],
@@ -884,7 +884,7 @@ DRUG({id:"clopidogrel",grp:"抗血栓薬",t:"クロピドグレル（プラビ�
  sev:["脳出血・消化管出血","肝機能障害（だるさ、白目が黄色い）","血小板が減る・血栓ができる病気（TTP）、白血球の減少：発熱、のどの痛み、あざ、意識の変化"],
  care:["自己判断でやめないでください。手術・内視鏡・抜歯の前は処方医に相談してください","胃酸を抑える薬の一部（オメプラゾールなど）で効果が弱まることがあります。ほかの薬を始めるときは伝えてください"],
  u:["黒い便、血を吐いた、止まらない出血","発熱・あざ・意識の変化","急な麻痺・しびれ、言葉の障害（119番）"]});
-DRUG({id:"cilostazol",grp:"抗血栓薬",t:"シロスタゾール（プレタール）",y:"しろすたぞーる ぷれたーる",k:"抗血小板薬 脳梗塞 頭痛 動悸",
+DRUG({id:"cilostazol",grp:"抗血栓薬",v:true,t:"シロスタゾール（プレタール）",y:"しろすたぞーる ぷれたーる",k:"抗血小板薬 脳梗塞 頭痛 動悸",
  what:"血小板の働きを抑えて血栓を防ぎ、血管を広げる働きもある抗血小板薬です。ほかの抗血小板薬に比べて、脳出血が少ないことが知られています。",
  dis:["脳梗塞（特にラクナ梗塞など細い血管の病気）の再発予防","足の血管の病気（閉塞性動脈硬化症）"],
  dose:["通常、1回100mgを1日2回飲みます"],
@@ -908,7 +908,7 @@ DRUG({id:"edoxaban",grp:"抗血栓薬",v:true,t:"エドキサバン（リクシ�
  sev:["脳出血、消化管出血などの重い出血","肝機能障害"],
  care:["毎日同じ時間に飲んでください。2回分を一度に飲まないでください","自己判断でやめないでください","手術・内視鏡・抜歯の前は処方医に相談してください"],
  u:["黒い便、血を吐いた、止まらない出血","頭を打った（症状がなくても受診）","急な頭痛、麻痺・しびれ、言葉の障害（119番）"]});
-DRUG({id:"rivaroxaban",grp:"抗血栓薬",t:"リバーロキサバン（イグザレルト）",y:"りばーろきさばん いぐざれると",k:"抗凝固薬 DOAC 心房細動",
+DRUG({id:"rivaroxaban",grp:"抗血栓薬",v:true,t:"リバーロキサバン（イグザレルト）",y:"りばーろきさばん いぐざれると",k:"抗凝固薬 DOAC 心房細動",
  what:"血液を固まりにくくする薬（抗凝固薬）です。心房細動のある方の脳梗塞を予防します。1日1回飲む薬です。",
  dis:["心房細動による脳梗塞・全身の塞栓症の予防","深部静脈血栓症・肺塞栓症の治療と再発予防"],
  dose:["心房細動では、通常、1日1回15mgを食後に飲みます","腎臓の働きが低下している方（クレアチニンクリアランス15〜49mL/分）は、1日1回10mgに減らします"],
@@ -916,7 +916,7 @@ DRUG({id:"rivaroxaban",grp:"抗血栓薬",t:"リバーロキサバン（イグ�
  sev:["脳出血、消化管出血などの重い出血","肝機能障害"],
  care:["食後に飲んでください（空腹時は吸収が悪くなります）","2回分を一度に飲まないでください","自己判断でやめないでください。手術・内視鏡・抜歯の前は処方医に相談してください"],
  u:["黒い便、血を吐いた、止まらない出血","頭を打った（症状がなくても受診）","急な頭痛、麻痺・しびれ、言葉の障害（119番）"]});
-DRUG({id:"dabigatran",grp:"抗血栓薬",t:"ダビガトラン（プラザキサ）",y:"だびがとらん ぷらざきさ",k:"抗凝固薬 DOAC 心房細動",
+DRUG({id:"dabigatran",grp:"抗血栓薬",v:true,t:"ダビガトラン（プラザキサ）",y:"だびがとらん ぷらざきさ",k:"抗凝固薬 DOAC 心房細動",
  what:"血液を固まりにくくする薬（抗凝固薬）です。心房細動のある方の脳梗塞を予防します。効果をすばやく打ち消す薬（中和薬）があります。",
  dis:["心房細動による脳梗塞・全身の塞栓症の予防"],
  dose:["通常、1回150mgを1日2回飲みます","年齢・腎臓の働き・出血の危険などにより、1回110mgを1日2回に減らします"],
@@ -932,7 +932,7 @@ DRUG({id:"warfarin",grp:"抗血栓薬",t:"ワルファリン（ワーファリ�
  sev:["脳出血、消化管出血などの重い出血"],
  care:["納豆、青汁、クロレラは効果を弱めるため、食べないでください。緑黄色野菜は普通の量なら問題ありません","多くの薬（抗菌薬、痛み止め、抗てんかん薬など）で効き方が変わります。新しい薬を始めるときは必ず伝えてください","定期的に血液検査（PT-INR）を受けてください","妊娠中は使えません"],
  u:["黒い便、血を吐いた、尿が赤い、止まらない出血","頭を打った（症状がなくても受診）","急な頭痛、麻痺・しびれ、言葉の障害（119番）"]});
-DRUG({id:"statin",grp:"抗血栓薬",t:"スタチン（アトルバスタチン：リピトール、ロスバスタチン：クレストール）",y:"すたちん あとるばすたちん ろすばすたちん",k:"コレステロール 脂質異常症 脳梗塞",
+DRUG({id:"statin",grp:"抗血栓薬",v:true,t:"スタチン（アトルバスタチン：リピトール、ロスバスタチン：クレストール）",y:"すたちん あとるばすたちん ろすばすたちん",k:"コレステロール 脂質異常症 脳梗塞",
  what:"肝臓でコレステロールが作られるのを抑え、悪玉（LDL）コレステロールを下げる薬です。動脈硬化を抑え、脳梗塞・心筋梗塞の再発を予防する効果が確かめられています。",
  dis:["脂質異常症（高コレステロール血症）","脳梗塞の再発予防（特に動脈硬化によるもの）"],
  dose:["アトルバスタチン：通常、1日1回10mgを飲みます。最大20mg（家族性高コレステロール血症では40mg）","ロスバスタチン：通常、1日1回2.5mgから始め、10mgまで増やせます（重症の場合は20mgまで）"],
@@ -981,7 +981,7 @@ DRUG({id:"brivaracetam",grp:"抗てんかん発作薬",v:true,t:"ブリーバラ
  sev:["攻撃性、気分の落ち込み"],
  care:["自己判断でやめないでください","カルバマゼピンなど一部の薬との飲み合わせに注意が必要です"],
  u:["強いイライラ・攻撃的な言動、気分の強い落ち込み","けいれんが5分以上続く（119番）"]});
-DRUG({id:"carbamazepine",grp:"抗てんかん発作薬",t:"カルバマゼピン（テグレトール）",y:"かるばまぜぴん てぐれとーる",k:"てんかん 三叉神経痛 発疹",
+DRUG({id:"carbamazepine",grp:"抗てんかん発作薬",v:true,t:"カルバマゼピン（テグレトール）",y:"かるばまぜぴん てぐれとーる",k:"てんかん 三叉神経痛 発疹",
  what:"てんかん発作（特に焦点発作）を抑える薬です。三叉神経痛の痛みにもよく効きます。多くの薬と飲み合わせがあり、重い発疹にも注意が必要な薬です。",
  dis:["てんかん（焦点発作）","三叉神経痛","躁うつ病の躁状態など"],
  dose:["てんかんでは、通常、最初は1日200〜400mgを1〜2回に分けて飲み、少しずつ増やして1日600mg程度とします（最大1200mg）","三叉神経痛では、通常、1日200〜400mgから始め、1日600mgまで、最大800mgまでとします"],
@@ -1030,7 +1030,7 @@ DRUG({id:"ropinirole",grp:"パーキンソン病の薬",t:"ロピニロール（
  sev:["突然の眠気","衝動制御障害","急にやめたときの悪性症候群"],
  care:["突然の眠気が起こることがあるため、車の運転や危険な作業は控えてください","衝動制御障害にご家族も気をつけてください","自己判断で急にやめないでください"],
  u:["運転中などに急に眠り込んだ","ギャンブル・買い物などがやめられない","高熱、体のこわばり"]});
-DRUG({id:"rotigotine",grp:"パーキンソン病の薬",t:"ロチゴチン（ニュープロパッチ）",y:"ろちごちん にゅーぷろぱっち",k:"ドパミンアゴニスト 貼り薬 パーキンソン病 むずむず脚",
+DRUG({id:"rotigotine",grp:"パーキンソン病の薬",v:true,t:"ロチゴチン（ニュープロパッチ）",y:"ろちごちん にゅーぷろぱっち",k:"ドパミンアゴニスト 貼り薬 パーキンソン病 むずむず脚",
  what:"皮膚に貼るタイプのドパミンアゴニストです。1日1回貼り替え、24時間効果が続きます。飲み込みにくい方や、手術などで薬が飲めないときにも使えます。",
  dis:["パーキンソン病","むずむず脚症候群"],
  dose:["パーキンソン病：通常、1日1回4.5mgから始め、1週間ごとに4.5mgずつ増やします（維持量は1日9〜36mg）","むずむず脚症候群：1日1回2.25mgから始め、4.5〜6.75mgまで"],
@@ -1038,7 +1038,7 @@ DRUG({id:"rotigotine",grp:"パーキンソン病の薬",t:"ロチゴチン（ニ
  sev:["突然の眠気","衝動制御障害","急にやめたときの悪性症候群"],
  care:["毎日同じ時間に、前日と違う場所（肩、腕、お腹、太ももなど）に貼ってください。同じ場所には14日間あけて貼ります","はがした後は、粘着面を内側に二つ折りにして捨ててください","MRI検査・電気ショック（除細動）の前にははがしてください","車の運転や危険な作業は控えてください"],
  u:["運転中などに急に眠り込んだ","高熱、体のこわばり","広い範囲のかぶれ・水ぶくれ"]});
-DRUG({id:"rasagiline",grp:"パーキンソン病の薬",t:"ラサギリン（アジレクト）",y:"らさぎりん あじれくと",k:"MAO-B阻害薬 パーキンソン病",
+DRUG({id:"rasagiline",grp:"パーキンソン病の薬",v:true,t:"ラサギリン（アジレクト）",y:"らさぎりん あじれくと",k:"MAO-B阻害薬 パーキンソン病",
  what:"脳の中でドパミンが分解されるのを抑えて、ドパミンの働きを長持ちさせる薬（MAO-B阻害薬）です。早い時期から単独で使うこともできます。",
  dis:["パーキンソン病"],
  dose:["通常、1日1回1mgを飲みます"],
@@ -1054,7 +1054,7 @@ DRUG({id:"safinamide",grp:"パーキンソン病の薬",v:true,t:"サフィナ�
  sev:["突然の眠気","衝動制御障害","セロトニン症候群（一部の薬との併用時）"],
  care:["ほかのMAO阻害薬、一部の痛み止め（トラマドール、ペチジンなど）とは一緒に使えません","妊娠中・妊娠の可能性のある方は使えません","車の運転や危険な作業に注意してください"],
  u:["運転中などに急に眠り込んだ","高熱、ふるえ、興奮"]});
-DRUG({id:"entacapone",grp:"パーキンソン病の薬",t:"エンタカポン（コムタン）",y:"えんたかぽん こむたん",k:"COMT阻害薬 パーキンソン病 ウェアリングオフ",
+DRUG({id:"entacapone",grp:"パーキンソン病の薬",v:true,t:"エンタカポン（コムタン）",y:"えんたかぽん こむたん",k:"COMT阻害薬 パーキンソン病 ウェアリングオフ",
  what:"レボドパが体の中で分解されるのを抑えて、レボドパの効果を長持ちさせる薬（COMT阻害薬）です。レボドパと必ず一緒に飲みます。",
  dis:["レボドパで治療中のパーキンソン病のウェアリング・オフ"],
  dose:["通常、1回100mgをレボドパと同時に飲みます。1回200mgまで、1日8回（1600mg）まで"],
@@ -1078,7 +1078,7 @@ DRUG({id:"istradefylline",grp:"パーキンソン病の薬",v:true,t:"イスト�
  sev:["幻覚・妄想などの精神症状"],
  care:["妊娠中・妊娠の可能性のある方は使えません","飲み合わせに注意が必要な薬があります。新しい薬を始めるときは伝えてください"],
  u:["幻覚・混乱が急に強くなった"]});
-DRUG({id:"zonisamide-pd",grp:"パーキンソン病の薬",t:"ゾニサミド（トレリーフ）",y:"ぞにさみど とれりーふ",k:"パーキンソン病 レビー小体型認知症",
+DRUG({id:"zonisamide-pd",grp:"パーキンソン病の薬",v:true,t:"ゾニサミド（トレリーフ）",y:"ぞにさみど とれりーふ",k:"パーキンソン病 レビー小体型認知症",
  what:"もともと抗てんかん薬として使われていた成分で、少ない量でパーキンソン病の動きの症状を改善します。レボドパと一緒に使います。",
  dis:["パーキンソン病","レビー小体型認知症のパーキンソン症状"],
  dose:["パーキンソン病では、通常、1日1回25mgを飲みます。ウェアリング・オフがある場合は1日1回50mgとすることがあります"],
@@ -1086,7 +1086,7 @@ DRUG({id:"zonisamide-pd",grp:"パーキンソン病の薬",t:"ゾニサミド（
  sev:["重い皮膚の副作用（発熱を伴う発疹）","腎・尿路結石"],
  care:["暑い日は水分をとり、体温が上がりすぎないように注意してください","妊娠中・妊娠の可能性のある方は使えません"],
  u:["発熱を伴う発疹","高熱が続く、体が熱いのに汗が出ない"]});
-DRUG({id:"amantadine",grp:"パーキンソン病の薬",t:"アマンタジン（シンメトレル）",y:"あまんたじん しんめとれる",k:"パーキンソン病 ジスキネジア",
+DRUG({id:"amantadine",grp:"パーキンソン病の薬",v:true,t:"アマンタジン（シンメトレル）",y:"あまんたじん しんめとれる",k:"パーキンソン病 ジスキネジア",
  what:"パーキンソン病の動きの症状を改善する薬で、薬が効きすぎて体が勝手に動く症状（ジスキネジア）を減らす効果もあります。",
  dis:["パーキンソン病（ジスキネジアの軽減にも使われます）"],
  dose:["パーキンソン病では、通常、1日100mgを1〜2回に分けて飲み、1週間後に1日200mgを2回に分けて飲みます（最大1日300mgを3回に分けて）","腎臓の働きが低下している方は、量を大きく減らす必要があります（透析中の方は使えません）"],
@@ -1103,7 +1103,7 @@ DRUG({id:"donepezil",grp:"認知症の薬",v:true,t:"ドネペジル（アリセ
  sev:["脈が遅くなる・不整脈、失神","胃潰瘍・消化管出血","パーキンソン症状の悪化、けいれん"],
  care:["吐き気が続く場合はご相談ください（飲む時間を変える、量を調整する、など）","夜眠れない場合は、朝に飲むようにします","心臓の病気（脈が遅い）、胃潰瘍のある方は注意が必要です"],
  u:["気を失った、脈が極端に遅い","黒い便、食事がとれない"]});
-DRUG({id:"galantamine",grp:"認知症の薬",t:"ガランタミン（レミニール）",y:"がらんたみん れみにーる",k:"認知症 アルツハイマー",
+DRUG({id:"galantamine",grp:"認知症の薬",v:true,t:"ガランタミン（レミニール）",y:"がらんたみん れみにーる",k:"認知症 アルツハイマー",
  what:"アセチルコリンの分解を抑えるとともに、その働きを強めて、認知症の症状の進行をゆるやかにする薬です。",
  dis:["軽度〜中等度のアルツハイマー型認知症"],
  dose:["通常、1日8mg（1回4mgを1日2回）から始め、4週間後に1日16mg（1回8mgを1日2回）に増やします","症状により、4週間以上たってから1日24mg（1回12mgを1日2回）まで増やせます"],
@@ -1111,7 +1111,7 @@ DRUG({id:"galantamine",grp:"認知症の薬",t:"ガランタミン（レミニ�
  sev:["脈が遅くなる・不整脈、失神"],
  care:["吐き気を減らすため、食後に飲むことが勧められます","水分を十分にとってください"],
  u:["気を失った、脈が極端に遅い"]});
-DRUG({id:"rivastigmine",grp:"認知症の薬",t:"リバスチグミン（イクセロンパッチ、リバスタッチパッチ）",y:"りばすちぐみん いくせろんぱっち りばすたっちぱっち",k:"認知症 アルツハイマー 貼り薬",
+DRUG({id:"rivastigmine",grp:"認知症の薬",v:true,t:"リバスチグミン（イクセロンパッチ、リバスタッチパッチ）",y:"りばすちぐみん いくせろんぱっち りばすたっちぱっち",k:"認知症 アルツハイマー 貼り薬",
  what:"皮膚に貼るタイプの認知症の薬で、アセチルコリンの分解を抑えて、症状の進行をゆるやかにします。飲み薬が苦手な方にも使えます。",
  dis:["軽度〜中等度のアルツハイマー型認知症"],
  dose:["通常、1日1回4.5mgから始め、4週間ごとに4.5mgずつ増やし、維持量は1日1回18mgとします","1日1回9mgから始め、4週間後に18mgに増やす方法もあります"],
@@ -1128,7 +1128,7 @@ DRUG({id:"memantine",grp:"認知症の薬",v:true,t:"メマンチン（メマリ
  care:["飲み始めや増量したときは、めまい・ふらつきによる転倒に注意してください","眠気が出る場合は、夕方以降に飲むとよいことがあります"],
  u:["けいれん","転倒して頭を打った"]});
 // ---- 頭痛の薬 ----
-DRUG({id:"triptan",grp:"頭痛の薬",t:"トリプタン（スマトリプタン：イミグラン、リザトリプタン：マクサルト、エレトリプタン：レルパックス、ゾルミトリプタン：ゾーミッグ、ナラトリプタン：アマージ）",y:"とりぷたん いみぐらん まくさると れるぱっくす ぞーみっぐ あまーじ",k:"片頭痛 群発頭痛 発作時",
+DRUG({id:"triptan",grp:"頭痛の薬",v:true,t:"トリプタン（スマトリプタン：イミグラン、リザトリプタン：マクサルト、エレトリプタン：レルパックス、ゾルミトリプタン：ゾーミッグ、ナラトリプタン：アマージ）",y:"とりぷたん いみぐらん まくさると れるぱっくす ぞーみっぐ あまーじ",k:"片頭痛 群発頭痛 発作時",
  what:"片頭痛の発作のときに飲む薬です。拡張した頭の血管を収縮させ、痛みの原因物質の放出を抑えます。痛み始めの早い時期に飲むとよく効きます。",
  dis:["片頭痛（発作時）","群発頭痛（スマトリプタンの注射・点鼻）"],
  dose:["スマトリプタン（イミグラン錠）：1回50mg。効果が不十分なら2時間以上あけて追加。1日200mgまで","リザトリプタン（マクサルト）：1回10mg。2時間以上あけて追加。1日20mgまで","エレトリプタン（レルパックス）：1回20mg（効果が不十分なら次の発作から40mg）。2時間以上あけて追加。1日40mgまで","ゾルミトリプタン（ゾーミッグ）：1回2.5mg（効果が不十分なら次の発作から5mg）。2時間以上あけて追加。1日10mgまで","ナラトリプタン（アマージ）：1回2.5mg。4時間以上あけて追加。1日5mgまで"],
@@ -1152,7 +1152,7 @@ DRUG({id:"rimegepant",grp:"頭痛の薬",v:true,t:"リメゲパント（ナル�
  sev:["重いアレルギー反応（呼吸が苦しい、顔や唇の腫れ）"],
  care:["舌の上にのせて溶かして飲みます（水なしでも飲めます）","一部の薬（抗真菌薬、抗菌薬など）と飲み合わせがあります。新しい薬を始めるときは伝えてください","妊娠中・授乳中の方はご相談ください"],
  u:["顔・唇の腫れ、息苦しさ","今までにない激しい頭痛、麻痺・しびれ（119番）"]});
-DRUG({id:"lomerizine",grp:"頭痛の薬",t:"ロメリジン（ミグシス）",y:"ろめりじん みぐしす",k:"片頭痛 予防",
+DRUG({id:"lomerizine",grp:"頭痛の薬",v:true,t:"ロメリジン（ミグシス）",y:"ろめりじん みぐしす",k:"片頭痛 予防",
  what:"片頭痛の発作を起こりにくくする予防の薬です。毎日飲み続けることで効果が出てきます。副作用が少なく、使いやすい薬です。",
  dis:["片頭痛の予防"],
  dose:["通常、1回5mgを1日2回（朝食後と夕食後、または寝る前）飲みます。1日20mgまで増やせます"],
@@ -1160,7 +1160,7 @@ DRUG({id:"lomerizine",grp:"頭痛の薬",t:"ロメリジン（ミグシス）",y
  sev:["まれにパーキンソン症状（動作が遅くなる、ふるえ）"],
  care:["効果が出るまでに1〜2か月かかります。すぐにやめず、頭痛ダイアリーで効果を確認しましょう","妊娠中・妊娠の可能性のある方は使えません"],
  u:["動作が遅い、ふるえが出てきた"]});
-DRUG({id:"cgrp-mab",grp:"頭痛の薬",t:"CGRP関連抗体薬（ガルカネズマブ：エムガルティ、フレマネズマブ：アジョビ、エレヌマブ：アイモビーグ）",y:"cgrp こうたいやく がるかねずまぶ えむがるてぃ ふれまねずまぶ あじょび えれぬまぶ あいもびーぐ",k:"片頭痛 予防 注射",
+DRUG({id:"cgrp-mab",grp:"頭痛の薬",v:true,t:"CGRP関連抗体薬（ガルカネズマブ：エムガルティ、フレマネズマブ：アジョビ、エレヌマブ：アイモビーグ）",y:"cgrp こうたいやく がるかねずまぶ えむがるてぃ ふれまねずまぶ あじょび えれぬまぶ あいもびーぐ",k:"片頭痛 予防 注射",
  what:"片頭痛の原因物質であるCGRP（またはその受容体）の働きを抑える注射の予防薬です。月1回など定期的に皮下注射します。飲み薬の予防薬で効果が不十分な方に使います。",
  dis:["片頭痛の発作の予防"],
  dose:["ガルカネズマブ（エムガルティ）：初回に240mg、その後は1か月ごとに120mgを皮下注射します","フレマネズマブ（アジョビ）：4週間ごとに225mg、または12週間ごとに675mgを皮下注射します","エレヌマブ（アイモビーグ）：4週間ごとに70mgを皮下注射します","3か月を目安に効果を判定し、継続するかを検討します"],
@@ -1169,7 +1169,7 @@ DRUG({id:"cgrp-mab",grp:"頭痛の薬",t:"CGRP関連抗体薬（ガルカネズ�
  care:["自己注射の場合は、教わった方法で、決まった日に注射してください。注射し忘れた場合は、気づいた時点で注射し、その日を起点に次の予定を立て直してください（薬により異なるため確認してください）","冷蔵庫（2〜8℃）で保管してください","発作のときに痛みを止める薬ではありません。発作時の薬は別に使います"],
  u:["顔・唇の腫れ、息苦しさ、全身の発疹"]});
 // ---- 神経免疫の薬 ----
-DRUG({id:"pyridostigmine",grp:"神経免疫の薬",t:"ピリドスチグミン（メスチノン）",y:"ぴりどすちぐみん めすちのん",k:"重症筋無力症",
+DRUG({id:"pyridostigmine",grp:"神経免疫の薬",v:true,t:"ピリドスチグミン（メスチノン）",y:"ぴりどすちぐみん めすちのん",k:"重症筋無力症",
  what:"神経から筋肉への信号を伝える物質（アセチルコリン）の分解を抑えて、筋肉の力を出しやすくする薬です。重症筋無力症の症状を和らげます。病気そのものを治す薬ではありません。",
  dis:["重症筋無力症"],
  dose:["通常、成人は1日180mgを3回に分けて飲みます。症状に合わせて量や時間を調整します"],
@@ -1185,7 +1185,7 @@ DRUG({id:"prednisolone",grp:"神経免疫の薬",t:"プレドニゾロン（プ�
  sev:["感染症","骨粗しょう症・骨折、大腿骨頭壊死","胃潰瘍、糖尿病、白内障・緑内障","急にやめたときの副腎不全（だるさ、吐き気、血圧の低下）"],
  care:["自己判断で急にやめたり減らしたりしないでください","骨を守る薬、胃を守る薬、感染を予防する薬を一緒に飲むことがあります","手術や大きなけがのときは、ステロイドを飲んでいることを必ず伝えてください"],
  u:["発熱、せき・息苦しさが続く","強い腹痛、黒い便","吐き気・だるさが強く、飲めない日が続く"]});
-DRUG({id:"tacrolimus",grp:"神経免疫の薬",t:"タクロリムス（プログラフ）",y:"たくろりむす ぷろぐらふ",k:"免疫抑制薬 重症筋無力症",
+DRUG({id:"tacrolimus",grp:"神経免疫の薬",v:true,t:"タクロリムス（プログラフ）",y:"たくろりむす ぷろぐらふ",k:"免疫抑制薬 重症筋無力症",
  what:"免疫の働きを抑える薬（免疫抑制薬）です。重症筋無力症などで、ステロイドの量を減らすため、また効果を高めるために使います。",
  dis:["重症筋無力症","多発性筋炎・皮膚筋炎の間質性肺炎など"],
  dose:["重症筋無力症では、通常、1日1回3mgを夕食後に飲みます","血液中の薬の濃度を測りながら調整します"],
@@ -1201,7 +1201,7 @@ DRUG({id:"azathioprine",grp:"神経免疫の薬",t:"アザチオプリン（イ�
  sev:["重い白血球の減少（発熱、のどの痛み）","肝機能障害、膵炎","感染症","長期使用による皮膚がんなどの悪性腫瘍の危険（日焼け対策をしてください）"],
  care:["定期的に血液検査を受けてください","痛風の薬（アロプリノール、フェブキソスタット）とは一緒に使えない、または量の調整が必要です","生ワクチンは接種できません"],
  u:["発熱、のどの痛み","強い腹痛"]});
-DRUG({id:"fingolimod",grp:"神経免疫の薬",t:"多発性硬化症の飲み薬（フィンゴリモド：ジレニア・イムセラ、フマル酸ジメチル：テクフィデラ）",y:"ふぃんごりもど じれにあ いむせら ふまるさんじめちる てくふぃでら",k:"多発性硬化症 疾患修飾薬",
+DRUG({id:"fingolimod",grp:"神経免疫の薬",v:true,t:"多発性硬化症の飲み薬（フィンゴリモド：ジレニア・イムセラ、フマル酸ジメチル：テクフィデラ）",y:"ふぃんごりもど じれにあ いむせら ふまるさんじめちる てくふぃでら",k:"多発性硬化症 疾患修飾薬",
  what:"多発性硬化症の再発を予防し、障害の進行を抑える飲み薬（疾患修飾薬）です。免疫の働きを調整して、脳や脊髄への炎症を抑えます。",
  dis:["多発性硬化症の再発予防"],
  dose:["フィンゴリモド（ジレニア、イムセラ）：1日1回0.5mgを飲みます。初めて飲むときは、脈が遅くなることがあるため、心電図などで6時間以上観察します","フマル酸ジメチル（テクフィデラ）：1回120mgを1日2回、1週間飲んだ後、1回240mgを1日2回に増やします"],
@@ -1250,7 +1250,7 @@ DRUG({id:"oh-drugs",grp:"そのほかの神経の薬",t:"立ちくらみ（起�
  sev:["横になったときの強い血圧上昇","急にやめたときの悪性症候群（ドロキシドパ）"],
  care:["寝る直前の服用は避けてください（横になったときに血圧が上がりすぎることがあります）","家庭で、座った（立った）ときと横になったときの血圧を測って記録してください","水分・塩分の補給、弾性ストッキングなど、薬以外の工夫も続けてください"],
  u:["強い頭痛、横になったときの血圧が極端に高い","失神して頭を打った"]});
-DRUG({id:"riluzole",grp:"そのほかの神経の薬",t:"ALSの薬（リルゾール：リルテック、エダラボン：ラジカット内用懸濁液）",y:"りるぞーる りるてっく えだらぼん らじかっと",k:"ALS 筋萎縮性側索硬化症",
+DRUG({id:"riluzole",grp:"そのほかの神経の薬",v:true,t:"ALSの薬（リルゾール：リルテック、エダラボン：ラジカット内用懸濁液）",y:"りるぞーる りるてっく えだらぼん らじかっと",k:"ALS 筋萎縮性側索硬化症",
  what:"筋萎縮性側索硬化症（ALS）の進行をゆるやかにする薬です。病気を治す薬ではありませんが、症状の進み方を遅らせることが期待されます。",
  dis:["筋萎縮性側索硬化症（ALS）"],
  dose:["リルゾール（リルテック）：通常、1回50mgを1日2回（朝・夕の食前）飲みます","エダラボン内用懸濁液（ラジカット）：1日1回105mg（5mL）を空腹時に飲みます。最初は14日間飲んで14日間休み、その後は14日間のうち10日間飲んで14日間休む、を繰り返します（点滴と同じ周期です）"],
@@ -1258,7 +1258,7 @@ DRUG({id:"riluzole",grp:"そのほかの神経の薬",t:"ALSの薬（リルゾ�
  sev:["リルゾール：肝機能障害、白血球の減少、間質性肺炎（せき・息切れ）","エダラボン：腎機能障害、重いアレルギー反応"],
  care:["リルゾールは、定期的に血液検査（肝機能、白血球）を受けてください","エダラボンは空腹時に飲む必要があります。胃ろうからも入れられます。食事との間隔など、飲むタイミングの詳細は薬剤師に確認してください"],
  u:["発熱、せき・息切れが続く","白目が黄色い、強いだるさ"]});
-DRUG({id:"modafinil",grp:"そのほかの神経の薬",t:"モダフィニル（モディオダール）",y:"もだふぃにる もでぃおだーる",k:"ナルコレプシー 過眠 眠気",
+DRUG({id:"modafinil",grp:"そのほかの神経の薬",v:true,t:"モダフィニル（モディオダール）",y:"もだふぃにる もでぃおだーる",k:"ナルコレプシー 過眠 眠気",
  what:"脳を目覚めた状態に保つ働きを強めて、日中の強い眠気を改善する薬です。登録された医師・薬剤師のもとで処方される薬です。",
  dis:["ナルコレプシーの日中の眠気","特発性過眠症、CPAP使用中の睡眠時無呼吸症候群の残る眠気"],
  dose:["通常、1日1回200mgを朝に飲みます。1日300mgまで"],
@@ -1266,7 +1266,7 @@ DRUG({id:"modafinil",grp:"そのほかの神経の薬",t:"モダフィニル（�
  sev:["重い皮膚の副作用（発熱を伴う発疹、口内炎）","気分の変化"],
  care:["夜眠れなくなるため、朝に飲んでください","経口避妊薬（ピル）の効果が弱まることがあります","ほかの人に譲らないでください"],
  u:["発熱を伴う発疹、口内炎","強い動悸、胸の痛み"]});
-DRUG({id:"arotinolol",grp:"そのほかの神経の薬",t:"アロチノロール（本態性振戦の薬）",y:"あろちのろーる",k:"本態性振戦 ふるえ β遮断薬",
+DRUG({id:"arotinolol",grp:"そのほかの神経の薬",v:true,t:"アロチノロール（本態性振戦の薬）",y:"あろちのろーる",k:"本態性振戦 ふるえ β遮断薬",
  what:"交感神経の働きを抑える薬（β遮断薬）で、本態性振戦の手のふるえを和らげます。本態性振戦に保険適用のある薬です。",
  dis:["本態性振戦","高血圧、狭心症、不整脈"],
  dose:["本態性振戦では、通常、1日10mgから始め、効果が不十分なら1日20mgを2回に分けて飲みます（1日30mgまで）"],
@@ -1274,7 +1274,7 @@ DRUG({id:"arotinolol",grp:"そのほかの神経の薬",t:"アロチノロール
  sev:["心不全の悪化、高度の徐脈","ぜんそくの悪化"],
  care:["ぜんそくのある方、脈が遅い方は使えないことがあります","自己判断で急にやめないでください（狭心症などがある方は症状が悪くなることがあります）","糖尿病の薬を使っている方は、低血糖の症状に気づきにくくなることがあります"],
  u:["気を失った、脈が極端に遅い","息苦しい、ぜいぜいする"]});
-DRUG({id:"amifampridine",grp:"神経免疫の薬",v:true,t:"アミファンプリジン（ファダプス）",y:"あみふぁんぷりじん ふぁだぷす",k:"ランバート・イートン筋無力症候群 LEMS",
+DRUG({id:"amifampridine",grp:"神経免疫の薬",t:"アミファンプリジン（ファダプス）",y:"あみふぁんぷりじん ふぁだぷす",k:"ランバート・イートン筋無力症候群 LEMS",
  what:"神経の末端から筋肉への信号の物質（アセチルコリン）が出やすくなるようにして、ランバート・イートン筋無力症候群の筋力低下を改善する薬です。",
  dis:["ランバート・イートン筋無力症候群の筋力低下の改善"],
  dose:["成人では、1回5mgを1日3回（1日15mg）から始め、原則3〜4日ごとに1日5mgずつ増やします","1回5〜20mgを1日3〜4回（1日15〜80mg）の範囲で調整し、1回の最大量は20mgです"],
@@ -1285,13 +1285,678 @@ DRUG({id:"amifampridine",grp:"神経免疫の薬",v:true,t:"アミファンプ�
 CATS.splice(CATS.length,0,["drug","薬の説明"]);
 GL.pmda={t:"PMDA 医療用医薬品の添付文書情報（各薬剤の電子添文）",u:"https://www.pmda.go.jp/PmdaSearch/iyakuSearch/"};
 DATA.forEach(function(d){if(d.cat==="drug")d.g=["pmda"];});
+// 説明文データ（8）薬の「添付文書の要点」と治療手技の用紙（2026年12月、PMDA 電子添文 XML から作成）
+// PISRC: 用紙ごとの出典（b 販売名・rev 改訂年月と版・u PMDA の一般名一覧・s くすりのしおり）。tools なしで手で直さない：再取得のときに作り直す
+var PISRC={"aspirin":[{"b":"バイアスピリン錠","rev":"2026年10月改訂（第5版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3399007","s":"https://www.rad-ar.or.jp/siori/search/result?n=44800","co":"バイエル薬品株式会社"}],"clopidogrel":[{"b":"プラビックス錠","rev":"2023年1月改訂（第5版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3399008","s":"https://www.rad-ar.or.jp/siori/search/result?n=7933","co":"サノフィ株式会社"}],"cilostazol":[{"b":"プレタールOD錠","rev":"2023年2月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3399002","s":"https://www.rad-ar.or.jp/siori/search/result?n=17465","co":"大塚製薬株式会社"}],"apixaban":[{"b":"エリキュース錠","rev":"2026年3月改訂（第9版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3339004","s":"https://www.rad-ar.or.jp/siori/search/result?n=41908","co":"ブリストル・マイヤーズ スクイブ株式会社"}],"edoxaban":[{"b":"リクシアナOD錠","rev":"2025年11月改訂（第8版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3339002","s":"https://www.rad-ar.or.jp/siori/search/result?n=52250","co":"第一三共株式会社"}],"rivaroxaban":[{"b":"イグザレルトOD錠","rev":"2026年10月改訂（第11版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3339003","s":"https://www.rad-ar.or.jp/siori/search/result?n=51501","co":"バイエル薬品株式会社"}],"dabigatran":[{"b":"プラザキサカプセル","rev":"2025年11月改訂（第5版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3339001","s":"https://www.rad-ar.or.jp/siori/search/result?n=18414","co":"日本ベーリンガーインゲルハイム株式会社"}],"warfarin":[{"b":"ワーファリン錠","rev":"2026年4月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3332001","s":"https://www.rad-ar.or.jp/siori/search/result?n=52924","co":"沢井製薬株式会社"}],"statin":[{"b":"リピトール錠","rev":"2026年5月改訂（第7版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2189015","s":"https://www.rad-ar.or.jp/siori/search/result?n=49461","co":"ヴィアトリス製薬合同会社"},{"b":"クレストール錠","rev":"2026年3月改訂（第7版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2189017","s":"https://www.rad-ar.or.jp/siori/search/result?n=42214","co":"アストラゼネカ株式会社"}],"levetiracetam":[{"b":"イーケプラ錠","rev":"2026年3月改訂（第6版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1139010","s":"https://www.rad-ar.or.jp/siori/search/result?n=48453","co":"ユーシービージャパン株式会社"}],"lamotrigine":[{"b":"ラミクタール錠小児用","rev":"2026年8月改訂（第8版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1139009","s":"https://www.rad-ar.or.jp/siori/search/result?n=18710","co":"グラクソ・スミスクライン株式会社"}],"lacosamide":[{"b":"ビムパット錠","rev":"2026年8月改訂（第6版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1139015","s":"https://www.rad-ar.or.jp/siori/search/result?n=53154","co":"ユーシービージャパン株式会社"}],"perampanel":[{"b":"フィコンパ錠","rev":"2025年10月改訂（第6版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1139014","s":"https://www.rad-ar.or.jp/siori/search/result?n=47527","co":"エーザイ株式会社"}],"brivaracetam":[{"b":"ブリィビアクト錠","rev":"2025年9月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1139017","s":"https://www.rad-ar.or.jp/siori/search/result?n=51893","co":"ユーシービージャパン株式会社"}],"carbamazepine":[{"b":"テグレトール錠","rev":"2026年3月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1139002","s":"https://www.rad-ar.or.jp/siori/search/result?n=43062","co":"サンファーマ株式会社"}],"valproate":[{"b":"デパケン錠","rev":"2026年3月改訂（第7版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1139004","s":"https://www.rad-ar.or.jp/siori/search/result?n=52525","co":"日医工岐阜工場株式会社"},{"b":"デパケンR錠","rev":"2026年3月改訂（第7版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1139004","s":"https://www.rad-ar.or.jp/siori/search/result?n=52530","co":"日医工岐阜工場株式会社"},{"b":"セレニカR顆粒","rev":"2026年3月改訂（第7版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1139004","s":"https://www.rad-ar.or.jp/siori/search/result?n=10700","co":"興和株式会社"}],"clonazepam":[{"b":"リボトリール錠","rev":"2023年3月改訂（第1版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1139003","s":"https://www.rad-ar.or.jp/siori/search/result?n=45575","co":"太陽ファルマ株式会社"}],"levodopa":[{"b":"メネシット配合錠100","rev":"2024年2月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169101","s":"https://www.rad-ar.or.jp/siori/search/result?n=49385","co":"オルガノン株式会社"},{"b":"マドパー配合錠L50","rev":"2025年10月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169100","s":"https://www.rad-ar.or.jp/siori/search/result?n=51826","co":"太陽ファルマ株式会社"}],"pramipexole":[{"b":"ビ・シフロール錠","rev":"2026年9月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169012","s":"https://www.rad-ar.or.jp/siori/search/result?n=35889","co":"日本ベーリンガーインゲルハイム株式会社"},{"b":"ミラペックスLA錠","rev":"2024年5月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169012","s":"https://www.rad-ar.or.jp/siori/search/result?n=18737","co":"日本ベーリンガーインゲルハイム株式会社"}],"ropinirole":[{"b":"レキップCR錠","rev":"2026年2月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169013","s":"https://www.rad-ar.or.jp/siori/search/result?n=34861","co":"グラクソ・スミスクライン株式会社"}],"rotigotine":[{"b":"ニュープロパッチ","rev":"2026年4月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169700","s":"https://www.rad-ar.or.jp/siori/search/result?n=42233","co":"大塚製薬株式会社"}],"rasagiline":[{"b":"アジレクト錠","rev":"2025年1月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169017","s":"https://www.rad-ar.or.jp/siori/search/result?n=45124","co":"武田薬品工業株式会社"}],"safinamide":[{"b":"エクフィナ錠","rev":"2024年1月改訂（第5版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169018","s":"https://www.rad-ar.or.jp/siori/search/result?n=47300","co":"エーザイ株式会社"}],"entacapone":[{"b":"コムタン錠","rev":"2026年7月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169014","s":"https://www.rad-ar.or.jp/siori/search/result?n=52161","co":"オリオンファーマ・ジャパン株式会社"}],"opicapone":[{"b":"オンジェンティス錠","rev":"2023年7月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169019","s":null,"co":"小野薬品工業株式会社"}],"istradefylline":[{"b":"ノウリアスト錠","rev":"2022年4月改訂（第1版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169016","s":"https://www.rad-ar.or.jp/siori/search/result?n=36766","co":"協和キリン株式会社"}],"zonisamide-pd":[{"b":"トレリーフOD錠","rev":"2023年9月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169015","s":"https://www.rad-ar.or.jp/siori/search/result?n=44323","co":"住友ファーマ株式会社"}],"amantadine":[{"b":"シンメトレル錠","rev":"2025年7月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1161001","s":null,"co":"サンファーマ株式会社"}],"donepezil":[{"b":"アリセプトD錠","rev":"2024年9月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190012","s":"https://www.rad-ar.or.jp/siori/search/result?n=12832","co":"エーザイ株式会社"}],"galantamine":[{"b":"レミニール錠","rev":"2025年6月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190019","s":"https://www.rad-ar.or.jp/siori/search/result?n=51738","co":"太陽ファルマ株式会社"}],"rivastigmine":[{"b":"イクセロンパッチ","rev":"2024年10月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190700","s":"https://www.rad-ar.or.jp/siori/search/result?n=18689","co":"ノバルティスファーマ株式会社"}],"memantine":[{"b":"メマリー錠","rev":"2020年6月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190018","s":"https://www.rad-ar.or.jp/siori/search/result?n=38584","co":"第一三共株式会社"}],"triptan":[{"b":"イミグラン錠50","rev":"2026年2月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2160003","s":"https://www.rad-ar.or.jp/siori/search/result?n=9070","co":"グラクソ・スミスクライン株式会社"},{"b":"マクサルト錠","rev":"2024年7月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2160006","s":"https://www.rad-ar.or.jp/siori/search/result?n=51858","co":"オルガノン株式会社"},{"b":"レルパックス錠","rev":"2024年7月改訂（第5版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2160005","s":"https://www.rad-ar.or.jp/siori/search/result?n=49496","co":"ヴィアトリス製薬合同会社"},{"b":"ゾーミッグRM錠","rev":"2023年11月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2160004","s":null,"co":"沢井製薬株式会社"},{"b":"アマージ錠","rev":"2025年6月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2160007","s":"https://www.rad-ar.or.jp/siori/search/result?n=13262","co":"グラクソ・スミスクライン株式会社"}],"lasmiditan":[{"b":"レイボー錠","rev":"2023年5月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190030","s":"https://www.rad-ar.or.jp/siori/search/result?n=50225","co":"日本イーライリリー株式会社"}],"rimegepant":[{"b":"ナルティークOD錠","rev":"2025年12月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190035","s":"https://www.rad-ar.or.jp/siori/search/result?n=53236","co":"ファイザー株式会社"}],"lomerizine":[{"b":"ミグシス錠","rev":"2023年6月改訂（第1版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2190023","s":"https://www.rad-ar.or.jp/siori/search/result?n=9283","co":"ファイザー株式会社"}],"cgrp-mab":[{"b":"エムガルティ皮下注","rev":"2022年5月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190404","s":"https://www.rad-ar.or.jp/siori/search/result?n=48954","co":"日本イーライリリー株式会社"},{"b":"アジョビ皮下注","rev":"2023年12月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190407","s":"https://www.rad-ar.or.jp/siori/search/result?n=49410","co":"大塚製薬株式会社"},{"b":"アイモビーグ皮下注","rev":"2023年2月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190406","s":null,"co":"アムジェン株式会社"}],"pyridostigmine":[{"b":"メスチノン錠","rev":"2026年9月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1239003","s":"https://www.rad-ar.or.jp/siori/search/result?n=38497","co":"共和薬品工業株式会社"}],"prednisolone":[{"b":"プレドニン錠","rev":"2026年3月改訂（第6版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2456001","s":"https://www.rad-ar.or.jp/siori/search/result?n=428","co":"シオノギファーマ株式会社"}],"tacrolimus":[{"b":"プログラフカプセル","rev":"2026年6月改訂（第6版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3999014","s":"https://www.rad-ar.or.jp/siori/search/result?n=11139","co":"アステラス製薬株式会社"}],"azathioprine":[{"b":"イムラン錠","rev":"2026年9月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3999005","s":"https://www.rad-ar.or.jp/siori/search/result?n=49511","co":"サンドファーマ株式会社"}],"fingolimod":[{"b":"ジレニアカプセル","rev":"2021年12月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3999029","s":"https://www.rad-ar.or.jp/siori/search/result?n=18911","co":"ノバルティスファーマ株式会社"},{"b":"テクフィデラカプセル","rev":"2021年11月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190024","s":"https://www.rad-ar.or.jp/siori/search/result?n=44854","co":"バイオジェン・ジャパン株式会社"}],"pregabalin":[{"b":"リリカカプセル","rev":"2026年10月改訂（第9版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190017","s":"https://www.rad-ar.or.jp/siori/search/result?n=49479","co":"ヴィアトリス製薬合同会社"}],"mirogabalin":[{"b":"タリージェ錠","rev":"2026年10月改訂（第10版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190026","s":"https://www.rad-ar.or.jp/siori/search/result?n=50515","co":"第一三共株式会社"}],"duloxetine":[{"b":"サインバルタカプセル","rev":"2026年5月改訂（第5版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1179052","s":null,"co":"塩野義製薬株式会社"}],"spasticity":[{"b":"リオレサール錠","rev":"2024年7月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1249006","s":"https://www.rad-ar.or.jp/siori/search/result?n=43065","co":"サンファーマ株式会社"},{"b":"テルネリン錠","rev":"2024年7月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1249010","s":"https://www.rad-ar.or.jp/siori/search/result?n=43337","co":"サンファーマ株式会社"}],"oh-drugs":[{"b":"ドプスOD錠","rev":"2026年5月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1169006","s":null,"co":"住友ファーマ株式会社"},{"b":"メトリジンD錠","rev":"2026年10月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2160002","s":"https://www.rad-ar.or.jp/siori/search/result?n=7976","co":"大正製薬株式会社"}],"riluzole":[{"b":"リルテック錠50","rev":"2022年12月改訂（第1版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190011","s":"https://www.rad-ar.or.jp/siori/search/result?n=3699","co":"サノフィ株式会社"},{"b":"ラジカット内用懸濁液","rev":"2026年10月改訂（第6版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190032","s":null,"co":"塩野義製薬株式会社"}],"modafinil":[{"b":"モディオダール錠","rev":"2025年12月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1179047","s":null,"co":"アルフレッサ ファーマ株式会社"}],"arotinolol":[{"b":"アロチノロール塩酸塩錠","rev":"2023年11月改訂（第1版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2123014","s":"https://www.rad-ar.or.jp/siori/search/result?n=36646","co":"東和薬品株式会社"}],"amifampridine":[{"b":"ファダプス錠","rev":"2025年1月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1290002","s":"https://www.rad-ar.or.jp/siori/search/result?n=52183","co":"ダイドーファーマ株式会社"}],"alteplase":[{"b":"アクチバシン注","rev":"2026年11月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3959402","s":"https://www.rad-ar.or.jp/siori/search/result?n=36984","co":"協和キリン株式会社"},{"b":"グルトパ注","rev":"2026年11月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3959402","s":"https://www.rad-ar.or.jp/siori/search/result?n=30803","co":"田辺ファーマ株式会社"}],"argatroban":[{"b":"ノバスタンHI注","rev":"2025年12月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2190408","s":"https://www.rad-ar.or.jp/siori/search/result?n=35506","co":"田辺ファーマ株式会社"},{"b":"スロンノンHI注","rev":"2023年12月改訂（第1版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2190408","s":"https://www.rad-ar.or.jp/siori/search/result?n=49632","co":"アルフレッサ ファーマ株式会社"}],"ozagrel":[{"b":"カタクロット注射液","rev":"2024年4月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3999411","s":null,"co":"丸石製薬株式会社"}],"edaravone-iv":[{"b":"ラジカット注","rev":"2026年10月改訂（第6版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190401","s":null,"co":"塩野義製薬株式会社"}],"mpsl-pulse":[{"b":"ソル・メドロール静注用","rev":"2026年3月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/2456400","s":"https://www.rad-ar.or.jp/siori/search/result?n=46998","co":"ファイザー株式会社"}],"ivig":[{"b":"献血ヴェノグロブリンIH","rev":"2026年7月改訂（第5版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6343428","s":"https://www.rad-ar.or.jp/siori/search/result?n=45174","co":"一般社団法人日本血液製剤機構"},{"b":"献血グロベニン−I静注用","rev":"2026年6月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6343402","s":"https://www.rad-ar.or.jp/siori/search/result?n=52691","co":"武田薬品工業株式会社"},{"b":"ハイゼントラ","rev":"2026年7月改訂（第5版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6343439","s":"https://www.rad-ar.or.jp/siori/search/result?n=38118","co":"CSLベーリング株式会社"},{"b":"ピリヴィジェン","rev":"2026年5月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6343427","s":"https://www.rad-ar.or.jp/siori/search/result?n=48905","co":"CSLベーリング株式会社"}],"complement":[{"b":"ソリリス点滴静注","rev":"2025年4月改訂（第8版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399424","s":null,"co":"アレクシオンファーマ合同会社"},{"b":"ユルトミリスHI点滴静注","rev":"2025年4月改訂（第10版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399427","s":null,"co":"アレクシオンファーマ合同会社"},{"b":"ジルビスク皮下注","rev":"2026年9月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3999471","s":"https://www.rad-ar.or.jp/siori/search/result?n=51377","co":"ユーシービージャパン株式会社"}],"fcrn":[{"b":"ウィフガート点滴静注","rev":"2026年12月改訂（第11版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399430","s":"https://www.rad-ar.or.jp/siori/search/result?n=49771","co":"アルジェニクスジャパン株式会社"},{"b":"ヒフデュラ配合皮下注","rev":"2026年12月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399501","s":"https://www.rad-ar.or.jp/siori/search/result?n=51741","co":"アルジェニクスジャパン株式会社"},{"b":"リスティーゴ皮下注","rev":"2026年7月改訂（第8版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399432","s":"https://www.rad-ar.or.jp/siori/search/result?n=52606","co":"ユーシービージャパン株式会社"},{"b":"アイマービー点滴静注","rev":"2026年10月改訂（第4版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399434","s":"https://www.rad-ar.or.jp/siori/search/result?n=52720","co":"ヤンセンファーマ株式会社"}],"nmosd-inj":[{"b":"エンスプリング皮下注","rev":"2026年5月改訂（第8版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399428","s":"https://www.rad-ar.or.jp/siori/search/result?n=48311","co":"中外製薬株式会社"},{"b":"ユプリズナ点滴静注","rev":"2026年9月改訂（第5版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399429","s":"https://www.rad-ar.or.jp/siori/search/result?n=49025","co":"田辺ファーマ株式会社"},{"b":"リツキサン点滴静注","rev":"2026年6月改訂（第15版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/4291407","s":"https://www.rad-ar.or.jp/siori/search/result?n=44903","co":"全薬工業株式会社"}],"ms-inj":[{"b":"アボネックス筋注","rev":"2024年4月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399422","s":"https://www.rad-ar.or.jp/siori/search/result?n=44862","co":"バイオジェン・ジャパン株式会社"},{"b":"ベタフェロン皮下注用","rev":"2024年5月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/6399416","s":"https://www.rad-ar.or.jp/siori/search/result?n=9342","co":"バイエル薬品株式会社"},{"b":"コパキソン皮下注","rev":"2026年3月改訂（第6版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/3999440","s":null,"co":"T'sファーマ株式会社"},{"b":"ケシンプタ皮下注","rev":"2026年7月改訂（第7版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190405","s":"https://www.rad-ar.or.jp/siori/search/result?n=49034","co":"ノバルティスファーマ株式会社"},{"b":"タイサブリ点滴静注","rev":"2025年6月改訂（第3版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190402","s":null,"co":"バイオジェン・ジャパン株式会社"}],"lecanemab":[{"b":"レケンビ点滴静注","rev":"2026年11月改訂（第7版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190408","s":"https://www.rad-ar.or.jp/siori/search/result?n=51624","co":"エーザイ株式会社"},{"b":"レケンビ皮下注","rev":"2026年11月改訂（第2版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190408","s":"https://www.rad-ar.or.jp/siori/search/result?n=53432","co":"エーザイ株式会社"}],"donanemab":[{"b":"ケサンラ点滴静注液","rev":"2026年8月改訂（第6版）","u":"https://www.pmda.go.jp/PmdaSearch/iyakuDetail/GeneralList/1190409","s":"https://www.rad-ar.or.jp/siori/search/result?n=52029","co":"日本イーライリリー株式会社"}]};
+// PI(id,o)：既存の薬の用紙 d-<id> の最後に「添付文書の要点」を足す。o.nv・o.chk は医師向けメモで用紙には出さない
+function PI(id,o){
+ var d=null;DATA.forEach(function(x){if(x.id==="d-"+id)d=x;});if(!d)throw new Error("PI: no sheet "+id);
+ var L=[],add=function(lb,a){(a||[]).forEach(function(t){L.push("【"+lb+"】"+t);});};
+ add("警告",o.warn);add("効能・効果（国内で承認されている範囲）",o.eff);add("用法・用量",o.dose);add("使えない方（禁忌）",o.ci);
+ add("主な副作用",o.se);add("重い副作用",o.sae);add("一緒に使うときに注意する薬（併用注意）",o.inter);add("妊娠・授乳",o.preg);
+ var S=PISRC[id]||[];
+ L.push("【出典】"+S.map(function(s){return s.b+" 電子添文（"+s.rev+"）";}).join("、")+(S.some(function(s){return s.s;})?"、くすりのしおり（くすりの適正使用協議会）":"")+"。内容は改訂されることがあります");
+ d.s.push(["添付文書の要点（電子添文より）",L]);
+ d.pi=S;d.g=[];
+ S.forEach(function(s,i){var k="pi-"+id+"-"+i;GL[k]={t:s.b+" 電子添文（"+s.rev+"）PMDA",u:s.u};d.g.push(k);
+  if(s.s){GL[k+"s"]={t:s.b+" くすりのしおり",u:s.s};d.g.push(k+"s");}});
+}
+// PROC(o)：治療手技の用紙（薬と同じ型）。cat は treat
+function PROC(o){
+ var s=[["どんな治療？",o.what],["対象となる主な病気",o.dis],["治療の手順",o.steps],["よくある合併症・副作用",o.se]];
+ if(o.sev)s.push(["重い合併症（まれ）",o.sev]);
+ s.push(["治療の前後の注意",o.care]);s.push(["同意にあたってお伝えすること",o.consent]);
+ DATA.push({id:"p-"+o.id,cat:"treat",t:o.t,y:o.y,k:o.k||"",s:s,u:o.u||[],g:o.g||[],proc:true});
+}
+GL.asfa={t:"Connelly-Smith L, et al. Guidelines on the Use of Therapeutic Apheresis in Clinical Practice - Evidence-Based Approach from the Writing Committee of the American Society for Apheresis: The Ninth Special Issue. J Clin Apher 2023 (PMID 37017433)",u:"https://pubmed.ncbi.nlm.nih.gov/37017433/"};
+PROC({id:"pe",t:"血漿交換療法（手順・合併症・同意の要点）",y:"けっしょうこうかんりょうほう あふぇれしす",k:"血漿交換 PE 単純血漿交換 二重膜濾過 DFPP 免疫吸着 IA アフェレシス 同意",
+ what:"血液を体の外に取り出して、病気の原因となる自己抗体などを含む「血漿（けっしょう：血液の液体の部分）」を取り除き、残りの血液を体に戻す治療です。抗体を直接減らすため、効果が比較的早く現れます。方法には、血漿を入れ替える「単純血漿交換」、フィルターで大きな分子（抗体など）だけを除く「二重膜濾過血漿交換」、吸着器で抗体などを吸着させる「免疫吸着療法」があります。",
+ dis:["ギラン・バレー症候群、慢性炎症性脱髄性多発根ニューロパチー（CIDP）","重症筋無力症（急な悪化・クリーゼ、手術の前など）","視神経脊髄炎・多発性硬化症の重い再発で、ステロイドパルス療法の効果が不十分なとき","自己免疫性脳炎など、ほかの自己抗体による神経の病気","病気の種類と状態により、行うかどうか・方法が変わります"],
+ steps:["治療の前に、血液検査（血液の固まりやすさ、感染症など）と、血圧・脈拍の確認を行います","首・足の付け根の太い静脈にカテーテル（管）を入れます。腕の静脈で行えることもあります","専用の装置につなぎ、1回2〜3時間ほどかけて行います。治療中は、血液が固まらないようにする薬（抗凝固薬）を使います","取り除いた血漿の代わりに、アルブミン製剤や新鮮凍結血漿（献血から作った製剤）を補います。免疫吸着療法では、多くは補充の製剤を使いません","1日おき程度の間隔で、数回くり返すことが多いです（回数は病気と効果をみて決めます）","治療中・治療後は、血圧、脈拍、気分、しびれ、出血がないかを確認します"],
+ se:["血圧の低下、気分不良、ふらつき","手や口のまわりのしびれ（血液中のカルシウムが一時的に下がるため）","寒気、発熱、じんましん（補充する製剤によるもの）","カテーテルの周りの痛み・内出血"],
+ sev:["強いアレルギー反応（アナフィラキシー）：息苦しさ、全身のじんましん、血圧の急な低下","出血しやすくなる（抗凝固薬を使うこと、血液を固める成分も一緒に取り除かれることによる）","カテーテルを入れるときの出血、気胸（肺に穴があく）、動脈を傷つけること","カテーテルからの感染（敗血症）、血栓（血の塊）","不整脈、心臓や肺への負担"],
+ care:["飲んでいる薬をすべてお知らせください。血液をサラサラにする薬は、量や時間を調整することがあります","血圧の薬の一部（ACE阻害薬）は、吸着を使う治療で強い血圧低下を起こすことがあるため、前もって中止・変更することがあります（未照合：使う吸着器の添付文書で確かめます）","免疫グロブリン製剤や抗体の薬（注射・点滴）を使っている場合、血漿交換で一緒に取り除かれるため、使う時期を調整します","カテーテルが入っている間は、引っぱったりぬらしたりしないようにし、痛み・腫れ・出血があればすぐに知らせてください","治療の当日は、気分が悪くなったり、ふらついたりすることがあります。立ち上がるときはゆっくり動いてください"],
+ consent:["目的と期待できる効果：自己抗体などを減らし、症状の悪化を止めたり回復を早めたりすることが目的です。効果には個人差があり、効かないこともあります","代わりの治療：病気により、ステロイドパルス療法、免疫グロブリン大量静注療法（IVIg）などがあります。治療を受けない場合の見通しも含めてご説明します","血液製剤：アルブミン製剤・新鮮凍結血漿は献血から作られた製剤（特定生物由来製品）です。感染症の危険は非常に低いものの、完全にはなくせません。使った製剤の記録は法律に基づいて保管されます","合併症が起きた場合は、治療を中断・中止し、必要な処置を行います","同意したあとでも、いつでも取りやめることができます。取りやめても、不利益な扱いを受けることはありません"],
+ u:["カテーテルの周りの腫れ・出血・赤み・痛み、発熱","息苦しさ、胸の痛み、強い気分不良","手足・口のまわりのしびれが強くなる、筋肉がつる"],
+ g:["asfa","neuro"]});
+
+// ---- A ----
+DRUG({id:"alteplase",
+ grp:"脳卒中の点滴薬",
+ t:"アルテプラーゼ（アクチバシン、グルトパ）",
+ y:"あるてぷらーぜ あくちばしん ぐるとぱ",
+ k:"tPA rt-PA 血栓溶解療法 脳梗塞 急性期 点滴",
+ what:"脳の血管に詰まった血の塊（血栓）を溶かす点滴の薬（血栓溶解薬）です。脳梗塞を起こしてから4.5時間以内に始める必要があり、早く始めるほど効果が期待できます。血を固まりにくくするため、脳の出血などに十分注意しながら使います（「血栓溶解療法」の用紙もご覧ください）。",
+ dis:["脳梗塞の急性期（発症後4.5時間以内）"],
+ dose:["体重1kgあたり0.6mg（上限60mg）を使います。全体の量の1割を1〜2分で注射し、残りを1時間かけて点滴します","発症から4.5時間以内に始めます"],
+ se:["歯ぐき・皮膚・尿・注射や管を入れた場所からの出血","頭痛、吐き気・嘔吐"],
+ sev:["脳の出血（症状の急な悪化、強い頭痛、意識が悪くなる）、胃腸など脳以外の出血","唇・舌・のどの腫れ（血管性浮腫）、重いアレルギー反応（ショック）","重い不整脈"],
+ care:["使う前に、CT・MRI・血液検査で、この薬を安全に使えるかを確かめます。これまでの病気、最近の手術・けが、飲んでいる薬（特に血液をサラサラにする薬）を教えてください","点滴中と点滴後24時間は、意識・神経の症状と血圧をこまめに確認します。夜間も声をかけて診察します","点滴後24時間は、血液をサラサラにする薬は原則として使いません","75歳以上の方では、脳の出血の危険性を考えて、使うかどうかを特に慎重に検討します"],
+ u:["点滴中・点滴後に、頭痛が強くなった、手足の動きや言葉が悪くなった、意識がぼんやりしてきた（すぐに看護師に知らせてください）","唇・舌・のどが腫れる、息苦しい","黒い便、血を吐いた、尿が赤い"],
+ v:true});
+PI("alteplase",{warn:["この薬で脳出血による死亡例があり、使う人を慎重に選び、頭の出血に十分注意して経過を見ます","脳梗塞では、CT・MRIがいつでも撮れ、出血したときに対応できる体制（脳卒中ユニット・ICUなど）の整った施設で、経験のある医師のもとで使います","胸や背中の痛みがあるなど、胸の大動脈の解離・動脈瘤が疑われる人では、使うかどうかを十分に検討します"],
+ eff:["脳梗塞の急性期の症状（機能障害）の改善（発症後4.5時間以内）","急性心筋梗塞で心臓の血管に詰まった血栓を溶かす（発症後6時間以内）"],
+ dose:["脳梗塞：体重1kgあたり0.6mg（34.8万国際単位）、上限60mg（3,480万国際単位）。全体の10%を1〜2分で急速に注射し、残りを1時間で点滴します。発症から4.5時間以内に開始します","急性心筋梗塞：体重1kgあたり0.5〜0.75mg（29万〜43.5万国際単位）。全体の10%を1〜2分で注射し、残りを1時間で点滴します。発症から6時間以内に開始します"],
+ ci:["出血している人（脳・胃腸・尿路・後腹膜の出血、喀血）、重い肝臓の病気、急性膵炎、この薬でアレルギーを起こしたことがある人","デフィブロチド（デファイテリオ）を使っている人","脳梗塞では：くも膜下出血の疑い、脳出血の既往や脳腫瘍・脳動静脈奇形・脳動脈瘤がある、3か月以内の脳梗塞や頭・脊髄の手術・けが、21日以内の胃腸・尿路の出血、14日以内の大手術","脳梗塞では：降圧治療をしても血圧が上185mmHg以上または下110mmHg以上、血糖が400mg/dLを超えるまたは50mg/dL未満、血小板が10万/mm3以下、抗凝固薬やヘパリン使用中でPT-INRが1.7を超えるかaPTTが延びている","脳梗塞では：CTで早期の虚血の変化が広い、CT・MRIで脳の圧迫所見がある、発症時にけいれんがあった"],
+ se:["出血（血尿、歯ぐきの出血、皮下出血、カテーテルを入れた場所からの出血など）","頭痛、吐き気・嘔吐、肝機能の検査値の異常、貧血"],
+ sae:["脳出血（脳梗塞で2.5%）、出血性脳梗塞（脳梗塞で14.4%）、胃腸の出血など重い出血：急な頭痛・意識の悪化・麻痺の悪化、黒い便、血を吐くなど","ショック・アナフィラキシー：血圧低下、冷や汗、息苦しさ、じんましん","血管性浮腫：舌・唇・顔・のどの腫れ（気道がふさがるおそれ）","重い不整脈（心室細動・心室頻拍）","ほかにも、脳梗塞、心臓の破裂・心タンポナーデ（心筋梗塞のとき）など"],
+ inter:["血液をサラサラにする薬（抗凝固薬：ヘパリン、ワルファリン、アルガトロバン、ダビガトラン、リバーロキサバンなど／抗血小板薬：アスピリン、オザグレル、クロピドグレル、シロスタゾールなど）や、ほかの血栓溶解薬（ウロキナーゼなど）：出血しやすくなります","アプロチニン：この薬の効果が弱まるおそれがあります","レカネマブ（レケンビ）を使っている人：脳出血が起きたときに出血を強めるおそれがあります","エダラボン：一緒に使ったときの効果・安全性の情報はありません"],
+ preg:["妊娠中・妊娠の可能性がある方には、治療の利益が危険を上回る場合にのみ使います（胎盤がはがれる〈早期胎盤剝離〉おそれが考えられます）","授乳については添付文書に記載がありません"]});
+DRUG({id:"argatroban",
+ grp:"脳卒中の点滴薬",
+ t:"アルガトロバン（ノバスタン、スロンノン）",
+ y:"あるがとろばん のばすたん すろんのん",
+ k:"抗凝固薬 脳血栓症 脳梗塞 急性期 点滴 HIT",
+ what:"血を固める働きをする「トロンビン」を抑えて、血の塊（血栓）が大きくなるのを防ぐ点滴の薬（抗凝固薬）です。脳梗塞（脳血栓症）の発症から間もない時期に使い、症状の悪化を防ぎます。",
+ dis:["脳血栓症の急性期（発症後48時間以内。ラクナ梗塞を除く）"],
+ dose:["はじめの2日間は1日60mgを24時間かけて続けて点滴します","その後の5日間は1回10mgを3時間かけて、1日朝夕2回点滴します","年齢・症状に応じて量を調整します"],
+ se:["皮疹、かゆみ","血管の痛み、下痢・食欲低下・腹痛、頭痛","血尿、貧血、肝機能の検査値の変化"],
+ sev:["脳の出血、出血性脳梗塞（症状の急な悪化）","胃腸の出血（黒い便、血を吐く）","重いアレルギー反応（じんましん、血圧低下、息苦しさ）","重い肝機能障害（体のだるさ、白目や皮膚が黄色くなる）"],
+ care:["出血していないかを確認するため、血液検査やCTで経過を見ます","血液をサラサラにするほかの薬と一緒に使うと出血しやすくなるため、量を調整することがあります","心臓などでできた血栓が流れて詰まるタイプの脳梗塞（脳塞栓症）や、意識が悪い大きな脳梗塞には使いません"],
+ u:["頭痛が強くなった、手足の動きや言葉が悪くなった、意識がぼんやりしてきた（すぐに看護師に知らせてください）","黒い便、血を吐いた、尿が赤い、あざが増えた"],
+ v:true});
+PI("argatroban",{warn:["脳血栓症急性期の臨床試験で出血性脳梗塞がみられています。症状とCTで十分に観察し、出血がみられたらすぐに中止します"],
+ eff:["脳血栓症の急性期（発症後48時間以内、ラクナ梗塞を除く）に伴う麻痺や日常生活動作（歩く・立つ・座る・食事）の改善","慢性動脈閉塞症（バージャー病・閉塞性動脈硬化症）による手足の潰瘍・安静時の痛み・冷えの改善","血液透析のときに回路の中で血が固まるのを防ぐ（アンチトロンビンⅢが少ない方、ヘパリン起因性血小板減少症〈HIT〉Ⅱ型の方）","HIT Ⅱ型の方の血栓症の予防、HIT Ⅱ型（そのおそれを含む）の方の心臓カテーテル治療（PCI）のときに血が固まるのを防ぐ"],
+ dose:["脳血栓症急性期：はじめの2日間は1日60mg（6管）を24時間かけて持続点滴し、その後の5日間は1回10mg（1管）を3時間かけて1日朝夕2回点滴します。年齢・症状に応じて増減します","慢性動脈閉塞症：1回10mgを2〜3時間かけて1日2回点滴します（4週間以内をめど）","HIT Ⅱ型の血栓症の予防：1分間に体重1kgあたり0.7μgから持続点滴を始め、血液検査（aPTT）を見て量を調整します。肝機能障害や出血の危険がある方は0.2μgから始めます","透析・PCIのときは、それぞれ添付文書に定められた量を使います"],
+ ci:["出血している人（頭の中の出血、出血性脳梗塞、血小板減少性紫斑病、血友病などの出血しやすい病気、月経中、手術時、胃腸・尿路の出血、喀血、流産・早産・分娩直後で出血のある方など）","脳塞栓症（心臓などでできた血栓が流れて詰まる脳梗塞）またはそのおそれがある人（HIT Ⅱ型の方を除く）","重い意識障害を伴う大きな脳梗塞の人","この薬でアレルギーを起こしたことがある人"],
+ se:["血尿、貧血、白血球・血小板の変化","皮疹、血管の痛み・血管炎","下痢、食欲低下、腹痛、頭痛、肝機能・腎機能の検査値の変化"],
+ sae:["出血性脳梗塞（0.5%）、脳出血、胃腸の出血：急な頭痛・症状の悪化・意識の悪化、黒い便、血を吐く","ショック・アナフィラキシー：じんましん、血圧低下、息苦しさ","劇症肝炎・肝機能障害・黄疸：強いだるさ、食欲低下、白目や皮膚が黄色くなる"],
+ inter:["血液をサラサラにする薬（抗凝固薬：ヘパリン、ワルファリンなど／抗血小板薬：アスピリン、オザグレル、クロピドグレル、シロスタゾールなど）、血栓溶解薬（アルテプラーゼ、ウロキナーゼなど）、バトロキソビン：出血しやすくなるため、この薬を減らすなど注意します"],
+ preg:["流産・早産・分娩直後などで性器からの出血を伴う妊産婦には使いません","妊娠中・妊娠の可能性がある方には使わないことが望ましいとされています","授乳中は、治療の利益と母乳を続ける利益を考えて、授乳を続けるかやめるかを検討します（動物で乳汁中に移行）"]});
+DRUG({id:"ozagrel",
+ grp:"脳卒中の点滴薬",
+ t:"オザグレルナトリウム（カタクロット）",
+ y:"おざぐれるなとりうむ かたくろっと",
+ k:"抗血小板薬 脳血栓症 脳梗塞 急性期 くも膜下出血 脳血管攣縮 点滴",
+ what:"血小板が集まって血の塊を作る働きを抑える点滴の薬（抗血小板薬）です。脳梗塞（脳血栓症）の発症から間もない時期の運動の障害の改善や、くも膜下出血の手術後に起こる脳の血管の縮み（脳血管攣縮）の予防に使います。",
+ dis:["脳血栓症の急性期の運動障害の改善","くも膜下出血の手術後の脳血管攣縮と、それに伴う脳の血流不足の症状の改善"],
+ dose:["脳血栓症：1回80mgを2時間かけて、1日朝夕2回、約2週間点滴します","くも膜下出血の手術後：1日80mgを24時間かけて続けて点滴します。手術後早くから始め、2週間続けることが望ましいとされています","年齢・症状により量を調整します"],
+ se:["発疹、じんましん","吐き気・嘔吐、下痢、食欲低下","発熱、頭痛、注射した場所の赤み・腫れ・痛み"],
+ sev:["脳の出血・出血性脳梗塞（症状の急な悪化）、胃腸の出血、皮下出血、血尿","重いアレルギー反応（血圧低下、息苦しさ、のどの腫れ）","肝機能障害、血小板・白血球の減少（発熱、寒気）、腎機能障害"],
+ care:["出血していないかを確認するため、症状とCTで経過を見ます","血液をサラサラにするほかの薬と一緒に使うと出血しやすくなるため、量を調整することがあります","心臓などでできた血栓が流れて詰まるタイプの脳梗塞（脳塞栓症）や、意識が悪い大きな脳梗塞には使いません"],
+ u:["頭痛が強くなった、手足の動きや言葉が悪くなった、意識がぼんやりしてきた（すぐに看護師に知らせてください）","黒い便、血を吐いた、尿が赤い","発熱・寒気、尿が少ない"],
+ v:true});
+PI("ozagrel",{eff:["くも膜下出血の手術後の脳血管攣縮と、それに伴う脳の血流不足の症状の改善","脳血栓症（急性期）に伴う運動障害の改善"],
+ dose:["くも膜下出血の手術後：1日80mgを点滴用の液で薄め、24時間かけて持続して点滴します。手術後早期に始め、2週間続けることが望ましいとされています","脳血栓症（急性期）：1回80mgを点滴用の液で薄め、2時間かけて1日朝夕2回、約2週間点滴します","いずれも年齢・症状により増減します"],
+ ci:["出血している人（出血性脳梗塞、硬膜外出血、脳内出血、原発性脳室内出血を合併している）","重い意識障害を伴う大きな脳梗塞の人、脳塞栓症（心臓などでできた血栓が流れて詰まる脳梗塞）の人","この薬でアレルギーを起こしたことがある人"],
+ se:["発疹、じんましん、赤み","不整脈（上室性期外収縮）、血圧低下、貧血","吐き気・嘔吐、下痢、食欲低下、お腹の張り","発熱、頭痛、注射した場所の赤み・腫れ・痛み"],
+ sae:["出血：出血性脳梗塞・硬膜外血腫・脳内出血（脳血栓症で0.3%、くも膜下出血術後で1.9%）、胃腸の出血、皮下出血、血尿。急な頭痛・症状の悪化、黒い便など","ショック・アナフィラキシー：血圧低下、息苦しさ、のどの腫れ、冷や汗","肝機能障害・黄疸、血小板減少","白血球・顆粒球の減少：発熱、寒気","腎機能障害（急性腎障害など）：尿が少ない、むくみ。血小板減少を伴うことが多い"],
+ inter:["抗血小板薬（チクロピジン、アスピリンなど）、血栓溶解薬（ウロキナーゼ、アルテプラーゼなど）、抗凝固薬（ヘパリン、ワルファリン、アルガトロバンなど）：出血しやすくなるため、量を減らすなど調整します"],
+ preg:["妊娠中・妊娠の可能性がある方には、治療の利益が危険を上回る場合にのみ使います","授乳中は、治療の利益と母乳を続ける利益を考えて、授乳を続けるかやめるかを検討します"]});
+DRUG({id:"edaravone-iv",
+ grp:"脳卒中の点滴薬",
+ t:"エダラボン点滴（ラジカット注）",
+ y:"えだらぼん らじかっと",
+ k:"脳保護薬 フリーラジカル 脳梗塞 急性期 ALS 筋萎縮性側索硬化症 点滴",
+ what:"脳梗塞のときに増える、細胞を傷つける物質（フリーラジカル）を取り除き、脳の神経を守る点滴の薬（脳保護薬）です。筋萎縮性側索硬化症（ALS）では、体の機能が落ちていくのをゆるやかにする目的で使います。",
+ dis:["脳梗塞の急性期","筋萎縮性側索硬化症（ALS）"],
+ dose:["脳梗塞：1回30mgを30分かけて、1日朝夕2回点滴します。発症後24時間以内に始め、14日以内で終えます","ALS：1回60mgを60分かけて、1日1回点滴します。28日間を1クールとし、1クール目は14日間毎日点滴して14日間休み、2クール目からは14日間のうち10日点滴して14日間休みます"],
+ se:["肝機能の検査値の変化","発疹、赤み・腫れ","注射した場所の発疹・赤み・腫れ","吐き気、発熱"],
+ sev:["急性腎障害（尿が少ない、むくみ）","重い肝機能障害（だるさ、白目や皮膚が黄色くなる）","血小板の減少・播種性血管内凝固症候群（DIC）（出血しやすい、あざ）","急性肺障害（発熱、せき、息苦しさ）、横紋筋融解症（筋肉の痛み、力が入らない、尿が赤褐色）","重いアレルギー反応"],
+ care:["使う前と使っている間に、腎臓・肝臓の働きや血液の検査を何度も行います。検査値の悪化は使い始めに多いとされています","重い腎臓の病気がある方には使いません","抗生物質（セファゾリンなど）と一緒に使うと腎臓の障害が悪くなることがあるため、検査をより頻回に行います","ALSで筋肉がやせている方は、腎臓の働きを筋肉量の影響を受けにくい方法（シスタチンCなど）でも確かめます"],
+ u:["尿が少ない・出ない、むくみが強い","発熱、せき、息苦しさ","筋肉の痛み・力が入らない、尿が赤褐色","白目や皮膚が黄色い、あざ・出血が増えた"],
+ v:true});
+PI("edaravone-iv",{eff:["脳梗塞の急性期に伴う神経の症状、日常生活動作の障害、機能障害の改善","筋萎縮性側索硬化症（ALS）の機能障害の進行を抑える"],
+ dose:["脳梗塞：1回30mgを生理食塩液などで薄め、30分かけて1日朝夕2回点滴します。発症後24時間以内に始め、投与期間は14日以内です。症状に応じてより短い期間で終えることもあります","ALS：1回60mgを生理食塩液などで薄め、60分かけて1日1回点滴します。28日間を1クールとし、1クール目は14日間連日点滴の後14日間休薬、2クール目以降は14日間のうち10日間点滴の後14日間休薬し、これを繰り返します"],
+ ci:["重い腎臓の病気（重篤な腎機能障害）がある人","この薬でアレルギーを起こしたことがある人"],
+ se:["肝機能の検査値（ALT）の上昇（5%以上）","発疹、腫れ、赤み","赤血球・白血球・血小板の変化、注射した場所の発疹・赤み・腫れ","尿の検査値（BUN・尿酸・たんぱく尿・血尿）の変化、吐き気、発熱"],
+ sae:["急性腎障害（0.26%）、ネフローゼ症候群：尿が少ない、むくみ。投与前のBUN/クレアチニン比が高い方で命にかかわる経過の報告が多い","劇症肝炎・肝機能障害・黄疸：強いだるさ、白目や皮膚が黄色くなる","血小板減少・顆粒球減少、播種性血管内凝固症候群（DIC）：出血しやすい、あざ、発熱","急性肺障害：発熱、せき、息苦しさ","横紋筋融解症：筋肉の痛み、脱力、尿が赤褐色","ショック・アナフィラキシー：じんましん、血圧低下、息苦しさ"],
+ inter:["抗生物質（セファゾリン、セフォチアム、ピペラシリンなど）：腎機能障害が悪くなるおそれがあるため、腎機能の検査を頻回に行います"],
+ preg:["妊娠中・妊娠の可能性がある方には使わないことが望ましいとされています","授乳中は、治療の利益と母乳を続ける利益を考えて、授乳を続けるかやめるかを検討します（動物で乳汁中に移行）"]});
+DRUG({id:"mpsl-pulse",
+ grp:"神経免疫の注射・点滴薬",
+ t:"ステロイドパルス療法の薬（メチルプレドニゾロン：ソル・メドロール）",
+ y:"めちるぷれどにぞろん そるめどろーる すてろいどぱるす",
+ k:"ステロイドパルス ステロイド 点滴 多発性硬化症 急性増悪 筋炎 血管炎",
+ what:"炎症や免疫の働きを強く抑えるステロイドの注射薬です。大量を数日間点滴して、免疫による強い炎症を短期間で抑える治療（ステロイドパルス療法）に使います（「ステロイドパルス療法」の用紙もご覧ください）。",
+ dis:["多発性硬化症の急性増悪","治療が効きにくい多発性筋炎・皮膚筋炎、全身性血管炎、全身性エリテマトーデスなどのリウマチ性の病気","受傷後8時間以内の急性脊髄損傷"],
+ dose:["多発性硬化症の急性増悪：1日500〜1000mgをゆっくり静脈に注射または点滴します。何日続けるかは、国内外のガイドラインを参考に決めます","大量を短い時間で注射すると心臓に負担がかかるため、時間をかけて点滴します","病気によっては、添付文書に書かれた効能の範囲の外で使うことがあります。その場合は理由を説明します"],
+ se:["血糖が上がる、血圧の変化","眠れない、気分が高ぶる、頭痛、めまい","胃の不快感・胸やけ、食欲が増える","むくみ、顔が丸くなる、にきび"],
+ sev:["感染症（発熱、せき、のどの痛み）","胃・十二指腸潰瘍、消化管出血（黒い便）","糖尿病、精神の変調・うつ状態","骨粗しょう症、大腿骨頭壊死（股関節の痛み）","不整脈・心停止（大量を急速に注射したとき）、血栓症、緑内障・白内障","重症筋無力症の方では、短期間で筋力が落ちることがあります"],
+ care:["治療中は、血糖・血圧・電解質・睡眠の状態などを確認します","水ぼうそう・はしかにかかると重くなることがあります。かかったことがあるか、予防接種を受けたかを教えてください。治療中は、生ワクチンは接種できません","結核やB型肝炎にかかったことがある方、糖尿病・胃潰瘍・緑内障・精神の病気がある方は、事前に教えてください","男性の夜間頻尿の薬（デスモプレシン：ミニリンメルト）を飲んでいる方には使えません"],
+ u:["治療後に発熱、強いのどの痛み・せきなど感染の症状が出た","強い腹痛、黒い便","胸の痛み、動悸、息苦しさ","股関節の痛みが続く","気分の落ち込みが強い、眠れない日が続く"],
+ v:true});
+PI("mpsl-pulse",{warn:["この薬を含むがんの化学療法は、緊急時に対応できる施設で、十分な経験のある医師のもとで行います","血清クレアチニンが高い（2.0mg/dLを超える）敗血症・感染性ショックの方で、大量投与により死亡率が上がったとの報告があります"],
+ eff:["神経の病気：多発性硬化症の急性増悪、受傷後8時間以内の急性脊髄損傷（運動・感覚の障害があるとき）の神経機能障害の改善","治療が効きにくいリウマチ性の病気：全身性血管炎（顕微鏡的多発血管炎、多発血管炎性肉芽腫症、結節性多発動脈炎、好酸球性多発血管炎性肉芽腫症、高安動脈炎など）、全身性エリテマトーデス、多発性筋炎、皮膚筋炎、強皮症、混合性結合組織病など","急性循環不全（出血性ショック、感染性ショック）、腎臓移植の拒絶反応の抑制、ネフローゼ症候群、重症の川崎病の急性期","気管支喘息（40mg・125mgのみ）、再発・難治性の悪性リンパ腫（ほかの抗がん剤と併用。40mg・125mg・500mgのみ）"],
+ dose:["多発性硬化症の急性増悪：成人は1日500〜1000mgをゆっくり静注または点滴静注します。投与の回数は、国内外のガイドラインなどの最新の情報を参考にします","治療が効きにくいリウマチ性の病気・ネフローゼ症候群：成人は1日500〜1000mgをゆっくり静注または点滴静注します（小児は1日30mg/kg、1日1000mgまで）","急性脊髄損傷：受傷後8時間以内に、30mg/kgを15分かけて点滴し、45分休んだ後、1時間あたり5.4mg/kgを23時間点滴します","大量（500mgを超える量）を10分未満で急速に注射すると、心停止・不整脈などの報告があるため、ゆっくり投与します"],
+ ci:["この薬の成分でアレルギーを起こしたことがある人","デスモプレシン（ミニリンメルト：男性の夜間多尿による夜間頻尿の薬）を使っている人","免疫を抑える量を使っている間は、生ワクチン・弱毒生ワクチン（はしか、風しん、BCGなど）を接種できません"],
+ se:["血圧の低下・上昇、白血球の増加、傷の治りが遅くなる","吐き気・嘔吐、下痢、腹痛、胸やけ、食欲の変化","眠れない、気分の高ぶり、頭痛、めまい","むくみ、カリウムの低下、顔が丸くなる、にきび・皮膚が薄くなる、月経の異常"],
+ sae:["ショック・アナフィラキシー、大量を急速に注射したときの心停止・循環虚脱・不整脈：息苦しさ、顔の赤み、じんましん、動悸、意識が遠のく","感染症（ウイルス・細菌・真菌など。まれに進行性多巣性白質脳症〈PML〉）：発熱、せき、意識・言葉・手足の動きの異常","胃腸の穿孔・消化管出血・消化性潰瘍、膵炎：強い腹痛、黒い便、血を吐く","糖尿病（3.95%）、精神の変調・うつ状態、けいれん","骨粗しょう症・骨折、大腿骨頭などの骨の壊死：股関節・肩の痛み","ほかにも、ミオパチー（重症筋無力症の方や筋弛緩薬との併用で短期間に筋力低下）、血栓症、緑内障・白内障、心不全、肝機能障害、副腎の働きの低下、腱の断裂など"],
+ inter:["免疫抑制薬シクロスポリン：両方の濃度が上がる、けいれんのおそれ","この薬の作用を強める薬（エリスロマイシン、イトラコナゾール、ミコナゾール、経口避妊薬などのエストロゲン、アプレピタントなど）、弱める薬（フェノバルビタール、フェニトイン、カルバマゼピン、リファンピシンなど）","ワルファリンなどの抗凝固薬（効果が変わる）、糖尿病の薬・インスリン（効果が弱まる）、ジゴキシン（中毒のおそれ）","痛み止め（NSAIDs：ジクロフェナクなど）：胃潰瘍・出血が起こりやすい。アスピリンなど：サリチル酸中毒のおそれ","カリウムを減らす利尿薬（フロセミド、ヒドロクロロチアジドなど）：カリウムが下がる。筋弛緩薬（ベクロニウムなど）：筋力低下（ミオパチー）のおそれ"],
+ preg:["妊娠中・妊娠の可能性がある方には、治療の利益が危険を上回る場合にのみ使います（動物で口蓋裂の報告、新生児の副腎の働きの低下のおそれ）","授乳中は、治療の利益と母乳を続ける利益を考えて、授乳を続けるかやめるかを検討します（乳汁中に移行することがある）"]});
+DRUG({id:"lecanemab",
+ grp:"認知症の点滴・注射薬",
+ t:"レカネマブ（レケンビ）",
+ y:"れかねまぶ れけんび",
+ k:"抗アミロイドβ抗体 アルツハイマー病 軽度認知障害 ARIA 点滴 皮下注 ペン",
+ what:"アルツハイマー病の原因と考えられている、脳にたまった「アミロイドβ」に結びついて取り除く薬（抗アミロイドβ抗体薬）です。病気の進行をゆるやかにする薬で、進行を止めたり、病気を治したりする薬ではありません。点滴と、皮下注射のペンがあります（「抗アミロイドβ抗体薬」の用紙もご覧ください）。",
+ dis:["アルツハイマー病による軽度認知障害、軽度の認知症（アミロイドPETや髄液検査などで、アミロイドβがたまっていることが確認された方）"],
+ dose:["点滴（レケンビ点滴静注）：体重1kgあたり10mgを、2週間に1回、約1時間かけて点滴します","皮下注射（レケンビ皮下注250mgペン）：500mg（ペン2本）を、1週間に1回、皮下に注射します","6か月ごとを目安に認知機能などを確かめ、効果が期待できないときは中止します"],
+ se:["点滴に伴う反応（頭痛、寒気、発熱、吐き気など）","頭痛","皮下注射では、注射した場所の赤み・腫れなど"],
+ sev:["ARIA（アミロイド関連画像異常）：脳のむくみ（ARIA-E）や小さな出血（ARIA-H）。多くは症状がなくMRIで見つかりますが、頭痛・混乱・めまい・見えにくさ・吐き気・歩きにくさ・けいれんが出ることがあります","脳出血","重いアレルギー反応（アナフィラキシー）"],
+ care:["治療を始める前と、決められた時期にMRI検査を行い、ARIAがないかを確かめます。ARIAは始めてから14週間以内に多いとされています","APOE ε4という遺伝子を2つ持つ方はARIAが起こりやすいため、始める前に遺伝子検査を考えます","血液をサラサラにする薬（抗凝固薬・抗血小板薬）を飲んでいる方は、必ず教えてください。脳出血が起きたときに出血が強まるおそれがあります","救急受診のときは、この薬を使っていることを必ず伝えてください","皮下注射のペンは、最初は医療機関で注射します。自分や家族で注射する場合は、十分に練習してから行います。注射する場所（太もも・お腹・二の腕の裏側）は毎回変えます"],
+ u:["頭痛、混乱、ふらつき・めまい、見えにくさ、吐き気、歩きにくさ、言葉が出にくい、力が入らない、けいれん","急な麻痺・しびれ・言葉の障害（119番。この薬を使っていることを伝えてください）","点滴・注射の後の息苦しさ、唇や顔の腫れ、じんましん"],
+ v:true});
+PI("lecanemab",{warn:["アミロイドPET・MRIなどの検査と管理ができる施設で、アルツハイマー病とこの薬の危険性に詳しい医師のもとで使います","APOE ε4を2つ持つ方でARIAが多かったため、始める前に遺伝子検査を考えます。ARIAと脳出血の危険性、必要な検査、起きたときの対応を説明し、同意を得てから始めます。異常があればすぐに主治医に連絡してください"],
+ eff:["アルツハイマー病による軽度認知障害および軽度の認知症の進行を抑える（アミロイドPET・髄液検査などでアミロイドβがたまっていることが確認された方のみ）","病気の進行を完全に止める、または治す薬ではありません。症状のないアミロイドβの蓄積だけの方や、中等度以上の認知症の方には始めません"],
+ dose:["点滴（レケンビ点滴静注200mg・500mg）：体重1kgあたり10mgを、2週間に1回、約1時間かけて点滴します","皮下注射（レケンビ皮下注250mgペン）：500mgを1週間に1回、皮下に注射します（1回にペン2本を使います）。注射する場所は太もも・お腹・二の腕の裏側を順番に変え、2本目は1本目から3cm以上離し、へそ周り3cm以内は避けます","点滴と皮下注射を切り替えるときは、前の製剤の最後の投与から1週間あけます","6か月ごとを目安に認知機能と症状を評価し、効果が期待できないと考えられるときは中止します","ARIAがMRIで見つかったときは、程度と症状に応じて、そのまま続ける・画像所見が消える（安定する）まで休むなどを判断します"],
+ ci:["この薬の成分で重いアレルギーを起こしたことがある人","治療を始める前のMRIで、脳のむくみ（血管原性脳浮腫）がある人","治療を始める前のMRIで、5個以上の脳の小さな出血（微小出血）、脳表ヘモジデリン沈着症、または1cmを超える脳出血がある人"],
+ se:["過敏症、頭痛（1%以上）","皮疹、だるさ（0.5〜1%）","吐き気、めまい、ふらつき、混乱、気分の落ち込み、もの忘れ、立ちくらみ、転倒など（0.5%未満）","皮下注射では注射した場所の反応（赤み・腫れなど）が13.9%"],
+ sae:["点滴に伴う反応（infusion reaction、26.1%）：頭痛、寒気、発熱、吐き気、嘔吐。皮下注射では全身の反応は1.4%で軽度","アナフィラキシー：息苦しさ、ゼーゼーする、血圧低下、顔や唇の腫れ","ARIA：脳のむくみ（ARIA-E、12.6%）、脳の小さな出血（ARIA-H、13.6%）、脳表ヘモジデリン沈着症（5.2%）、脳出血（0.4%）。多くは無症状だが、頭痛・混乱・見えにくさ・めまい・吐き気・歩きにくさ、まれにけいれん・てんかん重積","ARIAはAPOE ε4を2つ持つ方で起こりやすく（点滴の臨床試験でARIA-Eは32.6%）、再発することもあります"],
+ inter:["血液をサラサラにする薬（抗凝固薬：ワルファリン、ヘパリン、アピキサバンなど／抗血小板薬：アスピリン、クロピドグレルなど）、血栓溶解薬（アルテプラーゼなど）：この薬の治療中に脳出血が起きたときに、出血を強めるおそれがあります"],
+ preg:["妊娠中・妊娠の可能性がある方には、治療の利益が危険を上回る場合にのみ使います（一般にIgG抗体は胎盤を通過）","授乳中は、治療の利益と母乳を続ける利益を考えて、授乳を続けるかやめるかを検討します（一般にIgG抗体は母乳中に移行）"]});
+DRUG({id:"donanemab",
+ grp:"認知症の点滴・注射薬",
+ t:"ドナネマブ（ケサンラ）",
+ y:"どなねまぶ けさんら",
+ k:"抗アミロイドβ抗体 アルツハイマー病 軽度認知障害 ARIA 点滴",
+ what:"アルツハイマー病の原因と考えられている、脳にたまった「アミロイドβ」の塊（プラーク）を取り除く点滴の薬（抗アミロイドβ抗体薬）です。病気の進行をゆるやかにする薬で、進行を止めたり、病気を治したりする薬ではありません。アミロイドβが十分に取り除かれたら、治療を終えます（「抗アミロイドβ抗体薬」の用紙もご覧ください）。",
+ dis:["アルツハイマー病による軽度認知障害、軽度の認知症（アミロイドPETや髄液検査などで、アミロイドβがたまっていることが確認された方）"],
+ dose:["4週間に1回、30分以上かけて点滴します。1回目は350mg、2回目は700mg、3回目は1050mg、4回目からは1回1400mgです","アミロイドβが取り除かれたことが確認されたら終了します。確認されなくても、原則として最長18か月で終えます","6か月ごとを目安に認知機能などを確かめ、効果が期待できないときは中止します"],
+ se:["吐き気、嘔吐","頭痛"],
+ sev:["ARIA（アミロイド関連画像異常）：脳のむくみ（ARIA-E）や小さな出血（ARIA-H）。多くは症状がなくMRIで見つかりますが、頭痛・混乱・吐き気・ふらつき・めまい・ふるえ・見えにくさ・言葉の障害・けいれんなどが出ることがあり、まれに命にかかわります","脳出血","点滴に伴う反応・重いアレルギー反応（アナフィラキシー）"],
+ care:["点滴の後、少なくとも30分は院内で様子を見ます","治療を始める前と、2回目・3回目・4回目・7回目の点滴の前、その後も定期的にMRI検査を行います。ARIAは始めてから24週間以内に多いとされています","APOE ε4という遺伝子を持つ方はARIAが起こりやすいため、始める前に遺伝子検査を考えます","血液をサラサラにする薬（抗凝固薬・抗血小板薬）を飲んでいる方は、必ず教えてください","救急受診のときは、この薬を使っていることを必ず伝えてください","血圧が高い方は、治療中の血圧の管理が大切です"],
+ u:["頭痛、混乱、吐き気・嘔吐、ふらつき・めまい、ふるえ、見えにくさ、言葉が出にくい、もの忘れが急に悪くなった、意識がおかしい、けいれん","急な麻痺・しびれ・言葉の障害（119番。この薬を使っていることを伝えてください）","点滴中・点滴後の息苦しさ、胸の締めつけ、寒気、発疹"],
+ v:true});
+PI("donanemab",{warn:["アミロイドPET・MRIなどの検査と管理ができる施設で、アルツハイマー病とこの薬の危険性に詳しい医師のもとで使います","APOE ε4を2つ持つ方でARIAが多かったため、始める前に遺伝子検査を考えます。ARIAの危険性、必要な検査、起きたときの対応を説明し、同意を得てから始めます。異常があればすぐに主治医に連絡してください"],
+ eff:["アルツハイマー病による軽度認知障害および軽度の認知症の進行を抑える（アミロイドPET・髄液検査などでアミロイドβがたまっていることが確認された方のみ）","病気の進行を完全に止める、または治す薬ではありません。症状のないアミロイドβの蓄積だけの方や、中等度以上の認知症の方には始めません"],
+ dose:["1回目350mg、2回目700mg、3回目1050mg、その後は1回1400mgを、4週間隔で、少なくとも30分かけて点滴します","1400mgに増やせない場合は、漫然と続けません","治療開始から12か月を目安にアミロイドPETなどで評価し、アミロイドβが取り除かれていればその時点で終了します。取り除かれていなくても、原則として最長18か月で終えます","6か月ごとを目安に認知機能と症状を評価し、効果が期待できないと考えられるときは中止します","ARIAがMRIで見つかったときは、程度と症状に応じて続ける・休む・中止するを判断します。1cmを超える脳出血がみられたら中止します"],
+ ci:["この薬の成分で重いアレルギーを起こしたことがある人","治療を始める前のMRIで、脳のむくみ（血管原性脳浮腫）がある人","治療を始める前のMRIで、5個以上の脳の小さな出血（微小出血）、脳表ヘモジデリン沈着症、または1cmを超える脳出血がある人"],
+ se:["吐き気、頭痛（1%以上）","嘔吐"],
+ sae:["点滴に伴う反応（infusion reaction、17.9%）、アナフィラキシー（0.5%）：赤み、寒気、吐き気、嘔吐、汗、頭痛、胸の締めつけ、息苦しさ、血圧の変動。多くは点滴中か点滴後30分以内","ARIA（28.8%）：脳のむくみ（ARIA-E、15.6%）、脳の小さな出血（ARIA-H、25.5%）。症状のあるARIA-Eは2.8%。頭痛、混乱、吐き気、ふらつき、めまい、ふるえ、見えにくさ、言葉の障害、認知機能の悪化、意識の変化、けいれんなど","重いARIA（0.5%）では臨床試験で死亡例があります。脳出血（0.5%）","ARIAはAPOE ε4を持つ方（特に2つ持つ方）で起こりやすく、再発することもあります"],
+ inter:["血液をサラサラにする薬（抗凝固薬：ワルファリン、ヘパリン、アピキサバンなど／抗血小板薬：アスピリン、クロピドグレルなど）、血栓溶解薬（アルテプラーゼなど）：ARIA-H（脳の小さな出血）や脳出血が起こるおそれがあります"],
+ preg:["妊娠中・妊娠の可能性がある方には、治療の利益が危険を上回る場合にのみ使います（一般にIgG抗体は胎盤を通過）","授乳中は、治療の利益と母乳を続ける利益を考えて、授乳を続けるかやめるかを検討します（一般にIgG抗体は母乳中に移行）"]});
+// ---- B ----
+DRUG({id:"ivig",
+ grp:"神経免疫の注射・点滴薬",
+ t:"免疫グロブリン製剤（献血ヴェノグロブリンIH、献血グロベニン-I、ピリヴィジェン、ハイゼントラ）",
+ y:"めんえきぐろぶりんせいざい けんけつべのぐろぶりん けんけつぐろべにん ぴりびじぇん はいぜんとら",
+ k:"IVIg SCIg 免疫グロブリン ギラン・バレー症候群 CIDP 慢性炎症性脱髄性多発根神経炎 多巣性運動ニューロパチー 重症筋無力症 筋炎 皮膚筋炎 多発性筋炎 血液製剤",
+ what:"人の血液（血漿）から取り出した「免疫グロブリン（抗体）」を、点滴でまとめて体に入れる薬です。ハイゼントラは皮下注射で、週ごとに続けて使う製剤です。免疫の異常を整え、神経や筋肉を傷つける働きを弱めると考えられています。血液を原料とする製剤（特定生物由来製品）です。",
+ dis:["ギラン・バレー症候群（急に悪くなっている時期で、歩くのが難しい重い方）：献血ヴェノグロブリンIH、献血グロベニン-I","慢性炎症性脱髄性多発根神経炎（CIDP）の筋力低下の改善：献血ヴェノグロブリンIH・献血グロベニン-I（多巣性運動ニューロパチーを含む）、ピリヴィジェン","CIDPで、点滴で良くなったあと再発をくり返す方の、悪化を防ぐための定期的な投与：献血ヴェノグロブリンIH・献血グロベニン-I（多巣性運動ニューロパチーを含む）、ピリヴィジェン、ハイゼントラ（皮下注射）","全身型重症筋無力症（ステロイドや免疫抑制薬で十分に効かない場合）：献血ヴェノグロブリンIH、献血グロベニン-I","多発性筋炎・皮膚筋炎の筋力低下（ステロイドで効果が不十分な場合）：献血ヴェノグロブリンIH、献血グロベニン-I"],
+ dose:["献血ヴェノグロブリンIH・献血グロベニン-I：ギラン・バレー症候群、CIDP（多巣性運動ニューロパチーを含む）の筋力低下には、1日に体重1kgあたり400mgを5日間続けて点滴します","献血ヴェノグロブリンIH・献血グロベニン-I：全身型重症筋無力症、多発性筋炎・皮膚筋炎には、成人で1日に体重1kgあたり400mgを5日間点滴します。少なくとも4週間は再投与しません","ピリヴィジェン：CIDPの筋力低下には、成人で1日に体重1kgあたり400mgを5日間続けて点滴します","献血ヴェノグロブリンIH・献血グロベニン-I・ピリヴィジェン：CIDPの悪化を防ぐ定期投与は、体重1kgあたり1,000mgを1日で、または500mgずつ2日続けて、3週間ごとに点滴します","ハイゼントラ（皮下注射）：CIDPの悪化を防ぐ定期投与は、成人で1週あたり体重1kgあたり200mgを、1日または続けて2日に分けて皮下注射します。400mg/kgから始めることもあり、続ける量は200〜400mg/kgです","点滴の最初はゆっくり始め、副作用がないことを確かめながら速度を上げます"],
+ se:["頭痛、発熱、寒気、だるさ、吐き気","発疹、じんましん、かゆみ、手足の小さな水ぶくれ（汗疱）","肝臓の検査値の上昇","ハイゼントラ：注射した場所の腫れ・赤み・痛み・かゆみ"],
+ sev:["ショック・アナフィラキシー（重いアレルギー反応）","無菌性髄膜炎（強い頭痛、首の硬さ、発熱、吐き気）","血栓症（脳梗塞、心筋梗塞、肺塞栓症、脚の静脈の血栓）","腎臓の働きの低下、心不全、肺水腫（肺に水がたまる）","溶血性貧血（赤血球が壊れて貧血になる）、血小板減少、肝機能障害"],
+ care:["点滴の前に、脱水がないことを確かめます。高齢の方、脳や心臓の血管の病気がある方、血栓ができやすい方、心臓・腎臓の働きが弱い方は、量や速さを調整してゆっくり点滴します","特にIgA欠損症の方は、アレルギー反応が起こりやすいことがあります","血液が原料のため、感染症をうつす危険性を完全にはなくせません（ヒトパルボウイルスB19など）","はしか・おたふくかぜ・風しん・水ぼうそうなどの生ワクチンは、投与後3か月以上あけて接種します","ハイゼントラは、最初は医療機関で注射し、十分に練習したうえで自己注射に移ることができます。静脈には注射しません"],
+ u:["顔や唇の腫れ、息苦しさ、じんましん、気分が悪い（点滴中は特にすぐ知らせる）","強い頭痛・首の硬さ・発熱","片側の手足の麻痺やしびれ、言葉が出ない、胸の痛み、急な息切れ、片脚の腫れや痛み（血栓の可能性・119番）","尿が少ない、むくみ、息切れ"],
+ v:true});
+PI("ivig",{eff:["献血ヴェノグロブリンIH・献血グロベニン-I：ギラン・バレー症候群（急に悪くなっている時期で、歩くのが難しい重い方）","献血ヴェノグロブリンIH・献血グロベニン-I：慢性炎症性脱髄性多発根神経炎（CIDP、多巣性運動ニューロパチーを含む）の筋力低下の改善と、良くなったあとの悪化の予防。ピリヴィジェン：CIDP（多巣性運動ニューロパチーの記載なし）の筋力低下の改善と悪化の予防","ハイゼントラ（皮下注射）：CIDPで、点滴により良くなった方の悪化の予防（維持）","献血ヴェノグロブリンIH・献血グロベニン-I：全身型重症筋無力症（ステロイドや免疫抑制薬が十分に効かない場合）、多発性筋炎・皮膚筋炎の筋力低下（ステロイドで効果不十分な場合）","ほかに、生まれつきなどで抗体が少ない病気（4製品とも）、重い感染症、免疫性血小板減少症、川崎病、天疱瘡・水疱性類天疱瘡、くり返す中耳炎・肺炎などの予防（献血ヴェノグロブリンIH・献血グロベニン-I）、スティーブンス・ジョンソン症候群・中毒性表皮壊死症（献血グロベニン-I）、腎移植前の処置・臓器移植の拒絶反応（献血ヴェノグロブリンIH）"],
+ dose:["献血ヴェノグロブリンIH・献血グロベニン-I：ギラン・バレー症候群、CIDPの筋力低下は1日に体重1kgあたり400mgを5日間連日点滴（CIDPは終了後1か月間は追加しない）","献血ヴェノグロブリンIH・献血グロベニン-I：全身型重症筋無力症、多発性筋炎・皮膚筋炎は成人で1日に体重1kgあたり400mgを5日間点滴。少なくとも4週間は再投与しない","ピリヴィジェン：CIDPの筋力低下は成人で1日に体重1kgあたり400mgを5日間連日点滴（投与後4週間は追加しない）","献血ヴェノグロブリンIH・献血グロベニン-I・ピリヴィジェン：CIDPの悪化予防は体重1kgあたり「1,000mgを1日」または「500mgを2日間連日」を3週間ごとに点滴","ハイゼントラ：CIDPの悪化予防は成人で1週あたり体重1kgあたり200mgを1日または連続2日に分けて皮下注射。最大400mg/kgから始めることもでき、維持量は200〜400mg/kg。最大量でも悪化が続けば4週間以上様子を見て中止し、点滴に戻す","点滴速度：献血ヴェノグロブリンIH・献血グロベニン-Iは初日の最初1時間（グロベニン-IのCIDP悪化予防では30分）を体重1kgあたり毎分0.01mLで始め、毎分0.06mLを超えない。ピリヴィジェン（CIDP）は最初約30分を1時間あたり0.3mL/kgで始め、4.8mL/kgまで上げられる"],
+ ci:["以前にこの薬の成分でショックを起こしたことがある方","ハイゼントラ：高プロリン血症1型・2型の方（添加物のプロリンを分解できないため）"],
+ se:["頭痛、発熱、寒気、ふるえ、だるさ","吐き気・嘔吐、下痢","発疹、じんましん、かゆみ、手足の小さな水ぶくれ（汗疱）、顔のほてり","肝臓の検査値の上昇、白血球の減少","ハイゼントラ：注射した場所の腫れ・赤み・痛み・かゆみ・しこり"],
+ sae:["ショック・アナフィラキシー：息苦しさ、ゼーゼーする、胸苦しさ、血圧低下、唇が紫色になる（特に点滴開始1時間以内と速度を上げたとき）","無菌性髄膜炎：首の硬さ、発熱、頭痛、吐き気、まぶしさ、意識がぼんやりする","血栓塞栓症（脳梗塞、心筋梗塞、肺塞栓症、深部静脈血栓症）：めまい、意識障害、手足の麻痺、胸の痛み、急な息苦しさ、脚の痛み・むくみ","急性腎障害：尿が減る、むくみ","心不全・肺水腫（主に大量投与で）：息苦しさ、むくみ、尿が減る","ほかにも肝機能障害・黄疸、血小板減少（出血しやすくなる）、溶血性貧血（血液型がO型以外の方に大量投与したとき）など"],
+ inter:["生ワクチン（はしか、おたふくかぜ、風しん、これらの混合ワクチン、水ぼうそうなど）：効果が出にくくなるため、投与後3か月以上あけて接種する。生ワクチン接種後14日以内にこの薬を使った場合は、3か月以上たってから再接種するのが望ましい"],
+ preg:["妊娠中は、治療の利益が危険を上回る場合にのみ使います。ヒトパルボウイルスB19に感染すると、流産・胎児水腫・胎児死亡が起こる可能性があります","授乳中について、4製品とも添付文書に記載はありません"]});
+DRUG({id:"complement",
+ grp:"神経免疫の注射・点滴薬",
+ t:"補体阻害薬（エクリズマブ：ソリリス、ラブリズマブ：ユルトミリス、ジルコプラン：ジルビスク）",
+ y:"ほたいそがいやく えくりずまぶ そりりす らぶりずまぶ ゆるとみりす じるこぷらん じるびすく",
+ k:"補体 C5 重症筋無力症 視神経脊髄炎 NMOSD 抗アセチルコリン受容体抗体 抗アクアポリン4抗体 髄膜炎菌 ワクチン",
+ what:"免疫のしくみの一つ「補体」が働いて神経や筋肉の接ぎ目を傷つけるのを抑える薬です。ソリリスとユルトミリスは点滴、ジルビスクは毎日の皮下注射です。病気を完全に治す薬ではありません。髄膜炎菌という細菌に感染しやすくなるため、原則として使い始める前にワクチンを接種します。",
+ dis:["全身型重症筋無力症（抗アセチルコリン受容体抗体が陽性で、ステロイドや免疫抑制薬が十分に効かない場合）：ソリリス、ユルトミリス、ジルビスク","視神経脊髄炎スペクトラム障害（視神経脊髄炎を含む、抗アクアポリン4抗体陽性）の再発予防：ソリリス、ユルトミリス"],
+ dose:["ソリリス（成人）：1回900mgを週1回、計4回点滴し、初回から4週後から1回1200mgを2週に1回点滴します（重症筋無力症・視神経脊髄炎スペクトラム障害とも）","ユルトミリス（成人）：体重に合わせて、初回2,400mg（40〜60kg未満）・2,700mg（60〜100kg未満）・3,000mg（100kg以上）を点滴し、2週後から8週ごとに3,000mg・3,300mg・3,600mgを点滴します","ジルビスク（成人）：体重56kg未満は16.6mg、56〜77kg未満は23.0mg、77kg以上は32.4mgを1日1回皮下注射します","血漿交換や免疫グロブリン大量療法を行うと薬が減るため、追加で投与することがあります"],
+ se:["頭痛","吐き気、下痢、嘔吐","かぜのような感染症（鼻やのど、尿路など）","発熱、だるさ","ジルビスク：注射した場所の内出血・痛み"],
+ sev:["髄膜炎菌感染症（髄膜炎・敗血症。急に重くなり、命にかかわることがあります）","ほかの重い感染症（肺炎球菌、インフルエンザ菌、淋菌など）","点滴の反応、重いアレルギー反応","ジルビスク：膵炎"],
+ care:["原則として、使い始める少なくとも2週間前までに髄膜炎菌ワクチンを接種します。必要に応じて追加接種します。ワクチンを打っていても感染することがあります","髄膜炎菌感染症にかかっている方には使えません","投与の間隔を守ることが大切です。間があくと症状が悪くなったり再発したりするおそれがあります","ジルビスクは、最初は医療機関で注射し、十分に練習してから自己注射に移ります。定期的に血液で膵臓の数値（アミラーゼ、リパーゼ）を調べます","重症筋無力症では、ソリリスは12週、ユルトミリスは18週、ジルビスクは12週までに良くならなければ、続けるかどうかを見直します"],
+ u:["発熱、頭痛、首の硬さ、まぶしさ、吐き気・嘔吐、意識がぼんやりする、けいれん、皮膚の赤紫の斑点（すぐ連絡・受診。夜間でも）","寒気・ふるえを伴う高熱、息苦しさ","点滴中や注射後の息苦しさ、顔や唇の腫れ、じんましん","ジルビスク：強いおなかや背中の痛み、吐き気"],
+ v:true});
+PI("complement",{warn:["髄膜炎菌感染症を起こすことがあり、死亡例もあります。早い症状（発熱、頭痛、首の硬さなど）が出たらすぐ主治医に連絡します","原則として、投与前に髄膜炎菌ワクチンを接種します（緊急の場合などを除く）。必要に応じて追加接種します","緊急時に十分対応できる医療機関で、またはそうした医療機関と連携して使います","病気を完治させる薬ではないことを含めて、効果と危険性の説明を受け、同意したうえで使います"],
+ eff:["全身型重症筋無力症（抗アセチルコリン受容体抗体陽性で、ステロイドや免疫抑制薬が十分に効かない場合）：ソリリス、ユルトミリス、ジルビスク","視神経脊髄炎スペクトラム障害（視神経脊髄炎を含む、抗アクアポリン4抗体陽性）の再発予防：ソリリス、ユルトミリス","ほかに、発作性夜間ヘモグロビン尿症（PNH）と非典型溶血性尿毒症症候群（aHUS）：ソリリス、ユルトミリス"],
+ dose:["ソリリス：重症筋無力症（18歳以上）・視神経脊髄炎スペクトラム障害（成人）は、1回900mgを週1回で計4回点滴し、初回から4週後から1回1200mgを2週に1回点滴。18歳未満の重症筋無力症は体重で量と間隔が決まっている（40kg以上は成人と同じ）","ユルトミリス（成人、重症筋無力症・視神経脊髄炎スペクトラム障害）：体重40〜60kg未満は初回2,400mg→2回目以降3,000mg、60〜100kg未満は2,700mg→3,300mg、100kg以上は3,000mg→3,600mg。初回の2週後に2回目、以降8週ごとに点滴","ジルビスク（成人）：体重56kg未満16.6mg、56〜77kg未満23.0mg、77kg以上32.4mgを1日1回皮下注射","血漿交換などの血液浄化療法（透析を除く）、免疫グロブリン大量療法、新鮮凍結血漿の輸注で薬が減る・効きが弱まるため、ソリリス・ユルトミリスは決められた量を追加投与することがある","重症筋無力症で効果がなければ見直す目安：ソリリス12週、ユルトミリス18週、ジルビスク12週"],
+ ci:["髄膜炎菌感染症にかかっている方（悪化するおそれ）","以前にこの薬の成分で過敏症（アレルギー）を起こしたことがある方"],
+ se:["頭痛、めまい","吐き気、下痢、嘔吐","かぜ・のどや鼻の感染、尿路の感染","発熱、だるさ、関節や手足の痛み","ジルビスク：注射した場所の内出血・痛み（22.2%）、アミラーゼ・リパーゼ（膵臓の数値）の上昇"],
+ sae:["髄膜炎菌感染症（髄膜炎・敗血症）：発熱、頭痛、首の硬さ、まぶしさ、意識の変化、けいれん、吐き気・嘔吐、皮膚の赤紫の斑点。急に重くなり、ワクチン接種後でも起こり、死亡例がある","重い感染症：播種性淋菌感染症、肺炎球菌・インフルエンザ菌の感染、肺炎、敗血症など","ソリリス・ユルトミリス：点滴の反応（infusion reaction）、ショック・アナフィラキシー","ジルビスク：膵炎（0.5%、おなかや背中の強い痛み）、重い過敏症（アナフィラキシー、血管性浮腫、じんましん）"],
+ inter:["免疫グロブリン製剤（献血ヴェノグロブリンIH など）：ソリリス・ユルトミリスの効果が弱まるおそれがあり、追加投与を考える","エフガルチギモド アルファ：ソリリス・ユルトミリスの効果が弱まるおそれがあり、始めるのはエフガルチギモドの最後の投与から2週間後以降が望ましい","ジルビスク：添付文書に併用注意の記載なし"],
+ preg:["妊娠中は、治療の利益が危険を上回る場合にのみ使います（3剤とも）","授乳中は、治療と母乳栄養それぞれの利益を考えて、授乳を続けるか中止するかを検討します（3剤とも）"]});
+// ---- C ----
+DRUG({id:"ms-inj",
+ grp:"神経免疫の注射・点滴薬",
+ t:"多発性硬化症の注射・点滴薬（インターフェロンβ：アボネックス・ベタフェロン、グラチラマー：コパキソン、オファツムマブ：ケシンプタ、ナタリズマブ：タイサブリ）",
+ y:"たはつせいこうかしょう いんたーふぇろんべーた あぼねっくす べたふぇろん ぐらちらまー こぱきそん おふぁつむまぶ けしんぷた なたりずまぶ たいさぶり",
+ k:"多発性硬化症 疾患修飾薬 再発予防 自己注射 点滴 PML JCウイルス",
+ what:"多発性硬化症の再発を予防し、障害の進行を抑えるための注射や点滴の薬（疾患修飾薬）です。免疫の働きを調整して、脳や脊髄の炎症を起こりにくくします。自分で注射する薬（アボネックス、ベタフェロン、コパキソン、ケシンプタ）と、病院で点滴する薬（タイサブリ）があります。",
+ dis:["多発性硬化症の再発予防（アボネックス、コパキソン）","多発性硬化症の再発予防と進行の抑制（ベタフェロン）","再発寛解型の多発性硬化症と、病気の活動性がある二次性進行型の多発性硬化症の再発予防と身体の障害の進行の抑制（ケシンプタ）","多発性硬化症の再発予防と身体の障害の進行の抑制。ほかの薬で効果が足りないか合わないとき、または病気の活動性が高いときに使います（タイサブリ）"],
+ dose:["インターフェロンβ-1a（アボネックス）：1回30μgを週1回、太ももの上部外側に筋肉注射します","インターフェロンβ-1b（ベタフェロン）：800万国際単位を1日おきに皮下注射します","グラチラマー（コパキソン）：1日1回20mgを皮下注射します","オファツムマブ（ケシンプタ）：1回20mgを初回、1週後、2週後、4週後に皮下注射し、その後は4週ごとに皮下注射します。初回は医療機関で行います","ナタリズマブ（タイサブリ）：1回300mgを4週に1回、1時間かけて点滴します。ほかの多発性硬化症の薬や免疫を抑える薬とは一緒に使いません"],
+ se:["インターフェロンβ：発熱・寒気・頭痛・筋肉痛などのインフルエンザのような症状（使い始めに多い）、注射部位の赤み・痛み、肝機能の検査値の変化","グラチラマー：注射部位の赤み・痛み・しこり・かゆみ、注射直後の顔のほてり・胸の痛み・動悸・息苦しさ（多くは自然におさまります）","オファツムマブ：注射後の発熱・頭痛・筋肉痛・寒気・だるさ（初回に多い）、かぜなどの感染症、注射部位の反応","ナタリズマブ：頭痛、めまい、吐き気、だるさ、鼻やのどのかぜ、尿路感染"],
+ sev:["ナタリズマブ：進行性多巣性白質脳症（PML：ウイルスによる脳の感染症）。オファツムマブでも注意が必要です","インターフェロンβ：うつ・自殺したい気持ち、間質性肺炎、肝障害、注射部位の皮膚が傷んでくずれる（壊死）","オファツムマブ：B型肝炎の再燃","過敏症（アナフィラキシー）、重い感染症"],
+ care:["インターフェロンβは、気分の落ち込み・眠れない・いらいらなどがあれば、すぐに伝えてください。肝機能・血液・尿の検査を定期的に受けます","注射する場所は毎回変えてください。使い終わった注射器は再使用せず、決められた方法で捨てます","ナタリズマブは、始める前に抗JCウイルス抗体を調べ、陰性の方も6か月ごとに調べ直します。陽性、免疫を抑える薬を使ったことがある、長く使っている、の3つが重なるほどPMLが起こりやすくなります。定期的にMRIを撮ります。やめた後も少なくとも6か月は注意が続きます","オファツムマブは、始める前にB型肝炎を調べます。やめた後もしばらく免疫が下がった状態が続きます","ワクチンは事前に相談してください。オファツムマブでは、生ワクチンは開始の4週間前まで、不活化ワクチンは2週間前までに済ませます","妊娠を考えている方は、事前に相談してください（オファツムマブは最後の注射の後2か月間は避妊が必要です）"],
+ u:["物忘れ、話しにくさ、片側の手足の動きにくさ、見えにくさ、ふらつきが数日〜数週間かけて進む","高熱、強い頭痛、意識がぼんやりする","息苦しさ、せき、じんましん、顔や唇の腫れ","気分がひどく落ち込む、死にたい気持ちになる","皮膚や白目が黄色い、尿が濃い","見えにくい・かすむ、目の充血や痛み"],
+ v:true});
+PI("ms-inj",{warn:["インターフェロンβ（アボネックス、ベタフェロン）：うつ病・自殺企図や間質性肺炎が報告されています。眠れない・不安・せき・息苦しさがあればすぐに連絡してください。ベタフェロンは注射部位の壊死にも注意します","オファツムマブ（ケシンプタ）：別の病気（慢性リンパ性白血病）で点滴したB型肝炎ウイルスを持つ方で、肝炎が再燃して亡くなった例があります","ナタリズマブ（タイサブリ）：進行性多巣性白質脳症（PML）やヘルペス脳炎・髄膜炎で亡くなったり重い障害が残った例があります。十分に説明を受け同意した上で、対応できる医療機関で使います","ナタリズマブ：抗JCウイルス抗体が陽性、免疫を抑える薬を使ったことがある、長く使っている、がPMLの起こりやすさにつながります。開始前に確かめ、使っている間も続けるかを定期的に見直します"],
+ eff:["インターフェロンβ-1a（アボネックス）、グラチラマー（コパキソン）：多発性硬化症の再発予防","インターフェロンβ-1b（ベタフェロン）：多発性硬化症の再発予防と進行の抑制","オファツムマブ（ケシンプタ）：再発寛解型の多発性硬化症と、病気の活動性がある二次性進行型の多発性硬化症の再発予防と身体の障害の進行の抑制","ナタリズマブ（タイサブリ）：多発性硬化症の再発予防と身体の障害の進行の抑制（ほかの薬で効果が足りない・合わない、または病気の活動性が高い場合に限る）","アボネックス、コパキソン、タイサブリは、進行型の多発性硬化症での効果と安全性は確かめられていません"],
+ dose:["インターフェロンβ-1a（アボネックス）：成人に1回30μgを週1回、太ももの上部外側に筋肉注射します","インターフェロンβ-1b（ベタフェロン）：成人に800万国際単位を1日おきに皮下注射します（添付の液1.2mLで溶かし、そのうち1mLを使います）","グラチラマー（コパキソン）：成人に20mgを1日1回皮下注射します。始めるときは医師のもとで注射し、少なくとも30分は様子を見ます","オファツムマブ（ケシンプタ）：成人に1回20mgを初回、1週後、2週後、4週後に皮下注射し、その後は4週間隔で注射します。予定日に打てなかったときはできるだけ早く打ち、その後は決められた間隔に戻します","ナタリズマブ（タイサブリ）：成人に1回300mgを4週に1回、1時間かけて点滴します。単独で使い、ほかの多発性硬化症の薬・免疫を抑える薬とは併用しません（再発時の短期間のステロイドは除く）"],
+ ci:["インターフェロンβ（アボネックス、ベタフェロン）：この薬やほかのインターフェロンでアレルギーが出たことがある方（ベタフェロンはヒトアルブミンも）、ワクチンなど生物学的製剤でアレルギーが出たことがある方","インターフェロンβ：重いうつ病や自殺したい気持ちがある・あった方、重い肝臓病（非代償性肝疾患）・自己免疫性肝炎の方、治療で十分に抑えられていないてんかんの方","インターフェロンβ：漢方薬の小柴胡湯（しょうさいことう）を飲んでいる方（併用禁忌）","グラチラマー、オファツムマブ：この薬でアレルギーが出たことがある方","ナタリズマブ：この薬でアレルギーが出たことがある方、進行性多巣性白質脳症（PML）にかかっている・かかったことがある方、免疫不全や免疫を抑える薬で免疫が強く下がっている方、重い感染症がある方"],
+ se:["インターフェロンβ-1a（アボネックス）：インフルエンザのような症状（80%）、発熱（44%）、頭痛（28%）、注射部位の反応、だるさ","インターフェロンβ-1b（ベタフェロン）：発熱（63.5%）・だるさ（20.0%）・関節痛・寒気などのインフルエンザのような症状、注射部位の赤み（43.5%）、頭痛（33.0%）","グラチラマー（コパキソン）：注射部位の赤み（59.9%）・痛み（53.2%）・しこり（35.7%）・かゆみ（35.3%）","オファツムマブ（ケシンプタ）：注射部位の赤み・痛み・かゆみ・腫れ","ナタリズマブ（タイサブリ）：頭痛、めまい、吐き気、下痢、だるさ、鼻やのどのかぜ、尿路感染、関節痛"],
+ sae:["ナタリズマブ：進行性多巣性白質脳症（PML、0.4%）。片側の手足の麻痺、物忘れ、言葉が出にくい、見えにくい、ふらつき（小脳の症状）が進む。やめた後や薬を除いた後に症状が急に悪くなること（免疫再構築炎症反応症候群）もあります","ナタリズマブ：ヘルペスなどによる重い感染症（脳炎・髄膜炎を含む）、急性網膜壊死（見えにくい・かすむ・目の充血や痛み）、重い肝障害、アナフィラキシー（多くは点滴開始から2時間以内）","インターフェロンβ：うつ・自殺企図・躁状態・攻撃的な行動、間質性肺炎（せき・息苦しさ）、重い肝障害（だるさ・黄疸）、注射部位の壊死、けいれん、血球の減少、心筋症・心不全、甲状腺の異常、糖尿病、ネフローゼ症候群（むくみ）、溶血性尿毒症症候群など","グラチラマー：注射直後反応（41.3%：数分以内の顔のほてり・胸の痛み・息苦しさ・動悸）、注射部位の壊死、アナフィラキシー、肝機能障害","オファツムマブ：感染症（15.0%）、注射に伴う全身反応（20.6%：発熱・頭痛・筋肉痛・寒気・だるさ、まれにアナフィラキシー）、進行性多巣性白質脳症（頻度不明）","ほかにも、インターフェロンβで脳出血・消化管出血、皮膚粘膜眼症候群（高熱と皮膚・唇・目の発疹やただれ）、急性腎障害などが報告されています"],
+ inter:["インターフェロンβ：抗てんかん薬（フェニトインなど）の作用が強まるおそれ、ワルファリンの作用が強まるおそれ、テオフィリンの血中濃度が上がるおそれ","グラチラマー：副腎皮質ステロイドと一緒に使うと注射部位の反応が増えたとの報告","オファツムマブ、ナタリズマブ：生ワクチンで感染するおそれ、不活化ワクチンの効果が弱まるおそれ","オファツムマブ：ほかの免疫を調整する薬（フマル酸ジメチル、フィンゴリモド、ナタリズマブなど）から切り替えるときは、免疫を抑える作用が重なるおそれ"],
+ preg:["5剤とも、妊娠中は治療上の利益が危険を上回るときだけ使います","オファツムマブ：使用中と最後の注射の後2か月間は避妊が必要です。妊娠中に使った方の赤ちゃんは、B細胞が回復するまで生ワクチンを接種しません","授乳：5剤とも、治療と母乳育児の利益を考えて、授乳を続けるかやめるかを検討します"]});
+DRUG({id:"nmosd-inj",
+ grp:"神経免疫の注射・点滴薬",
+ t:"視神経脊髄炎の注射・点滴薬（サトラリズマブ：エンスプリング、イネビリズマブ：ユプリズナ、リツキシマブ：リツキサン）",
+ y:"ししんけいせきずいえん さとらりずまぶ えんすぷりんぐ いねびりずまぶ ゆぷりずな りつきしまぶ りつきさん",
+ k:"視神経脊髄炎 NMOSD アクアポリン4 再発予防 生物学的製剤 抗体医薬",
+ what:"視神経脊髄炎スペクトラム障害（視神経脊髄炎）の再発を予防する注射・点滴の薬です。サトラリズマブは炎症を起こす物質（IL-6）の働きを抑え、イネビリズマブとリツキシマブは抗体を作る白血球（B細胞）を減らして、視神経や脊髄への攻撃を起こりにくくします。抗アクアポリン4抗体が陽性の方に使います。同じ病気に使う補体阻害薬（エクリズマブ：ソリリス、ラブリズマブ：ユルトミリス）は別の用紙で説明します。",
+ dis:["視神経脊髄炎スペクトラム障害（視神経脊髄炎を含む）の再発予防（3剤とも）","全身型重症筋無力症（ステロイドやほかの免疫を抑える薬で十分に効かないとき：イネビリズマブ）"],
+ dose:["サトラリズマブ（エンスプリング）：1回120mgを初回、2週後、4週後に皮下注射し、その後は4週ごとに皮下注射します。初回は医療機関で行います","イネビリズマブ（ユプリズナ）：1回300mgを初回と2週後に点滴し、その後は初回から6か月後、以降6か月に1回点滴します。点滴前にアレルギー止め・解熱鎮痛薬を飲み、ステロイドを注射します","リツキシマブ（リツキサン）：体表面積1m²あたり375mgを1週間おきに4回点滴します。その後は初回から6か月ごとに、1回1,000mgを2週間おきに2回点滴します。点滴前にアレルギー止め・解熱鎮痛薬などを使います"],
+ se:["サトラリズマブ：注射に伴う反応（発疹・赤み・頭痛）、かぜなどの感染症、白血球の減少、コレステロールの増加","イネビリズマブ：点滴に伴う反応（頭痛・吐き気・発熱・発疹など）、感染症、頭痛、リンパ球の減少","リツキシマブ：点滴中〜24時間以内の発熱・寒気・吐き気・頭痛・かゆみ・発疹（主に初回）、のどの炎症、感染症、白血球の減少"],
+ sev:["重い感染症（肺炎、敗血症など）","B型肝炎の再燃（イネビリズマブ、リツキシマブ）","進行性多巣性白質脳症（PML：ウイルスによる脳の感染症。イネビリズマブ、リツキシマブ）","アナフィラキシー、重い点滴反応"],
+ care:["始める前に、B型肝炎（3剤）や結核（サトラリズマブ）の検査をします。定期的に血液検査を受けます","サトラリズマブは熱やCRP（炎症の値）が上がりにくくなり、感染症に気づきにくくなります。熱がなくても、せき・のどの痛み・だるさがあれば早めに連絡してください","イネビリズマブとリツキシマブは、やめた後も長い間B細胞が減ったままで、感染症に注意が続きます","生ワクチンは接種できません。ほかのワクチンも効きにくくなることがあるため、事前に相談してください","予定の日に注射・点滴できなかったときは、早めに連絡してください。間隔を守らないと再発のおそれがあります","妊娠を考えている方は、事前に相談してください（避妊が必要な期間：イネビリズマブは最後の点滴から6か月、リツキシマブは12か月）"],
+ u:["38度以上の熱、せき、息苦しさ、排尿時の痛みなど感染症の症状（サトラリズマブでは熱が出にくいので、だるさ・せきも）","点滴中や注射後の息苦しさ、じんましん、顔や唇の腫れ、ふらつき","物忘れ、話しにくさ、片側の手足の動きにくさが数日〜数週間かけて進む","皮膚や白目が黄色い、強いだるさ","見えにくさ、手足のしびれ・力が入らないなどの再発を疑う症状"],
+ v:true});
+PI("nmosd-inj",{warn:["サトラリズマブ（エンスプリング）：敗血症・肺炎などの重い感染症が起こり、命にかかわることがあります。熱やCRPが上がりにくく、感染症に気づくのが遅れるおそれがあります。病気を完治させる薬ではないことを理解した上で使います","イネビリズマブ（ユプリズナ）：同じくB細胞を減らす薬で、B型肝炎ウイルスを持つ方の劇症肝炎・肝不全による死亡例があります。重い感染症のおそれと、病気を完治させる薬ではないことを理解した上で使います","リツキシマブ（リツキサン）：点滴開始30分〜2時間ごろからの点滴反応（アナフィラキシー、肺や心臓の障害）で亡くなった例があり、多くは初回点滴後24時間以内です。緊急時に対応できる医療機関で使います","リツキシマブ：B型肝炎ウイルスを持つ方の劇症肝炎・肝不全による死亡例、皮膚粘膜眼症候群・中毒性表皮壊死融解症による死亡例があります（ほかに血液のがんでの腫瘍崩壊症候群、全身性強皮症での間質性肺炎の悪化の警告があります）"],
+ eff:["サトラリズマブ（エンスプリング）：視神経脊髄炎スペクトラム障害（視神経脊髄炎を含む）の再発予防。抗アクアポリン4抗体が陽性の方に使います","イネビリズマブ（ユプリズナ）：視神経脊髄炎スペクトラム障害の再発予防（抗アクアポリン4抗体陽性）、IgG4関連疾患の再燃の抑制、全身型重症筋無力症（ステロイドやほかの免疫を抑える薬で十分に効かない場合）","リツキシマブ（リツキサン）：視神経脊髄炎スペクトラム障害の再発予防（抗アクアポリン4抗体陽性）","リツキシマブのほかの効能：B細胞性リンパ腫・慢性リンパ性白血病などの血液のがん、多発血管炎性肉芽腫症・顕微鏡的多発血管炎、ループス腎炎、ネフローゼ症候群、免疫性血小板減少症、血栓性血小板減少性紫斑病、自己免疫性溶血性貧血、全身性強皮症、天疱瘡、臓器移植の拒絶反応の抑制・治療など"],
+ dose:["サトラリズマブ（エンスプリング）：成人と小児に1回120mgを初回、2週後、4週後に皮下注射し、以降は4週間隔で皮下注射します。予定より遅れたときは、できるだけ早く120mgを打ち、遅れた期間に応じて再開の間隔を決めます","イネビリズマブ（ユプリズナ）：成人に1回300mgを初回、2週後に点滴し、その後は初回から6か月後、以降6か月に1回点滴します。点滴の30分〜1時間前に抗ヒスタミン薬と解熱鎮痛薬を飲み、30分前にステロイドを静脈注射します","リツキシマブ（リツキサン）：成人に体表面積1m²あたり375mgを1週間間隔で4回点滴します。その後、初回から6か月ごとに1回1,000mg（固定量）を2週間間隔で2回点滴します","リツキシマブの点滴速度：初回は1時間あたり50mgで始め、30分ごとに50mgずつ、最大400mgまで上げます。2回目以降は副作用が軽ければ100mgから始められます（6か月ごとの1回目は初回と同じ速度）。点滴の30分前に抗ヒスタミン薬・解熱鎮痛薬などを使います"],
+ ci:["サトラリズマブ：重い感染症がある方、活動性の結核の方、この薬でアレルギーが出たことがある方","イネビリズマブ：この薬でアレルギーが出たことがある方","リツキシマブ：この薬やマウスのたんぱく質由来の製品で重いアレルギー・アナフィラキシーが出たことがある方（全身性強皮症では、重い間質性肺炎がある方も）"],
+ se:["サトラリズマブ：注射に伴う反応（発疹・赤み・頭痛など、11.7%）、上気道感染・副鼻腔炎・帯状疱疹、リンパ球の減少、コレステロールの増加、下痢","イネビリズマブ：頭痛、リンパ球・好中球・白血球の減少、せき、吐き気、肝機能の検査値の上昇、発熱、免疫グロブリンの減少","リツキシマブ：発熱（27.9%）、のどの炎症（23.3%）、痛み（23.0%）、貧血（15.7%）、吐き気・嘔吐（14.7%）、だるさ（14.3%）、かゆみ・発疹、頭痛、血圧の上昇（ほかの病気の臨床試験も合わせた頻度）"],
+ sae:["3剤共通：感染症（肺炎など。サトラリズマブ・イネビリズマブ・リツキシマブ）、アナフィラキシー（息苦しさ、血圧低下、じんましん）","サトラリズマブ：無顆粒球症・白血球減少（11.7%）・好中球減少（4.8%）・血小板減少（1.4%）、肝機能障害","イネビリズマブ：点滴に伴う反応（11.3%：頭痛・吐き気・眠気・息苦しさ・発熱・発疹・動悸など、2回目以降も起こります）、感染症（13.5%）、進行性多巣性白質脳症（PML：物忘れ・麻痺・話しにくさが進む）","リツキシマブ：点滴に伴う反応（約90%、多くは初回で軽いが、まれに重い肺・心臓の障害）、B型肝炎の再燃による劇症肝炎、白血球・好中球・血小板の減少（最後の点滴から4週間以上たって起こることもある）、感染症（38.3%）、進行性多巣性白質脳症","リツキシマブ：間質性肺炎（せき・息苦しさ）、心臓の障害（不整脈・狭心症）、腎障害、腸の穿孔・閉塞（腹痛・下血）、一時的な血圧低下、皮膚粘膜眼症候群（高熱と皮膚・唇・目のただれ）、可逆性後白質脳症症候群（けいれん・頭痛・見えにくさ）など","ほかにも、リツキシマブで肝機能障害・黄疸、腫瘍崩壊症候群（主に血液のがんの治療時）などが報告されています"],
+ inter:["イネビリズマブ、リツキシマブ：生ワクチンで発病するおそれ（必要ならイネビリズマブ開始の4週間前までに済ませる）、不活化ワクチンの効果が弱まるおそれ","イネビリズマブ、リツキシマブ：免疫を抑える薬（免疫抑制薬、副腎皮質ステロイドなど）と一緒に使うと感染症が起こりやすくなるおそれ","リツキシマブ：血圧を下げる薬と一緒に使うと、血圧が下がりすぎるおそれ","サトラリズマブ：併用注意の記載はありません。生ワクチンは接種しません（重要な基本的注意）"],
+ preg:["サトラリズマブ、リツキシマブ：妊娠中は治療上の利益が危険を上回るときだけ使います","イネビリズマブ：妊娠中は使わないことが望ましいとされています。使用中と最後の点滴の後6か月間は避妊が必要です","リツキシマブ：使用中と最後の点滴の後12か月間は避妊が必要です。妊娠中に使った方の赤ちゃんでリンパ球の減少が報告されています","イネビリズマブ：妊娠中に使った方の赤ちゃんに生ワクチンを接種するときは注意が必要です","授乳：3剤とも、治療と母乳育児の利益を考えて、授乳を続けるかやめるかを検討します"]});
+// ---- D ----
+DRUG({id:"fcrn",
+ grp:"神経免疫の注射・点滴薬",
+ t:"FcRn阻害薬（エフガルチギモド：ウィフガート・ヒフデュラ、ロザノリキシズマブ：リスティーゴ、ニポカリマブ：アイマービー）",
+ y:"えふがるちぎもど うぃふがーと ひふでゅら ろざのりきしずまぶ りすてぃーご にぽかりまぶ あいまーびー",
+ k:"FcRn 全身型重症筋無力症 慢性炎症性脱髄性多発根神経炎 CIDP 点滴 皮下注射 自己抗体",
+ what:"体の中でIgGという抗体を長持ちさせる仕組み（FcRn）の働きを抑えて、血液中のIgGを減らす薬です。重症筋無力症などでは、自分の体を攻撃するIgGの抗体（自己抗体）が減ることで、症状の改善が期待されます。点滴または皮下注射で使います。",
+ dis:["全身型重症筋無力症（ステロイドやほかの免疫抑制薬で効果が十分でない場合）：4つの薬すべて","慢性炎症性脱髄性多発根神経炎（CIDP）：ヒフデュラ（皮下注射）のみ"],
+ dose:["エフガルチギモド点滴（ウィフガート）：1回10mg/kg（体重1kgあたり10mg）を1時間かけて点滴します。1週間おきに4回で1サイクルとし、次のサイクルは症状を見て決めます","エフガルチギモド皮下注（ヒフデュラ）：1回5.6mL（エフガルチギモド1,008mg）を皮下注射します。重症筋無力症では1週間おきに4回で1サイクル、CIDPでは週1回続けます","ロザノリキシズマブ（リスティーゴ）：体重50kg未満は280mg、50kg以上70kg未満は420mg、70kg以上100kg未満は560mg、100kg以上は840mgを、1週間おきに6回皮下注射して1サイクルとします","ニポカリマブ（アイマービー）：初回は30mg/kgを点滴し、その後は1回15mg/kgを2週間おきに点滴します（成人と12歳以上の小児）"],
+ se:["頭痛","吐き気・嘔吐、下痢（リスティーゴで多い）","発熱、だるさ","注射した場所の赤み・痛み・かゆみ（皮下注射）"],
+ sev:["感染症（かぜ・肺炎・尿路感染・帯状疱疹など）","重いアレルギー反応（ウィフガート・ヒフデュラ）","無菌性髄膜炎（リスティーゴ：強い頭痛、発熱、首の硬さ、吐き気）"],
+ care:["治療中と治療後しばらくは、IgGが減って感染症にかかりやすくなります。定期的に血液検査を受けてください","ワクチンは、できれば治療を始める4週間以上前に済ませます。治療中の生ワクチンは避けます。ワクチンを受ける前には必ず相談してください","免疫グロブリン（点滴）や血漿交換などの治療と組み合わせるときは、間隔をあける必要があります","ウィフガート・ヒフデュラで予定日に投与できなかったときは、予定日から3日以内ならその時点で投与し、3日を超えたらその回は飛ばして次の予定日に投与します","皮下注射の薬（ヒフデュラ・リスティーゴ）は、練習して確実にできると確認できた場合に、自分で注射することがあります。使った針・注射器は再使用せず、教わった方法で捨ててください"],
+ u:["発熱、せき・息苦しさ、排尿時の痛みなど、感染症を疑う症状","皮膚のピリピリした痛みや水ぶくれ（帯状疱疹）","投与中・投与後の息苦しさ、じんましん、顔の腫れ","強い頭痛と発熱、首が硬い（リスティーゴ）"],
+ v:true});
+PI("fcrn",{eff:["4つの薬すべて：全身型重症筋無力症（ステロイドやほかの免疫抑制薬で効果が十分でない場合に限る）","エフガルチギモド点滴（ウィフガート）：持続性・慢性の免疫性血小板減少症（血小板が減って出血しやすくなる病気）にも使います","エフガルチギモド皮下注（ヒフデュラ）：慢性炎症性脱髄性多発根神経炎（CIDP）にも使います"],
+ dose:["ウィフガート（重症筋無力症）：1回10mg/kgを1時間かけて点滴し、1週間おきに4回で1サイクル。次のサイクルは症状をもとに決めます。予定日から3日以内の遅れならその時点で投与し、3日を超えたら次の予定日に投与します","ウィフガート（免疫性血小板減少症）：1回10mg/kgを週1回または2週に1回、1時間かけて点滴します。週1回で始め、4週以降は血小板の数と症状に合わせて2週に1回にできます","ヒフデュラ：1回5.6mL（エフガルチギモド1,008mg・ボルヒアルロニダーゼ11,200単位）を皮下注射します。重症筋無力症では1週間おきに4回で1サイクル（遅れたときの扱いはウィフガートと同じ）、CIDPでは週1回。CIDPで一定期間使って改善がなければ中止を検討します","リスティーゴ：体重50kg未満280mg、50kg以上70kg未満420mg、70kg以上100kg未満560mg、100kg以上840mgを1週間おきに6回皮下注射して1サイクル。次のサイクルは症状をもとに決めます。始めるときは医療機関で投与します","アイマービー：成人と12歳以上の小児に、初回30mg/kgを30分以上かけて点滴し、以降は1回15mg/kgを2週間おきに15分以上かけて点滴します。24週までに改善がなければ続けるかを検討します"],
+ ci:["4つの薬すべて：この薬の成分で過敏症（アレルギー）を起こしたことがある方","一緒に使えない薬（併用禁忌）の記載はありません"],
+ se:["ウィフガート：頭痛（5〜15%未満）、めまい、吐き気・嘔吐、疲れ、帯状疱疹、発疹","ヒフデュラ：注射した場所の赤み・痛み・かゆみ、頭痛（各5%以上）、疲れ、めまい、吐き気、帯状疱疹・尿路感染・かぜ","リスティーゴ：頭痛（36.7%）、下痢（20.7%）、発熱（12.8%）、吐き気、ヘルペス（口唇ヘルペス・帯状疱疹）、注射した場所の反応","アイマービー：手足のむくみ（5%以上）、尿路感染・肺炎・帯状疱疹、不眠、めまい、下痢・腹痛・吐き気、筋肉のけいれん、発熱"],
+ sae:["感染症（4つの薬すべて）：血液中のIgGが減り、かぜ・肺炎・尿路感染・帯状疱疹などが起こりやすくなります。発熱、せき、排尿時の痛み、皮膚の水ぶくれに注意します","ショック・アナフィラキシー（ウィフガート・ヒフデュラ）：息苦しさ、じんましん、顔の腫れ、血圧の低下","点滴に伴う反応（ウィフガート）：点滴中・点滴後の発熱、寒気、発疹など。点滴の速さを落とすか中止します","無菌性髄膜炎（リスティーゴ、0.5%）：頭痛、発熱、首の硬さ、吐き気・嘔吐"],
+ inter:["免疫グロブリン製剤（点滴）、IgG型の抗体の薬（エクリズマブ、ラブリズマブ、ロザノリキシズマブなど）、Fc融合たんぱくの薬（エフガルチギモド、エタネルセプトなど）：これらの薬の効果が弱まる可能性があり、始めるときはこの薬の最後の投与から2週間以上あけることが望まれます","血漿交換などの血液浄化療法：この薬の効果が弱まるため、併用を避けることが望まれます","生ワクチン：治療中は避けることが望まれます。必要なら治療開始の少なくとも4週間前までに、治療中なら最後の投与から2週間以降に接種します","生ワクチン以外のワクチン（ウィフガート・ヒフデュラ・リスティーゴ）：効果が弱まる可能性があります"],
+ preg:["妊娠中：4つの薬すべて、治療の利益が危険を上回る場合にのみ使います。IgG抗体は胎盤を通るため、生まれた赤ちゃんは感染症にかかりやすくなる可能性があります（赤ちゃんへの生ワクチンに注意）","授乳中：授乳を続けるか中止するかを検討します。アイマービーは母乳から薬が検出されています"]});
+PI("pyridostigmine",{eff:["重症筋無力症"],
+ dose:["通常、成人は1日3錠（ピリドスチグミン臭化物として1日180mg、60mg錠）を3回に分けて飲みます。症状に応じて量と回数を増やしたり減らしたりします"],
+ ci:["この薬の成分で過敏症を起こしたことがある方","腸や尿の通り道がふさがっている方（腸閉塞・尿路の閉塞など）","迷走神経緊張症の方","筋弛緩薬のスキサメトニウム（手術・処置で使う薬）を使っている方（併用禁忌）"],
+ se:["下痢（14.8%）、腹痛（14.1%）、よだれが増える","汗が多い、筋肉のぴくつき","吐き気、動悸、頭痛"],
+ sae:["コリン作動性クリーゼ（飲みすぎ）：息がしにくくなる（呼吸の筋肉のまひ）、筋肉のぴくつき、腹痛、下痢、汗・よだれが多い、瞳が小さくなる、脈が遅くなる"],
+ inter:["アトロピンなど副交感神経を抑える薬：飲みすぎのサインを隠してしまうおそれがあります","ベタネコールなどのコリン作動薬、ドネペジルなどのコリンエステラーゼ阻害薬（認知症の薬など）：作用が強まるおそれがあります"],
+ preg:["妊娠中：治療の利益が危険を上回る場合にのみ使います","授乳中：授乳を続けるか中止するかを検討します"]});
+PI("prednisolone",{warn:["この薬を含むがんの化学療法は、緊急時に対応できる医療機関で、がん化学療法に十分な経験のある医師のもとで、説明と同意を得てから行います（神経の病気の治療に対する警告ではありません）"],
+ eff:["神経の病気：脳脊髄炎（脳炎・脊髄炎を含む）、末梢神経炎（ギラン・バレー症候群を含む）、筋強直症、重症筋無力症、多発性硬化症（視神経脊髄炎を含む）、小舞踏病、顔面神経麻痺、脊髄くも膜炎、デュシェンヌ型筋ジストロフィー。ほかに多発性筋炎・皮膚筋炎、視神経炎など目の炎症","脳炎のうち一次性の脳炎は、頭蓋内圧が高い症状があり、ほかの薬で効果が不十分なときに短期間だけ使います","そのほか：副腎の病気、関節リウマチなどのリウマチ・膠原病、ぜんそく・アレルギー、腎臓・血液・肝臓・肺・皮膚・目・耳鼻科の病気、悪性腫瘍など、多くの病気に使われます"],
+ dose:["通常、成人は1日5〜60mgを1〜4回に分けて飲みます。年齢・症状により増減します","悪性リンパ腫で抗がん剤と使う場合は1日100mg/m2（体表面積あたり）まで、川崎病の急性期では1日2mg/kg（最大60mg）を3回に分けます","長く飲んだ後に急にやめると、発熱・頭痛・だるさ・筋肉痛・ショックなどが起こることがあるため、少しずつ減らします"],
+ ci:["この薬の成分で過敏症を起こしたことがある方","デスモプレシン（ミニリンメルト：男性の夜間頻尿の薬）を使っている方（併用禁忌：血液中のナトリウムが下がるおそれ）"],
+ se:["満月のような丸い顔、体重増加、むくみ","不眠、気分が高ぶる、頭痛","胃の不快感、食欲の増加","にきび、皮膚が薄くなる・あざができやすい、多毛","月経の乱れ、血圧の上昇"],
+ sae:["感染症にかかりやすくなる・悪化する（B型肝炎の再燃、進行性多巣性白質脳症〈意識・物忘れ・まひ・話しにくさ〉を含む）。水ぼうそう・はしかは重くなることがあります","副腎の働きの低下、糖尿病（のどの渇き、尿が多い）","胃・腸の潰瘍・穴・出血（腹痛、黒い便）、膵炎","気分の変化・うつ、けいれん","骨粗しょう症・骨折、大腿骨頭などの骨の壊死（股の痛み）、筋力低下（ミオパチー）、アキレス腱などの断裂","緑内障・白内障・網膜の病気（目のかすみ、ゆがんで見える）、血栓症、心筋梗塞・脳梗塞、ほかにも膵炎・腫瘍崩壊症候群など"],
+ inter:["フェノバルビタール・フェニトイン（てんかんの薬）、リファンピシン（結核の薬）：この薬の効果が弱まります","エリスロマイシン、リトナビルなどCYP3A4を阻害する薬：この薬の濃度が上がる可能性があります","ワルファリン（効果が弱まる）、糖尿病の薬・インスリン（効果が弱まる）、アスピリン（この薬を減らすとサリチル酸中毒）","利尿薬（フロセミドなど：カリウムが下がる）、活性型ビタミンD（アルファカルシドール：尿のカルシウム増加・尿路結石）、シクロスポリン（濃度が上がる）","レボフロキサシンなどキノロン系抗菌薬（腱の障害が増える）、手術で使う筋弛緩薬（ベクロニウムなど）"],
+ preg:["妊娠中：治療の利益が危険を上回る場合にのみ使います。動物で奇形の報告があり、赤ちゃんの副腎の働きが低下することがあります","授乳中：母乳に移ることがあるため、授乳を続けるか中止するかを検討します"]});
+PI("tacrolimus",{warn:["重い副作用（腎不全、心不全、感染症、全身のけいれん、意識障害、脳梗塞、血栓性微小血管障害、血球の減少など）で命にかかわることがあるため、緊急時に対応できる医療機関で、この薬に十分な知識と経験のある医師が使います","顆粒とカプセルは吸収が同じとは確かめられていないため、切り替えるときは血液中の濃度を測ります"],
+ eff:["神経の病気：重症筋無力症（効果が確かめられているのはステロイドと一緒に使う場合）","ほかに多発性筋炎・皮膚筋炎に伴う間質性肺炎","そのほか：臓器移植・骨髄移植の拒絶反応の抑制、関節リウマチ、ループス腎炎、難治性の潰瘍性大腸炎、細胞移植に伴う免疫反応の抑制"],
+ dose:["重症筋無力症：通常、成人は3mgを1日1回、夕食後に飲みます","重症筋無力症では、始めて3か月間は月1回、その後も定期的に、飲んでから約12時間後の血液中の濃度を測って量を調整します。十分に効いたら、効果が保てる量まで減らします","多発性筋炎・皮膚筋炎の間質性肺炎：初めは1回0.0375mg/kgを1日2回（朝・夕食後）飲み、血液中の濃度（目標5〜10ng/mL）を見て調整します。1日の上限は0.3mg/kg","そのほかの病気（移植、関節リウマチ、ループス腎炎、潰瘍性大腸炎）は病気ごとに量が決められています"],
+ ci:["この薬の成分で過敏症を起こしたことがある方","シクロスポリン（サンディミュン、ネオーラル）、ボセンタン（トラクリア）を使っている方","カリウムを体にためる利尿薬（スピロノラクトン、カンレノ酸カリウム、トリアムテレン）を使っている方","生ワクチン（はしか・風しんなど）は接種できません"],
+ se:["腎臓の働きの検査値の悪化（23.1%）","手のふるえ、血圧の上昇","カリウム・尿酸の上昇、マグネシウムの低下","肝臓の検査値の変化","しびれ、不眠、頭痛、下痢・腹痛・吐き気"],
+ sae:["急性腎障害（尿が減る、むくみ）、ネフローゼ症候群","感染症（発熱、せき）、B型肝炎の再燃、進行性多巣性白質脳症（物忘れ・まひ・話しにくさが進む）","高血糖・糖尿病（のどの渇き、尿が多い）、膵炎","心不全・不整脈・心筋梗塞（息切れ、動悸、胸の痛み）","脳の障害（可逆性後白質脳症症候群など：けいれん、意識がおかしい、見えにくい）、脳梗塞・脳出血","重症筋無力症ではクリーゼ（息苦しい、飲み込めない）。ほかにも血球の減少、血栓性微小血管障害、リンパ腫など"],
+ inter:["グレープフルーツジュース、エリスロマイシン・クラリスロマイシン、イトラコナゾール・フルコナゾール・ボリコナゾール、ニフェジピン・ジルチアゼム、アミオダロン、オメプラゾール・ランソプラゾールなど：この薬の濃度が上がり、腎障害・不整脈などが起こることがあります","カルバマゼピン・フェノバルビタール・フェニトイン（てんかんの薬）、リファンピシン、セイヨウオトギリソウ（セント・ジョーンズ・ワート）を含む食品：この薬の濃度が下がります","痛み止め（NSAIDs）、ST合剤など腎臓に負担のある薬：腎障害が起こりやすくなります","エプレレノン：カリウムが上がる可能性。カンナビジオール製品：濃度が上がる","ほかの免疫抑制薬・ステロイド・メトトレキサート：免疫が抑えられすぎることがあります。不活化ワクチン（インフルエンザなど）は効果が弱まることがあります"],
+ preg:["妊娠中：治療の利益が危険を上回る場合にのみ使います。胎盤を通り、早産や赤ちゃんへの影響（低出生体重、先天奇形、高カリウム血症、腎機能障害）の報告があります","授乳中：母乳に移るため、授乳しないことが望ましいとされています"]});
+PI("azathioprine",{warn:["臓器移植で使う場合は、免疫抑制療法と移植患者の管理に詳しい医師が使います","治療が難しいリウマチ性疾患（多発性筋炎・皮膚筋炎を含む）で使う場合は、緊急時に対応できる医療機関で、この薬と病気の治療に十分な経験のある医師が使います"],
+ eff:["神経の病気そのもの（視神経脊髄炎、重症筋無力症など）は添付文書の効能にありません。神経内科でかかわるものは、治療が難しい多発性筋炎・皮膚筋炎（リウマチ性疾患の一つとして）です","そのほか：臓器移植（腎・肝・心・肺）の拒絶反応の抑制、ステロイドが減らせないクローン病・潰瘍性大腸炎、治療が難しい血管炎・全身性エリテマトーデス・強皮症などのリウマチ性疾患、自己免疫性肝炎"],
+ dose:["多発性筋炎・皮膚筋炎などのリウマチ性疾患：通常、1日1〜2mg/kgを飲みます。症状により増減できますが、1日3mg/kgを超えません。効果が出たら、保てる最低量まで減らします","肝臓の働きが悪い方・腎不全の方は、通常量の下限で使うことが望まれます","そのほかの病気（移植、クローン病・潰瘍性大腸炎、自己免疫性肝炎）は病気ごとに量が決められています"],
+ ci:["この薬またはメルカプトプリンで過敏症を起こしたことがある方","白血球数が3000/mm3以下の方","痛風・高尿酸血症の薬のフェブキソスタット（フェブリク）、トピロキソスタット（トピロリック、ウリアデック）を使っている方","生ワクチン（はしか・風しん・BCGなど）は接種できません"],
+ se:["食欲低下、吐き気・嘔吐（飲み始めは食後に飲むと軽くなることがあります）、下痢","発疹、だるさ、筋肉痛・関節痛、発熱・寒気（アレルギーの可能性があり、出たら中止します）","脱毛、口内炎、めまい、手のふるえ"],
+ sae:["血液の障害（白血球・赤血球・血小板の減少）：発熱、のどの痛み、あざ・出血しやすい","感染症（肺炎、敗血症、B型肝炎の再燃）、進行性多巣性白質脳症（物忘れ・まひ・話しにくさが進む）","肝機能障害・黄疸（白目が黄色い）、肝臓の血管がつまる病気（おなかが張る、急な体重増加）","悪性腫瘍（リンパ腫、皮膚がん、子宮頸がん、白血病など）","間質性肺炎（せき、息切れ、発熱）、ショックのような症状（寒気、ふるえ、血圧低下）","ほかにも重い下痢、可逆性後白質脳症症候群（頭痛、けいれん、見えにくい）など"],
+ inter:["アロプリノール（痛風の薬）：副作用が強まるため、この薬を通常量の1/3〜1/4に減らします","ワルファリン：効き方が弱まることがあります","メサラジン・サラゾスルファピリジン、ペニシラミン、カプトプリル・エナラプリル、リバビリン、メトトレキサート：白血球などが減りやすくなります","不活化ワクチン（B型肝炎、インフルエンザなど）：効果が弱まることがあります"],
+ preg:["妊娠中：治療の利益が危険を上回る場合にのみ使います。胎盤を通ります。妊娠の可能性がある方は、できるだけ服用中の妊娠を避けることが望まれます","授乳中：授乳を続けるか中止するかを検討します"]});
+PI("fingolimod",{warn:["フィンゴリモド：緊急時に対応できる医療機関で、多発性硬化症の治療に詳しい医師が使います。黄斑浮腫などの目の病気が起こるため、眼科医と連携できる場合に使います","フィンゴリモド：飲み始めの数日間は脈が遅くなり、特に初期に大きく下がることがあるため、循環器の医師と連携できる体制で始めます","フィンゴリモド：重い感染症で亡くなった例があります。悪性リンパ腫などの報告もあります"],
+ eff:["フィンゴリモド（ジレニア）、フマル酸ジメチル（テクフィデラ）：多発性硬化症の再発予防と身体の障害の進行を抑える（進行型の多発性硬化症への効果は確立していません）"],
+ dose:["フィンゴリモド（ジレニア）：通常、成人は1日1回0.5mgを飲みます。初めて飲んだ後は少なくとも6時間、脈拍・血圧などを観察し、飲む前と6時間後に心電図をとります（24時間の心電図モニターが望ましい）。2週間を超えて休んだ後の再開時も同じように観察します","フマル酸ジメチル（テクフィデラ）：1回120mgを1日2回で始め、1週間後に1回240mgを1日2回に増やします。いずれも朝・夕の食後に飲みます","フマル酸ジメチル：ほてり・胃腸の症状が出たら、1か月程度1回120mg・1日2回に減らすことができます。240mgに戻して続けられなければ中止します"],
+ ci:["フィンゴリモド：成分で過敏症を起こしたことがある方、重い感染症のある方、妊娠中・妊娠の可能性がある方","フィンゴリモド：不整脈の薬のうちクラスⅠa（キニジン、プロカインアミドなど）・クラスⅢ（アミオダロン、ソタロールなど）を使っている方。生ワクチンは接種できません","フマル酸ジメチル：成分で過敏症を起こしたことがある方"],
+ se:["フィンゴリモド：肝臓の検査値の異常（29.2%）、リンパ球・白血球の減少、頭痛、下痢","フィンゴリモド：めまい、眠気、せき・息切れ、吐き気、発疹・脱毛、だるさ、コレステロール・血圧の上昇","フマル酸ジメチル：顔のほてり・赤み（潮紅、22%）、下痢・吐き気（10%以上）","フマル酸ジメチル：腹痛・嘔吐・胃の不調、かゆみ・発疹、尿たんぱく"],
+ sae:["フィンゴリモド：感染症（45.3%。帯状疱疹やヘルペス脳炎で亡くなった例もあります）、脈が遅くなる・心臓の伝導の異常（ふらつき、だるさ、動悸）","フィンゴリモド：黄斑浮腫（見えにくい・ゆがむ）、進行性多巣性白質脳症（物忘れ・まひ・話しにくさが進む）、悪性リンパ腫","フィンゴリモド：可逆性後白質脳症症候群（頭痛、意識の変化、けいれん、見えにくい）、脳梗塞・脳出血、手足の動脈がつまる病気（手足の痛み・しびれ）、血小板の減少","フマル酸ジメチル：リンパ球・白血球の減少、進行性多巣性白質脳症、感染症（帯状疱疹、サイトメガロウイルスなど）","フマル酸ジメチル：急性腎不全（嘔吐・下痢で脱水になったとき）、肝機能障害、アナフィラキシー（息苦しさ、じんましん、のど・舌の腫れ）"],
+ inter:["フィンゴリモド：アテノロールなどのβ遮断薬、ベラパミル・ジルチアゼム（カルシウム拮抗薬）は、飲み始めに併用すると強い徐脈や心ブロックが起こることがあります","フィンゴリモド：不活化ワクチンは効果が弱まることがあります（投与中と中止後2か月まで）","2つの薬とも：抗がん剤・免疫抑制薬との併用で感染症などのリスクが高まります"],
+ preg:["フィンゴリモド：妊娠中は使えません（服用中に妊娠した方で赤ちゃんの奇形の報告）。妊娠の可能性のある方は、服用中と最後の服用から2か月間は確実に避妊します。授乳はしないことが望ましいとされています","フマル酸ジメチル：妊娠中は治療の利益が危険を上回る場合のみ使います。授乳は続けるか中止するかを検討します"]});
+PI("amifampridine",{eff:["ランバート・イートン筋無力症候群の筋力低下の改善"],
+ dose:["通常、成人は1回5mgを1日3回から始めます","1回5〜30mgの範囲で、1日3〜5回飲みます。増やすときは3日以上あけて、1日量で5mgずつ増やします","1日量は100mgを超えません。量は必要最小限になるよう調整します"],
+ ci:["てんかんなど、けいれんを起こす病気のある方","この薬（アミファンプリジン）やほかのアミノピリジン系の薬で過敏症を起こしたことがある方"],
+ se:["口のまわりや手足のしびれ・ピリピリ感（10%以上）","吐き気、腹痛、便秘、下痢、嘔吐","めまい、頭痛、ふるえ、集中しにくい、不眠","まぶたが下がる、筋肉のけいれん・痛み、だるさ、汗が多い、手足の冷え、息切れ、頻尿、肝臓の検査値の変化"],
+ sae:["けいれん発作（特に過去にけいれんがあった方）","アナフィラキシーなどの過敏症反応（息苦しさ、じんましん、顔の腫れ）"],
+ inter:["けいれんを起こしやすくする薬：イミプラミンなどの三環系抗うつ薬、クロルプロマジン・ハロペリドール、リスペリドンなどの抗精神病薬","ピリドスチグミン・リバスチグミンなどのコリンエステラーゼ阻害薬、アセチルコリンなどのコリン作動薬：副作用が強まるおそれがあります（脳に作用するものはけいれんのリスクも）"],
+ preg:["妊娠中：治療の利益が危険を上回る場合にのみ使います（動物で死産の増加の報告）","授乳中：授乳を続けるか中止するかを検討します（動物で乳汁への移行）"]});
+// ---- E ----
+PI("aspirin",{eff:["狭心症・心筋梗塞・脳梗塞・一過性脳虚血発作（TIA）で、血の塊（血栓）ができるのを抑えます","心臓の血管の手術（冠動脈バイパス術）やカテーテル治療（PTCA）の後の血栓を抑えます","川崎病（川崎病による心臓・血管の後遺症を含む）"],
+ dose:["狭心症・心筋梗塞・脳梗塞・TIA、心臓の血管の手術やカテーテル治療の後：通常、1日1回100mgを飲みます。症状により1回300mgまで増やせます","腸で溶ける錠剤（腸溶錠）です。脳梗塞や心筋梗塞の起こった直後に効果を急ぐときは、最初の1回だけ、すりつぶしたりかみ砕いたりして飲むことがあります","川崎病：熱のある時期は1日に体重1kgあたり30〜50mgを3回に分けて、熱が下がった後は1日に体重1kgあたり3〜5mgを1回飲みます"],
+ ci:["この薬やサリチル酸系の薬でアレルギーを起こしたことがある方","胃・十二指腸潰瘍のある方","出血しやすい病気のある方","アスピリンぜんそく（痛み止めでぜんそく発作が起きる）のある方、または起きたことがある方","出産予定日まで12週以内の妊婦さん","低出生体重児・新生児・乳児"],
+ se:["胃の不快感、胃痛、胸やけ、吐き気、食欲がない","じんま疹、発疹、むくみ","出血しやすくなる、貧血","めまい、頭痛、耳鳴り"],
+ sae:["出血：脳出血（急な頭痛、吐き気、意識がぼんやりする、片側の手足のまひ）、消化管出血（黒い便、血を吐く）、鼻血、目の奥の出血など","胃・十二指腸潰瘍、小腸・大腸の潰瘍（腹痛、黒い便、血便）","ショック・アナフィラキシー（息苦しさ、全身が赤くなる、顔や唇のはれ、じんま疹）","ぜんそく発作","重い皮膚の障害（高熱を伴う広い発疹、水ぶくれ、目や唇のただれ）","ほかにも、血液の細胞が減る（あざ、発熱、のどの痛み）、肝臓の障害（だるさ、白目や皮膚が黄色い）など"],
+ inter:["ほかの血液をサラサラにする薬（ワルファリン、リバーロキサバン、ダビガトラン、クロピドグレル、シロスタゾールなど）：出血しやすくなります","痛み止め（イブプロフェン、ナプロキセン、インドメタシン、ジクロフェナクなど）","抗うつ薬のSSRI（フルボキサミン、セルトラリンなど）","てんかんの薬（バルプロ酸、フェニトイン）、ステロイド（プレドニゾロンなど）、糖尿病の薬、メトトレキサート、リチウム、利尿薬（フロセミドなど）、ドネペジルなど","アルコール"],
+ preg:["出産予定日まで12週以内の妊婦さんは使いません","それ以外の妊娠中・妊娠の可能性がある方は、治療の利点が危険を上回る場合にだけ使います","使っている間は授乳を避けます"]});
+PI("clopidogrel",{eff:["脳梗塞（心臓でできた血栓による脳塞栓症を除く）の後の再発を抑えます","心臓の血管のカテーテル治療（PCI）を受ける狭心症・心筋梗塞（急性冠症候群、安定狭心症、以前の心筋梗塞）","足などの血管の病気（末梢動脈疾患）で、血栓ができるのを抑えます"],
+ dose:["脳梗塞の再発予防：通常、1日1回75mgを飲みます。年齢・体重・症状により1日1回50mgにします。出血しやすい方は50mgから始めます","心臓のカテーテル治療（PCI）：飲み始めの日に1日1回300mg、その後は1日1回75mgを飲みます。抗血小板薬2剤を使う期間はアスピリン（1日81〜100mg）と一緒に飲みます","足の血管の病気：通常、1日1回75mgを飲みます","空腹時に飲むのは避けるのが望ましいとされています"],
+ ci:["出血している方（血友病、頭の中の出血、胃腸の出血、尿路の出血、血をはく、目の奥の出血など）","この薬でアレルギーを起こしたことがある方"],
+ se:["あざ・皮下出血、鼻血、歯ぐきの出血、貧血","胃の不快感、腹痛、吐き気、下痢、便秘、口内炎","発疹、かゆみ","頭痛、めまい、血圧が上がる","肝臓や腎臓の検査値の変化"],
+ sae:["出血：脳出血（急な頭痛、吐き気、意識がぼんやりする、片側の手足のまひ）、硬膜下血腫、血を吐く・黒い便、目の奥の出血など","胃・十二指腸潰瘍（腹痛、黒い便）","肝臓の障害（だるさ、食欲がない、白目や皮膚が黄色い）","血栓性血小板減少性紫斑病（TTP：だるさ、食欲がない、あざ、意識の変化、発熱）、血液の細胞が減る（発熱、のどの痛み、あざ）","間質性肺炎（せき、息苦しさ、発熱）","ほかにも、重い皮膚の障害、薬剤性過敏症症候群（発疹・発熱・リンパ節のはれ）、後天性血友病、横紋筋融解症（筋肉の痛み・力が入らない、赤褐色の尿）、低血糖（インスリン自己免疫症候群）など"],
+ inter:["ほかの血液をサラサラにする薬（アスピリン、ワルファリン、ヘパリンなど）、血栓を溶かす薬（アルテプラーゼなど）、痛み止め（ナプロキセンなど）：出血しやすくなります","胃酸を抑える薬のオメプラゾール：この薬の効果が弱まることがあります","抗うつ薬のSSRI（フルボキサミン、セルトラリンなど）","糖尿病の薬レパグリニド、肺高血圧症の薬セレキシパグ、結核の薬リファンピシン、モルヒネ、ロスバスタチン"],
+ preg:["妊娠中・妊娠の可能性がある方は、治療の利点が危険を上回る場合にだけ使います","授乳は、治療の利点と母乳の利点を考えて、続けるかやめるかを決めます"]});
+PI("cilostazol",{warn:["この薬で脈が速くなり、狭心症（胸の痛み）が起こることがあります。胸の痛みがあればすぐに伝えてください"],
+ eff:["脳梗塞（心臓でできた血栓による脳塞栓症を除く）の後の再発を抑えます","足などの血管が詰まる病気（慢性動脈閉塞症）による潰瘍・痛み・冷えなどの症状を改善します"],
+ dose:["通常、1回100mgを1日2回飲みます。年齢・症状により増やしたり減らしたりします","脳梗塞では、症状が落ち着いてから飲み始めます"],
+ ci:["出血している方（血友病、頭の中の出血、胃腸の出血、尿路の出血、血をはく、目の奥の出血など）","心不全（うっ血性心不全）の方","この薬でアレルギーを起こしたことがある方","妊婦さん、妊娠している可能性のある方"],
+ se:["頭痛・頭が重い感じ（5%以上）","動悸、脈が速くなる、顔のほてり、不整脈","腹痛、吐き気、食欲がない、下痢、胸やけ","あざ・皮下出血、むくみ、めまい、眠気、発疹"],
+ sae:["心臓の病気：心不全（息切れ、むくみ）、心筋梗塞・狭心症（胸の痛み）、心室頻拍（強い動悸、気が遠くなる）","出血：脳出血（急な頭痛、吐き気、意識がぼんやりする、片側の手足のまひ）、胃腸の出血（黒い便、血を吐く）、目の奥の出血など","胃・十二指腸潰瘍","血液の細胞が減る（発熱、のどの痛み、あざ）","間質性肺炎（せき、息苦しさ、発熱）","ほかにも、肝臓の障害（白目や皮膚が黄色い）、急性腎障害（尿が出にくい、むくみ）など"],
+ inter:["ほかの血液をサラサラにする薬（ワルファリン、アスピリン、クロピドグレルなど）、血栓を溶かす薬（アルテプラーゼなど）、血管を広げる薬（アルプロスタジル、リマプロストなど）：出血しやすくなります","この薬の血中濃度を上げる薬・食品：抗菌薬（エリスロマイシンなど）、抗真菌薬（イトラコナゾール、ミコナゾールなど）、HIVの薬（リトナビルなど）、シメチジン、ジルチアゼム、オメプラゾール、グレープフルーツジュース"],
+ preg:["妊娠中・妊娠の可能性がある方は使いません","授乳は、治療の利点と母乳の利点を考えて、続けるかやめるかを決めます"]});
+PI("apixaban",{warn:["出血が起こることがあり、重い出血では命にかかわることがあります。出血や貧血のしるし（鼻血、あざ、黒い便など）に注意します","深部静脈血栓症・肺塞栓症の方では、背骨の麻酔（脊椎・硬膜外麻酔）や腰椎穿刺と重なると、背中に血のかたまりができて手足がまひするおそれがあります"],
+ eff:["心房細動（心臓の弁の病気によらないもの）の方の脳梗塞・全身の塞栓症を防ぎます","深部静脈血栓症・肺塞栓症の治療と再発予防"],
+ dose:["心房細動：通常、1回5mgを1日2回飲みます。80歳以上、体重60kg以下、血清クレアチニン1.5mg/dL以上のうち2つ以上にあてはまる方は、1回2.5mgを1日2回にします","深部静脈血栓症・肺塞栓症：通常、1回10mgを1日2回、7日間飲み、その後は1回5mgを1日2回飲みます","飲み忘れたら、気づいたときにすぐ1回分を飲み、その後は通常どおり1日2回飲みます。2回分を一度に飲まないでください"],
+ ci:["この薬でアレルギーを起こしたことがある方","治療が必要な出血のある方","血が固まりにくく、出血の危険が高い肝臓の病気のある方","心房細動の方：腎不全（クレアチニンクリアランス15mL/分未満）","深部静脈血栓症・肺塞栓症の方：重い腎障害（クレアチニンクリアランス30mL/分未満）"],
+ se:["鼻血、歯ぐきの出血、目の出血、あざ","胃腸の出血、便潜血陽性、消化不良","血尿"],
+ sae:["出血：脳出血など頭の中の出血（急な頭痛、吐き気、意識がぼんやりする、片側の手足のまひ）、胃腸の出血（黒い便、血を吐く）、目の中の出血、脾臓の出血など","間質性肺疾患（せき、血の混じったたん、息切れ、発熱）","肝臓の障害（だるさ、白目や皮膚が黄色い）","急性腎障害（尿が減る、むくみ、血尿）"],
+ inter:["この薬の血中濃度を上げる薬：抗真菌薬（イトラコナゾール、ボリコナゾール、フルコナゾールなど）、HIVの薬（リトナビルなど）、抗菌薬（クラリスロマイシン、エリスロマイシンなど）、ジルチアゼム、新型コロナの薬エンシトレルビル、ナプロキセン","この薬の効果を弱める薬・食品：リファンピシン、てんかんの薬（フェニトイン、カルバマゼピン、フェノバルビタール）、セイヨウオトギリソウ（セント・ジョーンズ・ワート）を含む食品","ほかの血液をサラサラにする薬（アスピリン、クロピドグレル、シロスタゾール、ワルファリン、ヘパリン、ダビガトランなど）、血栓を溶かす薬、痛み止め（ジクロフェナク、ナプロキセンなど）：出血しやすくなります","アルツハイマー病の薬レカネマブ・ドナネマブ"],
+ preg:["妊娠中・妊娠の可能性がある方は、治療の利点が危険を上回る場合にだけ使います","授乳しないことが望ましいとされています"]});
+PI("edoxaban",{warn:["出血が起こることがあり、重い出血では命にかかわることがあります。出血や貧血のしるし（鼻血、あざ、黒い便など）に注意します","背骨の麻酔（脊椎・硬膜外麻酔）や腰椎穿刺と重なると、背中に血のかたまりができて手足がまひするおそれがあります"],
+ eff:["心房細動（心臓の弁の病気によらないもの）の方の脳梗塞・全身の塞栓症を防ぎます","深部静脈血栓症・肺塞栓症の治療と再発予防","慢性血栓塞栓性肺高血圧症で血栓ができるのを抑えます","ひざ・股関節の手術（膝関節全置換術、股関節全置換術、股関節骨折手術）の後の静脈血栓症を防ぎます"],
+ dose:["心房細動・深部静脈血栓症・肺塞栓症・慢性血栓塞栓性肺高血圧症：通常、1日1回、体重60kg以下の方は30mg、60kgを超える方は60mgを飲みます。腎臓の働き（クレアチニンクリアランス30〜50mL/分）や一緒に飲む薬によっては1日1回30mgにします","心房細動で出血の危険が高い高齢の方（80歳以上が目安）では、1日1回15mgに減らすことがあります","ひざ・股関節の手術の後：通常、1日1回30mgを飲みます","飲み忘れたら、すぐに1回分を飲み、次の服用まで12時間以上あけます。2回分を一度に飲まないでください"],
+ ci:["この薬でアレルギーを起こしたことがある方","出血している方（頭の中、おなかの奥〈後腹膜〉、そのほか大切な臓器の出血など）","急性細菌性心内膜炎の方","心房細動・深部静脈血栓症・肺塞栓症・慢性血栓塞栓性肺高血圧症の方：腎不全（クレアチニンクリアランス15mL/分未満）、血が固まりにくくなる肝臓の病気","ひざ・股関節の手術後に使う方：重い腎障害（クレアチニンクリアランス30mL/分未満）"],
+ se:["鼻血、血尿、あざ・皮下出血、傷からの出血","貧血","肝臓の検査値の変化"],
+ sae:["出血：胃腸の出血（黒い便、血を吐く）、頭の中の出血（急な頭痛、吐き気、意識がぼんやりする、片側の手足のまひ）、目の中の出血、脾臓の出血など","急性腎障害（尿が減る、むくみ、血尿）","肝臓の障害（だるさ、白目や皮膚が黄色い）","間質性肺疾患（せき、息切れ、発熱、血の混じったたん）","血小板が減る（あざ、出血しやすい）"],
+ inter:["ほかの血液をサラサラにする薬（ワルファリン、ヘパリン、ダビガトラン、アスピリン、クロピドグレルなど）、血栓を溶かす薬、痛み止め（ジクロフェナク、ナプロキセンなど）、抗うつ薬（SSRI・SNRI）：出血しやすくなります","この薬の血中濃度を上げる薬：不整脈・心臓の薬（キニジン、ベラパミル、アミオダロン、ジルチアゼム）、抗菌薬（エリスロマイシン、クラリスロマイシン、アジスロマイシン）、シクロスポリン、イトラコナゾール、HIVの薬（リトナビルなど）"],
+ preg:["妊娠中・妊娠の可能性がある方は、治療の利点が危険を上回る場合にだけ使います","授乳は、治療の利点と母乳の利点を考えて、続けるかやめるかを決めます"]});
+PI("rivaroxaban",{warn:["出血が起こることがあり、重い出血では命にかかわることがあります。出血や貧血のしるし（鼻血、あざ、黒い便など）に注意します","深部静脈血栓症・肺塞栓症のはじめの3週間（1日2回飲む期間）は、特に出血に注意します","静脈血栓症・Fontan手術後で使う方では、背骨の麻酔（脊椎・硬膜外麻酔）や腰椎穿刺と重なると、背中に血のかたまりができて手足がまひするおそれがあります"],
+ eff:["大人：心房細動（心臓の弁の病気によらないもの）の方の脳梗塞・全身の塞栓症を防ぎます","大人：深部静脈血栓症・肺塞栓症の治療と再発予防","子ども：静脈血栓症の治療と再発予防、心臓の手術（Fontan手術）の後に血栓ができるのを抑えます"],
+ dose:["心房細動：通常、1日1回15mgを食後に飲みます。腎臓の働きが落ちている方（クレアチニンクリアランス30〜49mL/分）は1日1回10mgにします。15〜29mL/分の方は、使うかどうかを慎重に決め、使う場合は1日1回10mgです","深部静脈血栓症・肺塞栓症（大人）：はじめの3週間は1回15mgを1日2回食後に、その後は1日1回15mgを食後に飲みます","子ども：静脈血栓症は体重30kg以上で1日1回15mgを食後に、Fontan手術後は体重50kg以上で1日1回10mgを飲みます","1日1回飲んでいる方が飲み忘れたら、すぐに1回分を飲み、翌日から毎日1回飲みます。2回分を一度に飲まず、次の服用まで12時間以上あけます"],
+ ci:["この薬でアレルギーを起こしたことがある方","出血している方（頭の中の出血、胃腸の出血など）","血が固まりにくくなる肝臓の病気、中等度以上の肝障害（Child-Pugh分類BまたはC）のある方","妊婦さん、妊娠している可能性のある方","急性細菌性心内膜炎の方","心房細動の方は腎不全（クレアチニンクリアランス15mL/分未満）、静脈血栓症などの方は重い腎障害（大人はクレアチニンクリアランス30mL/分未満）","一緒に使えない薬：HIVの薬（リトナビル、ダルナビル、ホスアンプレナビル、コビシスタットを含む薬）、抗真菌薬（イトラコナゾール、ポサコナゾール、ボリコナゾール、ミコナゾール、ケトコナゾール）の飲み薬・注射、新型コロナの薬エンシトレルビル、ロナファルニブ"],
+ se:["鼻血、歯ぐきの出血、目の結膜の出血、あざ・血腫","血尿、生理の出血が多い","貧血"],
+ sae:["出血：頭の中の出血・脳出血（急な頭痛、吐き気、意識がぼんやりする、片側の手足のまひ）、胃腸の出血（黒い便、血便、血を吐く）、目の出血、関節や筋肉の中の出血、脾臓の出血など","肝臓の障害（だるさ、白目や皮膚が黄色い）","間質性肺疾患（せき、血の混じったたん、息切れ、発熱）","血小板が減る（あざ、出血しやすい）","急性腎障害（尿が減る、むくみ、血尿）"],
+ inter:["ほかの血液をサラサラにする薬（ワルファリン、ヘパリン、アスピリン、クロピドグレルなど）、血栓を溶かす薬（アルテプラーゼなど）、痛み止め（ナプロキセン、ジクロフェナクなど）、抗うつ薬（SSRI・SNRI）：出血しやすくなります","この薬の血中濃度を上げる薬：抗真菌薬（フルコナゾール）、抗菌薬（クラリスロマイシン、エリスロマイシン）","この薬の効果を弱める薬・食品：リファンピシン、てんかんの薬（フェニトイン、カルバマゼピン、フェノバルビタール）、セイヨウオトギリソウ（セント・ジョーンズ・ワート）を含む食品"],
+ preg:["妊娠中・妊娠の可能性がある方は使いません","授乳しないことが望ましいとされています（母乳に移行するとの報告があります）"]});
+PI("dabigatran",{warn:["胃腸の出血などの出血で亡くなった例があります。出血や貧血のしるし（黒い便、鼻血、あざなど）に注意します"],
+ eff:["心房細動（心臓の弁の病気によらないもの）の方の脳梗塞・全身の塞栓症を防ぎます"],
+ dose:["通常、1回150mg（75mgカプセルを2個）を1日2回飲みます。必要に応じて1回110mg（110mgカプセルを1個）を1日2回に減らします","中等度の腎障害（クレアチニンクリアランス30〜50mL/分）の方、P糖蛋白阻害薬（ベラパミルなど）を飲んでいる方、70歳以上の方、胃腸の出血を起こしたことのある方は、1回110mgを1日2回にすることを考えます","コップ1杯程度の水で飲みます。カプセルは開けずに飲みます","飲み忘れたら、同じ日のうちにできるだけ早く1回分を飲み、次の服用まで6時間以上あけます。2回分を一度に飲まないでください"],
+ ci:["この薬でアレルギーを起こしたことがある方","透析中の方を含む重い腎障害（クレアチニンクリアランス30mL/分未満）のある方","出血している方、出血しやすい方、血が止まりにくい方","出血の危険が高い病変のある方（6か月以内の出血性脳卒中を含む）","背骨の硬膜外カテーテルが入っている方、抜いて1時間以内の方","イトラコナゾール（飲み薬）を使っている方"],
+ se:["消化不良、胃や食道の炎症、吐き気、おなかの不快感・痛み、嘔吐","あざ・皮下出血、鼻血、血尿","胸の痛み、むくみ"],
+ sae:["出血：胃腸の出血（黒い便、血を吐く）、頭の中の出血（急な頭痛、吐き気、意識がぼんやりする、片側の手足のまひ）、脾臓の出血など","間質性肺炎（せき、息苦しさ、発熱）","アナフィラキシー（じんま疹、顔のはれ、息苦しさ）","急性肝不全・肝臓の障害（だるさ、白目や皮膚が黄色い）","食道の潰瘍・炎症（飲み込むときの痛み、胸の奥の痛み、強い胸やけ）","急性腎障害（尿が減る、むくみ、血尿）"],
+ inter:["ほかの血液をサラサラにする薬（アスピリン、クロピドグレル、ワルファリン、ヘパリンなど）、血栓を溶かす薬、痛み止め（ジクロフェナクなど）、抗うつ薬（SSRI・SNRI）：出血しやすくなります","この薬の血中濃度を上げる薬（P糖蛋白阻害薬）：ベラパミル、アミオダロン、キニジン、タクロリムス、シクロスポリン、クラリスロマイシン、HIVの薬（リトナビルなど）など","この薬の効果を弱める薬・食品：リファンピシン、カルバマゼピン、セイヨウオトギリソウ（セント・ジョーンズ・ワート）を含む食品"],
+ preg:["妊娠中・妊娠の可能性がある方は、治療の利点が危険を上回る場合にだけ使います","授乳は、治療の利点と母乳の利点を考えて、続けるかやめるかを決めます"]});
+PI("warfarin",{warn:["抗がん薬のカペシタビンと一緒に使うと、この薬の効き目が強まり、出血して亡くなった例があります"],
+ eff:["血栓塞栓症（静脈血栓症、心筋梗塞、肺塞栓症、脳塞栓症、ゆっくり進む脳血栓症など）の治療と予防"],
+ dose:["血液検査（プロトロンビン時間・トロンボテスト。多くはPT-INRで表します）の値をもとに飲む量を決め、定期的に検査して量を調節します","大人の最初の量は、通常1日1回1〜5mgです。数日かけて目標の範囲に入るよう調節します。続けて飲む量は1日1回1〜5mg程度になることが多いです","子どもの続けて飲む量の目安は、12か月未満で1日に体重1kgあたり0.16mg、1歳以上15歳未満で0.04〜0.10mgです","急にやめると血栓ができるおそれがあるため、やめるときは少しずつ減らします"],
+ ci:["出血している方（血小板減少性紫斑病、血友病などの血が固まりにくい病気、生理中、手術時、消化管潰瘍、尿路の出血、血をはく、流産・出産直後など、頭の中の出血の疑い）","出血するおそれのある方（内臓の腫瘍、憩室炎、大腸炎、亜急性細菌性心内膜炎、重い高血圧、重い糖尿病など）","重い腎障害・重い肝障害のある方","脳・脊髄の手術やけがの後、日が浅い方","この薬でアレルギーを起こしたことがある方","妊婦さん、妊娠している可能性のある方","一緒に使えない薬：骨粗しょう症のビタミンK2（メナテトレノン：グラケー）、関節リウマチの薬イグラチモド（ケアラム）、抗真菌薬ミコナゾール（ゲル・注射・錠剤）"],
+ se:["発疹、かゆみ、じんま疹","吐き気・嘔吐、下痢","髪が抜ける","肝臓の検査値の変化"],
+ sae:["出血：脳出血（急な頭痛、吐き気、意識がぼんやりする、片側の手足のまひ）、臓器の出血、鼻血や歯ぐきなど粘膜の出血、皮下出血","皮膚の壊死（飲み始めのころに、皮膚が赤黒く痛む）","カルシフィラキシス（痛みのある紫色のあざを伴う、治りにくい皮膚の潰瘍）","肝臓の障害（だるさ、白目や皮膚が黄色い）","急性腎障害（尿が減る、むくみ、血尿）"],
+ inter:["納豆、クロレラ食品、青汁は効き目を弱めるので避けることが望ましいとされています。そのほかのビタミンKを含む食品、アルコール、セイヨウオトギリソウ（セント・ジョーンズ・ワート）を含む食品にも注意します","とても多くの薬で効き目が強まったり弱まったりします：抗菌薬・抗真菌薬（クラリスロマイシン、レボフロキサシン、フルコナゾールなど）、痛み止め（アスピリン、ロキソプロフェン、アセトアミノフェンなど）、抗てんかん薬（カルバマゼピン、フェニトイン、バルプロ酸など）、抗うつ薬（SSRI・SNRI）、不整脈の薬（アミオダロン）、甲状腺の薬、ステロイドなど","ほかの血液をサラサラにする薬（アスピリン、クロピドグレル、シロスタゾール、ヘパリン、DOACなど）：出血しやすくなります","アルツハイマー病の薬レカネマブ"],
+ preg:["妊娠中・妊娠の可能性がある方は使いません（赤ちゃんの骨や神経の異常、出血の報告があります）","使っている間は授乳を避けます（母乳に移り、赤ちゃんに出血が起こることがあります）"]});
+PI("statin",{eff:["アトルバスタチン（リピトール）・ロスバスタチン（クレストール）：高コレステロール血症、家族性高コレステロール血症"],
+ dose:["アトルバスタチン（リピトール）：通常、1日1回10mgを飲みます。重症の場合は、高コレステロール血症では1日20mgまで、家族性高コレステロール血症では1日40mgまで増やせます","ロスバスタチン（クレストール）：通常、1日1回2.5mgから始めます（早くLDLコレステロールを下げる必要があるときは5mgから）。4週以降に下がり方が足りなければ、少しずつ10mgまで増やせます。家族性高コレステロール血症などの重症の場合に限り、1日最大20mgまでです","ロスバスタチン（クレストール）：腎臓の働きが落ちている方（クレアチニンクリアランス30mL/分/1.73m²未満）は2.5mgから始め、1日最大5mgまでです"],
+ ci:["共通：この薬でアレルギーを起こしたことがある方","共通：肝臓の働きが落ちている方（急性肝炎、慢性肝炎の急な悪化、肝硬変、肝がん、黄疸）","共通：妊婦さん、妊娠している可能性のある方、授乳中の方","アトルバスタチン（リピトール）：C型肝炎の薬グレカプレビル・ピブレンタスビル（マヴィレット）を使っている方","ロスバスタチン（クレストール）：免疫抑制薬シクロスポリンを使っている方"],
+ se:["アトルバスタチン（リピトール）：肝臓の検査値（AST・ALT・γ-GTP）やCK（筋肉の酵素）が上がる（5%以上）。胃の不快感、下痢、便秘、発疹、めまい、不眠","ロスバスタチン（クレストール）：CKや肝臓の検査値が上がる（2〜5%未満）。腹痛、便秘、吐き気、筋肉痛、関節痛、頭痛、めまい、発疹"],
+ sae:["横紋筋融解症・ミオパチー（筋肉の痛み・力が入らない、尿が赤褐色）","免疫介在性壊死性ミオパチー（肩や太ももなど体の中心に近い筋肉の力が落ちる。薬をやめても続くことがあります）","重症筋無力症の発症・悪化（まぶたが下がる、物が二重に見える、疲れやすく力が入らない、飲み込みにくい）","肝炎・肝臓の障害（だるさ、吐き気、白目や皮膚が黄色い）","間質性肺炎（せき、息苦しさ、発熱）","ほかにも、過敏症（顔や唇のはれ）、血液の細胞が減る、重い皮膚の障害、アトルバスタチンでは高血糖・糖尿病、ロスバスタチンでは末梢神経障害（手足のしびれ・痛み）など"],
+ inter:["共通：フィブラート系の薬（ベザフィブラートなど）、ニコチン酸：横紋筋融解症が起こりやすくなります","共通：この薬の血中濃度を上げる薬：抗真菌薬（イトラコナゾールなど）、抗菌薬（エリスロマイシンなど）、HIVの薬（ロピナビル・リトナビルなど）、C型肝炎の薬など","アトルバスタチン（リピトール）：シクロスポリン、クラリスロマイシン、新型コロナの薬（ニルマトレルビル・リトナビル、エンシトレルビル）、グレープフルーツジュース、リファンピシン、ジゴキシン、経口避妊薬など","ロスバスタチン（クレストール）：ワルファリン（効き目が強まる）、胃薬の制酸剤（水酸化マグネシウム・水酸化アルミニウム）、抗血小板薬チカグレロル、痛風の薬フェブキソスタット、腎性貧血の薬（バダデュスタット、ロキサデュスタット）、タファミジスなど"],
+ preg:["妊娠中・妊娠の可能性がある方は使いません","授乳中の方は使いません"]});
+// ---- F ----
+PI("levetiracetam",{eff:["てんかんの部分発作（焦点発作。体の一部から始まり全身に広がる発作を含む）","ほかの抗てんかん薬で十分に効かない強直間代発作（全身のけいれん発作）に、ほかの薬と一緒に使う"],
+ dose:["成人では、1日1000mgを1日2回に分けて飲みます","症状により1日3000mgまで増減できます。増やすときは2週間以上あけて、1日1000mg以下ずつ増やします","腎臓の働き（クレアチニンクリアランス）に合わせて量と回数を調整します：50〜80mL/分未満は1日1000〜2000mg、30〜50mL/分未満は1日500〜1500mg、30mL/分未満は1日500〜1000mg。透析中の方は1日500〜1000mgに加え、透析のあとに250〜500mgを追加します","重い肝臓の病気のある方は、より少ない量から始めます","4歳以上の小児では体重で量が決まっています（1日20mg/kgから、最大60mg/kg）。体重50kg以上の小児は成人と同じ量です","やめるときは、少なくとも2週間以上かけて少しずつ減らします"],
+ ci:["この薬の成分、またはピロリドン誘導体（同じ系統の成分。ブリーバラセタムなど）で過敏症（アレルギー）を起こしたことがある方"],
+ se:["眠気（27.9%）、めまい（10.4%）、頭痛（11.8%）、不眠","鼻やのどの炎症（鼻咽頭炎 30.2%）","気分の変動、イライラ、気分の落ち込み、手のふるえ"],
+ sae:["イライラ・混乱・興奮・攻撃的になる、死にたい気持ちが出る（1%未満）：ご家族も変化に気をつけてください","重い皮膚の副作用（中毒性表皮壊死融解症、スティーブンス・ジョンソン症候群）・薬剤性過敏症症候群：発熱、発疹、水ぶくれ、のどの痛み、目の充血、口内炎、リンパ節の腫れ","血液の異常（白血球・血小板などが減る）：発熱、のどの痛み、あざ・出血しやすい","肝炎・肝不全（だるさ、黄疸）、膵炎（激しい腹痛、発熱、吐き気）","横紋筋融解症（筋肉の痛み、力が入らない、尿が赤褐色）、急性腎障害、悪性症候群（高熱、筋肉のこわばり、意識の変化）"],
+ inter:["添付文書に、飲み合わせに注意する薬として挙げられているものはありません"],
+ preg:["妊娠中・妊娠の可能性のある方：治療の利益が危険を上回る場合にだけ使います。妊娠中（特に後期）に血中濃度が下がるとの報告があります。生まれた赤ちゃんに薬の離脱症状が出ることがあります","授乳中：母乳に移行します。授乳を続けるかやめるかを検討します"]});
+PI("lamotrigine",{warn:["重い皮膚の副作用で亡くなった例もあります。決められた開始量・増やし方を超えないこと、増やす時期を早めないことが定められています（バルプロ酸と一緒の成人は、最初の2週間は1日おきに飲みます）","発疹に加えて、38℃以上の発熱、目の充血、唇や口の中のただれ、のどの痛み、全身のだるさ、リンパ節の腫れがあれば、すぐに薬をやめて受診してください。小児では特に起こりやすいとされています"],
+ eff:["てんかんの単剤療法：部分発作（焦点発作。全身に広がるものを含む）、強直間代発作、定型欠神発作","ほかの抗てんかん薬で十分に効かない場合の併用療法：部分発作、強直間代発作、レノックス・ガストー症候群の全般発作","双極性障害で、気分の波（躁・うつ）が再びあらわれるのを防ぐ"],
+ dose:["てんかん（成人・単剤）：最初の2週間は1日25mgを1日1回、次の2週間は1日50mgを1日1回、5週目は1日100mg（1日1回または2回）。その後1〜2週間ごとに1日100mgまでずつ増やし、維持量は1日100〜200mg。最大1日400mg（増やすときは1週間以上あけて100mgまでずつ）","バルプロ酸を一緒に飲む場合（成人）：最初の2週間は1回25mgを1日おき、次の2週間は1日25mgを1日1回。その後1〜2週間ごとに25〜50mgずつ増やし、維持量は1日100〜200mg（1日2回）","この薬の分解を早める薬（フェニトイン、カルバマゼピン、フェノバルビタール、プリミドン、リファンピシンなど）を一緒に飲み、バルプロ酸を飲まない場合（成人）：最初の2週間は1日50mgを1日1回、次の2週間は1日100mg（1日2回）、その後1〜2週間ごとに100mgまでずつ増やし、維持量は1日200〜400mg（1日2回）","双極性障害（成人・単剤）：最初の2週間は1日25mg、次の2週間は1日50mg、5週目は1日100mg、6週目以降は1日200mg（最大400mg）。バルプロ酸を一緒に飲む場合は6週目以降1日100mg（最大200mg）","小児では体重で量と増やし方が決まっています","やめるときは、発疹などですぐにやめる必要がある場合を除き、2週間以上かけて少しずつ減らします。飲まない期間があいたら、再開の量は処方医に確認します"],
+ ci:["この薬の成分で過敏症（アレルギー）を起こしたことがある方"],
+ se:["眠気（15%）、めまい","発疹","頭痛、不眠、不安・イライラ","吐き気・嘔吐・下痢などの胃腸の症状","物が二重に見える"],
+ sae:["重い皮膚の副作用（中毒性表皮壊死融解症、スティーブンス・ジョンソン症候群 0.5%、多形紅斑）：発熱、目の充血、顔の腫れ、唇・口の中・陰部のただれ、水ぶくれ、のどの痛み、全身のだるさ。飲み始めて8週間以内、バルプロ酸と一緒のとき、小児で多い","薬剤性過敏症症候群：発疹、発熱、リンパ節の腫れ、顔のむくみ、肝臓の障害。遅れて出ることがあり、発疹がないこともあります","血液の異常（再生不良性貧血、汎血球減少、無顆粒球症）、血球貪食症候群：発熱、のどの痛み、あざ・出血しやすい","肝炎・肝機能障害・黄疸（0.1%）","無菌性髄膜炎：首の後ろが硬い、発熱、頭痛、吐き気、意識がぼんやりする"],
+ inter:["バルプロ酸：この薬の効き目が長く続く（半減期が約2倍）ため、少ない量で使います","この薬の分解を早める薬（フェニトイン、カルバマゼピン、フェノバルビタール、プリミドン、リファンピシン、ロピナビル・リトナビル）：この薬の血中濃度が下がります","カルバマゼピン：めまい、ふらつき、物が二重に見える、吐き気が出たとの報告があります","経口避妊薬（ピル）：この薬の血中濃度が下がります。ピルの成分（レボノルゲストレル）の血中濃度も下がったとの報告があります。始める・やめるときは量の調整を考えます","リスペリドン：眠気が多いとの報告があります。アタザナビル＋リトナビルでこの薬の血中濃度が下がります"],
+ preg:["妊娠中・妊娠の可能性のある方：治療の利益が危険を上回る場合にだけ使います。海外の調査では大きな奇形の明らかな増加はありませんが、口唇口蓋裂が増えたとの報告もあります。妊娠中は血中濃度が下がることがあります","授乳中：授乳は避けます（母乳に移り、赤ちゃんに無呼吸、眠気、体重が増えないなどの報告があります）"]});
+PI("lacosamide",{eff:["てんかんの部分発作（焦点発作。全身に広がるものを含む）","ほかの抗てんかん薬で十分に効かない強直間代発作に、ほかの薬と一緒に使う"],
+ dose:["成人では、1日100mgから始め、1週間以上あけて増やし、維持量は1日200mgです。いずれも1日2回に分けて飲みます","症状により1日400mgまで増減できます。増やすときは1週間以上あけて、1日100mg以下ずつ増やします","重い腎臓の病気（クレアチニンクリアランス30mL/分以下）、軽度〜中等度の肝臓の病気の方は、成人で1日最大300mgとします。透析の方は透析のあとに追加することがあります","4歳以上の小児では体重で量が決まっています。体重50kg以上の小児は成人と同じ量です","やめるときは、少なくとも1週間以上かけて少しずつ減らします"],
+ ci:["この薬の成分で過敏症（アレルギー）を起こしたことがある方","重い肝臓の病気のある方"],
+ se:["めまい（17.8%）、頭痛、眠気","物が二重に見える、かすんで見える","吐き気、嘔吐","もの忘れ、手のふるえ、ふらつき"],
+ sae:["心臓の拍動の伝わりが悪くなる（房室ブロック）、脈が遅くなる、気を失う（いずれも1%未満）：脈が遅い・乱れる、ふらふらする、動悸、息切れ","重い皮膚の副作用（中毒性表皮壊死融解症、スティーブンス・ジョンソン症候群）・薬剤性過敏症症候群：発熱、発疹、水ぶくれ、のどの痛み、目の充血、口内炎","無顆粒球症（白血球の一部が極端に減る）：発熱、のどの痛み"],
+ inter:["心電図のPR間隔を延ばす作用のある薬：一緒に使うと、心臓の拍動の伝わりが悪くなる（房室ブロック）おそれがあります"],
+ preg:["妊娠中・妊娠の可能性のある方：治療の利益が危険を上回る場合にだけ使います","授乳中：母乳に移行します。授乳を続けるかやめるかを検討します"]});
+PI("perampanel",{eff:["てんかんの部分発作（焦点発作。全身に広がるものを含む）","ほかの抗てんかん薬で十分に効かない強直間代発作に、ほかの薬と一緒に使う"],
+ dose:["部分発作の単剤療法（成人・4歳以上の小児）：1日1回2mgを寝る前に飲むことから始め、2週間以上あけて2mgずつ増やします。維持量は1日1回4〜8mg、最大8mgです","部分発作の併用療法（成人・12歳以上）：1日1回2mgを寝る前から始め、1週間以上あけて2mgずつ増やします。維持量は1日1回4〜8mg、カルバマゼピン・フェニトイン・ホスフェニトインと一緒の場合は8〜12mg、最大12mgです","強直間代発作（成人・12歳以上、併用療法）：同じく2mgから1週間以上あけて2mgずつ増やし、維持量は1日1回8mg（カルバマゼピンなどと一緒の場合は8〜12mg）、最大12mgです","軽度〜中等度の肝臓の病気の方は、2週間以上あけて増やし、最大は軽度で1日8mg、中等度で1日4mgです","4歳以上12歳未満の小児の併用療法は、2週間以上あけて増やします"],
+ ci:["この薬の成分で過敏症（アレルギー）を起こしたことがある方","重い肝臓の病気のある方"],
+ se:["めまい（35.4%）、眠気（19.8%）","頭痛、ふらつき（運動失調）、ろれつが回りにくい","吐き気、嘔吐","疲れやすい、体重の増加、食欲の変化"],
+ sae:["イライラ（6.8%）、攻撃的になる（3.5%）、不安（1.5%）、怒り（1.1%）、幻覚（0.6%）、妄想（0.3%）、せん妄などの精神症状：自殺を図った例もあります。増量したとき、カルバマゼピンなどを一緒に飲んでいないときに多いとされます。ご家族も変化に気をつけてください"],
+ inter:["カルバマゼピン、フェニトイン、ホスフェニトイン：この薬の血中濃度が下がるので、量を調整します","この薬の分解を早める薬・食品（リファンピシン、フェノバルビタール、セイヨウオトギリソウ〈セント・ジョーンズ・ワート〉を含む食品）：この薬の血中濃度が下がる可能性があります","この薬の分解を遅くする薬（抗真菌薬イトラコナゾールなど）：この薬の血中濃度が上がる可能性があります","経口避妊薬（レボノルゲストレル）：ピルの効果が弱まる可能性があります","お酒：注意力や運動の働きの低下が強まることがあります"],
+ preg:["妊娠中・妊娠の可能性のある方：治療の利益が危険を上回る場合にだけ使います","授乳中：授乳を続けるかやめるかを検討します（動物で乳汁への移行あり）"]});
+PI("brivaracetam",{eff:["てんかんの部分発作（焦点発作。全身に広がるものを含む）"],
+ dose:["成人では、1日50mgを1日2回に分けて飲みます","症状により1日200mgを超えない範囲で増減できます","やめるときは、少しずつ減らします"],
+ ci:["この薬の成分、またはピロリドン誘導体（同じ系統の成分。レベチラセタムなど）で過敏症（アレルギー）を起こしたことがある方"],
+ se:["眠気（14.9%）、めまい（10.9%）","イライラ、不安、不眠","吐き気、食欲の低下、便秘、嘔吐","疲れやすい"],
+ sae:["攻撃的になる（0.3%）などの精神症状：イライラ、興奮、死にたい気持ちが出ることもあります。ご家族も変化に気をつけてください"],
+ inter:["リファンピシンなど（この薬の分解を早める薬）：この薬の血中濃度が下がるおそれがあります","カルバマゼピン：この薬の血中濃度が下がり、カルバマゼピンの分解されてできる成分が増えて副作用が強まるおそれがあります","フェニトイン：この薬の血中濃度が下がり、フェニトインの血中濃度が上がって副作用が強まるおそれがあります","お酒：注意力・記憶などの低下が強まるおそれがあります"],
+ preg:["妊娠中・妊娠の可能性のある方：治療の利益が危険を上回る場合にだけ使います","授乳中：母乳に移行します。授乳を続けるかやめるかを検討します"]});
+PI("carbamazepine",{eff:["てんかん：精神運動発作（意識が曇る焦点発作）、強直間代発作（全身のけいれん発作）、てんかんに伴う性格・精神の症状","躁病、躁うつ病の躁状態、統合失調症の興奮状態","三叉神経痛"],
+ dose:["てんかん・躁状態など（成人）：最初は1日200〜400mgを1〜2回に分けて飲み、効果が出るまで（通常1日600mg）少しずつ増やします。症状により1日1200mgまで増やせます","三叉神経痛（成人）：最初は1日200〜400mgから始め、通常1日600mgまでを分けて飲みます。症状により1日800mgまで増やせます","小児では年齢・症状に合わせて量が決まっています（てんかんでは通常1日100〜600mg）","眠気、吐き気、めまい、物が二重に見える、ふらつきは量が多すぎるサインのことが多く、その場合は減らします","やめるときは、少しずつ減らします"],
+ ci:["この薬の成分、または三環系抗うつ薬で過敏症（アレルギー）を起こしたことがある方","重い血液の病気のある方、心臓の拍動の伝わりが悪い（第Ⅱ度以上の房室ブロック）または脈がとても遅い（50回/分未満）方、ポルフィリン症の方","一緒に使えない薬：抗真菌薬（ボリコナゾール、イサブコナゾニウム）、新型コロナの飲み薬（ニルマトレルビル・リトナビル〈パキロビッド〉、エンシトレルビル〈ゾコーバ〉）、抗血小板薬チカグレロル（ブリリンタ）、肺高血圧の薬（タダラフィル〈アドシルカ〉、マシテンタン）、マラリアの薬（アルテメテル・ルメファントリン）、人工妊娠中絶の飲み薬（ミフェプリストン・ミソプロストール）","一緒に使えない薬（続き）：HIVの薬（リルピビリン、ドラビリン、カボテグラビル、ビクテグラビルなどの配合剤など）、C型肝炎の薬（グラゾプレビル、エルバスビル、ソホスブビル・ベルパタスビル、レジパスビル・ソホスブビル）"],
+ se:["眠気、ふらつき、めまい","発疹、かゆみ","吐き気・嘔吐、食欲不振、便秘、口の渇き","物が二重に見える、かすんで見える","だるさ、頭痛、肝機能の検査値の異常"],
+ sae:["重い皮膚の副作用（中毒性表皮壊死融解症、スティーブンス・ジョンソン症候群など）・過敏症症候群：発熱、目の充血、顔の腫れ、唇・口の中のただれ、水ぶくれ、のどの痛み、リンパ節の腫れ。ほとんどが飲み始めて3か月以内","血液の異常（再生不良性貧血、無顆粒球症、血小板減少など）：発熱、のどの痛み、あざ・出血しやすい","肝機能障害・黄疸、急性腎障害","心臓の異常（うっ血性心不全、房室ブロック、徐脈）：息切れ、むくみ、脈が遅い","低ナトリウム血症（SIADH）：だるさ、けいれん、意識の変化","ほかにも、アナフィラキシー、SLE様症状（発熱、関節痛、顔の発疹）、間質性肺炎、血栓塞栓症、無菌性髄膜炎、悪性症候群（高熱、筋肉のこわばり。急にやめたときにも）など"],
+ inter:["この薬は多くの薬の分解を早め、効き目を弱めます：抗凝固薬（ワルファリン、ダビガトラン、アピキサバン、リバーロキサバン）、ステロイド（プレドニゾロンなど）、ピル、ラモトリギン、ペランパネル、ドネペジル、タクロリムス・シクロスポリン、抗精神病薬・抗うつ薬など","この薬の血中濃度を上げて中毒症状（眠気、吐き気、めまい）が出やすくなる薬：抗菌薬（クラリスロマイシン、エリスロマイシン）、抗真菌薬（フルコナゾールなど）、ベラパミル、ジルチアゼム、シメチジン、オメプラゾール、フルボキサミン、イソニアジド、アセタゾラミド など","グレープフルーツジュース：この薬の血中濃度が上がるので飲まないようにします。セイヨウオトギリソウ（セント・ジョーンズ・ワート）を含む食品：この薬の血中濃度が下がるので避けます","バルプロ酸、フェニトイン、フェノバルビタール、プリミドン：互いに血中濃度が変わります","お酒（飲み過ぎは避ける）、ナトリウムを減らす利尿薬（低ナトリウム血症）、リチウム（錯乱・ふるえ）、メトクロプラミド（歩行障害など）、アセトアミノフェン（肝障害が起こりやすい）"],
+ preg:["妊娠中・妊娠の可能性のある方：治療の利益が危険を上回る場合にだけ使い、できるだけほかの抗てんかん薬との併用は避けます。二分脊椎などの奇形の報告があり、特にバルプロ酸との併用で奇形が多いとの報告があります。生まれた赤ちゃんに離脱症状や出血傾向が出ることがあります","授乳中：授乳しないことが望ましいとされています（母乳に移行）"]});
+PI("valproate",{eff:["各種てんかん（小発作、焦点発作、精神運動発作、混合発作）と、てんかんに伴う性格・行動の障害（不機嫌、怒りっぽさなど）","躁病、躁うつ病の躁状態","片頭痛発作が起こるのを抑える（予防）"],
+ dose:["デパケン錠（普通の錠剤）：てんかん・躁状態では1日400〜1200mgを1日2〜3回に分けて、片頭痛の予防では1日400〜800mgを1日2〜3回に分けて飲みます","デパケンR錠（徐放剤）：てんかん・躁状態では1日400〜1200mgを1日1〜2回に分けて、片頭痛の予防では1日400〜800mgを1日1〜2回に分けて飲みます","セレニカR（徐放剤の顆粒・錠）：てんかん・躁状態では400〜1200mgを1日1回、片頭痛の予防では400〜800mgを1日1回飲みます","片頭痛の予防では、どの製品も1日1000mgを超えないようにします。生活への支障がなくなったら一度やめて、続ける必要があるかを見直します","デパケンR錠・セレニカR：ほかのバルプロ酸の製品から切り替えるときは血中濃度が変わることがあるため、血中濃度を測ることが望ましいとされます","てんかんでやめるときは、少しずつ減らします"],
+ ci:["重い肝臓の病気のある方","尿素サイクル異常症の方（血液中のアンモニアが高くなる）","カルバペネム系の抗菌薬（メロペネム〈メロペン〉、イミペネム・シラスタチン〈チエナム〉、ドリペネム、ビアペネム、パニペネム・ベタミプロン、テビペネム〈オラペネム〉など）を使っている方：この薬の血中濃度が下がり発作が再発することがあります","片頭痛の予防に使う場合：妊娠中・妊娠の可能性のある方"],
+ se:["眠気","吐き気・嘔吐、食欲不振、胃の不快感、便秘","頭痛、ふらつき、めまい、不眠","髪が抜ける、体重の増加、手のふるえ","生理不順"],
+ sae:["劇症肝炎などの重い肝障害：だるさ、食欲不振、黄疸。飲み始めて6か月以内に多いとされます","高アンモニア血症による意識障害：意識がぼんやりする、反応が鈍い","血液の異常（重い血小板減少など）：あざ、出血しやすい、発熱","急性膵炎：激しい腹痛、発熱、吐き気・嘔吐","脳の萎縮、認知症のような症状（もの忘れ、反応が鈍い）、パーキンソン病のような症状（ふるえ、体のこわばり、歩きにくい）：やめると多くは1〜2か月で回復","ほかにも、重い皮膚の副作用・過敏症症候群、横紋筋融解症、低ナトリウム血症（SIADH）、腎臓の障害、間質性肺炎など"],
+ inter:["フェノバルビタール、フェニトイン、カルバマゼピン：この薬の効き目が弱まり、相手の薬の濃度が変わります。フェニトイン・フェノバルビタールとの併用で高アンモニア血症が起こりやすくなるおそれがあります","ラモトリギン（効き目が長く続く）、ベンゾジアゼピン系（ジアゼパム、ロラゼパム）、ワルファリン、三環系抗うつ薬、エトスクシミド：相手の薬の作用が強まることがあります","アスピリン、エリスロマイシン、シメチジン、クロバザム：この薬の作用が強まることがあります","リトナビルを含む薬（ニルマトレルビル・リトナビルなど）：この薬の作用が弱まることがあります","クロナゼパム：欠神発作が続く状態（欠神発作重積）の報告があります。クロザピン：心筋炎・白血球減少が強まる可能性があります"],
+ preg:["片頭痛の予防では、妊娠中・妊娠の可能性のある方には使いません","てんかん・躁状態では、治療上やむを得ない場合を除き、妊娠中は使いません。使う場合はできるだけ単独で使います。二分脊椎、心臓の奇形、口蓋裂などの報告、赤ちゃんの知能指数が低かった・自閉症が多かったとの海外の報告があります","授乳中：母乳に移行することがあります。授乳を続けるかやめるかを検討します"]});
+PI("clonazepam",{eff:["てんかんの小型（運動）発作：ミオクロニー発作、失立（無動）発作、点頭てんかん（幼児のけい縮発作など）","精神運動発作（意識が曇る焦点発作）","自律神経発作"],
+ dose:["成人・小児：最初は1日0.5〜1mgを1〜3回に分けて飲み、効果が出るまで少しずつ増やします。維持量は通常1日2〜6mgを1〜3回に分けて飲みます","乳児・幼児では体重で量が決まっています（最初は1日0.025mg/kg、維持量は通常1日0.1mg/kg）","眠気・ふらつきを避けるため少ない量から始めます。やめるときは少しずつ減らします"],
+ ci:["この薬の成分で過敏症（アレルギー）を起こしたことがある方","急性閉塞隅角緑内障の方（眼圧が上がるおそれ）","重症筋無力症の方（症状が悪くなるおそれ）"],
+ se:["眠気（24.7%）、ふらつき（15.6%）","めまい、体のバランスがとりにくい、力が入りにくい、ろれつが回りにくい","イライラ・興奮、気分が不安定、やる気が出ない","よだれ（唾液）や痰が増える","頭痛、不眠"],
+ sae:["依存性：長く飲んだあと急に減らす・やめると、けいれん、せん妄、ふるえ、不眠、不安、幻覚などの離脱症状","呼吸が弱くなる（0.1%未満）、睡眠中の呼吸が速くなる発作（0.1〜5%未満）","興奮、混乱","肝機能障害・黄疸：だるさ、白目や皮膚が黄色くなる"],
+ inter:["フェニトイン：互いの血中濃度が変わることがあり、フェニトインの濃度を測ることが望ましいとされます","眠気を強める薬（バルビツール酸系の抗てんかん薬、フェノチアジン系の薬など）、お酒：眠気や呼吸の抑制が強まることがあります。お酒は控えます","バルプロ酸：欠神発作が続く状態（欠神発作重積）の報告があります。MAO阻害薬：舞踏病（体が勝手に動く）の報告があります","てんかんの方には、ベンゾジアゼピンの作用を打ち消す薬（フルマゼニル）は使いません"],
+ preg:["妊娠中・妊娠の可能性のある方：治療の利益（お母さんの発作を防ぎ、赤ちゃんを低酸素から守る）が危険を上回る場合にだけ使います。同じ系統の薬で口唇裂・口蓋裂の増加の報告、出産後の赤ちゃんの哺乳困難・筋肉の力の低下・呼吸の抑制・離脱症状などの報告があります","授乳中：授乳は避けます（母乳に移行し、赤ちゃんに無呼吸や黄疸が強くなるおそれ）"]});
+// ---- G ----
+PI("levodopa",{eff:["パーキンソン病、パーキンソン症候群（メネシット・マドパーとも）"],
+ dose:["メネシット（レボドパ・カルビドパ）：初めて飲む方は、レボドパの量で1回100〜125mg、1日100〜300mgから始め、毎日または1日おきに100〜125mgずつ増やします。ふだんの量（標準）は1回200〜250mgを1日3回で、1日1,500mgを超えません（配合錠100は1日15錠まで、配合錠250は1日6錠まで）","マドパー（レボドパ・ベンセラジド）：初めて飲む方は、配合錠L100で1日1〜3錠（L50では2〜6錠）を1〜3回に分けて食後に飲み、2〜3日ごとに1日1〜2錠（L50では2〜4錠）ずつ増やします。ふだんの量は1日3〜6錠（L50では6〜12錠）です","レボドパだけの薬から切り替えるときは、最後に飲んでから8時間以上あけて始めます。量はそれまでのレボドパ量の約5分の1が目安です（メネシットは1日3回、マドパーは1日1〜3回に分けます）"],
+ ci:["閉塞隅角緑内障（目の圧が急に上がるタイプの緑内障）の方","この薬の成分でアレルギーを起こしたことがある方"],
+ se:["吐き気、食欲低下、吐く、便秘、口の渇き","体が勝手に動く（不随意運動）","眠気、めまい、頭痛、不眠、不安・いらいら","立ちくらみ、動悸","つば・尿・汗・便などが黒っぽく色づくことがあります"],
+ sae:["急に減らしたりやめたりしたときの悪性症候群：高熱、意識がぼんやりする、体の強いこわばり、ふるえ","幻覚・妄想・混乱、気分の落ち込み","前ぶれなく急に眠り込む（突発的睡眠）","急な目の痛み・かすみ・充血・頭痛・吐き気（閉塞隅角緑内障）","血液の異常：貧血（だるさ、息切れ）、血小板が減って出血しやすくなる。メネシットではほかに悪性黒色腫（ほくろのような皮膚のがん）"],
+ inter:["効きを弱める薬：抗精神病薬（クロルプロマジン、ハロペリドール、ペロスピロンなど）、レセルピン、テトラベナジン、パパベリン、イソニアジド、鉄剤","血圧の薬（メチルドパ、レセルピンなど）：血圧が下がりすぎることがあります","ほかのパーキンソン病の薬（抗コリン薬、アマンタジン、ブロモクリプチンなど）：幻覚などの精神の副作用（マドパーでは心臓・血管の副作用も）が強まることがあります","メマンチンなど：この薬の作用が強まるおそれがあります","マドパー：全身麻酔薬（ハロタンなど）で不整脈のおそれ。セレギリンなどのMAO-B阻害薬と一緒に使うときは、その薬の注意も確認します"],
+ preg:["妊娠中・妊娠の可能性がある方には、使わないことが望ましいとされています（動物実験で胎児への影響）","授乳中は、授乳を続けるか中止するかを検討します（母乳が出にくくなるおそれ）"]});
+PI("pramipexole",{warn:["前ぶれのない突然の眠り込みや強い眠気があり、自動車事故の報告があります。この薬を飲んでいる間は、車の運転、機械の操作、高い所での作業をしないでください"],
+ eff:["ビ・シフロール：パーキンソン病、中等度から高度の特発性レストレスレッグス症候群（むずむず脚症候群）","ミラペックスLA：パーキンソン病"],
+ dose:["ビ・シフロール（パーキンソン病）：1日0.25mgから始め、2週目に1日0.5mg、その後は1週間ごとに1日0.5mgずつ増やし、ふだんの量（標準）は1日1.5〜4.5mgで、1日4.5mgを超えません。1.5mg未満は朝夕食後の2回、1.5mg以上は毎食後の3回に分けます","ビ・シフロール（むずむず脚症候群）：1日1回、寝る2〜3時間前に飲みます。1日0.125mgから始め、通常0.25mgで、1日0.75mgを超えません。増やすときは1週間以上あけます","ミラペックスLA（1日1回の徐放錠）：1日1回0.375mgを食後に飲むことから始め、2週目に1日0.75mg、その後は1週間ごとに0.75mgずつ増やし、ふだんの量（標準）は1日1.5〜4.5mgで、1日4.5mgを超えません。できるだけ同じ時間帯に飲みます","腎臓の働きが落ちている方：ビ・シフロール（パーキンソン病）は、クレアチニンクリアランス50〜20mL/分で1日2回・最大1日2.25mg、20mL/分未満で1日1回・最大1日1.5mg。ミラペックスLAは、50〜30mL/分で最初の1週間は0.375mgを1日おき、最大1日2.25mg。30mL/分未満（透析中を含む）では使いません"],
+ ci:["妊娠中・妊娠の可能性がある方","この薬の成分でアレルギーを起こしたことがある方","ミラペックスLA：透析中の方を含む重い腎臓の障害（クレアチニンクリアランス30mL/分未満）がある方"],
+ se:["吐き気（ビ・シフロール29.9%、ミラペックスLA13.7%）、胃もたれ、便秘、食欲低下","眠気（ビ・シフロール16.8%、ミラペックスLA27.2%）、めまい、体が勝手に動く（ジスキネジア）、頭痛","口の渇き、立ちくらみ、足のむくみ","ギャンブル・買い物・食べすぎ・性的な衝動がやめられない（衝動制御障害）","急にやめたときの離脱症状（意欲低下、不安、うつ、疲れ、汗、痛み）"],
+ sae:["前ぶれなく急に眠り込む（突発的睡眠）","幻覚（ビ・シフロール15.4%、ミラペックスLA2.7%）・妄想・せん妄・興奮・混乱","急に減らしたりやめたりしたときの悪性症候群：高熱、意識がぼんやりする、体の強いこわばり、飲み込みにくい、汗","血液のナトリウムが下がる（SIADH）：だるさ、意識がぼんやりする、けいれん","横紋筋融解症（筋肉痛、力が入らない、尿が赤褐色）、肝機能障害"],
+ inter:["シメチジン、アマンタジン：腎臓からの排泄が減り、ジスキネジアや幻覚が強まることがあります","鎮静作用のある薬、アルコール：作用が強まるおそれ","効きを弱める薬：抗精神病薬（フェノチアジン系、ブチロフェノン系）、吐き気止めのメトクロプラミド、ドンペリドン","ほかのパーキンソン病の薬（レボドパ、抗コリン薬、アマンタジン、ドロキシドパなど。ミラペックスLAではエンタカポン、セレギリン、ゾニサミドも）：ジスキネジア・幻覚・混乱が強まることがあります"],
+ preg:["妊娠中・妊娠の可能性がある方には使いません","授乳中は、授乳を続けるか中止するかを検討します（母乳が出にくくなる可能性）"]});
+PI("ropinirole",{warn:["前ぶれのない突然の眠り込みや強い眠気があり、自動車事故の報告があります。この薬を飲んでいる間は、車の運転、機械の操作、高い所での作業をしないでください"],
+ eff:["パーキンソン病"],
+ dose:["レキップCR（1日1回の徐放錠）：1日1回2mgから始め、2週目に1日4mgとします","その後は必要に応じて、1週間以上あけて1日2mgずつ増やします。いつも1日1回で、1日16mgを超えません","空腹時は吐き気が出やすいため、食後に飲むのが望ましく、できるだけ同じ時間帯に飲みます","徐放錠なので、かんだり、割ったり、砕いたりせずにそのまま飲みます"],
+ ci:["妊娠中・妊娠の可能性がある方","この薬の成分でアレルギーを起こしたことがある方"],
+ se:["吐き気、便秘（5%以上）、腹痛、吐く","眠気、体が勝手に動く（ジスキネジア）（5%以上）、めまい","立ちくらみ、足のむくみ","ギャンブル・買い物・食べすぎ・性的な衝動がやめられない（衝動制御障害）","急にやめたときの離脱症状（意欲低下、不安、うつ、疲れ、汗、痛み）"],
+ sae:["前ぶれなく急に眠り込む（突発的睡眠、1.8%）、極度の眠気","幻覚（13.7%）・妄想・興奮・混乱・せん妄","悪性症候群（0.3%。始めたとき、減らしたとき、やめたときなど）：高熱、意識がぼんやりする、体の強いこわばり、ふるえ"],
+ inter:["効きを弱める薬：抗精神病薬、吐き気止めのメトクロプラミド、スルピリドなど","この薬の血中濃度を上げる薬：抗菌薬のシプロフロキサシン、抗うつ薬のフルボキサミンなど","高用量のエストロゲン（女性ホルモン）製剤：ロピニロールの濃度が上がったとの報告があります","ほかのパーキンソン病の薬：ジスキネジア・幻覚・混乱が出やすくなることがあります"],
+ preg:["妊娠中・妊娠の可能性がある方には使いません","授乳中は、授乳を続けるか中止するかを検討します（母乳が出にくくなるおそれ）"]});
+PI("rotigotine",{warn:["前ぶれのない突然の眠り込みや強い眠気があり、自動車事故の報告があります。貼っている間は、車の運転、機械の操作、高い所での作業をしないでください"],
+ eff:["パーキンソン病","中等度から高度の特発性レストレスレッグス症候群（むずむず脚症候群）：2.25mgと4.5mgのパッチのみ"],
+ dose:["パーキンソン病：1日1回4.5mgから始め、1週間ごとに1日4.5mgずつ増やし、ふだんの量（標準）は1日9〜36mgです。1日36mgを超えません","むずむず脚症候群：1日1回2.25mgから始め、1週間以上あけて1日2.25mgずつ増やし、ふだんの量（標準）は1日4.5〜6.75mgです。1日6.75mgを超えません","肩、上腕、お腹、わき腹、お尻、太もものいずれかの正常な皮膚に貼り、24時間ごとに貼り替えます。毎回貼る場所を変えます","やめるときは少しずつ減らします（目安：パーキンソン病は1日おきに4.5mgずつ、むずむず脚症候群は1日おきに2.25mgずつ）"],
+ ci:["妊娠中・妊娠の可能性がある方","この薬の成分でアレルギーを起こしたことがある方"],
+ se:["貼った場所のかぶれ・かゆみ・赤み（49.4%）","吐き気（22.5%）、吐く、便秘、食欲低下","眠気、体が勝手に動く（ジスキネジア）、頭痛、めまい、不眠","立ちくらみ","ギャンブル・買い物・食べすぎなどがやめられない（衝動制御障害）、急にやめたときの離脱症状"],
+ sae:["前ぶれなく急に眠り込む（突発的睡眠）","幻覚（7.6%）・妄想・せん妄・混乱","悪性症候群（急に減らした・やめたとき、一部の抗精神病薬を併用したとき）：高熱、意識がぼんやりする、体の強いこわばり、飲み込みにくい、汗","肝機能障害、横紋筋融解症（筋肉痛、力が入らない、尿が赤褐色）"],
+ inter:["効きを弱める薬：抗精神病薬（フェノチアジン系、ブチロフェノン系）、吐き気止めのメトクロプラミドなど","ほかのパーキンソン病の薬（レボドパ、抗コリン薬、アマンタジン、ドロキシドパ、エンタカポン、セレギリン、ゾニサミドなど）：ジスキネジア・幻覚・混乱が強まることがあります"],
+ preg:["妊娠中・妊娠の可能性がある方には使いません","授乳中は、授乳を続けるか中止するかを検討します（母乳が出にくくなるおそれ）"]});
+PI("rasagiline",{eff:["パーキンソン病"],
+ dose:["1日1回1mgを飲みます","軽い肝臓の障害（Child-Pugh A）がある方は、少ない量も考えます。中等度以上の肝臓の障害がある方には使いません"],
+ ci:["ほかのMAO阻害薬（セレギリン〈エフピー〉、サフィナミド〈エクフィナ〉）を使っている方","痛み止めのペチジン、トラマドール（トラマールなど）、タペンタドールを使っている方","多くの抗うつ薬を使っている方：三環系（アミトリプチリンなど）、四環系（マプロチリンなど）、SSRI（フルボキサミン、パロキセチン、セルトラリン、エスシタロプラム）、ボルチオキセチン、SNRI（ミルナシプラン、デュロキセチン、ベンラファキシン）、ミルタザピン","アトモキセチン、メチルフェニデート、リスデキサンフェタミン、メタンフェタミン、マジンドール、血管を縮める点鼻・点眼薬（ナファゾリン、トラマゾリン、テトラヒドロゾリン・プレドニゾロン、アプラクロニジン）を使っている方","中等度以上の肝臓の障害（Child-Pugh B・C）がある方、この薬の成分でアレルギーを起こしたことがある方"],
+ se:["体が勝手に動く（ジスキネジア、5%以上）","頭痛、めまい、異常な夢","吐き気、便秘、腹痛、口の渇き","関節痛、首の痛み、転びやすい"],
+ sae:["立ちくらみ・低血圧（2.4%）：転んで骨折するおそれ","日中の眠気、前ぶれなく急に眠り込む（突発的睡眠）","幻覚（2.7%）・せん妄・混乱","ギャンブル・買い物・食べすぎ・性的な衝動がやめられない（衝動制御障害）","セロトニン症候群：不安、興奮、混乱、発熱、筋肉のぴくつき、汗、脈が速い。急にやめたときの悪性症候群：体の強いこわばり、飲み込みにくい、発熱"],
+ inter:["レボドパ：ジスキネジアなどが強まるおそれ","トラゾドン（やめた直後）、デキストロメトルファン（せき止め）、セイヨウオトギリソウ（セント・ジョーンズ・ワート）を含む食品：セロトニンが増えすぎるおそれ","エフェドリン、メチルエフェドリン、プソイドエフェドリンなどを含む薬（かぜ薬など）：血圧が上がるおそれ","チラミンを多く含む飲食物（チーズ、ビール、赤ワインなど）：血圧が上がったとの報告があります","シプロフロキサシン：この薬の濃度が上がる。喫煙・フェニトイン：この薬の濃度が下がる可能性"],
+ preg:["妊娠中・妊娠の可能性がある方は、治療の利益が危険を上回るときだけ使います","授乳中は、授乳を続けるか中止するかを検討します（母乳への移行は不明）"]});
+PI("safinamide",{eff:["レボドパを含む薬で治療中のパーキンソン病で、薬の効果が切れやすくなる（ウェアリング・オフ）状態の改善"],
+ dose:["レボドパを含む薬と一緒に使います。1日1回50mgを飲みます。症状に応じて1日1回100mgにできます","中等度の肝臓の障害（Child-Pugh B）がある方は、1日50mgを超えません"],
+ ci:["ほかのMAO阻害薬（セレギリン、ラサギリン）を使っている方","痛み止めのペチジン、トラマドール（トラマール、トラムセットなど）、タペンタドールを使っている方","多くの抗うつ薬を使っている方：三環系（アミトリプチリンなど）、四環系（マプロチリンなど）、SSRI（フルボキサミン、パロキセチン、セルトラリン、エスシタロプラム）、ボルチオキセチン、SNRI（ミルナシプラン、デュロキセチン、ベンラファキシン）、ミルタザピン","アトモキセチン、フェンフルラミン、メチルフェニデート、リスデキサンフェタミン、メタンフェタミン、マジンドール、血管を縮める点鼻・点眼薬（ナファゾリン、トラマゾリン、テトラヒドロゾリン・プレドニゾロン、アプラクロニジン）を使っている方","重い肝臓の障害（Child-Pugh C）がある方、妊娠中・妊娠の可能性がある方、この薬の成分でアレルギーを起こしたことがある方"],
+ se:["体が勝手に動く（ジスキネジア、12.4%）","不眠、頭痛、めまい","吐き気、便秘","立ちくらみ、血圧が上がる・下がる","転びやすい"],
+ sae:["幻視（3.2%）・幻覚などの精神症状","日中の眠気、前ぶれなく急に眠り込む（突発的睡眠）","ギャンブル・買い物・食べすぎ・性的な衝動がやめられない（衝動制御障害）","セロトニン症候群：不安、興奮、混乱、発熱、筋肉のぴくつき、汗、脈が速い","急にやめたときの悪性症候群：高熱、意識がぼんやりする、体の強いこわばり"],
+ inter:["トラゾドン（やめた直後）、デキストロメトルファン（せき止め）：セロトニンが増えすぎるおそれ","効きを弱める薬：レセルピン、抗精神病薬（クロルプロマジン、ハロペリドール）、スルピリド、メトクロプラミド","抗菌薬のリネゾリド：血圧が急に上がるおそれ","エフェドリン、メチルエフェドリン、プソイドエフェドリンなどを含む薬（かぜ薬など）：血圧が上がるおそれ"],
+ preg:["妊娠中・妊娠の可能性がある方には使いません","授乳は避けます"]});
+PI("entacapone",{eff:["レボドパ・カルビドパまたはレボドパ・ベンセラジドと一緒に使い、パーキンソン病で薬の効果が切れやすくなる（ウェアリング・オフ）症状を改善します"],
+ dose:["単独では使わず、必ずレボドパの薬と一緒に飲みます。1回100mgです。症状により1回200mgにできます","1日8回まで、1回200mg・1日1,600mgを超えません","肝臓の障害がある方、体重40kg未満の方では、1回200mgへの増量は慎重にします"],
+ ci:["悪性症候群・横紋筋融解症にかかっている、またはかかったことがある方","この薬の成分でアレルギーを起こしたことがある方"],
+ se:["体が勝手に動く（ジスキネジア、37.5%）","尿が赤褐色になる（14.4%。薬の色によるもの）","便秘（20.2%）、吐き気、下痢、腹痛","頭痛、めまい、不眠","皮膚・髪・爪の色が変わることがあります"],
+ sae:["急に減らしたりやめたりしたときの悪性症候群：高熱、意識がぼんやりする、体の強いこわばり、脈が速い","横紋筋融解症：筋肉痛、力が入らない、尿が赤褐色","日中の眠気、前ぶれなく急に眠り込む（突発的睡眠）","幻覚・幻視・幻聴・混乱","肝機能障害（胆汁うっ滞性肝炎など）：だるさ、皮膚や白目が黄色い"],
+ inter:["アドレナリン、ノルアドレナリン、イソプレナリン、ドパミンなど（吸入も含む）：脈が速くなる・不整脈・血圧の変動のおそれ","セレギリンなどのMAO-B阻害薬：血圧上昇のおそれ（セレギリンは1日10mgまで）","ワルファリン：血液が固まりにくくなる程度（INR）が変わるおそれ","鉄剤：鉄剤の効きが弱まるため2〜3時間以上あけて飲みます","イストラデフィリン：ジスキネジアが増えたとの報告があります"],
+ preg:["妊娠中・妊娠の可能性がある方は、治療の利益が危険を上回るときだけ使います","授乳中は、授乳を続けるか中止するかを検討します"]});
+PI("opicapone",{eff:["レボドパ・カルビドパまたはレボドパ・ベンセラジドと一緒に使い、パーキンソン病で薬の効果が切れやすくなる（ウェアリング・オフ）症状を改善します"],
+ dose:["1日1回25mgを飲みます","レボドパの薬を飲む前後と、食事の前後は、それぞれ1時間以上あけます","寝る前など、毎日決まった時間に飲みます"],
+ ci:["褐色細胞腫・パラガングリオーマなど、カテコールアミンを出す腫瘍がある方","悪性症候群、またはけがによらない横紋筋融解症にかかったことがある方","重い肝臓の障害（Child-Pugh C）がある方","この薬の成分でアレルギーを起こしたことがある方"],
+ se:["便秘（5%以上）、吐き気、口の渇き","めまい、眠りの異常、不眠、頭痛","立ちくらみ"],
+ sae:["体が勝手に動く（ジスキネジア、17.3%）","幻覚（4.4%）・幻視・幻聴・せん妄","日中の眠気、前ぶれなく急に眠り込む（突発的睡眠）"],
+ inter:["アドレナリン、ノルアドレナリン、イソプレナリン、ドパミンなど（吸入も含む）：脈が速くなる・不整脈・血圧の変動のおそれ","セレギリン、ラサギリンなどのMAO-B阻害薬：血圧上昇のおそれ","一部の抗うつ薬（アミトリプチリン、マプロチリン、ベンラファキシン、デュロキセチン、ミルタザピンなど）：血圧上昇のおそれ","鉄剤：同時に飲むと両方の効きが弱まる可能性。キニジン：この薬の効きが弱まる可能性"],
+ preg:["妊娠中・妊娠の可能性がある方は、治療の利益が危険を上回るときだけ使います","授乳中は、授乳を続けるか中止するかを検討します"]});
+PI("istradefylline",{eff:["レボドパを含む薬で治療中のパーキンソン病で、薬の効果が切れやすくなる（ウェアリング・オフ）状態の改善"],
+ dose:["レボドパを含む薬と一緒に使います。1日1回20mgを飲みます。症状により1日1回40mgにできます","中等度の肝臓の障害がある方、イトラコナゾールやクラリスロマイシンなど、この薬の分解を強く妨げる薬を飲んでいる方は、1日1回20mgまでです"],
+ ci:["妊娠中・妊娠の可能性がある方","重い肝臓の障害がある方","この薬の成分でアレルギーを起こしたことがある方"],
+ se:["体が勝手に動く（ジスキネジア、16.9%）","便秘（5.1%）、吐き気","眠気、めまい、頭痛、立ちくらみ","動悸、脈の乱れ"],
+ sae:["精神症状：幻視（4.5%）、幻覚（3.2%）、妄想、せん妄、不安、うつの悪化、ギャンブルなどがやめられない（衝動制御障害）など"],
+ inter:["この薬の作用を強める薬：抗真菌薬（イトラコナゾール、フルコナゾール）、抗菌薬（クラリスロマイシン、エリスロマイシン）など","この薬の作用を弱める薬・食品：リファンピシン、カルバマゼピン、セイヨウオトギリソウ（セント・ジョーンズ・ワート）を含む食品、喫煙","この薬が作用を強める薬：ミダゾラム、アトルバスタチン、ジゴキシンなど","エンタカポン：ジスキネジアが増えたとの報告があります"],
+ preg:["妊娠中・妊娠の可能性がある方には使いません","授乳中は、授乳を続けるか中止するかを検討します"]});
+PI("zonisamide-pd",{eff:["パーキンソン病（レボドパを含む薬にほかのパーキンソン病の薬を加えても十分な効果がない場合）","レビー小体型認知症に伴うパーキンソン症状（レボドパを含む薬を使っても残る場合）：25mg錠のみ"],
+ dose:["レボドパを含む薬と一緒に使います","パーキンソン病：1日1回25mgを飲みます。効果が切れやすくなる（ウェアリング・オフ）症状の改善には1日1回50mgです","レビー小体型認知症に伴うパーキンソン症状：1日1回25mgを飲みます"],
+ ci:["妊娠中・妊娠の可能性がある方","この薬の成分でアレルギーを起こしたことがある方"],
+ se:["眠気（6.7%）、食欲低下（5.2%）","体が勝手に動く（ジスキネジア）、めまい・ふらつき、気力の低下、頭痛","吐き気、口の渇き、便秘","体重の減少、汗が出にくくなる"],
+ sae:["悪性症候群：高熱、意識がぼんやりする、体の強いこわばり、飲み込みにくい、汗","重い皮膚の副作用（中毒性表皮壊死融解症、スティーブンス・ジョンソン症候群、過敏症症候群）：発熱を伴う発疹、水ぶくれ、目の充血、口内炎、リンパ節の腫れ","汗が出にくくなることによる熱中症：体温が上がる、顔のほてり、意識がぼんやりする","腎・尿路結石（腰やわき腹の痛み、血尿、排尿時の痛み）、急性腎障害","血液の異常（貧血、白血球や血小板が減る）、間質性肺炎（発熱、せき、息切れ）、肝機能障害、横紋筋融解症、幻覚・妄想・せん妄など"],
+ inter:["てんかんの薬（フェニトイン、カルバマゼピン、フェノバルビタール、バルプロ酸など）：てんかんの薬を減らしたりやめたりすると、この薬の濃度が上がることがあります","フェニトイン：フェニトインの濃度が上がり、目の揺れ・ろれつが回らない・ふらつきが出ることがあります","三環系・四環系抗うつ薬（アミトリプチリン、マプロチリンなど）：注意が必要とされています","効きを弱める薬：レセルピン、抗精神病薬（クロルプロマジン、ハロペリドール）、スルピリド、メトクロプラミド"],
+ preg:["妊娠中・妊娠の可能性がある方には使いません","授乳しないことが望ましいとされています（母乳に移行します）"]});
+PI("amantadine",{warn:["てんかんやけいれんを起こしやすい方では、発作が起きたり悪化したりすることがあります","妊娠中・妊娠の可能性がある方には使いません（形の異常が疑われる報告があります）","インフルエンザに使うのは特に必要と判断された場合だけです。A型以外のインフルエンザには効きません。インフルエンザで短期間使った方で自殺を図った報告があります"],
+ eff:["パーキンソン症候群","脳梗塞の後遺症による意欲・自発性の低下の改善","A型インフルエンザ（治療・予防。必要と判断された場合に限る）"],
+ dose:["パーキンソン症候群：はじめ1日100mgを1〜2回に分けて飲み、1週間後から1日200mgを2回に分けて飲みます。最大は1日300mgを3回に分けてです","脳梗塞後遺症：1日100〜150mgを2〜3回に分けて飲みます。12週で効果がなければ中止します","A型インフルエンザ：1日100mgを1〜2回に分けて飲みます。高齢の方と腎臓の障害がある方は1日100mgまでです","腎臓の働きが落ちている方は、飲む間隔を延ばすなどして量を調節します。透析が必要な方には使いません"],
+ ci:["透析が必要なほど重い腎臓の障害がある方","妊娠中・妊娠の可能性がある方、授乳中の方","この薬の成分でアレルギーを起こしたことがある方"],
+ se:["眠れない、眠気、不安、興奮、めまい、頭痛","便秘、下痢、食欲低下、吐き気","口の渇き、立ちくらみ","足のむくみ、皮膚の網目状の模様（網状皮斑）","目のかすみ、体が勝手に動く・ふるえ"],
+ sae:["急に減らしたりやめたりしたときの悪性症候群：高熱、意識がぼんやりする、体の強いこわばり、ふるえ","意識障害（昏睡を含む）、幻覚・妄想・せん妄・混乱、けいれん、筋肉のぴくつき（特に腎臓の働きが落ちていて量が多いとき）","重い皮膚の副作用（中毒性表皮壊死融解症、スティーブンス・ジョンソン症候群）：発熱を伴う発疹、水ぶくれ、目の充血","視力の低下を伴う角膜の障害、心不全（息切れ、むくみ）","肝機能障害、腎障害、横紋筋融解症（筋肉痛、力が入らない、尿が赤褐色）"],
+ inter:["ほかのパーキンソン病の薬（レボドパ、トリヘキシフェニジルなどの抗コリン薬、プラミペキソール、ドロキシドパ）、覚醒作用のある薬・飲食物（アルコール、カフェインなど）、マジンドール：幻覚・睡眠障害などが強まることがあります","利尿薬（ヒドロクロロチアジドなどのチアジド系、スピロノラクトンなどのカリウム保持性）：この薬の濃度が上がり、混乱・幻覚・ふらつきなどが出ることがあります","メマンチン、デキストロメトルファン、ケタミンなど：互いの作用が強まるおそれ"],
+ preg:["妊娠中・妊娠の可能性がある方には使いません（形の異常が疑われる報告）","授乳中は使いません（母乳に移行します）"]});
+// ---- H ----
+PI("donepezil",{eff:["アルツハイマー型認知症とレビー小体型認知症で、認知症の症状が進むのをゆるやかにします（病気そのものの進行を抑えるという成績は得られていません）"],
+ dose:["アルツハイマー型認知症：1日1回3mgから始め、1〜2週間後に5mgに増やします。高度のアルツハイマー型認知症では、5mgで4週間以上たってから10mgに増やします","レビー小体型認知症：1日1回3mgから始め、1〜2週間後に5mg、5mgで4週間以上たってから10mgに増やします。症状により5mgまで減らせます","3mgは胃腸の副作用を抑えるための量で、原則として1〜2週間を超えて続けません","レビー小体型認知症では、飲み始めて12週間までを目安に効果を確かめ、効果が副作用を上回らないときは中止します","ご家族や医療者が管理して飲みます"],
+ ci:["この薬の成分や、ピペリジン系の成分で過敏症（アレルギー）を起こしたことがある方"],
+ se:["食欲が落ちる、吐き気、嘔吐、下痢（いちばん多い副作用）","腹痛、便秘、よだれが増える","興奮、落ち着かない、眠れない、眠気、怒りっぽくなる","めまい、頭痛、ふるえ"],
+ sae:["脈が遅くなる・不整脈・心臓の動きの異常（めまい、気が遠くなる、失神）。心臓が止まることもあります","心筋梗塞・心不全（胸の痛み、息切れ、むくみ）","胃・十二指腸潰瘍、消化管からの出血（黒い便、血を吐く、強い腹痛）","手足のふるえ・動作が遅くなるなどのパーキンソン症状（レビー小体型認知症では起こりやすい）、けいれん","悪性症候群（高い熱、体がこわばる、汗が多い、意識がぼんやりする）、横紋筋融解症（筋肉の痛み・力が入らない、赤褐色の尿）","ほかにも肝臓の障害（黄疸）、脳出血、急性膵炎、急性腎障害、血小板が減って出血しやすくなる、などがあります"],
+ inter:["同じ働きの認知症の薬（ガランタミンなど）とは一緒に使いません","コリンの働きを強める薬（ベタネコール、ピリドスチグミン、ネオスチグミンなど）：作用が強く出ることがあります","手術の麻酔で使う筋弛緩薬（スキサメトニウム）：筋弛緩の作用が強まることがあります","この薬の分解を妨げる薬（イトラコナゾール、エリスロマイシン、キニジン、ブロモクリプチン、イストラデフィリンなど）と、分解を早める薬（カルバマゼピン、フェニトイン、フェノバルビタール、デキサメタゾン、リファンピシンなど）","抗コリン薬（トリヘキシフェニジル、ビペリデン、ブチルスコポラミン、アトロピンなど）：お互いの効果が弱まることがあります。痛み止め（非ステロイド性消炎鎮痛薬）：胃潰瘍に注意します"],
+ preg:["妊娠中：治療の利益が危険を上回ると判断される場合にだけ使います（動物実験で出生率の低下などの報告があります）","授乳中：治療と母乳の利益を考え、授乳を続けるかやめるかを検討します（動物で母乳への移行があります）"]});
+PI("galantamine",{eff:["軽度と中等度のアルツハイマー型認知症で、認知症の症状が進むのをゆるやかにします（病気そのものの進行を抑えるという成績は得られていません）"],
+ dose:["1日8mg（1回4mgを1日2回）から始め、4週間後に1日16mg（1回8mgを1日2回）に増やします","症状により1日24mg（1回12mgを1日2回）まで増やせます。増やすときは、前の量で4週間以上飲んでからにします","1日8mgは胃腸の副作用を抑えるための量で、原則として4週間を超えて続けません","中等度の肝臓の障害がある方：4mgを1日1回から始めて1週間以上、次に1日8mg（4mgを1日2回）を4週間以上飲んでから増やします。1日16mgを超えません","副作用を減らすため、食後に飲むのが望ましいです。ご家族や医療者が管理して飲みます","重い腎臓の障害（クレアチニンクリアランス9mL/分未満）や重い肝臓の障害（Child-Pugh分類C）がある方は、やむを得ない場合を除き使いません（禁忌ではなく、使用を避ける）"],
+ ci:["この薬の成分で過敏症（アレルギー）を起こしたことがある方"],
+ se:["吐き気（約15%）、嘔吐（約12%）、食欲が落ちる、下痢（多い副作用）","腹痛、便秘、胃の不快感","頭痛、めまい、眠れない","体重が減る、転びやすくなる"],
+ sae:["脈が遅くなる・心臓の電気の流れが途切れる・心電図の異常（めまい、気が遠くなる、失神）","急性汎発性発疹性膿疱症（熱が出て、赤い発疹と小さな膿の粒が全身にできる）","肝炎（だるさ、食欲低下、皮膚や白目が黄色くなる）","横紋筋融解症（筋肉の痛み、力が入らない、赤褐色の尿）"],
+ inter:["同じ働きの認知症の薬（ドネペジルなど）とは一緒に使いません","コリンの働きを強める薬（ベタネコール、ネオスチグミンなど）、手術の麻酔で使う筋弛緩薬（スキサメトニウム）：作用が強まることがあります","脈を遅くする薬（ジゴキシン、プロプラノロール・アテノロール・カルベジロールなどのβ遮断薬）：脈が著しく遅くなることがあります","この薬の分解を妨げる薬（アミトリプチリン、フルボキサミン、パロキセチン、キニジン、イトラコナゾール、エリスロマイシンなど）","抗コリン薬（アトロピン、ブチルスコポラミン、トリヘキシフェニジル、ビペリデンなど）、痛み止め（非ステロイド性消炎鎮痛薬）"],
+ preg:["妊娠中：治療の利益が危険を上回ると判断される場合にだけ使います","授乳中：治療と母乳の利益を考え、授乳を続けるかやめるかを検討します（動物で乳腺への移行があります）"]});
+PI("rivastigmine",{eff:["軽度と中等度のアルツハイマー型認知症で、認知症の症状が進むのをゆるやかにします（病気そのものの進行を抑えるという成績は得られていません）"],
+ dose:["1日1回4.5mgから始め、原則4週間ごとに4.5mgずつ増やし、1日1回18mgを続けます（18mgに届くまで12週間以上かかります）","状態により1日1回9mgから始め、原則4週間後に18mgに増やす方法もあります","背中・上腕・胸のどこかの健康な皮膚に貼り、24時間ごとに貼り替えます。1回に貼るのは1枚だけです","18mg未満は増やす途中の量です。吐き気・嘔吐が出たときは減らすか、治まるまで休みます。休みが4日程度なら前と同じか飲めていた量で再開、それ以外は開始量（4.5mgまたは9mg）から再開し、2週間以上あけて増やします","ご家族や医療者が管理して使います"],
+ ci:["この薬の成分や、カルバメート系の成分で過敏症（アレルギー）を起こしたことがある方"],
+ se:["貼った場所の赤み・かゆみ・むくみ、かぶれ（とても多い副作用）","吐き気、嘔吐、食欲が落ちる","下痢、腹痛、胃炎","めまい、頭痛、体重が減る"],
+ sae:["狭心症・心筋梗塞（胸の痛み）、脈が遅くなる・心臓の電気の流れが途切れる・心電図の異常、失神","脳卒中（片側の手足の麻痺、ろれつが回らない）、けいれん","激しい嘔吐（食道が裂けることもある）、胃・十二指腸潰瘍、胃腸からの出血（黒い便、血を吐く）","嘔吐や下痢が続くことによる脱水（口が渇く、尿が減る、ぐったりする）","幻覚、ひどく興奮する、せん妄・混乱","肝炎（だるさ、皮膚や白目が黄色くなる）"],
+ inter:["同じ働きの認知症の薬（ドネペジルなど）とは一緒に使いません","コリンの働きを強める薬（ベタネコール、ピリドスチグミン、ネオスチグミンなど）：吐き気・嘔吐・脈が遅くなるなどが出やすくなります","抗コリン作用のある薬（トリヘキシフェニジル、ビペリデン、ブチルスコポラミン、アトロピンなど）：お互いの効果が弱まることがあります","手術の麻酔で使う筋弛緩薬（スキサメトニウム）、痛み止め（非ステロイド性消炎鎮痛薬）"],
+ preg:["妊娠中：治療の利益が危険を上回ると判断される場合にだけ使います","授乳中：治療と母乳の利益を考え、授乳を続けるかやめるかを検討します（動物で母乳への移行があります）"]});
+PI("memantine",{eff:["中等度と高度のアルツハイマー型認知症で、認知症の症状が進むのをゆるやかにします（病気そのものの進行を抑えるという成績は得られていません）"],
+ dose:["1日1回5mgから始め、1週間に5mgずつ増やし、1日1回20mgを続けます","5mgから少しずつ増やすのは副作用を抑えるためで、20mgまで増やします","高度の腎臓の障害（クレアチニンクリアランス30mL/分未満）がある方は、続ける量を1日1回10mgとします","ご家族や医療者が管理して飲みます"],
+ ci:["この薬の成分で過敏症（アレルギー）を起こしたことがある方"],
+ se:["めまい、頭痛（飲み始めはめまい・眠気で転びやすい）","便秘、食欲が落ちる","血圧が上がる、体重が減る、むくみ","眠気、眠れない、落ち着かない、怒りっぽくなる"],
+ sae:["けいれん","失神・意識を失う","ひどく興奮する、攻撃的になる、妄想・幻覚、混乱・せん妄","肝臓の障害（だるさ、皮膚や白目が黄色くなる）","横紋筋融解症（筋肉の痛み、力が入らない、赤褐色の尿）","脈がとても遅くなる不整脈（めまい、気が遠くなる）"],
+ inter:["ドパミンの働きを強める薬（レボドパなど）：作用が強まることがあります","似た働きの薬（アマンタジン、デキストロメトルファン）：お互いの作用が強まることがあります","この薬の血中濃度を上げる薬（シメチジンなど腎臓から出る薬、アセタゾラミドなど尿をアルカリ性にする薬）","利尿薬ヒドロクロロチアジド：その薬の血中濃度が下がります"],
+ preg:["妊娠中：治療の利益が危険を上回ると判断される場合にだけ使います","授乳中：治療と母乳の利益を考え、授乳を続けるかやめるかを検討します（動物で母乳への移行があります）"]});
+PI("triptan",{eff:["片頭痛（発作のときの治療）。予防のためには使いません（5剤共通）"],
+ dose:["スマトリプタン（イミグラン錠50）：1回50mg。効かなければ2時間以上あけて追加できます。50mgで効果が不十分なときは次の発作から1回100mg。1日200mgまで","リザトリプタン（マクサルト錠・RPD錠10mg）：1回10mg。追加は2時間以上あけて。1日20mgまで","エレトリプタン（レルパックス錠20mg）：1回20mg。追加は2時間以上あけて。20mgで不十分なときは次の発作から40mg。1日40mgまで","ゾルミトリプタン（ゾーミッグRM錠2.5mg）：1回2.5mg。追加は2時間以上あけて。2.5mgで不十分なときは次の発作から5mg。1日10mgまで（重い肝障害やCYP1A2を妨げる薬と併用のときは1日5mg以内などと慎重に）","ナラトリプタン（アマージ錠2.5mg）：1回2.5mg。追加は4時間以上あけて。1日5mgまで（肝臓・腎臓の障害がある方は1日2.5mg）","全く効かなかった発作には追加しません。スマトリプタンの錠剤のあとに注射・点鼻を追加するときは2時間以上、注射のあと錠剤は1時間以上、点鼻のあと錠剤は2時間以上あけます"],
+ ci:["心筋梗塞の既往、狭心症などの心臓の血管の病気（またはその症状）、異型狭心症がある方","脳梗塞・脳出血などの脳血管障害や一過性脳虚血発作を起こしたことがある方、手足の血管の病気（末梢血管障害）がある方、コントロールされていない高血圧の方","重い肝臓の障害がある方（ゾルミトリプタンを除く4剤）。ナラトリプタンは重い腎臓の障害も、リザトリプタンは血液透析中の方も使えません","一緒に使えない薬：エルゴタミンを含む薬（クリアミンなど）、ほかのトリプタン（どちらも24時間以内に続けて使わない）。MAO阻害薬（使用中・中止2週間以内：スマトリプタン・リザトリプタン・ゾルミトリプタン）","リザトリプタン：プロプラノロール（インデラル）を使用中の方。エレトリプタン：リトナビル（ノービア）、ニルマトレルビル・リトナビル（パキロビッド）を使用中の方","この薬の成分で過敏症（アレルギー）を起こしたことがある方"],
+ se:["眠気、めまい、しびれ・感覚の異常","吐き気、嘔吐、口の渇き","胸・のど・首などの痛み、圧迫感・締めつけ感・重い感じ、熱感（多くは一時的ですが、強く出ることもあります）","だるさ、力が入らない、動悸"],
+ sae:["狭心症・心筋梗塞などの心臓の発作や不整脈（胸の痛み・圧迫感が続く、のどまで広がる）","アナフィラキシー（息苦しい、全身のじんましん、顔や唇の腫れ、血圧低下）","てんかん様の発作（けいれん）","WPW症候群の方での発作性頻脈（リザトリプタン・エレトリプタン・ゾルミトリプタン）","薬の使いすぎによる頭痛（頭痛がかえって増える）","ほかにも血管浮腫・中毒性表皮壊死融解症・呼吸困難・失神（リザトリプタン）などがあります"],
+ inter:["抗うつ薬（フルボキサミン、パロキセチン、セルトラリンなどのSSRI、ミルナシプラン、デュロキセチンなどのSNRI）：セロトニン症候群（不安、興奮、脈が速い、発熱、体のぴくつき、下痢など）に注意（5剤共通）","エレトリプタン：エリスロマイシン・クラリスロマイシン、イトラコナゾール、ベラパミル、エンシトレルビル、グレープフルーツジュースで血中濃度が上がり、デキサメタゾン、カルバマゼピン、リファンピシン、セント・ジョーンズ・ワートで下がります","ゾルミトリプタン：シメチジン、フルボキサミン、シプロフロキサシンなどのキノロン系抗菌薬で血中濃度が上がります","スマトリプタン：けいれんを起こしやすくする薬"],
+ preg:["妊娠中：治療の利益が危険を上回ると判断される場合にだけ使います（5剤共通）","授乳中：スマトリプタンは飲んでから12時間は授乳しないのが望ましい。エレトリプタンは授乳しないのが望ましい。リザトリプタン・ゾルミトリプタン・ナラトリプタンは授乳を続けるかやめるかを検討します"]});
+PI("lasmiditan",{eff:["片頭痛（発作のときの治療）。予防のためには使いません"],
+ dose:["1回100mgを片頭痛の発作のときに飲みます。状態に応じて1回50mgまたは200mgにできます","頭痛がいったん消えた後に再び起きたときは、24時間で合計200mgを超えない範囲でもう一度飲めます","頭痛が消えずに続いている発作に追加で飲む効果は確かめられていません。全く効かなかった発作には追加しません"],
+ ci:["この薬の成分で過敏症（アレルギー）を起こしたことがある方"],
+ se:["めまい（約19%）、眠気、だるさ・酔ったような感じ","手足のしびれ・ピリピリ感、感覚が鈍い、動きがぎこちない・歩きにくい","吐き気、動悸、力が入りにくい","副作用は量が多いほど出やすい傾向があります"],
+ sae:["セロトニン症候群（体のぴくつき・筋肉のこわばり、発熱、脈が速い、汗、ふるえ、下痢、不安・興奮・混乱）"],
+ inter:["お酒、眠気を起こす薬（中枢神経抑制薬）：眠気や考えにくさなどが強く出ることがあります","脈を遅くする薬（プロプラノロールなど）：脈がさらに遅くなることがあります","抗うつ薬（SSRI、SNRI、三環系抗うつ薬など）、MAO阻害薬：セロトニン症候群に注意","ジゴキシンなど：その薬の血中濃度を上げることがあります"],
+ preg:["妊娠中：治療の利益が危険を上回ると判断される場合にだけ使います（ウサギで胎児の心臓・血管の異常などの報告）","授乳中：治療と母乳の利益を考え、授乳を続けるかやめるかを検討します（動物で母乳への移行があります）"]});
+PI("rimegepant",{eff:["片頭痛の発作のときの治療と、発作の予防（月に複数回以上の発作か慢性片頭痛で、生活に支障がある方）"],
+ dose:["発作のとき：1回75mgを飲みます","予防：75mgを1日おき（隔日）に飲みます","いずれも1日の合計は75mgを超えません","予防では、飲み始めて3か月を目安に効果を確かめ、良くならなければ中止を考えます","口の中で溶ける錠剤です。舌の上か舌の下で溶かし、水なしで飲みます（水で飲んだデータはありません）。乾いた指でシートから出し、出したまま保管しません","末期の腎不全（eGFR 15mL/分/1.73m²未満）や重い肝臓の障害（Child-Pugh分類C）の方は、使用を避けるのが望ましいとされています"],
+ ci:["この薬の成分で過敏症（アレルギー）を起こしたことがある方"],
+ se:["便秘（1%以上）","吐き気、下痢、めまい","発疹、かゆみ、眠気、腹痛など（まれ）"],
+ sae:["過敏症（息苦しい、発疹、顔や唇の腫れ、アナフィラキシー）。飲んで数日たってから重い症状が出ることもあります"],
+ inter:["この薬の血中濃度を大きく上げる薬（クラリスロマイシン、イトラコナゾール、リトナビルなど）：一緒に使うのは避けるのが望ましい","血中濃度を上げる薬（ジルチアゼム、エリスロマイシン、フルコナゾール、シクロスポリン、ベラパミル、キニジンなど）","血中濃度を下げる薬・食品（フェノバルビタール、リファンピシン、ボセンタン、エファビレンツ、モダフィニル、セント・ジョーンズ・ワート）：一緒に使うのは避けるのが望ましい"],
+ preg:["妊娠中：治療の利益が危険を上回ると判断される場合にだけ使います","授乳中：治療と母乳の利益を考え、授乳を続けるかやめるかを検討します（母乳への移行は少量と報告されています）"]});
+PI("lomerizine",{eff:["片頭痛（発作を起こりにくくする予防の薬）。月2回以上の発作で生活に支障がある方に使います。起きた頭痛を止める薬ではありません"],
+ dose:["1回5mgを1日2回、朝食後と夕食後、または寝る前に飲みます","症状に応じて増減しますが、1日20mgを超えません","頭痛が消えたり軽くなって生活に支障がなくなったら、いったん中止して続ける必要があるか検討します"],
+ ci:["頭の中の出血（頭蓋内出血）がある、またはその疑いがある方","脳梗塞を起こしたばかり（急性期）の方","妊娠中または妊娠の可能性がある方","この薬の成分で過敏症（アレルギー）を起こしたことがある方"],
+ se:["眠気、めまい、ふらつき、頭痛・頭が重い、頭がぼーっとする","吐き気、腹痛、下痢、便秘、食欲が落ちる","肝臓の検査値の上昇（1〜5%）","発疹、血圧が下がる、だるさ"],
+ sae:["気分が落ち込む（抑うつ）","手足のふるえ、動作が遅くなるなどのパーキンソン症状（錐体外路症状）"],
+ inter:["血圧を下げる薬：お互いの作用が強まることがあります"],
+ preg:["妊娠中：使えません（動物実験で奇形の報告があります）","授乳中：授乳しないのが望ましいです（動物で母乳への移行があります）"]});
+PI("cgrp-mab",{eff:["片頭痛の発作の予防（月に複数回以上の発作か慢性片頭痛で、ほかの治療を行っても生活に支障がある方）。起きた頭痛を止める薬ではありません（3剤共通）"],
+ dose:["ガルカネズマブ（エムガルティ）：初回に240mg、その後は1か月ごとに120mgを皮下注射します","フレマネズマブ（アジョビ）：4週間に1回225mg、または12週間に1回675mgを皮下注射します。間隔を変えるときは、変更後の初回を前の予定日に注射します","エレヌマブ（アイモビーグ）：4週間に1回70mgを皮下注射します","効果は、始めてから3か月（フレマネズマブの12週間ごとは6か月）を目安に確かめ、良くならなければ中止を考えます","自己注射（エムガルティ・アイモビーグ）は、最初は医療機関で行い、十分な練習のあとに始めます。使った注射器は再使用せず、教わった方法で捨てます"],
+ ci:["この薬の成分で重い過敏症（アレルギー）を起こしたことがある方（エレヌマブは過敏症を起こしたことがある方）"],
+ se:["注射した場所の痛み・赤み・かゆみ・腫れ・しこり・内出血（多い）","便秘（特にエレヌマブ）","かゆみ、じんましん、発疹"],
+ sae:["重い過敏症（アナフィラキシー、顔や唇・のどの腫れ、じんましん、息苦しい）。注射の数日後に出たり、長引いたりすることもあります（3剤共通）","エレヌマブ：重い便秘（お腹が張る、便が出ない、腸閉塞）。多くは最初の注射の後に起こります"],
+ inter:["添付文書に併用注意の記載はありません（3剤とも）。エレヌマブは腸の動きを弱める薬と一緒のとき便秘が起こりやすいおそれがあります"],
+ preg:["妊娠中：治療の利益が危険を上回ると判断される場合にだけ使います（抗体は胎盤を通るため）","授乳中：治療と母乳の利益を考え、授乳を続けるかやめるかを検討します（母乳への移行は不明）"]});
+// ---- I ----
+PI("pregabalin",{eff:["神経障害性疼痛（傷ついた神経から出る痛み）","線維筋痛症に伴う痛み（国際的な基準で確定診断された場合）"],
+ dose:["神経障害性疼痛：1日150mgを2回に分けて飲むことから始め、1週間以上かけて1日300mgまで増やします。1日の最高量は600mgで、いつも1日2回に分けて飲みます","線維筋痛症：1日150mgを2回に分けて始め、1週間以上かけて1日300mgまで増やした後、1日300〜450mgで続けます。1日の最高量は450mgです","腎臓の働き（クレアチニンクリアランス、mL/分）で量を決めます（神経障害性疼痛の1日量）：60以上は150〜600mg、30以上60未満は75〜300mg、15以上30未満は25〜150mg、15未満は25〜75mg","血液透析を受けている方は、腎臓の働きに応じた量に加えて、透析の後に追加で飲みます（神経障害性疼痛では1回25〜150mg）","やめるときは、少なくとも1週間以上かけて少しずつ減らします"],
+ ci:["この薬の成分でアレルギーを起こしたことがある方"],
+ se:["めまい・ふらつき、眠気（それぞれ20%以上）、頭痛、体のバランスがとりにくい","むくみ、体重の増加、口の渇き、疲れやすさ","物がぼやける・二重に見える・視力の低下","便秘、吐き気、下痢、腹痛","転んだりつまずいたりしやすくなる"],
+ sae:["めまい・眠気・意識がなくなる（転んで骨折した例があります）","心不全・肺に水がたまる（息切れ、むくみ、体重が急に増える）","横紋筋融解症（筋肉の痛み・脱力、赤褐色の尿）、腎不全（尿が減る）","血管性浮腫（顔・唇・のどの腫れ）、ショック・アナフィラキシー、重い皮膚の症状（発熱を伴う発疹、口内炎、目の充血）","低血糖（冷や汗、ふるえ、だるさ、意識がぼんやりする）、間質性肺炎（せき、息切れ、発熱）","ほかにも、劇症肝炎・肝機能障害（だるさ、白目が黄色い）など"],
+ inter:["眠気を強める薬・お酒：睡眠薬・抗不安薬（ロラゼパムなど）、医療用麻薬（オキシコドンなど）。呼吸が弱くなる・意識が低下したとの報告があります","顔や口の腫れ（血管性浮腫）を起こしやすくする薬：アンジオテンシン変換酵素（ACE）阻害薬など","むくみを起こしやすくする薬：チアゾリジン系の糖尿病の薬（むくみ・心不全に注意）"],
+ preg:["妊娠中：治療の利益が危険を上回るときだけ使います。妊娠中に使った方の赤ちゃんに離脱症状が出た報告があります","授乳中：授乳は避けます（母乳に移ります）"]});
+PI("mirogabalin",{eff:["神経障害性疼痛（傷ついた神経から出る痛み）"],
+ dose:["1回5mgを1日2回から始め、1週間以上あけて1回量を5mgずつ増やし、1回15mgを1日2回飲みます。1回10〜15mgの範囲で調整し、1日2回飲みます","腎臓の働き（クレアチニンクリアランス、mL/分）で量を決めます。60以上90未満は1日10〜30mg（1回5mg1日2回から始め、1回15mg1日2回が目安）","30以上60未満は1日5〜15mg（1回2.5mg1日2回から始め、1回7.5mg1日2回が目安）","30未満（血液透析の方を含む）は1日2.5〜7.5mg（1回2.5mg1日1回から始め、1回7.5mg1日1回が目安）","やめるときは、少しずつ減らします"],
+ ci:["この薬の成分でアレルギーを起こしたことがある方"],
+ se:["眠気、めまい・ふらつき（5%以上）","むくみ（5%以上）、体重の増加","物がぼやける、立ちくらみ、頭痛、眠れない","便秘、口の渇き、食欲の変化"],
+ sae:["めまい・眠気・意識がなくなる（転んで骨折するおそれ）","肝機能障害（だるさ、食欲がない、白目が黄色い）","腎機能障害（尿が減る、むくみ）"],
+ inter:["プロベネシド（痛風の薬）、シメチジン（胃薬）：この薬の作用が強まるおそれがあります","ロラゼパム（抗不安薬）、お酒：注意力やバランスの低下が強まるおそれがあります"],
+ preg:["妊娠中：治療の利益が危険を上回るときだけ使います。同じ仕組みの薬（ガバペンチン、プレガバリン）で、赤ちゃんに離脱症状が出た報告があります","授乳中：治療と母乳の利益を考えて、授乳を続けるかやめるかを決めます"]});
+PI("duloxetine",{eff:["うつ病・うつ状態","次の病気に伴う痛み：糖尿病性神経障害、線維筋痛症、慢性腰痛症、変形性関節症"],
+ dose:["うつ病・うつ状態、糖尿病性神経障害の痛み：1日1回朝食後に40mg。1日20mgから始め、1週間以上あけて20mgずつ増やします。効果が不十分なときは1日60mgまで","線維筋痛症・慢性腰痛症・変形性関節症の痛み：1日1回朝食後に60mg。1日20mgから始め、1週間以上あけて20mgずつ増やします","やめるときは、急にやめずに少しずつ減らします","カプセルの中身を砕いたり、すりつぶしたりしないで飲みます"],
+ ci:["この薬の成分でアレルギーを起こしたことがある方","MAO阻害薬（セレギリン、ラサギリン、サフィナミド：パーキンソン病の薬）を使っている方、やめてから2週間以内の方","肝臓や腎臓の働きが高度に低下している方","コントロールできていない閉塞隅角緑内障の方"],
+ se:["眠気（24.3%）、頭痛、めまい","吐き気（22.4%）、口の渇き（12.8%）、便秘（12.4%）、食欲の低下、下痢","眠れない、立ちくらみ、しびれ感、ふるえ","だるさ、動悸、血圧の上昇、汗が多い"],
+ sae:["セロトニン症候群（不安・興奮、汗、発熱、筋肉のこわばり、手足のぴくつき、脈が速い）","悪性症候群（高熱、筋肉のこわばり、飲み込みにくい、意識がぼんやりする）","血液のナトリウムの低下（だるさ、頭痛、けいれん、意識障害）","けいれん、幻覚、肝機能障害・黄疸（だるさ、白目が黄色い）","重いアレルギー・重い皮膚の症状、急な血圧の上昇（激しい頭痛）、尿が出ない","ほかにも、気分の変化（不安、イライラ、攻撃的になる、死にたい気持ち）に注意します（重要な注意）"],
+ inter:["セロトニンを強める薬・食品：リチウム、ほかの抗うつ薬（SSRI・SNRI・三環系）、トラマドール、トリプタン（片頭痛の薬）、リネゾリド、セント・ジョーンズ・ワート含有食品など","この薬の血中濃度を上げる薬：フルボキサミン、シプロフロキサシン、パロキセチン、キニジンなど","この薬が血中濃度を上げる薬：三環系抗うつ薬（アミトリプチリンなど）、ペルフェナジン、プロパフェノン・フレカイニド（不整脈の薬）、ピモジド","出血しやすくなる薬：ワルファリン、アスピリンなどの痛み止め、抗精神病薬など","眠気を強める薬・お酒（お酒は肝臓の悪化も）、血圧の薬の効果を弱める（クロニジンなど）、アドレナリンの作用を強める"],
+ preg:["妊娠中：治療の利益が危険を上回るときだけ使います。妊娠の終わりごろに使うと、生まれた赤ちゃんに呼吸の異常・哺乳不良などが出た報告があります","授乳中：治療と母乳の利益を考えて、授乳を続けるかやめるかを決めます（母乳に移ります）"]});
+PI("spasticity",{eff:["バクロフェン（リオレサール）：脳卒中、脳性麻痺、脊髄の病気（痙性脊髄麻痺、頸部脊椎症、後縦靱帯骨化症など）、多発性硬化症、ALS、脊髄小脳変性症、脊髄損傷・頭部外傷の後遺症、脳・脊髄の手術の後遺症などによる手足のつっぱり（痙性麻痺）","チザニジン（テルネリン）：頸肩腕症候群・腰痛症による筋肉の緊張","チザニジン（テルネリン）：脳卒中、痙性脊髄麻痺、頸部脊椎症、脳性麻痺、脊髄損傷・頭部外傷の後遺症、脊髄小脳変性症、多発性硬化症、ALSによる手足のつっぱり（痙性麻痺）"],
+ dose:["バクロフェン（大人）：最初は1日5〜15mgを1〜3回に分けて食後に飲み、2〜3日ごとに1日5〜10mgずつ増やします。標準は1日30mgです","バクロフェン（子ども）：最初は1日5mgを1〜2回に分けて食後に飲み、2〜3日ごとに1日5mgずつ増やします。標準は4〜6才で1日5〜15mg、7〜11才で1日5〜20mg、12〜15才で1日5〜25mg（2〜3回に分けて食後）","バクロフェン：腎臓の働きが低下した方は少ない量から始めます。透析が必要な方は1日5mgから始めるなど慎重に使います。やめるときは少しずつ減らします","チザニジン（筋肉の緊張）：1日3mgを3回に分けて食後に飲みます","チザニジン（痙性麻痺）：1日3mgから始め、1日6〜9mgまで少しずつ増やし、3回に分けて食後に飲みます"],
+ ci:["共通：それぞれの薬の成分でアレルギーを起こしたことがある方","チザニジン：重い肝臓の病気のある方","チザニジン：フルボキサミン（抗うつ薬）、シプロフロキサシン（抗菌薬）を使っている方"],
+ se:["バクロフェン：眠気（9.8%）、吐き気、力が抜ける感じ","バクロフェン：頭痛、しびれ、気分の落ち込み、ふらつき・めまい、筋力の低下、食欲がない、口の渇き、尿もれ","チザニジン：眠気、頭痛、めまい・ふらつき、口の渇き、吐き気、食欲がない、だるさ、血圧の低下"],
+ sae:["バクロフェン：意識障害・呼吸が弱くなる（特に腎臓の働きが低下した方）","バクロフェン：依存（幻覚・錯乱など）","チザニジン：ショック・急な血圧の低下（顔色が悪い、冷や汗、脈が遅い、意識が遠のく。飲み始めや高齢の方、血圧の薬と一緒のときに注意）","チザニジン：心不全（息切れ、むくみ）、呼吸の障害（ぜいぜいする、ぜんそく発作）","チザニジン：肝炎・肝機能障害・黄疸（だるさ、吐き気、食欲がない、白目が黄色い）"],
+ inter:["共通：眠気を強める薬（睡眠薬・抗不安薬など）、お酒、血圧を下げる薬","バクロフェン：医療用麻薬（モルヒネなど）で血圧の低下・呼吸困難が強まるおそれ","チザニジンの血中濃度を上げる薬：アミオダロン・メキシレチン・プロパフェノン（不整脈の薬）、シメチジン、エノキサシン・ノルフロキサシン（抗菌薬）、経口避妊薬、チクロピジン","チザニジンの効果を弱めるもの：リファンピシン、喫煙"],
+ preg:["妊娠中（共通）：治療の利益が危険を上回るときだけ使います。バクロフェンでは赤ちゃんに離脱症状と思われるけいれんが出た報告があります","授乳中（共通）：治療と母乳の利益を考えて、授乳を続けるかやめるかを決めます"]});
+PI("oh-drugs",{eff:["ドロキシドパ（ドプス）：パーキンソン病（ヤール重症度3度）のすくみ足・立ちくらみ（ほかの薬で効果が不十分な場合）","ドロキシドパ（ドプス）：シャイ・ドレーガー症候群、家族性アミロイドポリニューロパチーの起立性低血圧・失神・立ちくらみ","ドロキシドパ（ドプス）：起立性低血圧のある血液透析の方の、めまい・ふらつき・立ちくらみ、だるさ、脱力感","ミドドリン（メトリジン）：本態性低血圧、起立性低血圧"],
+ dose:["ドロキシドパ（パーキンソン病）：1日100mgを1日1回から始め、1日おきに100mgずつ増やします。標準は1日600mgを3回に分けて。1日900mgを超えません","ドロキシドパ（シャイ・ドレーガー症候群など）：1日200〜300mgを2〜3回に分けて始め、数日〜1週間ごとに1日100mgずつ増やします。標準は1日300〜600mgを3回に分けて。1日900mgを超えません","ドロキシドパ（血液透析）：1回200〜400mgを透析開始の30分〜1時間前に飲みます。1回400mgを超えません。透析後に追加で飲まないでください。1か月で効果がなければ中止します","ミドドリン：大人は1日4mgを2回に分けて飲みます。重症の場合は1日8mgまで。子どもは1日4mgを2回に分けて、1日6mgまで","ミドドリン：腎臓の働きが重く低下した方は、飲む間隔をあけます"],
+ ci:["ドロキシドパ：閉塞隅角緑内障の方、妊娠中・妊娠の可能性がある方、重い末梢の血管の病気（糖尿病性壊疽など）がある血液透析の方","ドロキシドパ：イソプレナリンなどのカテコールアミン製剤を使っている方。使用中はハロタンなどの吸入麻酔薬を使えません","ミドドリン：甲状腺機能亢進症の方、褐色細胞腫・パラガングリオーマの方","共通：それぞれの薬の成分でアレルギーを起こしたことがある方"],
+ se:["ドロキシドパ：頭痛・頭が重い（3.4%）、血圧の上昇（2.2%）、動悸、めまい、幻覚","ドロキシドパ：吐き気、食欲がない、胃の不快感","ミドドリン：頭痛、吐き気、腹痛（いずれも1%未満）。横になったときの血圧の上昇に注意（動悸・頭痛はそのサインのことがあります）","ミドドリン：まれに鳥肌が立つ感じ、かゆみ、動悸、尿が近い"],
+ sae:["ドロキシドパ：悪性症候群（高熱、意識がぼんやりする、筋肉の強いこわばり、手足が勝手に動く）。量を変えたりやめたりしたときにも注意","ドロキシドパ：白血球・好中球・血小板の減少（発熱、のどの痛み、出血しやすい）","ミドドリン：添付文書に重大な副作用の記載はありません"],
+ inter:["ドロキシドパの作用を強めて血圧が上がりすぎるもの：MAO阻害薬、三環系抗うつ薬（イミプラミン、アミトリプチリンなど）、オキシトシン、エルゴタミン、抗ヒスタミン薬（クロルフェニラミンなど）、アメジニウム","ドロキシドパの作用を弱めるもの：α遮断作用のある薬（タムスロシン、ドキサゾシン、イフェンプロジルなど）、レセルピン、フェノチアジン系・ブチロフェノン系の薬、鉄剤","ドロキシドパはレボドパ・アマンタジンの作用を強めることがあります","ミドドリン：添付文書に飲み合わせの記載はありません"],
+ preg:["ドロキシドパ：妊娠中は使えません（禁忌）。授乳中は、治療と母乳の利益を考えて授乳を続けるかやめるかを決めます","ミドドリン：妊娠中は使わないことが望ましいとされています。授乳中は、治療と母乳の利益を考えて授乳を続けるかやめるかを決めます"]});
+PI("riluzole",{eff:["リルゾール（リルテック）：筋萎縮性側索硬化症（ALS）の治療と病気の進行を抑える（努力性肺活量が予測値の60%未満の方は効果が期待できず使いません）","エダラボン内用懸濁液（ラジカット）：ALSの機能障害の進行を抑える"],
+ dose:["リルゾール：1回50mg（1錠）を1日2回、朝と夕食前に飲みます（1日100mg）。増やしても効果は強まらず副作用が増えるため、決められた量を守ります","エダラボン：1回5mL（105mg）を1日1回、空腹時に飲みます。28日を1クールとし、第1クールは14日間毎日飲んで14日間休み、第2クール以降は14日間のうち10日間飲んで14日間休みます","エダラボン：起床時など8時間何も食べていないときに飲み、飲んだ後1時間は水以外を口にしません。8時間空けられないときは、低脂肪食の後4時間以上、軽食の後2時間以上あけて飲めます（高脂肪食の後は8時間以上）","エダラボン：口から飲めない場合は、鼻からの管や胃ろうから入れられます。入れた後は30mL以上の水で流します"],
+ ci:["リルゾール：肝臓の働きが重く低下している方、妊娠中・妊娠の可能性がある方","エダラボン：腎臓の働きが重く低下している方","共通：それぞれの薬の成分でアレルギーを起こしたことがある方"],
+ se:["リルゾール：肝機能の検査値の上昇（5%以上）、吐き気・嘔吐、食欲がない、便秘、下痢、腹痛","リルゾール：めまい、力が入らない感じ、発疹、貧血の検査値の変化","エダラボン：肝機能の検査値の上昇、下痢、だるさ"],
+ sae:["リルゾール：好中球の減少（発熱）、間質性肺炎（発熱、せき、息苦しい）、肝機能障害・黄疸（白目が黄色い）、アナフィラキシー","エダラボン：急性腎障害・ネフローゼ症候群（尿が減る、むくみ）","エダラボン：劇症肝炎・肝機能障害・黄疸、血小板・顆粒球の減少、播種性血管内凝固（出血しやすい）","エダラボン：急性肺障害（発熱、せき、息苦しい）、横紋筋融解症（筋肉の痛み・脱力、赤褐色の尿）、ショック・アナフィラキシー"],
+ inter:["リルゾール：CYP1A2を阻害する薬で血中濃度が上がるおそれ：テオフィリン、カフェイン、クロミプラミン・アミトリプチリン・イミプラミン（抗うつ薬）、ジクロフェナク（痛み止め）、エノキサシン（抗菌薬）など","エダラボン：抗菌薬（セファゾリン、セフォチアム、ピペラシリンなど）と一緒に使うと腎機能障害が悪くなるおそれ"],
+ preg:["リルゾール：妊娠中は使えません（禁忌）。授乳はしないことが望ましいとされています","エダラボン：妊娠中は使わないことが望ましいとされています。授乳中は、治療と母乳の利益を考えて授乳を続けるかやめるかを決めます"]});
+PI("modafinil",{warn:["あらかじめ登録された医師・薬剤師のいる医療機関・薬局でだけ処方・調剤されます"],
+ eff:["次の病気に伴う日中の強い眠気：ナルコレプシー、特発性過眠症、CPAPなどで治療中の閉塞性睡眠時無呼吸症候群（3か月以上治療しても眠気が残る場合）"],
+ dose:["1日1回200mgを朝に飲みます。1日300mgまで","眠れなくなるため、夕方以降は原則として飲みません"],
+ ci:["重い不整脈のある方","この薬の成分でアレルギーを起こしたことがある方"],
+ se:["頭痛（23.2%）、眠れない","動悸、口の渇き、体重の減少","めまい、眠気、イライラ・不安、吐き気、食欲がない、血圧の上昇"],
+ sae:["重い皮膚の症状（中毒性表皮壊死融解症、スティーブンス・ジョンソン症候群、多形紅斑：発熱を伴う発疹、口内炎、目の充血）","薬剤性過敏症症候群（発疹・発熱のあと、肝機能障害、リンパ節の腫れなど）","ショック・アナフィラキシー（じんましん、顔の腫れ、息苦しい、血圧の低下）","重い副作用ではありませんが、幻覚、妄想、死にたい気持ちなど心の症状、薬への依存に注意します（重要な注意）"],
+ inter:["血中濃度を下げる（効果を弱める）：経口避妊薬（エチニルエストラジオール）、シクロスポリン、トリアゾラム","作用を強める：昇圧薬（ノルアドレナリン、アドレナリン）、MAO阻害薬（セレギリン、ラサギリン、サフィナミド）、ワルファリン","血中濃度を上げる：プロトンポンプ阻害薬（胃薬）などCYP2C19で分解される薬","この薬の効果を弱める：フェノバルビタール"],
+ preg:["妊娠中：使わないことが望ましいとされています","授乳中：授乳しないことが望ましいとされています"]});
+PI("arotinolol",{eff:["本態性振戦","本態性高血圧症（軽症〜中等症）、狭心症、頻脈性不整脈"],
+ dose:["本態性振戦：1日10mgから始め、効果が不十分なときは1日20mgを2回に分けて飲みます。1日30mgを超えません","高血圧・狭心症・不整脈：1日20mgを2回に分けて飲みます。効果が不十分なときは1日30mgまで","やめるときは急にやめず、少しずつ減らします"],
+ ci:["脈がとても遅い方、房室ブロック（2度・3度）・洞房ブロック・洞不全症候群の方","ぜんそく・気管支のけいれんのおそれがある方","心原性ショック、うっ血性心不全、肺高血圧による右心不全の方","糖尿病性ケトアシドーシス・代謝性アシドーシスの方、治療していない褐色細胞腫・パラガングリオーマの方","妊娠中・妊娠の可能性がある方、この薬の成分でアレルギーを起こしたことがある方"],
+ se:["めまい・ふらつき、立ちくらみ、血圧の低下、胸の不快感","だるさ、頭痛・頭が重い、眠気","下痢・軟便、腹痛、吐き気","本態性振戦の方では、脈が遅くなる・めまい・血圧の低下が高血圧の方より多いことがあります"],
+ sae:["心不全（息切れ、むくみ）","房室ブロック・洞房ブロック・洞不全症候群・徐脈（脈が遅い、めまい、気が遠くなる）"],
+ inter:["交感神経を抑える薬（レセルピンなど）、血圧を下げる薬：効きすぎるおそれ","カルシウム拮抗薬（ベラパミル、ジルチアゼム）、不整脈の薬（ジソピラミド、プロカインアミド、アミオダロン、ソタロール）、ジギタリス：心臓の働きが抑えられすぎる・脈が遅くなる","糖尿病の薬：血糖が下がりすぎることがあり、低血糖の症状（動悸など）に気づきにくくなります","クロニジン（やめた後の血圧上昇が強まる）、フィンゴリモド（使い始めの徐脈が強まる）、痛み止め（NSAIDs：血圧を下げる効果が弱まる）"],
+ preg:["妊娠中：使えません（禁忌）","授乳中：授乳しないことが望ましいとされています"]});
 
 </script>
 <script src="../karte-copy.js"></script>
 <script>
 (function(){
 "use strict";
-var APP_VER="ver2_2026-12-11a";
+var APP_VER="ver3_2026-12-11b";
 var VERSION=APP_VER;
 var K="pis-v1-";
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);if(v===null)localStorage.removeItem(K+k);else localStorage.setItem(K+k,v);}catch(e){return null;}}
@@ -1384,7 +2049,7 @@ function render(){
  if(editing)return;
  $("paper").innerHTML=pv==="k"?makeCopy(sheetHTML(cur),"k"):sheetHTML(cur);
  var r="";if(cur.g&&cur.g.length){r="根拠："+cur.g.map(function(k){var g=GL[k];if(!g)return "";return g.u?'<a href="'+esc(g.u)+'" target="_blank" rel="noopener">'+esc(g.t)+'</a>':esc(g.t);}).join("／");}
- if(cur.cat==="drug"){r=(cur.v?'<b style="color:#2f6b5e">用量：PMDA添付文書と照合済み（2026年11月）</b>':'<b style="color:#b3261e">用量：未照合（成書・一般的な目安）。印刷前に最新の添付文書で確認してください</b>')+'<br>'+r;}
+ if(cur.cat==="drug"){var pt=cur.pi&&cur.pi.length?'<br><b style="color:#2f6b5e">添付文書の要点：電子添文（'+cur.pi.map(function(x){return esc(x.b+" "+x.rev);}).join("、")+'）と照合（2026年12月確認）。「（未照合）」とある値は原典で確かめてください</b>':'';r=(cur.v?'<b style="color:#2f6b5e">用量：PMDA添付文書と照合済み（2026年11〜12月）</b>':'<b style="color:#b3261e">用量：未照合（成書・一般的な目安）。印刷前に最新の添付文書で確認してください</b>')+pt+'<br>'+r;}
  else{var rel=related(cur);if(rel.length)r='<div style="margin-bottom:6px">関連する薬の説明：'+rel.map(function(x){return '<a href="#" data-go="'+x.id+'">'+esc(x.t.replace(/（.*$/,''))+'</a>';}).join('　')+'</div>'+r;}
  $("refscr").innerHTML=r;
  fit();
