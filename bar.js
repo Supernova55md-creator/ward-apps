@@ -21,7 +21,7 @@ document.addEventListener("click",function(e){var t=e.target;if(t&&t.closest&&t.
 var framed=true;try{framed=window.self!==window.top;}catch(e){}
 if(framed)return;
 
-var SELF={htn:1,sign:1,loc:1,setsumei:1,study:1}; // 自前で履歴を扱う（タブの履歴はさわらない）
+var SELF={htn:1,sign:1,loc:1,setsumei:1,study:1,score:1}; // 自前で履歴を扱う（タブの履歴はさわらない）
 var PRE={sign:1};                                // 起動時に帯より先に履歴を積むアプリ（積む段数）
 var BARZ=2147482999;                              // QR・クリア・プロファイルの確認画面（2147483001〜）より下
 var BH=44;                                        // 帯の高さ（safe-area を除く）

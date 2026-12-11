@@ -29,6 +29,18 @@
   ],
   "shortcuts": [
     {
+      "name": "スコア計算ナビ",
+      "short_name": "スコア計算",
+      "url": "score/",
+      "icons": [
+        {
+          "src": "score/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "めまい・失神ナビ",
       "short_name": "めまい・失神",
       "url": "dizzy/",

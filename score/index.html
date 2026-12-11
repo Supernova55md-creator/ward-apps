@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5448A0">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="スコア計算">
+<title>スコア計算ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11a","新規：神経内科・内科のスコア41種（合計・解釈・カルテ用コピー、権利のある尺度の設問文は暗号化）"]]</script>
+<script src="../karte-copy.js"></script>
+<style>
+/* 基調色：紫（スコア計算）。dizzy と同じ部品（下部タブ・一覧→入力→結論固定→カルテ用コピー） */
+:root{
+  --bg:#F5F5FA; --surface:#FFFFFF; --ink:#16232A; --muted:#4F5F66; --line:#DCDCEA;
+  --accent:#5448A0; --accent-strong:#3E3480; --accent-soft:#ECEAF7;
+  --ok:#2E7D4F; --ok-soft:#E5F3EA; --warn:#A45A06; --warn-soft:#FDEEDC; --crit:#B42318; --crit-soft:#FDE7E5; --info:#2B5B9A; --info-soft:#E7EEF8;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Meiryo","Noto Sans JP",system-ui,sans-serif;
+  --r:12px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#14131C; --surface:#1D1C28; --ink:#E8F0F2; --muted:#A7B7BD; --line:#35334A;
+  --accent:#B3A9F0; --accent-strong:#CFC8F7; --accent-soft:#25213F;
+  --ok:#5CC48A; --ok-soft:#173326; --warn:#F0A35A; --warn-soft:#3A2614; --crit:#F27A6E; --crit-soft:#3D1C1A; --info:#8DB7F2; --info-soft:#18263A;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:var(--info)}
+.app{max-width:680px;margin:0 auto;padding:0 calc(14px + env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:19px;font-weight:900;margin:0;white-space:nowrap}
+.brand small{color:var(--muted);font-size:13px;margin-left:auto}
+@media (max-width:420px){.brand small{display:none}}
+section.view{display:none;padding-top:12px}
+section.view.active{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 8px;line-height:1.4}
+.card h2 small{font-size:13px;color:var(--muted);font-weight:500}
+.card h3{font-size:16px;margin:14px 0 6px;color:var(--accent-strong)}
+.q{margin-top:12px}
+.q:first-of-type{margin-top:0}
+.ql{font-size:16px;font-weight:700;color:var(--muted)}
+.ql small{font-size:13px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;line-height:1.3;text-align:left}
+.chip small{display:block;font-size:13px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.9}
+@media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#0B1A20}}
+details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+details.more>summary{cursor:pointer;font-weight:700;font-size:16px;color:var(--accent-strong);min-height:44px;display:flex;align-items:center;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"＋";margin-right:.3em}
+details.more[open]>summary::before{content:"－"}
+.verdict{border:1.5px solid var(--line);border-left-width:6px;border-radius:var(--r);padding:12px 14px;margin-bottom:8px;background:var(--surface)}
+.verdict.ok{border-color:var(--ok);background:var(--ok-soft)}.verdict.warn{border-color:var(--warn);background:var(--warn-soft)}.verdict.crit{border-color:var(--crit);background:var(--crit-soft)}.verdict.info{border-color:var(--info);background:var(--info-soft)}
+.pill{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:1px 9px;border:1px solid currentColor;color:var(--accent-strong);white-space:nowrap}
+.verdict .big{font-size:17px;font-weight:800;line-height:1.45;margin-top:4px}
+.verdict .sub{font-size:16px;margin-top:6px}
+.verdict ul{margin:4px 0 0;padding-left:1.2em}
+.verdict li{margin:2px 0}
+.wait{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:var(--muted);background:var(--surface)}
+.kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 12px}
+.kc-btn{flex:none;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+@media (prefers-color-scheme: dark){.kc-btn{color:#0B1A20}}
+.kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.kc-t{flex:1 1 140px;min-width:0;font-size:13px;line-height:1.4;color:var(--muted)}
+.it{border:1px solid var(--line);border-left:5px solid var(--info);border-radius:10px;padding:8px 10px;margin-top:8px;background:var(--bg)}
+.it.ok{border-left-color:var(--ok)}.it.warn{border-left-color:var(--warn);background:var(--warn-soft)}.it.crit{border-left-color:var(--crit);background:var(--crit-soft)}
+.it .h{font-weight:800;font-size:16px;line-height:1.4}
+.it .m{font-size:16px;line-height:1.6;margin-top:3px}
+.it .m ul{margin:2px 0 0;padding-left:1.15em}
+.st{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.st.off{color:var(--warn)}
+.st.v{color:var(--ok)}
+.st.ov{color:var(--info)}
+.note{background:var(--info-soft);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6;margin-top:8px}
+.caution{background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6;margin-top:8px}
+ul.plain{margin:4px 0 0;padding-left:1.2em}
+ul.plain li{margin:3px 0}
+table.tb{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+table.tb th,table.tb td{border-top:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:top}
+table.tb th{font-size:13px;color:var(--muted)}
+table.tb td:first-child{font-weight:700}
+.wrapx{overflow-x:auto}
+.btn{font:inherit;font-size:16px;font-weight:700;border:1px solid var(--accent);background:var(--surface);color:var(--accent-strong);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.row-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.scn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scn button{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px;min-height:76px;cursor:pointer}
+.scn button b{display:block;font-size:17px;color:var(--accent-strong)}
+.scn button span{font-size:13px;color:var(--muted);line-height:1.4;display:block}
+.xl{font-weight:700}
+.refs{padding-left:1.3em;margin:0;font-size:14px}
+.refs li{margin:6px 0}
+.refs a{word-break:break-all}
+.src{font-size:13px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.lead{font-size:16px;color:var(--muted);margin:0 0 6px}
+.calc{font-size:14px;color:var(--muted);margin-top:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{font:inherit;font-size:13px;border:0;background:none;color:var(--muted);padding:8px 0 10px;min-height:56px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+nav.tabs button b{font-size:16px}
+nav.tabs button[aria-selected="true"]{color:var(--accent-strong)}
+nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:16px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media print{nav.tabs,.kc,.toast{display:none!important}header.top{position:static}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+nav.tabs .in{grid-template-columns:repeat(6,1fr)}
+nav.tabs button{font-size:12px}
+nav.tabs button b{font-size:15px}
+.srch{display:flex;gap:6px;margin-bottom:10px}
+.srch input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:44px}
+.srch input:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.slist{display:grid;gap:8px}
+.sc{display:flex;align-items:center;gap:10px;width:100%;font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:60px;cursor:pointer;text-decoration:none}
+.sc b,.sc .sch{display:block;font-size:17px;font-weight:800;margin:0;color:var(--accent-strong);line-height:1.3}
+.sc span.d{display:block;font-size:13px;color:var(--muted);line-height:1.4}
+.sc .r{margin-left:auto;flex:none;font-size:13px;font-weight:700;color:var(--muted);text-align:right}
+.sc .r.done{color:var(--ok)}
+.sc .lk{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 5px;color:var(--muted);margin-left:4px;font-weight:600;white-space:nowrap}
+.cath{font-size:14px;color:var(--muted);font-weight:800;margin:14px 0 6px}
+.item{border-top:1px solid var(--line);padding:10px 0 8px}
+.item:first-child{border-top:0;padding-top:0}
+.item .il{font-weight:800;font-size:16px;line-height:1.45}
+.item .il small{font-weight:500;color:var(--muted);font-size:13px}
+.item .qt{font-size:15px;line-height:1.6;margin-top:4px;padding:6px 8px;border-radius:8px;background:var(--accent-soft);white-space:pre-wrap}
+.item.miss .il::after{content:"未入力";font-size:12px;font-weight:700;color:var(--warn);margin-left:6px;border:1px solid currentColor;border-radius:6px;padding:0 4px}
+.chip .pt{font-size:13px;font-weight:800;margin-right:4px;opacity:.85}
+.grp{font-size:14px;font-weight:800;color:var(--accent-strong);margin:14px 0 2px;padding-top:8px;border-top:2px solid var(--accent-soft)}
+.pf{font-size:12px;font-weight:700;color:var(--info);border:1px solid currentColor;border-radius:6px;padding:0 4px;margin-left:6px}
+.numrow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.numrow input{width:9em;font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:44px}
+.lockbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px dashed var(--accent);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:14px;background:var(--surface)}
+.lockbar .btn{font-size:15px}
+.lockbar input{flex:1 1 180px;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:44px}
+.sub2{font-size:14px;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><h1 id="hd">スコア計算ナビ</h1><small>神経内科・内科のスコア</small></div>
+</header>
+
+<!-- 一覧（分類ごと） -->
+<section class="view active" id="v-list">
+  <div class="srch"><input type="search" id="q" placeholder="スコア名・略称・病名で検索（例 MG、肺炎、認知症）" aria-label="検索" autocomplete="off"></div>
+  <div id="listOut"></div>
+  <div class="note">診療判断の補助です。最終判断は診察と原典で行ってください。入力はこの端末にだけ保存し、送信しません。患者の氏名・IDは入れないでください。<span class="st v">照合済</span>は出典（PubMed の要旨）と照らしたもの、<span class="st off">未照合</span>はまだのもの。</div>
+</section>
+
+<!-- 計算 -->
+<section class="view" id="v-calc">
+  <div id="resOut" aria-live="polite"></div>
+  <div class="kc"><button type="button" class="kc-btn" id="kcb" disabled>カルテ用にコピー</button><button type="button" class="btn" id="fillBtn">残りを正常・なしに</button><button type="button" class="btn" id="rstBtn">このスコアを消す</button><span class="kc-t" id="kct"></span></div>
+  <div id="lockOut"></div>
+  <div class="note" id="profOut" hidden></div>
+  <div class="card"><h2 id="calcTitle"></h2><div id="itemsOut"></div></div>
+  <div class="card" id="infoOut"></div>
+  <div class="row-btn" style="margin-bottom:12px"><button type="button" class="btn" id="backBtn">‹ 一覧へ</button></div>
+</section>
+
+<!-- 資料 -->
+<section class="view" id="v-ref">
+  <div class="card">
+    <h2>使い方</h2>
+    <ul class="plain">
+      <li>一覧（または検索）からスコアを選び、項目を押す。全項目そろうと合計と解釈が一番上に出る（未入力があるあいだは「残り○項目」）。</li>
+      <li>「残りを「正常・なし」で埋める」で、残った項目をまとめて 0点・なし（認知機能検査は満点）にできる。</li>
+      <li>年齢・性別・体重・腎機能・肝機能・抗血栓薬は患者プロファイル（上の帯）から入る（<span class="pf">プロファイル</span>の印）。画面で変えると、区分が決まるものはプロファイルに書き戻す。</li>
+      <li>カルテ用コピーは6行以内（1行目：合計と加点した項目、2行目：解釈）。</li>
+      <li>NIHSS・MDS-UPDRS・MMT は既存のアプリ（NIHSS評価・MDS-UPDRS 評価ツール・MMTナビ）を開く。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>設問の全文（権利のある尺度）</h2>
+    <p class="lead" id="lockInfo"></p>
+    <div id="lockRef"></div>
+    <p class="calc">対象：<span id="licList"></span>。設問文は暗号化して埋め込み（AES-256-GCM／PBKDF2-SHA256）、パスフレーズを入れた端末の中でだけ復号する。パスフレーズを入れなくても項目名と配点で採点できる。</p>
+  </div>
+  <div class="card">
+    <h2>未照合の一覧</h2>
+    <ul class="plain" id="todoList"></ul>
+  </div>
+  <div class="card">
+    <h2>出典</h2>
+    <p class="lead">PubMed の検索結果で題名・PMID を確かめた（2026年12月11日）<span class="st v">確認済</span>。リンクのないものは PubMed に無い・題名を確かめられていない文献。</p>
+    <ol class="refs" id="refList"></ol>
+  </div>
+  <div class="card">
+    <h2>このアプリについて</h2>
+    <p style="margin:0">神経内科と内科でよく使うスコア・スケールの計算と、カルテに貼る1〜6行の文。入力はこの端末にだけ保存し、送信しない。患者の氏名・IDは入力しない。診療判断の補助であり、最終判断は診察と原典で行う。項目名・選択肢は要点を自分の言葉でまとめたもので、原典の設問文ではない。</p>
+    <p style="margin-top:10px">関連：<a class="xl" href="../nih/">NIHSS評価</a>　<a class="xl" href="../updrs/">MDS-UPDRS</a>　<a class="xl" href="../mmt/">MMTナビ</a>　<a class="xl" href="../dizzy/">めまい・失神ナビ</a>　<a class="xl" href="../ren/">腎機能・用量調整ナビ</a></p>
+    <p style="margin-top:10px">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
+  </div>
+</section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<nav class="tabs" role="tablist" aria-label="分類"><div class="in">
+  <button type="button" role="tab" data-cat="stroke" aria-selected="false"><b>脳卒中</b>意識・SAH</button>
+  <button type="button" role="tab" data-cat="nm" aria-selected="false"><b>免疫</b>変性・筋</button>
+  <button type="button" role="tab" data-cat="dem" aria-selected="false"><b>認知症</b>認知・行動</button>
+  <button type="button" role="tab" data-cat="pd" aria-selected="false"><b>PD</b>運動・睡眠</button>
+  <button type="button" role="tab" data-cat="med" aria-selected="false"><b>内科</b>敗血症・腎</button>
+  <button type="button" role="tab" data-cat="ref" aria-selected="false"><b>資料</b>出典・全文</button>
+</div></nav>
+
+<!-- score-qtext:start（権利のある尺度の設問文：暗号文。score/tools/scoretext.py が書き換える。平文は置かない） -->
+<script type="application/json" id="qenc">null</script>
+<!-- score-qtext:end -->
+<script>
+var APP_VER="ver1_2026-12-11a";
+/* ===== スコアの定義（項目名・選択肢は要点を自分の言葉で。原典の設問文は置かない） =====
+   item: {id, lb(項目名), o:[[点, 選択肢, カルテ用の短い語]], n:「正常・なし」の選択肢の番号, kc:カルテ用の項目名, when:表示条件, num:数値入力, grp:小見出し, pf:プロファイルから}
+   scale: {id, cat, nm, ab, kw, lic(設問文を暗号化する尺度), items, mode(gain=加点を残す/loss=失点を残す/none), bands:[[下限,上限,cls,文,照合済?]], calc(独自計算), src, jsrc} */
+(function(){
+"use strict";
+var OKT='<span class="st v">照合済</span>',OFFT='<span class="st off">未照合</span>';
+function Y(id,lb,p,kc,x){var it={id:id,lb:lb,o:[[0,"なし"],[p,"あり"]],n:0,kc:kc||lb};for(var k in x||{})it[k]=x[k];return it;}
+function O(id,lb,o,x){var it={id:id,lb:lb,o:o};for(var k in x||{})it[k]=x[k];if(it.n==null){it.n=0;for(var i=0;i<o.length;i++)if(o[i][0]===0){it.n=i;break;}}return it;}
+function R(id,lb,max,x){var o=[];for(var i=0;i<=max;i++)o.push([i,i+"点"]);var it={id:id,lb:lb,o:o,n:max};for(var k in x||{})it[k]=x[k];return it;}
+function L4(id,lb,x){return O(id,lb,[[0,"0 なし"],[1,"1 軽い"],[2,"2 中等度"],[3,"3 重い"]],x);}
+var AGE=function(p){return p.age;};
+
+/* ---------- 出典（PubMed の検索結果で題名・PMID を確認。u の無いものはリンクなし） ---------- */
+var REF={
+ mrs:{t:"van Swieten JC, et al. Interobserver agreement for the assessment of handicap in stroke patients. Stroke. 1988;19:604-7.",u:"https://pubmed.ncbi.nlm.nih.gov/3363593/"},
+ mrsj:{t:"Yi K, et al. 日本語版 mRS 判定の質問紙（J-RASQ）. Rinsho Shinkeigaku. 2019.（日本語版。題名の英語表記は未確認）",u:"https://pubmed.ncbi.nlm.nih.gov/31243252/",chk:0},
+ gcs:{t:"Teasdale G, Jennett B. Assessment of coma and impaired consciousness. A practical scale. Lancet. 1974;2:81-4.",u:"https://pubmed.ncbi.nlm.nih.gov/4136544/"},
+ jcs:{t:"太田富雄ほか. 意識障害の新しい分類法試案（3-3-9度方式）. 脳神経外科. 1974;2:623-7.（PubMed に収載なし。書誌は引用文献で確認）"},
+ jcs2:{t:"Ohta T. [Clinical standard of neurosurgical disorder. (9) Disturbance of consciousness]. No Shinkei Geka. 2009.",u:"https://pubmed.ncbi.nlm.nih.gov/19663341/"},
+ abcd2:{t:"Johnston SC, et al. Validation and refinement of scores to predict very early stroke risk after transient ischaemic attack. Lancet. 2007;369:283-92.",u:"https://pubmed.ncbi.nlm.nih.gov/17258668/"},
+ cha:{t:"Lip GY, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial fibrillation using a novel risk factor-based approach: the Euro Heart Survey on atrial fibrillation. Chest. 2010;137:263-72.",u:"https://pubmed.ncbi.nlm.nih.gov/19762550/"},
+ hasbled:{t:"Pisters R, et al. A novel user-friendly score (HAS-BLED) to assess 1-year risk of major bleeding in patients with atrial fibrillation: the Euro Heart Survey. Chest. 2010.",u:"https://pubmed.ncbi.nlm.nih.gov/20299623/"},
+ aspects:{t:"Barber PA, et al. Validity and reliability of a quantitative computed tomography score in predicting outcome of hyperacute stroke before thrombolytic therapy. ASPECTS Study Group. Alberta Stroke Programme Early CT Score. Lancet. 2000.",u:"https://pubmed.ncbi.nlm.nih.gov/10905241/"},
+ ich:{t:"Hemphill JC, et al. The ICH score: a simple, reliable grading scale for intracerebral hemorrhage. Stroke. 2001.",u:"https://pubmed.ncbi.nlm.nih.gov/11283388/"},
+ hk:{t:"Hunt WE, Kosnik EJ. Timing and perioperative care in intracranial aneurysm surgery. Clin Neurosurg. 1974;21:79-89.",u:"https://pubmed.ncbi.nlm.nih.gov/4608645/"},
+ hh:{t:"Hunt WE, Hess RM. Surgical risk as related to time of intervention in the repair of intracranial aneurysms. J Neurosurg. 1968;28:14-20.",u:"https://pubmed.ncbi.nlm.nih.gov/5635959/"},
+ wfns:{t:"Teasdale GM, et al. A universal subarachnoid hemorrhage scale: report of a committee of the World Federation of Neurosurgical Societies. J Neurol Neurosurg Psychiatry. 1988;51:1457.",u:"https://pubmed.ncbi.nlm.nih.gov/3236024/"},
+ wfns2:{t:"Report of World Federation of Neurological Surgeons Committee on a Universal Subarachnoid Hemorrhage Grading Scale. J Neurosurg. 1988;68:985-6.",u:"https://pubmed.ncbi.nlm.nih.gov/3131498/"},
+ edss:{t:"Kurtzke JF. Rating neurologic impairment in multiple sclerosis: an expanded disability status scale (EDSS). Neurology. 1983.",u:"https://pubmed.ncbi.nlm.nih.gov/6685237/"},
+ mgadl:{t:"Wolfe GI, et al. Myasthenia gravis activities of daily living profile. Neurology. 1999.",u:"https://pubmed.ncbi.nlm.nih.gov/10227640/"},
+ qmg:{t:"Barohn RJ, et al. Reliability testing of the quantitative myasthenia gravis score. Ann N Y Acad Sci. 1998;841:769-72.（PubMed の記録そのものは未確認）"},
+ incat:{t:"Merkies IS, et al. Clinimetric evaluation of a new overall disability scale in immune mediated polyneuropathies. J Neurol Neurosurg Psychiatry. 2002;72:596-601.",u:"https://pubmed.ncbi.nlm.nih.gov/11971045/"},
+ incat2:{t:"Hughes R, et al. Randomized controlled trial of intravenous immunoglobulin versus oral prednisolone in chronic inflammatory demyelinating polyradiculoneuropathy. Ann Neurol. 2001;50:195-201.",u:"https://pubmed.ncbi.nlm.nih.gov/11506402/"},
+ als:{t:"Cedarbaum JM, et al. The ALSFRS-R: a revised ALS functional rating scale that incorporates assessments of respiratory function. BDNF ALS Study Group (Phase III). J Neurol Sci. 1999;169:13-21.",u:"https://pubmed.ncbi.nlm.nih.gov/10540002/"},
+ alsj:{t:"Ohashi Y, et al. [Study of functional rating scale for amyotrophic lateral sclerosis: revised ALSFRS (ALSFRS-R) Japanese version]. No To Shinkei. 2001;53:346-55.",u:"https://pubmed.ncbi.nlm.nih.gov/11360474/"},
+ bi:{t:"Mahoney FI, Barthel DW. Functional evaluation: the Barthel Index. Md State Med J. 1965;14:61-5.",u:"https://pubmed.ncbi.nlm.nih.gov/14258950/"},
+ mmse:{t:"Folstein MF, et al. \"Mini-mental state\". A practical method for grading the cognitive state of patients for the clinician. J Psychiatr Res. 1975;12:189-98.",u:"https://pubmed.ncbi.nlm.nih.gov/1202204/"},
+ moca:{t:"Nasreddine ZS, et al. The Montreal Cognitive Assessment, MoCA: a brief screening tool for mild cognitive impairment. J Am Geriatr Soc. 2005;53:695-9.",u:"https://pubmed.ncbi.nlm.nih.gov/15817019/"},
+ mocaj:{t:"Fujiwara Y, et al. Brief screening tool for mild cognitive impairment in older Japanese: validation of the Japanese version of the Montreal Cognitive Assessment. Geriatr Gerontol Int. 2010.",u:"https://pubmed.ncbi.nlm.nih.gov/20141536/"},
+ hdsr:{t:"加藤伸司ほか. 改訂長谷川式簡易知能評価スケール（HDS-R）の作成. 老年精神医学雑誌. 1991;2:1339-47.（PubMed に収載なし。題名は未確認）"},
+ cdr:{t:"Morris JC. The Clinical Dementia Rating (CDR): current version and scoring rules. Neurology. 1993;43:2412-4.",u:"https://pubmed.ncbi.nlm.nih.gov/8232972/"},
+ fab:{t:"Dubois B, et al. The FAB: a Frontal Assessment Battery at bedside. Neurology. 2000;55:1621-6.",u:"https://pubmed.ncbi.nlm.nih.gov/11113214/"},
+ fabj:{t:"Kugo A, et al. Japanese version of the Frontal Assessment Battery for dementia. Psychiatry Res. 2007;153:69-75.",u:"https://pubmed.ncbi.nlm.nih.gov/17599465/"},
+ dasc:{t:"粟田主一ほか. 地域包括ケアシステムにおける認知症アセスメントシート（DASC-21）の信頼性と妥当性. 老年精神医学雑誌. 2015;26:675-86.（PubMed に収載なし。題名は未確認）"},
+ dasc8:{t:"Toyoshima K, et al. Development of the DASC-8（DASC-21 の短縮版）. Geriatr Gerontol Int. 2018;18:1458-62.（参考）",u:"https://pubmed.ncbi.nlm.nih.gov/30225857/"},
+ npiq:{t:"Kaufer DI, et al. Validation of the NPI-Q, a brief clinical form of the Neuropsychiatric Inventory. J Neuropsychiatry Clin Neurosci. 2000;12:233-9.",u:"https://pubmed.ncbi.nlm.nih.gov/11001602/"},
+ hy:{t:"Hoehn MM, Yahr MD. Parkinsonism: onset, progression and mortality. Neurology. 1967;17:427-42.",u:"https://pubmed.ncbi.nlm.nih.gov/6067254/"},
+ hy2:{t:"Goetz CG, et al. Movement Disorder Society Task Force report on the Hoehn and Yahr staging scale: status and recommendations. Mov Disord. 2004;19:1020-8.",u:"https://pubmed.ncbi.nlm.nih.gov/15372591/"},
+ nmsq:{t:"Chaudhuri KR, et al. International multicenter pilot study of the first comprehensive self-completed nonmotor symptoms questionnaire for Parkinson's disease: the NMSQuest study. Mov Disord. 2006;21:916-23.",u:"https://pubmed.ncbi.nlm.nih.gov/16547944/"},
+ pdq8:{t:"Jenkinson C, et al. The PDQ-8: development and validation of a short-form Parkinson's disease questionnaire. Psychol Health. 1997;12:805-14.（PubMed に収載なし。書誌は引用文献で確認）"},
+ pdqj:{t:"Kohmoto J, et al. [Validation of the Japanese version of the Parkinson's Disease Questionnaire]. Rinsho Shinkeigaku. 2003;43:71-6.（PDQ-39 日本語版）",u:"https://pubmed.ncbi.nlm.nih.gov/12820553/"},
+ woq:{t:"Stacy M, et al. End-of-dose wearing off in Parkinson disease: a 9-question survey assessment. Clin Neuropharmacol. 2006;29:312-21.（PubMed の記録そのものは未確認）"},
+ rbd:{t:"Stiasny-Kolster K, et al. The REM sleep behavior disorder screening questionnaire--a new diagnostic instrument. Mov Disord. 2007;22:2386-93.",u:"https://pubmed.ncbi.nlm.nih.gov/17894337/"},
+ rbdj:{t:"Miyamoto T, et al. The REM sleep behavior disorder screening questionnaire: validation study of a Japanese version. Sleep Med. 2009.",u:"https://pubmed.ncbi.nlm.nih.gov/19604719/"},
+ ess:{t:"Johns MW. A new method for measuring daytime sleepiness: the Epworth sleepiness scale. Sleep. 1991;14:540-5.",u:"https://pubmed.ncbi.nlm.nih.gov/1798888/"},
+ jess:{t:"Takegami M, et al. Development of a Japanese version of the Epworth Sleepiness Scale (JESS) based on item response theory. Sleep Med. 2009;10:556-65.",u:"https://pubmed.ncbi.nlm.nih.gov/18824408/"},
+ scopa:{t:"Visser M, et al. Assessment of autonomic dysfunction in Parkinson's disease: the SCOPA-AUT. Mov Disord. 2004;19:1306-12.",u:"https://pubmed.ncbi.nlm.nih.gov/15390007/"},
+ scopaj:{t:"Matsushima M, et al. Reliability of the Japanese version of the scales for outcomes in Parkinson's disease-autonomic questionnaire. Clin Neurol Neurosurg. 2014.",u:"https://pubmed.ncbi.nlm.nih.gov/25064153/"},
+ sep3:{t:"Singer M, et al. The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA. 2016;315:801-10.",u:"https://pubmed.ncbi.nlm.nih.gov/26903338/"},
+ seym:{t:"Seymour CW, et al. Assessment of Clinical Criteria for Sepsis: For the Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA. 2016;315:762-74.",u:"https://pubmed.ncbi.nlm.nih.gov/26903335/"},
+ sofa:{t:"Vincent JL, et al. The SOFA (Sepsis-related Organ Failure Assessment) score to describe organ dysfunction/failure. Intensive Care Med. 1996;22:707-10.",u:"https://pubmed.ncbi.nlm.nih.gov/8844239/"},
+ adrop:{t:"Miyashita N, et al. The JRS guidelines for the management of community-acquired pneumonia in adults: an update and new recommendations. Intern Med. 2006;45:419-28.",u:"https://pubmed.ncbi.nlm.nih.gov/16679695/"},
+ adrop2:{t:"Shindo Y, et al. Comparison of severity scoring systems A-DROP and CURB-65 for community-acquired pneumonia. Respirology. 2008.",u:"https://pubmed.ncbi.nlm.nih.gov/18713094/"},
+ curb:{t:"Lim WS, et al. Defining community acquired pneumonia severity on presentation to hospital: an international derivation and validation study. Thorax. 2003;58:377-82.",u:"https://pubmed.ncbi.nlm.nih.gov/12728155/"},
+ wdvt:{t:"Wells PS, et al. Evaluation of D-dimer in the diagnosis of suspected deep-vein thrombosis. N Engl J Med. 2003;349:1227-35.",u:"https://pubmed.ncbi.nlm.nih.gov/14507948/"},
+ wpe:{t:"Wells PS, et al. Derivation of a simple clinical model to categorize patients probability of pulmonary embolism: increasing the models utility with the SimpliRED D-dimer. Thromb Haemost. 2000.",u:"https://pubmed.ncbi.nlm.nih.gov/10744147/"},
+ cp:{t:"Pugh RN, et al. Transection of the oesophagus for bleeding oesophageal varices. Br J Surg. 1973;60:646-9.",u:"https://pubmed.ncbi.nlm.nih.gov/4541913/"},
+ meld:{t:"Kamath PS, et al. A model to predict survival in patients with end-stage liver disease. Hepatology. 2001;33:464-70.",u:"https://pubmed.ncbi.nlm.nih.gov/11172350/"},
+ meldna:{t:"Kim WR, et al. Hyponatremia and mortality among patients on the liver-transplant waiting list. N Engl J Med. 2008;359:1018-26.",u:"https://pubmed.ncbi.nlm.nih.gov/18768945/"},
+ egfr:{t:"Matsuo S, et al. Revised equations for estimated GFR from serum creatinine in Japan. Am J Kidney Dis. 2009;53:982-92.",u:"https://pubmed.ncbi.nlm.nih.gov/19339088/"},
+ cg:{t:"Cockcroft DW, Gault MH. Prediction of creatinine clearance from serum creatinine. Nephron. 1976;16:31-41.",u:"https://pubmed.ncbi.nlm.nih.gov/1244564/"},
+ csrs:{t:"Thiruganasambandamoorthy V, et al. Development of the Canadian Syncope Risk Score to predict serious adverse events after emergency department assessment of syncope. CMAJ. 2016;188:E289-E298.",u:"https://pubmed.ncbi.nlm.nih.gov/27378464/"},
+ csrs2:{t:"Thiruganasambandamoorthy V, et al. Multicenter Emergency Department Validation of the Canadian Syncope Risk Score. JAMA Intern Med. 2020;180:737-744.",u:"https://pubmed.ncbi.nlm.nih.gov/32202605/"},
+ padua:{t:"Barbar S, et al. A risk assessment model for the identification of hospitalized medical patients at risk for venous thromboembolism: the Padua Prediction Score. J Thromb Haemost. 2010;8:2450-7.",u:"https://pubmed.ncbi.nlm.nih.gov/20738765/"}
+};
+
+/* ---------- 計算の部品 ---------- */
+function sumOf(sc,a){var t=0;sc.items.forEach(function(it){if(!vis(it,a))return;var v=a[it.id];if(it.num||v==null)return;t+=it.o[v][0];});return t;}
+function vis(it,a){return !it.when||it.when(a);}
+function opt(sc,a,id){var it=find(sc,id),v=a[id];return v==null?null:it.o[v];}
+function pts(sc,a,id){var o=opt(sc,a,id);return o?o[0]:null;}
+function find(sc,id){for(var i=0;i<sc.items.length;i++)if(sc.items[i].id===id)return sc.items[i];return null;}
+function bandOf(b,x){for(var i=0;i<b.length;i++)if(x>=b[i][0]&&x<=b[i][1])return {cls:b[i][2],txt:b[i][3],ok:b[i][4]};return null;}
+
+var S=[];
+/* ============ 脳卒中 ============ */
+S.push({id:"mrs",cat:"stroke",nm:"modified Rankin Scale",ab:"mRS",kw:"ランキン 機能予後 自立 障害 脳卒中 転帰",mode:"none",unit:"",
+ items:[O("g","日常生活の状態",[[0,"0 症状なし"],[1,"1 症状はあるが、ふだんの仕事・活動はすべてできる"],[2,"2 軽い障害：以前の活動の一部ができないが、身の回りは自分でできる"],[3,"3 中等度の障害：何らかの手助けが要るが、介助なしで歩ける"],[4,"4 中等度〜重度：介助なしでは歩けず、身の回りに介助が要る"],[5,"5 重度：寝たきり・失禁、常に介護と見守りが要る"],[6,"6 死亡"]],{kc:"mRS"})],
+ calc:function(a){var g=a.g;return {val:g,disp:"mRS "+g,parts:[],interp:{cls:g<=2?"ok":g<=4?"warn":"crit",txt:g<=1?"機能的に自立（症状なし〜軽い症状）":g===2?"身の回りは自立（軽い障害）":g===3?"介助なしで歩ける・一部に手助け":g===4?"歩行・身の回りに介助":g===5?"寝たきり・常時介護":"死亡",ok:false}};},
+ src:["mrs"],jsrc:["mrsj"],note:"各段階の文は要点を自分の言葉で。日本語版の判定基準書は原典で確認 "+OFFT});
+
+S.push({id:"gcs",cat:"stroke",nm:"Glasgow Coma Scale",ab:"GCS",kw:"グラスゴー 意識障害 意識レベル 昏睡 頭部外傷",mode:"none",
+ items:[O("e","E 開眼",[[4,"4 自発的に開眼"],[3,"3 呼びかけで開眼"],[2,"2 痛み刺激で開眼"],[1,"1 開眼しない"]],{n:0}),
+  O("v","V 言語",[[5,"5 見当識あり"],[4,"4 混乱した会話"],[3,"3 不適当な言葉"],[2,"2 理解できない発声"],[1,"1 発声なし"],[1,"T 挿管中（1点で計算し VT と書く）","T"]],{n:0}),
+  O("m","M 運動",[[6,"6 命令に従う"],[5,"5 痛み刺激の部位に手を持ってくる"],[4,"4 逃避（正常屈曲）"],[3,"3 異常屈曲（除皮質）"],[2,"2 伸展（除脳）"],[1,"1 動かない"]],{n:0})],
+ calc:function(a,sc){var e=pts(sc,a,"e"),m=pts(sc,a,"m"),vo=opt(sc,a,"v"),vt=vo[2]==="T",v=vo[0],t=e+v+m;
+  return {val:t,disp:"GCS "+t+(vt?"T":"")+"（E"+e+"V"+(vt?"T":v)+"M"+m+"）",parts:[],interp:bandOf([[3,8,"crit","重症（8以下：気道確保を考える目安）",false],[9,12,"warn","中等症（9〜12）",false],[13,15,"ok","軽症（13〜15）",false]],t)};},
+ src:["gcs"],note:"重症度の区分（8以下・9〜12・13〜15）は頭部外傷で広く使う目安 "+OFFT});
+
+S.push({id:"jcs",cat:"stroke",nm:"Japan Coma Scale",ab:"JCS",kw:"3-3-9度 意識障害 意識レベル ジャパンコーマスケール",mode:"none",
+ items:[O("g","意識レベル",[[0,"0 意識清明","0"],[1,"I-1 だいたい清明だが、今ひとつはっきりしない","I-1"],[2,"I-2 見当識障害がある","I-2"],[3,"I-3 自分の名前・生年月日が言えない","I-3"],[10,"II-10 ふつうの呼びかけで容易に開眼する","II-10"],[20,"II-20 大きな声・体を揺さぶると開眼する","II-20"],[30,"II-30 痛み刺激を加えつつ呼びかけを繰り返すとかろうじて開眼する","II-30"],[100,"III-100 痛み刺激に払いのける動作をする","III-100"],[200,"III-200 痛み刺激で少し手足を動かす・顔をしかめる","III-200"],[300,"III-300 痛み刺激に反応しない","III-300"]],{n:0}),
+  O("r","付記（不穏 R・失禁 I・無動性無言/失外套 A）",[[0,"なし",""],[0,"R 不穏","R"],[0,"I 失禁","I"],[0,"A 無動性無言・失外套","A"]],{n:0,kc:"付記"})],
+ calc:function(a,sc){var g=opt(sc,a,"g"),r=opt(sc,a,"r")[2];var t=g[0];
+  return {val:t,disp:"JCS "+g[2]+(r?"-"+r:""),parts:[],interp:{cls:t===0?"ok":t<10?"info":t<100?"warn":"crit",txt:t===0?"意識清明":t<10?"I 桁：刺激しないでも覚醒している":t<100?"II 桁：刺激すると覚醒する":"III 桁：刺激しても覚醒しない",ok:false}};},
+ src:["jcs","jcs2"],note:"付記は1つだけ選ぶ形（複数あればカルテで追記）"});
+
+S.push({id:"abcd2",cat:"stroke",nm:"ABCD2 スコア",ab:"ABCD2",kw:"TIA 一過性脳虚血発作 早期再発 脳梗塞リスク",
+ items:[O("a","年齢 60歳以上",[[0,"60歳未満"],[1,"60歳以上","60歳以上"]],{kc:"年齢",pf:function(p){return p.age==="65-74"||p.age==="ge75"?1:null;}}),
+  Y("b","初診時の血圧 140/90 mmHg 以上",1,"血圧140/90以上"),
+  O("c","臨床症状",[[0,"その他"],[1,"麻痺を伴わない言語障害","言語障害"],[2,"片側の脱力","片側の脱力"]],{kc:"症状"}),
+  O("d","持続時間",[[0,"10分未満"],[1,"10〜59分","10〜59分"],[2,"60分以上","60分以上"]],{kc:"持続"}),
+  Y("e","糖尿病",1,"糖尿病")],
+ bands:[[0,3,"ok","低リスク（0〜3点）：2日以内の脳梗塞 約1.0%",false],[4,5,"warn","中リスク（4〜5点）：2日以内の脳梗塞 4.1%",true],[6,7,"crit","高リスク（6〜7点）：2日以内の脳梗塞 8.1%",true]],
+ src:["abcd2"],note:"60歳以上は、プロファイルが65歳以上なら自動で「あり」。60〜64歳は手で選ぶ。ABCD2 低点でも頸動脈狭窄・心房細動・画像の新しい梗塞があれば高リスクとして扱う（自作の注意）"+OFFT});
+
+S.push({id:"cha",cat:"stroke",nm:"CHA2DS2-VASc スコア（CHADS2 も同時に）",ab:"CHA2DS2-VASc",kw:"CHADS2 心房細動 AF 抗凝固 DOAC 脳梗塞予防 チャッズ",
+ items:[Y("c","C 心不全・左室機能低下",1,"心不全"),Y("h","H 高血圧",1,"高血圧"),
+  O("a","A 年齢",[[0,"65歳未満"],[1,"65〜74歳","65〜74歳"],[2,"75歳以上","75歳以上"]],{kc:"年齢",pf:function(p){return {lt65:0,"65-74":1,ge75:2}[p.age];},wb:function(i){return {age:["lt65","65-74","ge75"][i]};}}),
+  Y("d","D 糖尿病",1,"糖尿病"),Y("s","S 脳梗塞・TIA・血栓塞栓症の既往",2,"脳梗塞既往"),Y("v","V 血管疾患（心筋梗塞の既往・末梢動脈疾患・大動脈プラーク）",1,"血管疾患"),
+  O("x","Sc 性別",[[0,"男性"],[1,"女性","女性"]],{kc:"性別",pf:function(p){return {m:0,f:1}[p.sex];},wb:function(i){return {sex:["m","f"][i]};}})],
+ calc:function(a,sc){var t=sumOf(sc,a),ch=pts(sc,a,"c")+pts(sc,a,"h")+(pts(sc,a,"a")===2?1:0)+pts(sc,a,"d")+pts(sc,a,"s");var f=pts(sc,a,"x")===1,m=t-(f?1:0);
+  var it=m>=2?{cls:"crit",txt:"抗凝固療法を勧める域（性別を除いて2点以上）",ok:false}:m===1?{cls:"warn",txt:"抗凝固療法を考える域（性別を除いて1点）",ok:false}:{cls:"ok",txt:"低リスク（性別を除いて0点）",ok:false};
+  return {val:t,disp:t+"点",extra:["CHADS2 "+ch+"点（国内の心房細動ガイドラインで使う）"],interp:it};},
+ src:["cha"],note:"推奨の区分は海外のガイドライン（ESC）の考え方で、国内は CHADS2 を主に使う。近年は性別を除いた CHA2DS2-VA を使う流れもある "+OFFT});
+
+S.push({id:"hasbled",cat:"stroke",nm:"HAS-BLED スコア",ab:"HAS-BLED",kw:"出血リスク 抗凝固 心房細動 ワルファリン",
+ items:[Y("h","H 高血圧（収縮期 160 mmHg 超）",1,"高血圧"),Y("ar","A 腎機能異常（透析・腎移植・Cr 2.26 mg/dL 以上）",1,"腎機能異常",{pf:function(p){return p.renal==="lt15"?1:null;}}),Y("al","A 肝機能異常（肝硬変、またはビリルビン 基準上限2倍超＋AST/ALT/ALP 3倍超）",1,"肝機能異常",{pf:function(p){return p.liver==="cpB"||p.liver==="cpC"?1:null;}}),
+  Y("s","S 脳卒中の既往",1,"脳卒中既往"),Y("b","B 出血の既往・出血しやすさ（貧血など）",1,"出血既往"),Y("l","L INR 不安定（ワルファリンで TTR 60%未満）",1,"INR不安定"),
+  O("e","E 高齢（65歳超）",[[0,"65歳以下"],[1,"65歳超","65歳超"]],{kc:"高齢",pf:function(p){return p.age==="lt65"?0:p.age==="ge75"?1:null;}}),
+  Y("dd","D 薬剤（抗血小板薬・NSAIDs）",1,"抗血小板薬/NSAIDs",{pf:function(p){return p.at==="ap"||p.at==="both"?1:null;}}),Y("da","D アルコール（週8単位以上）",1,"飲酒")],
+ bands:[[0,2,"ok","0〜2点：出血リスク 低〜中",false],[3,9,"crit","3点以上：出血の高リスク。是正できる因子（血圧・併用薬・飲酒・INR）を見直す（抗凝固をやめる理由にはしない）",false]],
+ src:["hasbled"],note:"65歳ちょうどは手で選ぶ（プロファイル 65〜74歳では自動入力しない）"});
+
+var ASP=[["c","C 尾状核"],["l","L レンズ核"],["ic","IC 内包"],["i","I 島皮質"],["m1","M1 中大脳動脈 前方皮質（基底核レベル）"],["m2","M2 島の外側の皮質（基底核レベル）"],["m3","M3 後方皮質（基底核レベル）"],["m4","M4 M1の上（放線冠レベル）"],["m5","M5 M2の上（放線冠レベル）"],["m6","M6 M3の上（放線冠レベル）"]];
+S.push({id:"aspects",cat:"stroke",nm:"ASPECTS（CT・中大脳動脈領域）",ab:"ASPECTS",kw:"早期虚血変化 CT 血栓回収 rt-PA 中大脳動脈 DWI-ASPECTS",mode:"gain",
+ items:ASP.map(function(x){return O(x[0],x[1],[[0,"正常"],[-1,"早期虚血変化あり（−1）","−1"]],{kc:x[0].toUpperCase()});}),
+ calc:function(a,sc){var t=10+sumOf(sc,a),lost=ASP.filter(function(x){return a[x[0]]===1;}).map(function(x){return x[0].toUpperCase();});
+  return {val:t,disp:t+"点",parts:lost.length?["虚血："+lost.join("・")]:["早期虚血変化なし"],interp:t>=6?{cls:t>=8?"ok":"warn",txt:"6点以上：血栓回収の適応を考える目安（他の条件とあわせて）",ok:false}:{cls:"crit",txt:"5点以下：広い早期虚血。血栓回収・rt-PA は慎重に（再開通療法適応チェッカーで確認）",ok:false}};},
+ src:["aspects"],note:"原著では 7点以下で転帰不良・症候性頭蓋内出血が多い。区分の数字は要旨で照合していない "+OFFT,rel:["../rpt/","再開通療法 適応チェッカー"]});
+
+S.push({id:"ich",cat:"stroke",nm:"ICH スコア（脳出血）",ab:"ICH score",kw:"脳出血 脳内出血 死亡率 重症度",
+ items:[O("g","GCS",[[0,"13〜15"],[1,"5〜12","GCS 5〜12"],[2,"3〜4","GCS 3〜4"]],{kc:"GCS"}),Y("v","血腫量 30 mL 以上（ABC/2）",1,"血腫30mL以上"),Y("ivh","脳室穿破",1,"脳室穿破"),Y("inf","テント下の出血",1,"テント下"),
+  O("a","年齢 80歳以上",[[0,"80歳未満"],[1,"80歳以上","80歳以上"]],{kc:"年齢",pf:function(p){return p.age==="lt65"||p.age==="65-74"?0:null;}})],
+ bands:[[0,0,"ok","0点：原著では全員生存",true],[1,1,"info","1点：30日死亡 約13%",false],[2,2,"warn","2点：30日死亡 約26%",false],[3,3,"crit","3点：30日死亡 約72%",false],[4,4,"crit","4点：30日死亡 約97%",false],[5,6,"crit","5点以上：原著では全員死亡（6点は例なし）",true]],
+ src:["ich"],note:"点数だけで治療の差し控えを決めない（自己成就的予言に注意）"+OFFT});
+
+S.push({id:"hk",cat:"stroke",nm:"Hunt and Kosnik 分類（くも膜下出血）",ab:"Hunt and Kosnik",kw:"SAH くも膜下出血 重症度 Hunt Hess 動脈瘤",mode:"none",
+ items:[O("g","臨床症状",[[0,"0 未破裂動脈瘤","0"],[1,"I 無症状、または軽い頭痛と軽い項部硬直","I"],[1.5,"Ia 急性の髄膜刺激症状はないが、固定した神経脱落症状がある","Ia"],[2,"II 中等度〜強い頭痛・項部硬直。脳神経麻痺以外の神経脱落症状なし","II"],[3,"III 傾眠・錯乱、または軽い局所神経症状","III"],[4,"IV 昏迷、中等度〜重い片麻痺、早期の除脳硬直・自律神経障害を伴うことも","IV"],[5,"V 深昏睡、除脳硬直、瀕死","V"]],{n:0}),
+  Y("w","重い全身疾患（高血圧・糖尿病・重い動脈硬化・慢性肺疾患）や血管撮影で高度の攣縮",1,"全身疾患・攣縮で1段階上げる")],
+ calc:function(a,sc){var g=opt(sc,a,"g"),up=pts(sc,a,"w")===1,L=["0","I","II","III","IV","V"],v=Math.floor(g[0]);var gr=g[2];if(up&&v>0&&v<5){gr=L[v+1];}
+  return {val:g[0],disp:"Grade "+gr,parts:up?["全身疾患・攣縮で1段階上げた（元 "+g[2]+"）"]:[],interp:{cls:v<=2?"ok":v===3?"warn":"crit",txt:v<=2&&!up?"軽症（I〜II）":"重症度が高い（III 以上）ほど転帰不良",ok:false}};},
+ src:["hk","hh"]});
+
+S.push({id:"wfns",cat:"stroke",nm:"WFNS 分類（くも膜下出血）",ab:"WFNS",kw:"SAH くも膜下出血 重症度 GCS 世界脳神経外科連合",mode:"none",
+ items:[O("g","GCS",[[15,"15"],[14,"13〜14"],[12,"7〜12"],[6,"3〜6"]],{n:0,kc:"GCS"}),Y("d","主要な局所神経症状（失語・片麻痺）",1,"局所神経症状")],
+ calc:function(a,sc){var g=pts(sc,a,"g"),d=pts(sc,a,"d")===1,gr=g===15?(d?3:1):g===14?(d?3:2):g===12?4:5;
+  if(g===15&&d)gr=null;var L=["","I","II","III","IV","V"];
+  if(gr==null)return {val:0,disp:"分類外",parts:[],interp:{cls:"warn",txt:"GCS 15 で局所症状あり：WFNS の定義に当てはまらない（GCS 13〜14 と局所症状で III）",ok:false}};
+  return {val:gr,disp:"Grade "+L[gr],parts:["GCS "+(g===15?"15":g===14?"13〜14":g===12?"7〜12":"3〜6")+(d?"・局所症状あり":"")],interp:{cls:gr<=2?"ok":gr===3?"warn":"crit",txt:"I：GCS15・局所症状なし／II：13〜14・なし／III：13〜14・あり／IV：7〜12／V：3〜6",ok:false}};},
+ src:["wfns","wfns2"]});
+
+S.push({id:"nihlink",cat:"stroke",nm:"NIHSS",ab:"NIHSS",kw:"NIH Stroke Scale 脳卒中重症度",link:"../nih/",linkName:"NIHSS評価"});
+
+/* ============ 神経免疫・変性・神経筋 ============ */
+var FS=[["vi","視覚（視力・視野）",6],["bs","脳幹（眼球運動・顔面・構音・嚥下）",5],["py","錐体路（筋力）",6],["ce","小脳",5],["se","感覚",6],["bb","膀胱直腸",6],["cr","精神（大脳）",5]];
+var AMB=[["fs","制限なく500m以上歩ける（機能別障害度で決める）",null],["a45","補助なしで300m以上（500m未満）",4.5],["a5","補助なしで200m以上（300m未満）",5],["a55","補助なしで100m以上（200m未満）",5.5],["a6","片側の補助（杖など）で100m以上",6],["a65","両側の補助で20m以上",6.5],["a7","補助があっても20m未満、車椅子をこぎ移乗も自分で",7],["a75","数歩しか歩けない、車椅子の移乗に介助",7.5],["a8","ベッド・椅子に限られるが、日中は起きていられ腕は使える",8],["a85","日中の大半をベッドで過ごす、腕はある程度使える",8.5],["a9","寝たきり、意思疎通と食事はできる",9],["a95","寝たきり、意思疎通・食事・嚥下ができない",9.5]];
+function edssFS(v){/* 換算：視覚 6→4,4-5→3,2-3→2 ／膀胱直腸 6→5,5→4,3-4→3 */
+ var c={1:0,2:0,3:0,4:0,5:0};
+ Object.keys(v).forEach(function(k){var g=v[k];if(k==="vi")g=g>=6?4:g>=4?3:g>=2?2:g;if(k==="bb")g=g>=6?5:g>=5?4:g>=3?3:g;if(k==="cr"&&g===1)return;if(g>0)c[Math.min(g,5)]++;});
+ var n1=c[1],n2=c[2],n3=c[3],n4=c[4],n5=c[5];
+ if(n5)return 5;
+ if(n4){if(n4===1&&!n3&&!n2)return 4;if(n4===1)return 4.5;return 5;}
+ if(n3){if(n3===1&&!n2)return 3;if(n3===1&&n2<=2)return 3.5;if(n3===2&&!n2)return 3.5;return 4;}
+ if(n2){return n2===1?2:n2===2?2.5:n2<=4?3:n2===5?3.5:4;}
+ if(n1)return n1===1?1:1.5;
+ return 0;}
+S.push({id:"edss",cat:"nm",nm:"EDSS（簡易計算）",ab:"EDSS",kw:"多発性硬化症 MS NMOSD Kurtzke 障害度 機能別障害度 FS",mode:"none",
+ items:FS.map(function(f){return R(f[0],"機能別障害度："+f[1],f[2],{n:0,kc:f[1].split("（")[0]});}).concat([O("amb","歩行",AMB.map(function(x){return [0,x[1]];}),{n:0,kc:"歩行"})]),
+ calc:function(a){var v={};FS.forEach(function(f){v[f[0]]=a[f[0]];});var fsv=edssFS(v),am=AMB[a.amb][2],e=am==null?fsv:Math.max(am,fsv);
+  var fsl=FS.map(function(f){return f[1].split("（")[0]+a[f[0]];}).join(" ");
+  return {val:e,disp:"EDSS "+e.toFixed(1),parts:["FS "+fsl,"歩行："+AMB[a.amb][1]],interp:{cls:e<4?"ok":e<6?"warn":"crit",txt:e<4?"制限なく歩ける段階（0〜3.5）":e<6?"歩行距離が限られる段階（4.0〜5.5）":e<7?"歩行に補助が要る（6.0〜6.5）":"車椅子・ベッド中心（7.0以上）",ok:false},extra:am==null&&fsv>=4?["機能別障害度から "+fsv.toFixed(1)+"。4.0以上は歩行距離（500m以上か）も確かめる"]:[]};},
+ src:["edss"],note:"簡易計算：機能別障害度（視覚・膀胱直腸は換算）の組み合わせと歩行から求める。Neurostatus の正式な手順と細部は異なる。治験・申請には正式な採点を使う "+OFFT});
+
+S.push({id:"mgadl",cat:"nm",nm:"MG-ADL",ab:"MG-ADL",kw:"重症筋無力症 MG 日常生活 眼瞼下垂 複視",
+ items:[
+  O("t","話す",[[0,"0 正常"],[1,"1 ときどき不明瞭・鼻声"],[2,"2 いつも不明瞭・鼻声だが理解できる"],[3,"3 理解しにくい"]],{kc:"構音"}),
+  O("c","かむ",[[0,"0 正常"],[1,"1 固い物で疲れる"],[2,"2 柔らかい物で疲れる"],[3,"3 経管栄養"]],{kc:"咀嚼"}),
+  O("s","飲みこむ",[[0,"0 正常"],[1,"1 まれにむせる"],[2,"2 よくむせ、食事を変えている"],[3,"3 経管栄養"]],{kc:"嚥下"}),
+  O("b","呼吸",[[0,"0 正常"],[1,"1 体を動かすと息切れ"],[2,"2 安静でも息切れ"],[3,"3 人工呼吸器が要る"]],{kc:"呼吸"}),
+  O("h","歯みがき・整髪",[[0,"0 支障なし"],[1,"1 余計な力が要るが休まずできる"],[2,"2 途中で休みが要る"],[3,"3 できない"]],{kc:"歯みがき・整髪"}),
+  O("r","椅子からの立ち上がり",[[0,"0 支障なし"],[1,"1 軽い：ときどき腕を使う"],[2,"2 中等度：いつも腕を使う"],[3,"3 重い：介助が要る"]],{kc:"立ち上がり"}),
+  O("d","複視",[[0,"0 なし"],[1,"1 あるが毎日ではない"],[2,"2 毎日あるが続かない"],[3,"3 ずっとある"]],{kc:"複視"}),
+  O("p","眼瞼下垂",[[0,"0 なし"],[1,"1 あるが毎日ではない"],[2,"2 毎日あるが続かない"],[3,"3 ずっとある"]],{kc:"眼瞼下垂"})],
+ extra:function(a,sc){var e=["s","b"].reduce(function(t,k){return t+pts(sc,a,k);},0),o=pts(sc,a,"d")+pts(sc,a,"p");return ["眼症状 "+o+"点・嚥下＋呼吸 "+e+"点"];},
+ bands:[[0,0,"ok","0点：症状なし",false],[1,24,"info","0〜24点。前回から2点以上の改善を臨床的に意味のある改善とすることが多い",false]],
+ src:["mgadl"],note:"変化の目安（2点）は後の検証研究によるもの。経時比較に使う "+OFFT});
+
+S.push({id:"qmg",cat:"nm",nm:"QMG（定量的 MG スコア）",ab:"QMG",kw:"重症筋無力症 MG 定量 握力 肺活量 上肢挙上",
+ items:[
+  O("q1","側方視での複視が出るまで（秒）",[[0,"0 61秒以上"],[1,"1 11〜60秒"],[2,"2 1〜10秒"],[3,"3 はじめからある"]],{kc:"複視"}),
+  O("q2","上方視での眼瞼下垂が出るまで（秒）",[[0,"0 61秒以上"],[1,"1 11〜60秒"],[2,"2 1〜10秒"],[3,"3 はじめからある"]],{kc:"眼瞼下垂"}),
+  O("q3","顔面筋（閉眼）",[[0,"0 正常"],[1,"1 完全に閉じるが抵抗に弱い"],[2,"2 閉じるが抵抗できない"],[3,"3 閉じきれない"]],{kc:"顔面"}),
+  O("q4","水を飲む（約120mL）",[[0,"0 正常"],[1,"1 少し咳・咳払い"],[2,"2 強い咳・むせ・鼻への逆流"],[3,"3 飲めない（試さない）"]],{kc:"嚥下"}),
+  O("q5","1〜50 を数えたときの構音",[[0,"0 50まで構音障害なし"],[1,"1 30〜49で構音障害"],[2,"2 10〜29で構音障害"],[3,"3 9以下で構音障害"]],{kc:"構音"}),
+  O("q6","右上肢の前方挙上（座位90°、秒）",[[0,"0 240秒"],[1,"1 90〜239秒"],[2,"2 10〜89秒"],[3,"3 0〜9秒"]],{kc:"右上肢"}),
+  O("q7","左上肢の前方挙上（座位90°、秒）",[[0,"0 240秒"],[1,"1 90〜239秒"],[2,"2 10〜89秒"],[3,"3 0〜9秒"]],{kc:"左上肢"}),
+  O("q8","努力性肺活量（予測値の%）",[[0,"0 80%以上"],[1,"1 65〜79%"],[2,"2 50〜64%"],[3,"3 50%未満"]],{kc:"肺活量"}),
+  O("q9","右握力（kg）",[[0,"0 男45以上／女30以上"],[1,"1 男15〜44／女10〜29"],[2,"2 男5〜14／女5〜9"],[3,"3 0〜4"]],{kc:"右握力"}),
+  O("q10","左握力（kg）",[[0,"0 男35以上／女25以上"],[1,"1 男15〜34／女10〜24"],[2,"2 男5〜14／女5〜9"],[3,"3 0〜4"]],{kc:"左握力"}),
+  O("q11","頭部挙上（仰臥位45°、秒）",[[0,"0 120秒"],[1,"1 30〜119秒"],[2,"2 1〜29秒"],[3,"3 0秒"]],{kc:"頸部"}),
+  O("q12","右下肢挙上（仰臥位45°、秒）",[[0,"0 100秒"],[1,"1 31〜99秒"],[2,"2 1〜30秒"],[3,"3 0秒"]],{kc:"右下肢"}),
+  O("q13","左下肢挙上（仰臥位45°、秒）",[[0,"0 100秒"],[1,"1 31〜99秒"],[2,"2 1〜30秒"],[3,"3 0秒"]],{kc:"左下肢"})],
+ bands:[[0,39,"info","0〜39点（高いほど重い）。経時比較に使う",false]],
+ src:["qmg"],note:"各項目の秒数・握力の境目は記憶に基づく "+OFFT+"。採点表の原典で確認する"});
+
+S.push({id:"incat",cat:"nm",nm:"INCAT 障害スコア",ab:"INCAT",kw:"CIDP 慢性炎症性脱髄性多発根神経炎 GBS ギラン・バレー 障害度 免疫性ニューロパチー",
+ items:[O("arm","上肢（ボタン・ファスナー／洗髪・整髪／ナイフとフォーク）",[[0,"0 正常"],[1,"1 症状はあるが3動作に支障なし"],[2,"2 3動作に支障はあるができる"],[3,"3 1〜2動作ができない"],[4,"4 3動作ともできないが、目的のある動きはある"],[5,"5 両上肢とも目的のある動きができない"]],{kc:"上肢"}),
+  O("leg","下肢（屋外歩行）",[[0,"0 歩行に支障なし"],[1,"1 支障はあるが屋外を一人で歩ける"],[2,"2 屋外はふだん片側の支え（杖1本・片腕）"],[3,"3 屋外はふだん両側の支え（杖2本・歩行器・両腕）"],[4,"4 屋外は車椅子。介助で立って数歩は歩ける"],[5,"5 車椅子のみ。介助でも立てない・歩けない"]],{kc:"下肢"})],
+ bands:[[0,0,"ok","0点：障害なし",false],[1,10,"info","0〜10点。1点以上の改善を意味のある改善とする試験が多い",false]],
+ src:["incat","incat2"],note:"改善の目安は治験での使い方 "+OFFT});
+
+var AL=[["sp","1 言語","bul",["4 正常","3 わずかな障害","2 繰り返すと伝わる","1 声以外の手段を併用","0 実用的な発話なし"]],
+ ["sa","2 唾液","bul",["4 正常","3 わずかに多い（夜に流涎）","2 中等度に多い（少し流涎）","1 かなり多い（流涎あり）","0 著しい流涎（常に拭く）"]],
+ ["sw","3 嚥下","bul",["4 正常","3 ときどきむせる","2 食形態の変更が要る","1 経管栄養を併用","0 経口摂取なし"]],
+ ["hw","4 書字","fine",["4 正常","3 遅い・乱れるが読める","2 読めない字がある","1 ペンは握れるが書けない","0 ペンを握れない"]],
+ ["cu","5 食事用具の使用（胃瘻のときは胃瘻の操作）","fine",["4 正常","3 少し遅く不器用だが介助不要","2 不器用だがほぼ切れる・一部介助（胃瘻：留め具に一部介助）","1 切ってもらえば遅いが自分で食べる（胃瘻：介助者を少し手伝う）","0 食べさせてもらう（胃瘻：操作できない）"]],
+ ["dr","6 着衣・身の回り","fine",["4 正常","3 努力して自分でできる・効率が落ちる","2 ときどき介助・代わりの方法","1 介助者が要る","0 全介助"]],
+ ["tb","7 寝返り・寝具の調整","gross",["4 正常","3 少し遅く不器用だが介助不要","2 ひとりでできるがとても難しい","1 始められるが最後まではできない","0 自分ではできない"]],
+ ["wa","8 歩行","gross",["4 正常","3 歩きにくさが出始めた","2 介助で歩く","1 歩けない（足を動かせる）","0 足を目的をもって動かせない"]],
+ ["st","9 階段","gross",["4 正常","3 遅い","2 少しふらつく・疲れる","1 介助が要る","0 のぼれない"]],
+ ["dy","10 呼吸困難","resp",["4 なし","3 歩くと起こる","2 食事・入浴・着替えのいずれかで起こる","1 安静（座位・臥位）で起こる","0 強い呼吸困難、機械換気を検討"]],
+ ["or","11 起坐呼吸","resp",["4 なし","3 夜の息切れで眠りにくいが枕は2個まで","2 枕を3個以上使う","1 座らないと眠れない","0 眠れない"]],
+ ["ri","12 呼吸不全（補助換気）","resp",["4 なし","3 NPPV をときどき使う","2 夜間に NPPV を続けて使う","1 昼夜とも NPPV","0 気管切開・侵襲的人工呼吸"]]];
+S.push({id:"alsfrs",cat:"nm",nm:"ALSFRS-R",ab:"ALSFRS-R",kw:"筋萎縮性側索硬化症 ALS 運動ニューロン病 機能評価",mode:"loss",
+ items:AL.map(function(x){return O(x[0],x[1],x[3].map(function(l,i){return [4-i,l];}),{n:0,kc:x[1].replace(/^\d+ /,"").replace(/（.*$/,""),grp:{bul:"球症状",fine:"上肢・細かい動作",gross:"体幹・下肢",resp:"呼吸"}[x[2]]});}),
+ extra:function(a,sc){var g={bul:0,fine:0,gross:0,resp:0};AL.forEach(function(x){g[x[2]]+=pts(sc,a,x[0]);});return ["球 "+g.bul+"・上肢 "+g.fine+"・下肢 "+g.gross+"・呼吸 "+g.resp+"（各12点）"];},
+ bands:[[0,48,"info","0〜48点（高いほど良い）。経時比較（月あたりの低下＝進行速度）に使う",false]],max:48,
+ src:["als"],jsrc:["alsj"],note:"各段階の文は要点を自分の言葉で。日本語版は原典で確認 "+OFFT});
+
+S.push({id:"barthel",cat:"nm",nm:"Barthel Index",ab:"BI",kw:"バーセル ADL 日常生活動作 リハビリ 介護",mode:"loss",
+ items:[O("f","食事",[[10,"10 自立"],[5,"5 一部介助（切ってもらうなど）"],[0,"0 全介助"]],{n:0,kc:"食事"}),
+  O("t","車椅子とベッドの移乗",[[15,"15 自立"],[10,"10 軽い介助・見守り"],[5,"5 座れるが移乗はほぼ介助"],[0,"0 全介助・座れない"]],{n:0,kc:"移乗"}),
+  O("g","整容（洗顔・整髪・歯みがき・ひげそり）",[[5,"5 自立"],[0,"0 介助"]],{n:0,kc:"整容"}),
+  O("to","トイレ動作",[[10,"10 自立"],[5,"5 一部介助"],[0,"0 全介助"]],{n:0,kc:"トイレ"}),
+  O("b","入浴",[[5,"5 自立"],[0,"0 介助"]],{n:0,kc:"入浴"}),
+  O("w","歩行（車椅子なら駆動）",[[15,"15 45m以上 自立（補助具可）"],[10,"10 45m以上 介助・見守り"],[5,"5 歩けないが車椅子を45m以上こげる"],[0,"0 上記以外"]],{n:0,kc:"歩行"}),
+  O("s","階段",[[10,"10 自立"],[5,"5 介助・見守り"],[0,"0 できない"]],{n:0,kc:"階段"}),
+  O("d","更衣",[[10,"10 自立"],[5,"5 一部介助"],[0,"0 全介助"]],{n:0,kc:"更衣"}),
+  O("bo","排便",[[10,"10 失禁なし"],[5,"5 ときどき失禁・浣腸に介助"],[0,"0 失禁"]],{n:0,kc:"排便"}),
+  O("bl","排尿",[[10,"10 失禁なし"],[5,"5 ときどき失禁・収尿器に介助"],[0,"0 失禁・カテーテル管理に介助"]],{n:0,kc:"排尿"})],
+ bands:[[100,100,"ok","100点：ADL 自立",false],[0,99,"info","0〜100点。経時比較とリハビリの目標に使う（区分の境目は文献で異なる）",false]],max:100,
+ src:["bi"]});
+
+S.push({id:"updlink2",cat:"nm",nm:"MMT（徒手筋力テスト）",ab:"MMT",kw:"筋力 神経支配 徒手筋力",link:"../mmt/",linkName:"MMTナビ"});
+
+/* ============ 認知症 ============ */
+S.push({id:"mmse",cat:"dem",nm:"MMSE（MMSE-J）",ab:"MMSE",kw:"ミニメンタル 認知症 認知機能 スクリーニング",lic:1,mode:"loss",
+ items:[R("ot","時間の見当識",5,{kc:"時間の見当識"}),R("op","場所の見当識",5,{kc:"場所の見当識"}),R("reg","記銘（3つの言葉）",3,{kc:"記銘"}),R("att","注意と計算",5,{kc:"注意と計算"}),R("rec","再生（3つの言葉）",3,{kc:"再生"}),
+  R("nam","呼称",2,{kc:"呼称"}),R("rep","復唱",1,{kc:"復唱"}),R("cmd","3段階の口頭命令",3,{kc:"口頭命令"}),R("rd","読んで従う",1,{kc:"読字"}),R("wr","文を書く",1,{kc:"書字"}),R("cp","図形の模写",1,{kc:"図形模写"})],
+ bands:[[0,23,"crit","23点以下：認知症の疑い",false],[24,27,"warn","24〜27点：軽度認知障害（MCI）の疑い",false],[28,30,"ok","28〜30点：正常範囲",false]],max:30,
+ src:["mmse"],note:"区分の境目（23/24・27/28）は MMSE-J でよく使う目安。教育歴・視聴覚の影響を受ける "+OFFT});
+
+S.push({id:"moca",cat:"dem",nm:"MoCA-J",ab:"MoCA-J",kw:"モカ 軽度認知障害 MCI 認知症 スクリーニング",lic:1,mode:"loss",
+ items:[R("vs","視空間・遂行機能（線つなぎ・立方体・時計）",5,{kc:"視空間・遂行"}),R("nm","命名",3,{kc:"命名"}),R("at","注意（数唱・タッピング・計算）",6,{kc:"注意"}),R("ln","言語（復唱・語想起）",3,{kc:"言語"}),R("ab","抽象概念",2,{kc:"抽象概念"}),R("dr","遅延再生",5,{kc:"遅延再生"}),R("or","見当識",6,{kc:"見当識"}),
+  O("ed","教育年数 12年以下（1点加える）",[[0,"13年以上"],[1,"12年以下（＋1）","教育＋1"]],{kc:"教育"})],
+ calc:function(a,sc){var t=Math.min(30,sumOf(sc,a));return {val:t,disp:t+"/30",interp:t<=25?{cls:"warn",txt:"25点以下：軽度認知障害（MCI）の疑い（MoCA-J のカットオフ 25/26）",ok:true}:{cls:"ok",txt:"26点以上：正常範囲",ok:true}};},
+ max:30,src:["moca"],jsrc:["mocaj"],note:"MoCA-J の 25/26 は Fujiwara 2010 の要旨（感度93.0%・特異度87.0%）で照合 "+OKT});
+
+S.push({id:"hdsr",cat:"dem",nm:"改訂長谷川式簡易知能評価スケール",ab:"HDS-R",kw:"長谷川式 認知症 スクリーニング 認知機能",mode:"loss",
+ items:[O("q1","1 年齢（2年までの誤差は正解）",[[1,"1 正解"],[0,"0 誤り"]],{n:0,kc:"年齢"}),
+  R("q2","2 日付・曜日（年・月・日・曜日 各1点）",4,{kc:"日時の見当識"}),
+  O("q3","3 今いる場所",[[2,"2 自発的に答えた"],[1,"1 ヒント（5秒後に選択肢）で正解"],[0,"0 誤り"]],{n:0,kc:"場所"}),
+  R("q4","4 3つの言葉の記銘（各1点）",3,{kc:"記銘"}),
+  R("q5","5 100から7を順に引く（2回まで、各1点）",2,{kc:"計算"}),
+  R("q6","6 数字の逆唱（3桁・4桁 各1点）",2,{kc:"逆唱"}),
+  R("q7","7 3つの言葉の遅延再生（自発 各2点・ヒントで 各1点）",6,{kc:"遅延再生"}),
+  R("q8","8 5つの物品を見せて隠し、何があったか（各1点）",5,{kc:"物品記銘"}),
+  O("q9","9 野菜の名前（10個まで）",[[5,"5 10個"],[4,"4 9個"],[3,"3 8個"],[2,"2 7個"],[1,"1 6個"],[0,"0 5個以下"]],{n:0,kc:"語流暢性"})],
+ bands:[[0,20,"crit","20点以下：認知症の疑い",false],[21,30,"ok","21点以上：非認知症の範囲",false]],max:30,
+ src:["hdsr"],note:"カットオフ 20/21 は広く使われる値（原典 PubMed 未収載のため未照合）"+OFFT});
+
+var CDRO=[[0,"0 なし"],[0.5,"0.5 疑い"],[1,"1 軽度"],[2,"2 中等度"],[3,"3 重度"]];
+function cdrGlobal(M,s){
+ var ge=function(x){return s.filter(function(v){return v>=x;}).length;};
+ if(M===0)return ge(0.5)>=2?0.5:0;
+ if(M===0.5)return ge(1)>=3?1:0.5;
+ var eq=s.filter(function(v){return v===M;}).length,gt=s.filter(function(v){return v>M;}),lt=s.filter(function(v){return v<M;});
+ var r=M;
+ if(eq<3){
+  var side=(gt.length>=3&&lt.length<=1)?gt:(lt.length>=3&&gt.length<=1)?lt:null;
+  if(side){var cnt={};side.forEach(function(v){cnt[v]=(cnt[v]||0)+1;});var best=null;Object.keys(cnt).forEach(function(k){var v=+k;if(best===null||cnt[v]>cnt[best]||(cnt[v]===cnt[best]&&Math.abs(v-M)<Math.abs(best-M)))best=v;});r=best;}
+ }
+ if(M>=1&&r===0)r=0.5;
+ return r;}
+S.push({id:"cdr",cat:"dem",nm:"Clinical Dementia Rating",ab:"CDR",kw:"認知症 重症度 CDR-SB 臨床的認知症尺度",mode:"none",
+ items:[O("m","記憶",CDRO,{n:0,kc:"記憶"}),O("o","見当識",CDRO,{n:0,kc:"見当識"}),O("j","判断力と問題解決",CDRO,{n:0,kc:"判断"}),O("c","地域社会の活動",CDRO,{n:0,kc:"社会"}),O("h","家庭生活と趣味",CDRO,{n:0,kc:"家庭"}),O("p","身の回りの世話",[[0,"0 自立"],[1,"1 促しが要る"],[2,"2 着衣・衛生に介助"],[3,"3 多くの介助・失禁が多い"]],{n:0,kc:"身の回り"})],
+ calc:function(a,sc){var M=pts(sc,a,"m"),s=["o","j","c","h","p"].map(function(k){return pts(sc,a,k);}),g=cdrGlobal(M,s),sb=M+s.reduce(function(x,y){return x+y;},0);
+  return {val:g,disp:"CDR "+g+"（CDR-SB "+sb+"）",parts:["記憶"+M+" 見当識"+s[0]+" 判断"+s[1]+" 社会"+s[2]+" 家庭"+s[3]+" 身の回り"+s[4]],interp:{cls:g===0?"ok":g===0.5?"info":g===1?"warn":"crit",txt:{0:"認知症なし",0.5:"認知症の疑い・ごく軽度",1:"軽度認知症",2:"中等度認知症",3:"重度認知症"}[g],ok:false}};},
+ src:["cdr"],note:"全体の CDR は Morris 1993 の採点規則（記憶を主にし、他5項目の分布で決める）を実装。規則の細部は原典で確認 "+OFFT});
+
+S.push({id:"fab",cat:"dem",nm:"Frontal Assessment Battery",ab:"FAB",kw:"前頭葉機能 前頭側頭型認知症 進行性核上性麻痺 PSP 遂行機能",mode:"loss",
+ items:[O("f1","1 類似（概念化）3組",[[3,"3 3組正答"],[2,"2 2組"],[1,"1 1組"],[0,"0 正答なし"]],{n:0,kc:"類似"}),
+  O("f2","2 語の流暢性（ある音で始まる語、60秒）",[[3,"3 10語以上"],[2,"2 6〜9語"],[1,"1 3〜5語"],[0,"0 3語未満"]],{n:0,kc:"語流暢性"}),
+  O("f3","3 運動系列（拳・手刀・手掌）",[[3,"3 一人で6回連続正しく"],[2,"2 一人で3回以上"],[1,"1 一人ではできないが検者と一緒に3回"],[0,"0 検者と一緒でもできない"]],{n:0,kc:"運動系列"}),
+  O("f4","4 葛藤指示（1回なら2回、2回なら1回たたく）",[[3,"3 誤りなし"],[2,"2 誤り1〜2回"],[1,"1 誤り3回以上"],[0,"0 4回以上続けて検者をまねる"]],{n:0,kc:"葛藤指示"}),
+  O("f5","5 Go/No-Go（1回なら1回、2回ならたたかない）",[[3,"3 誤りなし"],[2,"2 誤り1〜2回"],[1,"1 誤り3回以上"],[0,"0 4回以上続けて検者をまねる"]],{n:0,kc:"Go/No-Go"}),
+  O("f6","6 把握行動（触れても握らないよう指示）",[[3,"3 握らない"],[2,"2 ためらって尋ねる"],[1,"1 ためらわず握る"],[0,"0 握らないよう言われても握る"]],{n:0,kc:"把握行動"})],
+ bands:[[0,18,"info","0〜18点（低いほど前頭葉機能の低下）。カットオフは文献・対象で異なる",false]],max:18,
+ src:["fab"],jsrc:["fabj"],note:"日本語版のカットオフは原典で確認 "+OFFT});
+
+var DASCG=[["記憶",4],["見当識",3],["問題解決・判断力",3],["家庭外の IADL",3],["家庭内の IADL",3],["身体的 ADL①",3],["身体的 ADL②",2]];
+var DI=[],dn=1;DASCG.forEach(function(g){for(var i=0;i<g[1];i++){DI.push(O("d"+dn,"項目"+dn,[[1,"1 問題なし・まったくない"],[2,"2 だいたいできる・ときどきある"],[3,"3 あまりできない・頻繁にある"],[4,"4 できない・いつもそうだ"]],{n:0,kc:"項目"+dn,grp:g[0]}));dn++;}});
+S.push({id:"dasc",cat:"dem",nm:"DASC-21（地域包括ケアシステムにおける認知症アセスメントシート）",ab:"DASC-21",kw:"ダスク 認知症 アセスメント 生活機能 IADL ADL 家族",lic:1,
+ items:DI,mode:"gain",
+ calc:function(a,sc){var t=sumOf(sc,a),hi=DI.filter(function(it){return a[it.id]>=2;}).map(function(it){return it.id.slice(1);});
+  return {val:t,disp:t+"/84",parts:hi.length?["3〜4点の項目："+DI.filter(function(it){return a[it.id]>=2;}).map(function(it){return it.id.slice(1);}).join("・")]:[],interp:t>=31?{cls:"warn",txt:"31点以上：認知症の可能性あり",ok:false}:{cls:"ok",txt:"30点以下",ok:false}};},
+ src:["dasc"],jsrc:["dasc8"],note:"21〜84点。カットオフ 30/31 と、領域の区切り（項目数）は記憶に基づく "+OFFT});
+
+var NPI=[["de","妄想"],["ha","幻覚"],["ag","興奮・攻撃性"],["dp","うつ・不快"],["an","不安"],["el","多幸"],["ap","無関心・アパシー"],["di","脱抑制"],["ir","易刺激性"],["mo","異常な行動（徘徊・繰り返し）"],["ni","夜間の行動"],["ea","食欲・食行動の変化"]];
+var NI=[];NPI.forEach(function(x){NI.push(O(x[0],x[1],[[0,"なし"],[1,"軽度"],[2,"中等度"],[3,"重度"]],{kc:x[1]}));
+ NI.push(O(x[0]+"_d",x[1]+"：介護者の負担",[[0,"0 なし"],[1,"1 ごく軽い"],[2,"2 軽い"],[3,"3 中等度"],[4,"4 重い"],[5,"5 非常に重い"]],{kc:x[1]+"の負担",when:function(a){return a[x[0]]>0;},nosum:1}));});
+S.push({id:"npiq",cat:"dem",nm:"NPI-Q（神経精神症状評価・簡易版）",ab:"NPI-Q",kw:"BPSD 行動心理症状 妄想 幻覚 興奮 アパシー 介護負担",lic:1,
+ items:NI,
+ calc:function(a,sc){var sev=0,dis=0,pr=[];NPI.forEach(function(x){var v=a[x[0]];if(v>0){sev+=v;var d=a[x[0]+"_d"]||0;dis+=d;pr.push(x[1]+["","軽","中","重"][v]);}});
+  return {val:sev,disp:"重症度 "+sev+"/36・負担 "+dis+"/60",parts:pr.length?["あり："+pr.join("・")]:["症状なし"],interp:{cls:sev===0?"ok":sev<=6?"info":"warn",txt:sev===0?"神経精神症状なし":"あり "+pr.length+"領域。区分の基準はなく、経時比較と介護者の負担の把握に使う",ok:false}};},
+ src:["npiq"]});
+
+/* ============ パーキンソン病 ============ */
+S.push({id:"hy",cat:"pd",nm:"Hoehn-Yahr 重症度（modified）",ab:"Hoehn-Yahr",kw:"ホーン・ヤール パーキンソン病 PD 重症度 指定難病",mode:"none",
+ items:[O("g","重症度",[[0,"0 症状なし","0"],[1,"1 片側のみ","1"],[1.5,"1.5 片側＋体幹","1.5"],[2,"2 両側、姿勢反射障害なし","2"],[2.5,"2.5 軽い両側、引き戻し試験で立ち直れる","2.5"],[3,"3 軽〜中等度の両側、姿勢反射障害あり、身体的には自立","3"],[4,"4 重い障害、支えなしで立つ・歩くことはまだできる","4"],[5,"5 介助なしでは車椅子・寝たきり","5"]],{n:0,kc:"H-Y"})],
+ calc:function(a,sc){var g=opt(sc,a,"g");return {val:g[0],disp:"Hoehn-Yahr "+g[2],parts:[],interp:{cls:g[0]<3?"ok":g[0]<4?"warn":"crit",txt:g[0]>=3?"3度以上（指定難病の重症度の目安。生活機能障害度2度以上とあわせて判断）":"3度未満",ok:false}};},
+ src:["hy","hy2"],note:"modified（1.5・2.5 を含む）は MDS の報告で臨床研究向けの扱いが議論されている。指定難病の基準は原典で確認 "+OFFT,rel:["../updrs/","MDS-UPDRS 評価ツール"]});
+
+var NMQ=["よだれ","味覚・嗅覚の低下","飲みこみにくさ・むせ","吐き気・嘔吐","便秘","便失禁","排便後の残便感","尿意切迫","夜間の排尿","説明のつかない痛み","説明のつかない体重変化","もの忘れ","興味の喪失","幻覚","集中しにくい","気分の落ち込み","不安","性的関心の変化","性行為の困難","立ちくらみ","転倒","日中の眠気","寝つき・眠りの悪さ","鮮明な夢","睡眠中の行動化（寝言・手足の動き）","夜の脚の不快感","脚のむくみ","汗が多い","複視","事実でないことを信じる"];
+S.push({id:"nmsq",cat:"pd",nm:"NMSQ（非運動症状質問票）",ab:"NMSQ",kw:"非運動症状 パーキンソン病 PD 便秘 起立性 自律神経 睡眠",lic:1,
+ items:NMQ.map(function(l,i){return Y("n"+(i+1),(i+1)+" "+l,1,l);}),
+ bands:[[0,0,"ok","0項目",false],[1,5,"info","1〜5項目：軽度",false],[6,9,"warn","6〜9項目：中等度",false],[10,13,"warn","10〜13項目：重度",false],[14,30,"crit","14項目以上：非常に重度",false]],unit:"項目",
+ src:["nmsq"],note:"0〜30項目（過去1か月に「あり」の数）。重症度の5区分は後の研究による目安。項目の並びと語は要点のみ "+OFFT,rel:["../ans/","自律神経症状ナビ"]});
+
+var PDQ=[["mob","外出時の移動"],["adl","着替え"],["emo","気分の落ち込み"],["sti","人前での気まずさ"],["soc","親しい人との関係"],["cog","集中"],["com","気持ちを伝えにくい"],["bod","痛み・こむら返り"]];
+S.push({id:"pdq8",cat:"pd",nm:"PDQ-8（PD 生活の質・短縮版）",ab:"PDQ-8",kw:"QOL 生活の質 パーキンソン病 PD",lic:1,mode:"gain",
+ items:PDQ.map(function(x){return O(x[0],x[1],[[0,"0 まったくない"],[1,"1 たまに"],[2,"2 ときどき"],[3,"3 よく"],[4,"4 いつも・できない"]],{kc:x[1]});}),
+ calc:function(a,sc){var t=sumOf(sc,a),si=Math.round(t/32*1000)/10;return {val:si,disp:"PDQ-8 SI "+si+"（合計 "+t+"/32）",interp:{cls:si<25?"ok":si<50?"warn":"crit",txt:"0〜100（高いほど生活の質が低い）。区分の基準はなく経時比較に使う",ok:false}};},
+ src:["pdq8"],jsrc:["pdqj"],note:"SI＝合計÷32×100。日本語版は PDQ-39 日本語版の文献を挙げる "+OFFT});
+
+var WOQ=["ふるえ","気分の変化","動作の遅さ","痛み","こわばり","手先の器用さの低下","頭がすっきりしない・考えが遅い","不安・パニック","筋のけいれん（こむら返り）"];
+S.push({id:"woq9",cat:"pd",nm:"WOQ-9（wearing-off 質問票）",ab:"WOQ-9",kw:"ウェアリングオフ wearing-off 日内変動 レボドパ パーキンソン病",lic:1,mode:"gain",
+ items:WOQ.map(function(l,i){return O("w"+(i+1),(i+1)+" "+l,[[0,"なし"],[0,"あり・次の服薬でよくならない","あり（改善なし）"],[1,"あり・次の服薬でよくなる","改善"]],{n:0,kc:l});}),
+ calc:function(a,sc){var imp=WOQ.filter(function(l,i){return a["w"+(i+1)]===2;}),pr=WOQ.filter(function(l,i){return a["w"+(i+1)]>=1;}).length;
+  return {val:imp.length,disp:"服薬で改善 "+imp.length+"/9（症状あり "+pr+"）",parts:imp.length?["改善する症状："+imp.join("・")]:[],interp:imp.length>=2?{cls:"warn",txt:"2症状以上が次の服薬で改善：wearing-off の疑い",ok:false}:{cls:"ok",txt:"wearing-off を示す回答は2症状未満",ok:false}};},
+ src:["woq"],note:"陽性の基準（服薬で改善する症状が2つ以上）は記憶に基づく "+OFFT,rel:["../pd/","PD薬剤調整ナビ"]});
+
+var RBDQ=["夢をよく見る・鮮明","攻撃的・活動的な夢","夢の内容と夜の行動が一致する","眠っているとき手足が動く","寝ている相手をけがさせた・させそう","6.1 寝言・叫ぶ","6.2 手足が急に動く・けんかのような動き","6.3 寝ている間の身ぶり・複雑な動き","6.4 ベッドの周りの物が落ちる","自分の動きで目が覚める","夢の内容をよく覚えている","眠りが妨げられている","神経の病気がある"];
+S.push({id:"rbdsq",cat:"pd",nm:"RBDSQ-J（レム睡眠行動障害スクリーニング質問票）",ab:"RBDSQ-J",kw:"RBD レム睡眠行動障害 寝言 パーキンソン病 レビー小体型認知症 睡眠",lic:1,
+ items:RBDQ.map(function(l,i){return Y("r"+(i+1),l,1,l.replace(/^6\.\d /,""));}),
+ bands:[[0,4,"ok","4点以下：RBD の可能性は低い",true],[5,13,"warn","5点以上：RBD の疑い（日本語版のカットオフ 5）",true]],
+ src:["rbd"],jsrc:["rbdj"],note:"0〜13点。日本語版のカットオフ 5 は Miyamoto 2009 の要旨で照合 "+OKT+"（一般住民では 6 がよいとする報告もある）"});
+
+var ESS=["座って読書","テレビを見る","公共の場で静かに座る","車に同乗して1時間","午後に横になって休む","座って人と話す","昼食後（飲酒なし）に静かに座る","座って書きもの（JESS）／渋滞で止まった車内（原版）"];
+S.push({id:"ess",cat:"pd",nm:"Epworth 眠気尺度（JESS）",ab:"ESS",kw:"エプワース 日中の眠気 過眠 睡眠時無呼吸 突発的睡眠 ドパミンアゴニスト JESS",lic:1,mode:"gain",
+ items:ESS.map(function(l,i){return O("e"+(i+1),(i+1)+" "+l,[[0,"0 眠らない"],[1,"1 まれに"],[2,"2 ときどき"],[3,"3 よく"]],{kc:l});}),
+ bands:[[0,10,"ok","10点以下：正常範囲",false],[11,24,"warn","11点以上：日中の過度の眠気",false]],
+ src:["ess"],jsrc:["jess"],note:"0〜24点。11点以上を過度の眠気とする目安 "+OFFT});
+
+var SCO=[["gi","消化管",["飲みこみにくさ・むせ","よだれ","食べ物がつかえる","すぐ満腹になる","便秘","排便にいきむ","便失禁"]],["ur","排尿",["尿をがまんしにくい","尿失禁","残尿感","尿の勢いが弱い","2時間以内にまた排尿","夜間の排尿"]],["cv","心血管",["立ち上がるとふらつく","しばらく立っているとふらつく","失神"]],["th","体温調節",["昼の多汗","夜の多汗","寒さに弱い","暑さに弱い"]],["pu","瞳孔",["まぶしさに弱い"]],["se","性機能",["性機能1（男性：勃起／女性：潤滑）","性機能2（男性：射精／女性：オーガズム）"]]];
+var SI=[],sn=1;SCO.forEach(function(g){g[2].forEach(function(l){var o=[[0,"0 ない"],[1,"1 ときどき"],[2,"2 よく"],[3,"3 とても多い"]];if(g[0]==="ur")o.push([3,"導尿・カテーテル（3点）"]);if(g[0]==="se")o.push([0,"該当しない（性的に活動していない）"]);SI.push(O("s"+sn,sn+" "+l,o,{n:0,kc:l,grp:g[1],g:g[0]}));sn++;});});
+S.push({id:"scopa",cat:"pd",nm:"SCOPA-AUT（自律神経症状）",ab:"SCOPA-AUT",kw:"自律神経 パーキンソン病 多系統萎縮症 MSA 起立性低血圧 便秘 排尿 発汗",lic:1,mode:"gain",
+ items:SI,
+ extra:function(a,sc){var g={};SI.forEach(function(it){var v=a[it.id];g[it.g]=(g[it.g]||0)+(v==null?0:it.o[v][0]);});return [SCO.map(function(x){return x[1]+g[x[0]];}).join("・")];},
+ bands:[[0,69,"info","0〜69点（高いほど自律神経症状が強い）。区分の基準はなく経時比較に使う",false]],
+ src:["scopa"],jsrc:["scopaj"],note:"項目の要点のみ。性機能の項目は男女で設問が別 "+OFFT,rel:["../ans/","自律神経症状ナビ"]});
+
+S.push({id:"updlink",cat:"pd",nm:"MDS-UPDRS",ab:"MDS-UPDRS",kw:"UPDRS パーキンソン病 運動症状",link:"../updrs/",linkName:"MDS-UPDRS 評価ツール"});
+
+/* ============ 内科 ============ */
+S.push({id:"qsofa",cat:"med",nm:"qSOFA",ab:"qSOFA",kw:"敗血症 sepsis 感染症 クイックSOFA",
+ items:[Y("rr","呼吸数 22回/分以上",1,"呼吸数22以上"),Y("ms","意識の変容（GCS 15未満）",1,"意識変容"),Y("bp","収縮期血圧 100 mmHg 以下",1,"収縮期血圧100以下")],
+ bands:[[0,1,"ok","0〜1点：qSOFA 陰性（敗血症を否定するものではない）",true],[2,3,"crit","2点以上：qSOFA 陽性。敗血症を疑い、臓器障害（SOFA）を評価する",true]],
+ src:["sep3","seym"],note:"項目と2点以上は Sepsis-3（Singer 2016）の要旨で照合 "+OKT+"。スクリーニングとしての感度は高くない"});
+
+S.push({id:"sofa",cat:"med",nm:"SOFA スコア",ab:"SOFA",kw:"敗血症 臓器障害 ICU sepsis",
+ items:[O("re","呼吸：PaO2/FiO2",[[0,"0 400以上"],[1,"1 400未満"],[2,"2 300未満"],[3,"3 200未満（呼吸補助あり）"],[4,"4 100未満（呼吸補助あり）"]],{kc:"呼吸"}),
+  O("co","凝固：血小板（×10³/μL）",[[0,"0 150以上"],[1,"1 150未満"],[2,"2 100未満"],[3,"3 50未満"],[4,"4 20未満"]],{kc:"凝固"}),
+  O("li","肝：ビリルビン（mg/dL）",[[0,"0 1.2未満"],[1,"1 1.2〜1.9"],[2,"2 2.0〜5.9"],[3,"3 6.0〜11.9"],[4,"4 12以上"]],{kc:"肝"}),
+  O("cv","循環",[[0,"0 平均血圧70以上"],[1,"1 平均血圧70未満"],[2,"2 ドパミン5以下 または ドブタミン（量を問わず）"],[3,"3 ドパミン5超 または アドレナリン・ノルアドレナリン0.1以下"],[4,"4 ドパミン15超 または アドレナリン・ノルアドレナリン0.1超"]],{kc:"循環"}),
+  O("cn","中枢神経：GCS",[[0,"0 15"],[1,"1 13〜14"],[2,"2 10〜12"],[3,"3 6〜9"],[4,"4 6未満"]],{kc:"中枢"}),
+  O("rn","腎：Cr（mg/dL）または尿量",[[0,"0 1.2未満"],[1,"1 1.2〜1.9"],[2,"2 2.0〜3.4"],[3,"3 3.5〜4.9 または 尿量500mL/日未満"],[4,"4 5.0以上 または 尿量200mL/日未満"]],{kc:"腎"})],
+ bands:[[0,1,"ok","0〜1点",false],[2,24,"warn","2点以上：感染症があれば、ベースラインから2点以上の上昇で敗血症（Sepsis-3）",false]],
+ src:["sofa","sep3"],note:"カテコラミンは μg/kg/分。もともと臓器障害がなければベースラインは0点とみなす。各区分の数値は記憶に基づく "+OFFT});
+
+S.push({id:"adrop",cat:"med",nm:"A-DROP（市中肺炎の重症度）",ab:"A-DROP",kw:"肺炎 市中肺炎 重症度 入院 日本呼吸器学会",
+ items:[O("a","A 年齢（男性70歳以上・女性75歳以上）",[[0,"該当しない"],[1,"該当する","高齢"]],{kc:"年齢",pf:function(p){if(p.age==="lt65")return 0;if(p.age==="ge75")return 1;if(p.age==="65-74"&&p.sex==="f")return 0;return null;}}),
+  Y("d","D 脱水（BUN 21 mg/dL 以上 または 脱水あり）",1,"脱水"),Y("r","R 呼吸（SpO2 90%以下・PaO2 60 Torr以下）",1,"低酸素"),Y("o","O 意識障害",1,"意識障害"),Y("p","P 血圧（収縮期 90 mmHg 以下）",1,"低血圧")],
+ calc:function(a,sc){var t=sumOf(sc,a),sh=pts(sc,a,"p")===1;var b=bandOf([[0,0,"ok","軽症（0点）：外来治療",false],[1,2,"warn","中等症（1〜2点）：外来または入院",false],[3,3,"crit","重症（3点）：入院",false],[4,5,"crit","超重症（4〜5点）：ICU を考える",false]],t);
+  return {val:t,disp:t+"点",interp:b,extra:sh?["ショックがあれば点数によらず超重症として扱う"]:[]};},
+ src:["adrop","adrop2"],note:"区分と対応は日本呼吸器学会の考え方を記憶でまとめたもの "+OFFT});
+
+S.push({id:"curb",cat:"med",nm:"CURB-65",ab:"CURB-65",kw:"肺炎 市中肺炎 重症度 BTS",
+ items:[Y("c","C 意識障害（新たな見当識障害）",1,"意識障害"),Y("u","U 尿素窒素 BUN 20 mg/dL 超（尿素 7 mmol/L 超）",1,"BUN上昇"),Y("r","R 呼吸数 30回/分以上",1,"呼吸数30以上"),Y("b","B 収縮期 90 未満 または 拡張期 60 以下",1,"低血圧"),
+  O("a","65歳以上",[[0,"65歳未満"],[1,"65歳以上","65歳以上"]],{kc:"年齢",pf:function(p){return p.age==="lt65"?0:p.age?1:null;},wb:function(i){return i===0?{age:"lt65"}:null;}})],
+ bands:[[0,1,"ok","0〜1点：低リスク（外来治療を考える）",false],[2,2,"warn","2点：中リスク（短期入院・厳重な外来）",false],[3,5,"crit","3点以上：高リスク（入院、4〜5点は ICU を考える）",false]],
+ src:["curb"],note:"区分ごとの死亡率は要旨に無く未照合 "+OFFT});
+
+S.push({id:"wdvt",cat:"med",nm:"Wells スコア（深部静脈血栓症）",ab:"Wells DVT",kw:"DVT 深部静脈血栓症 下肢腫脹 Dダイマー 静脈エコー",
+ items:[Y("ca","活動性のがん（6か月以内の治療・緩和）",1,"がん"),Y("pa","下肢の麻痺・最近のギプス固定",1,"麻痺/固定"),Y("bd","3日以上の臥床 または 12週以内の大手術",1,"臥床/手術"),Y("te","深部静脈に沿った圧痛",1,"圧痛"),Y("sw","下肢全体の腫脹",1,"下肢全体の腫脹"),Y("ca3","下腿周径が健側より3cm以上大きい",1,"下腿3cm差"),Y("pe","患肢の圧痕性浮腫",1,"圧痕性浮腫"),Y("co","表在静脈の側副路（静脈瘤でない）",1,"側副静脈"),Y("pr","DVT の既往",1,"DVT既往"),Y("al","DVT と同じくらい考えられる別の診断",-2,"他の診断−2")],
+ bands:[[-2,1,"ok","2点未満：DVT の可能性は低い → D ダイマー（陰性なら除外を考える）",false],[2,9,"crit","2点以上：DVT の可能性が高い → 下肢静脈エコー",false]],
+ src:["wdvt"],note:"2段階（2点）の区分は Wells 2003 の使い方を記憶でまとめたもの "+OFFT});
+
+S.push({id:"wpe",cat:"med",nm:"Wells スコア（肺塞栓症）",ab:"Wells PE",kw:"PE 肺塞栓症 肺血栓塞栓症 Dダイマー 造影CT",
+ items:[Y("dvt","DVT の臨床症状（下肢腫脹・深部静脈の圧痛）",3,"DVT症状"),Y("lk","肺塞栓が最も考えられる",3,"PE最も疑う"),Y("hr","心拍数 100回/分超",1.5,"心拍100超"),Y("im","3日以上の臥床 または 4週以内の手術",1.5,"臥床/手術"),Y("pr","DVT・肺塞栓の既往",1.5,"VTE既往"),Y("hm","血痰",1,"血痰"),Y("ma","悪性腫瘍（6か月以内の治療・緩和）",1,"悪性腫瘍")],
+ calc:function(a,sc){var t=sumOf(sc,a);return {val:t,disp:t+"点",extra:["3段階：2点未満 低・2〜6点 中・6点超 高"],interp:t>4?{cls:"crit",txt:"4点超：肺塞栓の可能性が高い → 造影CT",ok:false}:{cls:"ok",txt:"4点以下：可能性は低い → D ダイマー（陰性なら除外を考える）",ok:false}};},
+ src:["wpe"],note:"区分（4点・2/6点）は記憶に基づく "+OFFT});
+
+S.push({id:"cp",cat:"med",nm:"Child-Pugh 分類",ab:"Child-Pugh",kw:"肝硬変 肝機能 チャイルド・ピュー 肝予備能 薬の用量",
+ items:[O("bi","血清ビリルビン（mg/dL）",[[1,"2.0未満"],[2,"2.0〜3.0"],[3,"3.0超"]],{n:0,kc:"ビリルビン"}),O("al","血清アルブミン（g/dL）",[[1,"3.5超"],[2,"2.8〜3.5"],[3,"2.8未満"]],{n:0,kc:"アルブミン"}),
+  O("pt","プロトロンビン時間（INR／活性値）",[[1,"INR 1.7未満（70%超）"],[2,"INR 1.7〜2.3（40〜70%）"],[3,"INR 2.3超（40%未満）"]],{n:0,kc:"PT"}),O("as","腹水",[[1,"なし"],[2,"軽度（コントロールしやすい）"],[3,"中等度以上（コントロールしにくい）"]],{n:0,kc:"腹水"}),O("en","肝性脳症",[[1,"なし"],[2,"軽度（I〜II 度）"],[3,"昏睡（III 度以上）"]],{n:0,kc:"肝性脳症"})],
+ mode:"gainmin",
+ calc:function(a,sc){var t=sumOf(sc,a),c=t<=6?"A":t<=9?"B":"C";return {val:t,disp:"Child-Pugh "+c+"（"+t+"点）",interp:{cls:c==="A"?"ok":c==="B"?"warn":"crit",txt:"A：5〜6点／B：7〜9点／C：10〜15点",ok:false},wb:{liver:c==="A"?"normal":c==="B"?"cpB":"cpC"}};},
+ src:["cp"],note:"区分の数値（ビリルビン・アルブミン・PT）は記憶に基づく "+OFFT+"。結果はプロファイルの肝機能に書き戻す"});
+
+function cl(x,lo,hi){return Math.max(lo,Math.min(hi,x));}
+S.push({id:"meld",cat:"med",nm:"MELD・MELD-Na",ab:"MELD",kw:"肝硬変 末期肝疾患 肝移植 予後 ナトリウム",mode:"none",
+ items:[{id:"bi",lb:"総ビリルビン",num:{unit:"mg/dL",min:0.1,max:80,step:0.1},kc:"T-Bil"},{id:"inr",lb:"PT-INR",num:{unit:"",min:0.5,max:15,step:0.01},kc:"INR"},{id:"cr",lb:"クレアチニン",num:{unit:"mg/dL",min:0.1,max:20,step:0.01},kc:"Cr"},{id:"na",lb:"血清ナトリウム",num:{unit:"mEq/L",min:100,max:170,step:1},kc:"Na"},
+  O("hd","過去1週間に透析2回以上（または持続的腎代替療法）",[[0,"なし"],[1,"あり（Cr 4.0 として計算）","透析"]],{kc:"透析"})],
+ calc:function(a,sc){var cr=pts(sc,a,"hd")?4:cl(a.cr,1,4),bi=Math.max(1,a.bi),inr=Math.max(1,a.inr);
+  var m=Math.round(10*(0.957*Math.log(cr)+0.378*Math.log(bi)+1.120*Math.log(inr)+0.643)),na=cl(a.na,125,137),mn=m>11?Math.round(m+1.32*(137-na)-0.033*m*(137-na)):m;
+  return {val:mn,disp:"MELD "+m+"・MELD-Na "+mn,parts:["T-Bil "+a.bi+"・INR "+a.inr+"・Cr "+a.cr+"・Na "+a.na+(pts(sc,a,"hd")?"・透析あり":"")],interp:{cls:mn<10?"ok":mn<20?"warn":"crit",txt:"高いほど3か月の死亡リスクが高い（肝移植の優先度の指標）",ok:false}};},
+ src:["meld","meldna"],note:"式：MELD＝10×(0.957×ln Cr＋0.378×ln Bil＋1.120×ln INR＋0.643)、1未満は1、Cr 上限4。MELD-Na は MELD＞11 のとき MELD＋1.32×(137−Na)−0.033×MELD×(137−Na)、Na は125〜137に丸める。式は記憶に基づく "+OFFT});
+
+function renalCat(x){return x>=60?"ge60":x>=30?"30-59":x>=15?"15-29":"lt15";}
+S.push({id:"egfr",cat:"med",nm:"eGFR（日本人の式）・CCr（Cockcroft-Gault）",ab:"eGFR・CCr",kw:"腎機能 クレアチニン クレアチニンクリアランス 用量調整 CKD",mode:"none",
+ items:[{id:"age",lb:"年齢",num:{unit:"歳",min:18,max:110,step:1},kc:"年齢"},O("sex","性別",[[0,"男性"],[0,"女性"]],{kc:"性別",pf:function(p){return {m:0,f:1}[p.sex];},wb:function(i){return {sex:["m","f"][i]};}}),
+  {id:"cr",lb:"血清クレアチニン",num:{unit:"mg/dL",min:0.1,max:20,step:0.01},kc:"Cr"},{id:"wt",lb:"体重（CCr に使う）",num:{unit:"kg",min:20,max:250,step:0.1},kc:"体重",pf:function(p){return p.weight||null;},wbn:function(v){return {weight:v};},opt:1}],
+ calc:function(a){var f=a.sex===1,e=194*Math.pow(a.cr,-1.094)*Math.pow(a.age,-0.287)*(f?0.739:1),eg=Math.round(e*10)/10,cc=null;
+  if(a.wt)cc=Math.round((140-a.age)*a.wt/(72*a.cr)*(f?0.85:1)*10)/10;
+  return {val:eg,disp:"eGFR "+eg+(cc!=null?"・CCr "+cc:""),parts:[a.age+"歳"+(f?"女性":"男性")+"・Cr "+a.cr+(a.wt?"・体重 "+a.wt+"kg":"")],
+   interp:{cls:eg>=60?"ok":eg>=30?"warn":"crit",txt:"eGFR "+(eg>=90?"G1":eg>=60?"G2":eg>=45?"G3a":eg>=30?"G3b":eg>=15?"G4":"G5")+"（mL/分/1.73m²）"+(cc!=null?"。薬の用量は CCr（mL/分）で見るものが多い":"。体重を入れると CCr も出る"),ok:false},
+   wb:{renal:renalCat(eg),age:a.age<65?"lt65":a.age<75?"65-74":"ge75"}};},
+ src:["egfr","cg"],note:"eGFR＝194×Cr^−1.094×年齢^−0.287 は Matsuo 2009 の要旨で照合 "+OKT+"。女性の×0.739、CG 式の×0.85 は "+OFFT+"。結果の区分（eGFR）と年齢区分をプロファイルに書き戻す",rel:["../ren/","腎機能・用量調整ナビ"]});
+
+/* CSRS：dizzy（めまい・失神ナビ）と同じ配点・同じ照合の扱い */
+var CS_RISK={"-3":0.4,"-2":0.7,"-1":1.2,"0":1.9,"1":3.1,"2":5.1,"3":8.1,"4":12.9,"5":19.7,"6":28.9,"7":40.3,"8":52.8,"9":65.0,"10":75.5,"11":83.6};
+S.push({id:"csrs",cat:"med",nm:"Canadian Syncope Risk Score",ab:"CSRS",kw:"失神 一過性意識消失 救急 帰宅 入院 カナダ",
+ items:[Y("vv","血管迷走神経反射を起こしやすい状況（暑い・混んだ場所、長い立位、恐怖・痛み）",-1,"血管迷走神経反射の状況"),Y("hd","心疾患の既往（冠動脈疾患・心房細動/粗動・心不全・弁膜症）",1,"心疾患の既往"),Y("bp","救急外来での収縮期血圧が一度でも 90未満 または 180超",2,"収縮期血圧90未満/180超"),
+  Y("tn","トロポニンが健常者の99パーセンタイル超",2,"トロポニン上昇"),Y("ax","心電図：QRS軸 −30°未満 または 100°超",1,"QRS軸異常"),Y("qrs","心電図：QRS幅 130ms超",1,"QRS幅130ms超"),Y("qt","心電図：QTc 480ms超",2,"QTc480ms超"),
+  O("dx","救急外来での診断",[[0,"どちらでもない（起立性など・不明）"],[-2,"血管迷走神経性失神","診断：血管迷走神経性"],[2,"心原性失神","診断：心原性"]],{kc:"診断"})],
+ calc:function(a,sc){var t=sumOf(sc,a),cat=t<=-2?["とても低い","ok"]:t<=0?["低い","ok"]:t<=3?["中等度","warn"]:t<=5?["高い","crit"]:["とても高い","crit"],r=CS_RISK[String(t)];
+  return {val:t,disp:t+"点（"+cat[0]+"）",interp:{cls:cat[1],txt:cat[0]+"：30日の重篤なできごと 推定"+r+"%",ok:false},extra:["項目と閾値は照合済、点数・区分・推定値は未照合（めまい・失神ナビと同じ）"]};},
+ src:["csrs","csrs2"],note:"めまい・失神ナビと同じ配点。項目と閾値は原著の要旨と照合 "+OKT+"。各項目の点数・点数ごとの危険度（−3点 0.4%・11点 83.6% 以外）・区分の境目は "+OFFT+"。心原性の危険サインがあれば点数によらず精査",rel:["../dizzy/#syn","めまい・失神ナビ（失神）"]});
+
+S.push({id:"padua",cat:"med",nm:"Padua 予測スコア（入院患者の VTE リスク）",ab:"Padua",kw:"静脈血栓塞栓症 VTE 予防 抗凝固 DVT 入院 内科",
+ items:[Y("ca","活動性のがん",3,"がん"),Y("vte","VTE の既往（表在性血栓性静脈炎を除く）",3,"VTE既往"),Y("mo","3日以上の安静（トイレ歩行程度まで）",3,"安静"),Y("th","血栓性素因（AT・PC・PS 欠乏、第V因子ライデン、抗リン脂質抗体症候群など）",3,"血栓性素因"),
+  Y("tr","1か月以内の外傷・手術",2,"外傷/手術"),O("ag","70歳以上",[[0,"70歳未満"],[1,"70歳以上","70歳以上"]],{kc:"年齢",pf:function(p){return p.age==="lt65"?0:p.age==="ge75"?1:null;}}),Y("hf","心不全・呼吸不全",1,"心/呼吸不全"),Y("mi","急性心筋梗塞・脳梗塞",1,"急性MI/脳梗塞"),Y("in","急性感染症・リウマチ性疾患",1,"感染/リウマチ"),Y("ob","肥満（BMI 30以上）",1,"肥満"),Y("ho","ホルモン療法中",1,"ホルモン療法")],
+ bands:[[0,3,"ok","3点以下：VTE 低リスク",false],[4,20,"crit","4点以上：VTE 高リスク。出血リスクを見て予防（抗凝固・機械的予防）を考える",false]],
+ src:["padua"],note:"4点以上の区分は後の文献で確認したもので、原著の要旨では未照合 "+OFFT});
+
+window.SCORES=S;window.SCORE_REF=REF;window.__scoreLib={sumOf:sumOf,vis:vis,pts:pts,opt:opt,find:find,bandOf:bandOf,cdrGlobal:cdrGlobal,edssFS:edssFS,OKT:OKT,OFFT:OFFT};
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var S=window.SCORES,REF=window.SCORE_REF,LB=window.__scoreLib,OKT=LB.OKT,OFFT=LB.OFFT;
+var KEY="score-v1",FILE=location.protocol==="file:";
+var CATS={stroke:"脳卒中・意識障害・SAH",nm:"神経免疫・変性・神経筋",dem:"認知症",pd:"パーキンソン病",med:"内科"};
+function $(id){return document.getElementById(id);}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},2200);}
+var BY={};S.forEach(function(s){BY[s.id]=s;});
+
+/* ---------- 状態 ---------- */
+var ST={cat:"stroke",view:"v-list",cur:null,ans:{},auto:{}};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"){["cat","view","cur"].forEach(function(k){if(o[k])ST[k]=o[k];});if(o.ans)ST.ans=o.ans;if(o.auto)ST.auto=o.auto;}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
+function A(id){return ST.ans[id]||(ST.ans[id]={});}
+function AU(id){return ST.auto[id]||(ST.auto[id]={});}
+function prof(){try{return window.WardProfile?WardProfile.get()||{}:{};}catch(e){return {};}}
+
+/* ---------- 計算 ---------- */
+function isYN(it){return it.o&&it.o.length===2&&it.o[0][1]==="なし"&&it.o[0][0]===0;}
+function answered(it,a){var v=a[it.id];if(it.num)return typeof v==="number"&&isFinite(v);return v!=null&&it.o[v]!=null;}
+function missing(sc,a){return sc.items.filter(function(it){return LB.vis(it,a)&&!it.opt&&!answered(it,a);});}
+function compute(sc,a){
+  var miss=missing(sc,a);
+  if(miss.length)return {done:false,rem:miss.length,miss:miss};
+  var r=sc.calc?sc.calc(a,sc):null,t;
+  if(!r){t=LB.sumOf(sc,a);r={val:t,disp:t+(sc.unit||"点")};}
+  if(!r.interp&&sc.bands)r.interp=LB.bandOf(sc.bands,r.val);
+  if(!r.parts){
+    var mode=sc.mode||"gain",P=[];
+    sc.items.forEach(function(it){if(!LB.vis(it,a)||it.num||it.nosum||a[it.id]==null)return;var o=it.o[a[it.id]],p=o[0];
+      var mx=Math.max.apply(null,it.o.map(function(x){return x[0];})),mn=Math.min.apply(null,it.o.map(function(x){return x[0];}));
+      if(mode==="gain"&&p!==0)P.push(o[2]||(isYN(it)?it.kc:it.kc+" "+p));
+      else if(mode==="loss"&&p<mx)P.push(it.kc+"−"+(mx-p));
+      else if(mode==="gainmin"&&p>mn)P.push(it.kc+" "+p);});
+    r.parts=mode==="loss"&&P.length?["失点："+P.join("・")]:P.length?[P.join("・")]:[];
+  }
+  r.extra=(sc.extra?sc.extra(a,sc):[]).concat(r.extra||[]);
+  r.done=true;return r;
+}
+function kcText(sc){var a=A(sc.id),r=compute(sc,a);if(!r.done)return "";
+  var L=[sc.ab+" "+r.disp+(r.parts.length?"（"+r.parts.join("、")+"）":"")];
+  if(r.interp)L.push("解釈："+r.interp.txt+(r.interp.ok?"":"（区分は原典未照合）"));
+  r.extra.forEach(function(x){if(L.length<6)L.push(x);});
+  return L.slice(0,6).join("\n");}
+
+/* ---------- プロファイル連動 ---------- */
+function autofill(sc){var p=prof(),a=A(sc.id),au=AU(sc.id),ch=false;
+  sc.items.forEach(function(it){if(!it.pf)return;var v=it.pf(p);
+    if(v!=null&&(a[it.id]==null||au[it.id])){if(a[it.id]!==v){a[it.id]=v;ch=true;}au[it.id]=1;}
+    else if(v==null&&au[it.id]){delete a[it.id];delete au[it.id];ch=true;}});
+  return ch;}
+function writeBack(patch){if(!patch||!window.WardProfile)return;try{var p=WardProfile.get()||{},d={},n=0;for(var k in patch){if(patch[k]!=null&&p[k]!==patch[k]){d[k]=patch[k];n++;}}if(n)WardProfile.set(d);}catch(e){}}
+
+/* ---------- 設問の全文（権利のある尺度）：暗号文を端末内で復号 ---------- */
+var QENC=null,QT=window.SCORE_QTEXT||null,QERR="";
+try{QENC=JSON.parse(($("qenc")||{}).textContent||"null");}catch(e){QENC=null;}
+function b64d(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function db(){return new Promise(function(res,rej){var r=indexedDB.open("score-db",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv");};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function kv(op,k,v){return db().then(function(d){return new Promise(function(res,rej){var tx=d.transaction("kv",op==="get"?"readonly":"readwrite"),s=tx.objectStore("kv"),q=op==="get"?s.get(k):op==="del"?s.delete(k):s.put(v,k);q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});});}
+function deriveKey(pass){return crypto.subtle.importKey("raw",new TextEncoder().encode(pass.normalize("NFC")),"PBKDF2",false,["deriveKey"]).then(function(b){
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64d(QENC.salt),iterations:QENC.it},b,{name:"AES-GCM",length:256},false,["decrypt"]);});}
+function decryptWith(key){return crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(QENC.iv)},key,b64d(QENC.ct)).then(function(pt){var o=JSON.parse(new TextDecoder().decode(pt));if(!o||!o.scales)throw new Error("形式");return o;});}
+function unlock(pass,remember){QERR="";return deriveKey(pass).then(function(k){return decryptWith(k).then(function(o){QT=o;return remember?kv("put","key",k):kv("del","key");});}).then(function(){toast("設問の全文を表示します");render();},function(){QERR="パスフレーズが違うか、データが壊れています";render();});}
+function tryStored(){if(QT||!QENC||!window.crypto||!crypto.subtle||!window.indexedDB)return;kv("get","key").then(function(k){if(k)return decryptWith(k).then(function(o){QT=o;render();});}).catch(function(){});}
+function forget(){QT=window.SCORE_QTEXT||null;kv("del","key").catch(function(){}).then(function(){toast("記憶を消しました");render();});}
+function lockHTML(where){
+  if(window.SCORE_QTEXT)return '<div class="lockbar">設問の全文を表示しています（カルテ端末版：内蔵）</div>';
+  if(QT)return '<div class="lockbar">設問の全文を表示中 <button type="button" class="btn" data-act="forget">記憶を消してロック</button></div>';
+  if(!QENC)return '<div class="lockbar">設問の全文データは未登録です（資料タブ「設問の全文」）。項目名と配点で採点できます。</div>';
+  if(!window.crypto||!crypto.subtle)return '<div class="lockbar">この環境では暗号機能が使えません（https で開く）。項目名と配点で採点できます。</div>';
+  return '<div class="lockbar"><span>設問の全文：ロック中</span><input type="password" id="pw-'+where+'" placeholder="パスフレーズ" autocomplete="current-password"><label style="font-size:14px"><input type="checkbox" id="rem-'+where+'" checked> この端末で記憶する</label><button type="button" class="btn" data-act="unlock" data-w="'+where+'">全文を表示</button>'+(QERR?'<span style="color:var(--crit);font-weight:700">'+esc(QERR)+'</span>':'')+'</div>';}
+function qt(sc){return QT&&QT.scales&&QT.scales[sc.id]||null;}
+
+/* ---------- 画面 ---------- */
+function norm(s){return String(s||"").toLowerCase().replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[\s・\-－]/g,"");}
+function scCard(sc){
+  if(sc.link)return '<a class="sc xl" href="'+esc(sc.link)+'"><span><b>'+esc(sc.nm)+'</b><span class="d">'+esc(sc.linkName)+' を開く（別のアプリ）</span></span><span class="r">開く ›</span></a>';
+  var a=ST.ans[sc.id],st="",cls="";
+  if(a&&Object.keys(a).length){var r=compute(sc,a);if(r.done){st=r.disp;cls=" done";}else st="残り"+r.rem;}
+  return '<a class="sc" href="#'+sc.id+'" data-open="'+sc.id+'"><span><h3 class="sch">'+esc(sc.ab)+(sc.lic?'<span class="lk">設問は暗号化</span>':'')+'</h3><span class="d">'+esc(sc.nm)+'</span></span><span class="r'+cls+'">'+esc(st)+'</span></a>';}
+function renderList(){
+  var q=norm($("q").value),h="";
+  if(q){var hit=S.filter(function(s){return norm(s.nm+" "+s.ab+" "+(s.kw||"")).indexOf(q)>=0;});
+    h='<div class="cath">検索：'+hit.length+'件</div><div class="slist">'+hit.map(scCard).join("")+'</div>';
+    if(!hit.length)h+='<div class="wait">見つかりません。略称（CHA2DS2、MG-ADL など）や病名でも探せます。</div>';}
+  else{var c=ST.cat in CATS?ST.cat:"stroke";h='<h2 class="cath">'+esc(CATS[c])+'</h2><div class="slist">'+S.filter(function(s){return s.cat===c;}).map(scCard).join("")+'</div>';}
+  $("listOut").innerHTML=h;}
+function optLabel(sc,it,i){var o=it.o[i],l=o[1],t=qt(sc);if(t&&t.opts&&t.opts[it.id]&&t.opts[it.id][i])l=t.opts[it.id][i];
+  var pre="";if(sc.mode!=="none"&&!/^[T0-9IV]/.test(l)&&!(isYN(it)&&i===0)&&o[0]!==0)pre='<span class="pt">'+(o[0]>0?"+":"")+o[0]+'</span>';
+  if(isYN(it)&&i===1)l="あり";
+  return pre+esc(l);}
+function renderCalc(){
+  var sc=BY[ST.cur];if(!sc)return;var a=A(sc.id),au=AU(sc.id),r=compute(sc,a),t=qt(sc);
+  $("calcTitle").innerHTML=esc(sc.nm)+(sc.lic?' <small>設問文は権利者の許諾が要る尺度</small>':'');
+  /* 結論 */
+  if(r.done){var it=r.interp||{cls:"info",txt:""};
+    $("resOut").innerHTML='<div class="verdict '+it.cls+'"><span class="pill">'+esc(sc.ab)+'</span><div class="big">'+esc(r.disp)+'</div><div class="sub">'+esc(it.txt)+' '+(it.txt?(it.ok?OKT:OFFT):"")+
+      (r.parts.length?'<div class="sub2">'+esc(r.parts.join("、"))+'</div>':'')+r.extra.map(function(x){return '<div class="sub2">'+esc(x)+'</div>';}).join("")+'</div></div>';
+    setKC(true,"");}
+  else{$("resOut").innerHTML='<div class="verdict info"><span class="pill">'+esc(sc.ab)+'</span><div class="big">残り'+r.rem+'項目</div><div class="sub2">未入力：'+esc(r.miss.slice(0,4).map(function(x){return x.lb.replace(/（.*$/,"");}).join("・"))+(r.rem>4?" ほか":"")+'。全部そろうと合計と解釈が出ます。</div></div>';
+    setKC(false,"全項目を入れるとコピーできます");}
+  $("fillBtn").hidden=r.done||!missing(sc,a).some(function(x){return !x.num;});
+  /* 設問の全文 */
+  $("lockOut").innerHTML=sc.lic?lockHTML("c"):"";
+  /* プロファイル */
+  var pfl=sc.items.filter(function(x){return au[x.id];}).map(function(x){return x.kc||x.lb;});
+  $("profOut").hidden=!pfl.length;$("profOut").innerHTML=pfl.length?"患者プロファイルから："+esc(pfl.join("・"))+"（画面で変えると、区分が決まるものはプロファイルにも書き戻します）":"";
+  /* 項目 */
+  var h="",g=null;if(t&&t.intro)h+='<div class="qt" style="margin-bottom:8px">'+esc(t.intro)+'</div>';
+  sc.items.forEach(function(it){if(!LB.vis(it,a))return;
+    if(it.grp&&it.grp!==g){g=it.grp;h+='<div class="grp">'+esc(g)+'</div>';}
+    var miss=!it.opt&&!answered(it,a);
+    h+='<div class="item'+(miss?" miss":"")+'"><div class="il">'+esc(it.lb)+(it.opt?' <small>（任意）</small>':'')+(au[it.id]?'<span class="pf">プロファイル</span>':'')+'</div>';
+    if(t&&t.items&&t.items[it.id])h+='<div class="qt">'+esc(t.items[it.id])+'</div>';
+    if(it.num)h+='<div class="numrow"><input type="number" inputmode="decimal" data-num="'+it.id+'" min="'+it.num.min+'" max="'+it.num.max+'" step="'+it.num.step+'" value="'+(a[it.id]!=null?a[it.id]:"")+'"><span>'+esc(it.num.unit)+'</span></div>';
+    else h+='<div class="chips" data-it="'+it.id+'">'+it.o.map(function(o,i){return '<button type="button" class="chip" data-i="'+i+'" aria-pressed="'+(a[it.id]===i)+'">'+optLabel(sc,it,i)+'</button>';}).join("")+'</div>';
+    h+='</div>';});
+  $("itemsOut").innerHTML=h;
+  /* 解釈・出典 */
+  var inf='<h2>解釈と出典</h2>';
+  if(sc.bands)inf+='<div class="wrapx"><table class="tb"><tr><th>点</th><th>解釈</th></tr>'+sc.bands.map(function(b){return '<tr><td>'+(b[0]===b[1]?b[0]:b[0]+"〜"+b[1])+'</td><td>'+esc(b[3])+' '+(b[4]?OKT:OFFT)+'</td></tr>';}).join("")+'</table></div>';
+  if(sc.note)inf+='<p class="calc">'+sc.note+'</p>';
+  if(sc.rel)inf+='<div class="row-btn"><a class="btn xl" href="'+esc(sc.rel[0])+'">'+esc(sc.rel[1])+'</a></div>';
+  inf+='<h3>原著</h3><ul class="plain">'+(sc.src||[]).map(refLi).join("")+'</ul>';
+  if(sc.jsrc)inf+='<h3>日本語版</h3><ul class="plain">'+sc.jsrc.map(refLi).join("")+'</ul>';
+  else inf+='<p class="calc">日本語版の出典：PubMed で確かめたものなし（原著を自分の言葉で要約）</p>';
+  $("infoOut").innerHTML=inf;
+  hideXL();
+}
+function refLi(k){var x=REF[k];if(!x)return "";return '<li>'+esc(x.t)+(x.u?' <a href="'+esc(x.u)+'" target="_blank" rel="noopener">PubMed</a>':' <span class="st off">リンクなし</span>')+'</li>';}
+var KC=false;function setKC(on,hint){KC=on;var b=$("kcb");b.disabled=!on;b.setAttribute("aria-disabled",String(!on));$("kct").textContent=hint||"";}
+function renderRef(){
+  $("lockRef").innerHTML=lockHTML("r");
+  $("lockInfo").textContent=window.SCORE_QTEXT?"カルテ端末版：設問の全文を内蔵しています。":QT?"この端末で全文を表示中です。":QENC?"暗号化した設問文を内蔵しています。パスフレーズを入れると全文が出ます。":"設問の全文データはまだ入っていません（作り方は README の score の項）。";
+}
+function render(){
+  if(ST.view==="v-calc"&&BY[ST.cur]){autofill(BY[ST.cur]);renderCalc();}
+  if(ST.view==="v-list")renderList();
+  if(ST.view==="v-ref")renderRef();
+  save();}
+function show(v){ST.view=v;["v-list","v-calc","v-ref"].forEach(function(id){$(id).classList.toggle("active",id===v);});
+  document.querySelectorAll("nav.tabs button").forEach(function(b){var c=b.dataset.cat;b.setAttribute("aria-selected",String(v==="v-ref"?c==="ref":v==="v-list"&&c===ST.cat||(v==="v-calc"&&BY[ST.cur]&&BY[ST.cur].cat===c)));});
+  render();}
+/* 履歴：スコアを開くと1段積む（戻るで一覧へ）。分類タブは履歴を積まない（bar.js の SELF に score） */
+function open(id,push){var sc=BY[id];if(!sc||sc.link)return;ST.cur=id;ST.cat=sc.cat;
+  var u=location.pathname+location.search+"#"+id;
+  if(push)history.pushState({sc:id},"",u);else history.replaceState({sc:id},"",u);
+  show("v-calc");window.scrollTo(0,0);}
+function inCalcEntry(){var s=history.state;return !!(s&&s.sc);}
+function toList(){if(inCalcEntry())history.back();else{if(location.hash)history.replaceState({},"",location.pathname+location.search);show("v-list");}}
+function hideXL(){if(FILE&&!window.KARTE_LINKS)document.querySelectorAll('a.xl').forEach(function(a){if(/^\.\.\//.test(a.getAttribute("href")))a.hidden=true;});}
+
+/* ---------- 操作 ---------- */
+document.addEventListener("click",function(e){var t=e.target.closest("button,a");if(!t)return;
+  if(t.dataset.open){e.preventDefault();open(t.dataset.open,true);return;}
+  if(t.dataset.cat){var c=t.dataset.cat;$("q").value="";
+    if(c==="ref"){if(inCalcEntry()){PEND="v-ref";history.back();}else show("v-ref");return;}
+    ST.cat=c;toList();window.scrollTo(0,0);return;}
+  if(t.dataset.act==="unlock"){var w=t.dataset.w,p=$("pw-"+w).value;if(!p){toast("パスフレーズを入れてください");return;}unlock(p,$("rem-"+w).checked);return;}
+  if(t.dataset.act==="forget"){forget();return;}
+  var g=t.closest("[data-it]");
+  if(g&&t.classList.contains("chip")){var sc=BY[ST.cur],it=LB.find(sc,g.dataset.it),a=A(sc.id),i=+t.dataset.i;
+    if(a[it.id]===i)delete a[it.id];else a[it.id]=i;delete AU(sc.id)[it.id];
+    if(it.wb&&a[it.id]!=null)writeBack(it.wb(i));
+    var r=compute(sc,a);if(r.done&&r.wb)writeBack(r.wb);
+    render();return;}
+});
+document.addEventListener("input",function(e){var t=e.target;
+  if(t.id==="q"){renderList();return;}
+  if(t.dataset&&t.dataset.num){var sc=BY[ST.cur],it=LB.find(sc,t.dataset.num),a=A(sc.id),v=parseFloat(t.value);
+    if(isFinite(v)&&v>=it.num.min&&v<=it.num.max)a[it.id]=v;else delete a[it.id];delete AU(sc.id)[it.id];
+    var r=compute(sc,a);if(r.done&&r.wb)writeBack(r.wb);if(it.wbn&&a[it.id]!=null)writeBack(it.wbn(a[it.id]));
+    clearTimeout(window.__scT);window.__scT=setTimeout(function(){var f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.num:null;render();if(f){var el=document.querySelector('[data-num="'+f+'"]');if(el){el.focus();var L=el.value.length;try{el.setSelectionRange(L,L);}catch(x){}}}},350);}
+});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id&&/^pw-/.test(e.target.id)){var w=e.target.id.slice(3);unlock(e.target.value,$("rem-"+w).checked);}});
+$("fillBtn").addEventListener("click",function(){var sc=BY[ST.cur];if(!sc)return;var a=A(sc.id),n=0;for(var k=0;k<3;k++)missing(sc,a).forEach(function(it){if(!it.num){a[it.id]=it.n;n++;}});
+  var r=compute(sc,a);if(r.done&&r.wb)writeBack(r.wb);toast(n?n+"項目を「正常・なし」にしました":"埋める項目はありません");render();});
+$("rstBtn").addEventListener("click",function(){var sc=BY[ST.cur];if(!sc)return;delete ST.ans[sc.id];delete ST.auto[sc.id];toast(sc.ab+" の入力を消しました");render();});
+$("backBtn").addEventListener("click",toList);
+WardCopy.bind($("kcb"),function(){var sc=BY[ST.cur];return sc?kcText(sc):"";},{status:$("kct")});
+
+/* ---------- 資料 ---------- */
+$("appVer").textContent=APP_VER;
+$("licList").textContent=S.filter(function(s){return s.lic;}).map(function(s){return s.ab;}).join("・");
+var used={};S.forEach(function(s){(s.src||[]).concat(s.jsrc||[]).forEach(function(k){used[k]=1;});});
+$("refList").innerHTML=Object.keys(REF).filter(function(k){return used[k];}).map(function(k){var x=REF[k];return '<li>'+esc(x.t)+(x.u?' <span class="st v">確認済</span><br><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.u)+'</a>':' <span class="st off">リンクなし</span>')+'</li>';}).join("");
+var TODO=S.filter(function(s){return !s.link;}).map(function(s){var b=(s.bands||[]).some(function(x){return !x[4];});return {ab:s.ab,off:/未照合/.test(s.note||"")||b||!s.bands&&!/照合済/.test(s.note||"")};}).filter(function(x){return x.off;}).map(function(x){return x.ab;});
+$("todoList").innerHTML='<li>カットオフ・区分・配点の数値で未照合を含むもの：'+esc(TODO.join("、"))+'</li><li>各スコアの項目名・選択肢は要点を自分の言葉で書いたもの。原典の採点表と1対1で照らしていない</li><li>QMG・WOQ-9・DASC-21 の原著は PubMed の記録そのものを確かめられていない（引用文献で書誌を確認）</li><li>JCS・HDS-R・DASC-21・PDQ-8 の原典は PubMed に収載なし</li>';
+$("forceUpdate").addEventListener("click",function(){toast("最新版を確認しています…");(async function(){
+  try{if("serviceWorker" in navigator){var rg=await navigator.serviceWorker.getRegistration("../");if(rg)await rg.update();}}catch(x){}
+  try{await fetch(location.href,{cache:"reload"});}catch(x){toast("通信できないため更新を確認できません");return;}
+  setTimeout(function(){location.reload();},800);})();});
+
+/* ---------- 起動 ---------- */
+load();
+var PEND=null;
+function route(){var h=(location.hash||"").replace("#","");if(BY[h]&&!BY[h].link){open(h,false);return true;}return false;}
+if(!route()){if(location.hash&&!/^#wq=/.test(location.hash))history.replaceState({},"",location.pathname+location.search);show(ST.view==="v-ref"?"v-ref":"v-list");}
+window.addEventListener("popstate",function(e){var s=e.state;if(s&&s.sc&&BY[s.sc]){ST.cur=s.sc;ST.cat=BY[s.sc].cat;show("v-calc");}else{show(PEND||"v-list");PEND=null;}});
+window.addEventListener("hashchange",function(){var h=(location.hash||"").replace("#","");if(BY[h]&&!BY[h].link&&!(ST.view==="v-calc"&&ST.cur===h))open(h,false);});
+window.addEventListener("load",function(){try{if(window.WardProfile)WardProfile.onChange(function(){render();});}catch(e){}render();});
+tryStored();
+/* 試験用・設問データの雛形づくり用 */
+window.__score={S:S,BY:BY,state:ST,compute:function(id,a){return compute(BY[id],a);},kc:function(id){return kcText(BY[id]);},open:open,render:render,
+  template:function(){var o={v:1,note:"権利のある尺度の設問文（平文）。公開リポジトリに置かない。items の値に設問文、opts に選択肢の文（任意）を入れる。",scales:{}};
+    S.filter(function(s){return s.lic;}).forEach(function(s){var it={},lb={};s.items.forEach(function(x){it[x.id]="";lb[x.id]=x.lb;});o.scales[s.id]={_name:s.nm,_labels:lb,intro:"",items:it,opts:{}};});return o;}};
+})();
+
+/* ---------- PWA：service worker（ward-apps 共通） ---------- */
+(function(){
+  try{
+    var h=location.hostname;
+    var secure=location.protocol==="https:"||h==="localhost"||h==="127.0.0.1";
+    var onClaude=/(^|\.)claude\.ai$/.test(h)||/claudeusercontent|claude\.site/.test(h)||!!window.claude;
+    if(!("serviceWorker" in navigator)||!secure||onClaude)return;
+    navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+<!-- wc-sum:start（病棟アプリ共通の結果の固定表示。編集時はこのブロックごと差し替える。書き換えるのは SRC と HOST だけ） -->
+<style>
+#wcSum{display:none;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 10px;min-height:34px;border:0;border-left:5px solid #6B7A86;border-radius:8px;background:#FFFFFF;color:#1B2428;font:700 13.5px/1.35 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#wcSum.on{display:flex}
+#wcSum .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wcSum .p{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#6B7A86;color:#fff}
+#wcSum .g{flex:none;font-size:12px;color:#6B7A86;font-weight:500}
+#wcSum.ok{border-left-color:#1F7A4D;background:#E9F6EF}#wcSum.ok .p{background:#1F7A4D}
+#wcSum.warn{border-left-color:#B7791F;background:#FFF5E0}#wcSum.warn .p{background:#B7791F}
+#wcSum.crit{border-left-color:#B42318;background:#FDECEA}#wcSum.crit .p{background:#B42318}
+#wcSum.info{border-left-color:#1E5FA8;background:#EAF2FB}#wcSum.info .p{background:#1E5FA8}
+@media (prefers-color-scheme: dark){
+  #wcSum{background:#1F2427;color:#ECEFF0}#wcSum .g{color:#A9B3B6}
+  #wcSum.ok{background:#12301F}#wcSum.warn{background:#3A2C0C}#wcSum.crit{background:#3A1512}#wcSum.info{background:#122A45}
+}
+@media print{#wcSum{display:none!important}}
+</style>
+<script>
+(function(){
+  /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
+  var SRC=[".verdict"];
+  /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
+  var HOST="header.top";
+  var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");
+  if(!h||document.getElementById("wcSum"))return;
+  var b=document.createElement("button");b.type="button";b.id="wcSum";b.setAttribute("aria-live","polite");
+  b.innerHTML='<span class="p"></span><span class="t"></span><span class="g">▼</span>';
+  h.appendChild(b);
+  var manual=null,cur=null,last="";
+  function vis(e){return !!(e&&e.getClientRects().length)&&!e.closest("[hidden]");}
+  function tone(e){var c=" "+(e.className||"")+" ";
+    if(/ (crit|red|danger|ng|bad) /.test(c))return"crit";if(/ (warn|caution|yellow|amber) /.test(c))return"warn";
+    if(/ (ok|green|safe|good) /.test(c))return"ok";if(/ (info|blue) /.test(c))return"info";return"";}
+  function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),a=[],x;while((x=w.nextNode()))a.push(x.nodeValue);return a.join(" ");}
+  function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+  function pick(){
+    for(var i=0;i<SRC.length;i++){var l=document.querySelectorAll(SRC[i]);
+      for(var j=0;j<l.length;j++)if(vis(l[j])&&!b.contains(l[j]))return l[j];}
+    return null;
+  }
+  function draw(){
+    var t="",p="",tn="",e=null;
+    if(manual){t=manual.text;p=manual.pill||"";tn=manual.tone||"";}
+    else{e=pick();if(e){var bg=e.querySelector(".big"),pl=e.querySelector(".pill");
+      t=clean(txt(bg||e));if(t.length>120)t=t.slice(0,118)+"…";p=clean(pl?pl.textContent:"");tn=tone(e);}}
+    cur=e;var key=t+"|"+p+"|"+tn;if(key===last)return;last=key;
+    if(!t){b.className="";return;}
+    b.className="on "+tn;b.querySelector(".t").textContent=t;
+    var pe=b.querySelector(".p");pe.textContent=p;pe.style.display=p?"":"none";
+    b.querySelector(".g").style.display=e?"":"none";
+  }
+  var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;draw();});}
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(!b.contains(ms[i].target)){sched();return;}}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","aria-selected"]});}catch(e){}
+  document.addEventListener("input",sched,true);document.addEventListener("change",sched,true);document.addEventListener("click",function(){setTimeout(sched,0);},true);
+  b.addEventListener("click",function(){if(!cur)return;try{cur.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){cur.scrollIntoView();}});
+  /* アプリ側から直接指定するとき：wcSum.set("文", {tone:"crit", pill:"レッド"})、自動に戻す：wcSum.set(null) */
+  window.wcSum={set:function(t,o){manual=t?{text:String(t),tone:o&&o.tone,pill:o&&o.pill}:null;last="";draw();},refresh:function(){last="";draw();}};
+  draw();
+})();
+</script>
+<!-- wc-sum:end -->
+<!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->
+<style>
+#wcClrBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);z-index:2147483000;display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:8px 11px;min-height:34px;border-radius:999px;border:1.5px solid #D9534F;background:#FFFFFF;color:#B42318;box-shadow:0 1px 5px rgba(0,0,0,.18);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wcClrBtn svg{width:14px;height:14px}
+#wcClrDlg{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:24px}
+#wcClrDlg.on{display:flex}
+#wcClrDlg .bx{background:#FFFFFF;color:#1B2428;border-radius:14px;max-width:340px;width:100%;padding:18px 16px 14px;font:15px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#wcClrDlg .bx b{display:block;font-size:16px;margin-bottom:4px}
+#wcClrDlg .bx p{margin:0 0 14px;font-size:13.5px;color:#5B666B}
+#wcClrDlg .rw{display:flex;gap:8px;justify-content:flex-end}
+#wcClrDlg button{font:inherit;font-size:15px;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #D0D7DA;background:#FFFFFF;color:#1B2428}
+#wcClrDlg button.dg{background:#B42318;border-color:#B42318;color:#FFFFFF;font-weight:700}
+@media (prefers-color-scheme: dark){
+  #wcClrBtn{background:#1F2427;color:#FF8A80;border-color:#FF8A80}
+  #wcClrDlg .bx{background:#1F2427;color:#ECEFF0}
+  #wcClrDlg .bx p{color:#A9B3B6}
+  #wcClrDlg button{background:#2A3034;color:#ECEFF0;border-color:#3A4246}
+  #wcClrDlg button.dg{background:#D9534F;border-color:#D9534F;color:#fff}
+}
+[data-wc-pad]{padding-right:calc(108px + env(safe-area-inset-right))!important;box-sizing:border-box}
+@media (max-width:430px){[data-wc-hs] small{display:none!important}[data-wc-hs] h1{white-space:normal!important;line-height:1.3}}
+@media print{#wcClrBtn,#wcClrDlg{display:none!important}}
+</style>
+<button type="button" id="wcClrBtn" aria-label="入力をすべてクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>入力クリア</button>
+<div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
+<script>
+(function(){
+  var KEYS=["score-v1"];
+  try{document.querySelectorAll("header.top .brand").forEach(function(e){e.setAttribute("data-wc-pad","");if(true)e.setAttribute("data-wc-hs","");});}catch(e){}
+  var btn=document.getElementById("wcClrBtn"),dlg=document.getElementById("wcClrDlg");
+  function close(){dlg.classList.remove("on");}
+  btn.addEventListener("click",function(){dlg.classList.add("on");document.getElementById("wcClrNo").focus();});
+  document.getElementById("wcClrNo").addEventListener("click",close);
+  dlg.addEventListener("click",function(e){if(e.target===dlg)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  document.getElementById("wcClrYes").addEventListener("click",function(){
+    try{
+      var ls=window.localStorage,orig=ls.setItem.bind(ls);
+      var names=[];
+      KEYS.forEach(function(k){try{
+        if(typeof k==="string"){ls.removeItem(k);names.push(k);return;}
+        /* 保存した記録・ケースなど keep に挙げた項目は残し、入力だけ消す */
+        var o=null;try{o=JSON.parse(ls.getItem(k.k)||"null");}catch(e){}
+        var n={};if(o&&k.keep)k.keep.forEach(function(f){if(f in o)n[f]=o[f];});
+        if(Object.keys(n).length)orig(k.k,JSON.stringify(n));else ls.removeItem(k.k);
+        names.push(k.k);
+      }catch(e){}});
+      /* 再読み込み前の自動保存で書き戻されないように止める */
+      Storage.prototype.setItem=function(k,v){if(this===ls&&names.indexOf(k)>=0)return;return orig(k,v);};
+    }catch(e){}
+    try{Array.prototype.forEach.call(document.querySelectorAll("input,select,textarea"),function(el){
+      if(el.closest&&el.closest("#wcClrDlg"))return;
+      if(el.type==="checkbox"||el.type==="radio")el.checked=el.defaultChecked;
+      else if(el.tagName==="SELECT")el.selectedIndex=Math.max(0,Array.prototype.findIndex.call(el.options,function(o){return o.defaultSelected;}));
+      else if(el.type!=="button"&&el.type!=="submit"&&el.type!=="hidden"&&el.type!=="file")el.value=el.defaultValue;
+    });}catch(e){}
+    try{window.scrollTo(0,0);}catch(e){}
+    location.reload();
+  });
+})();
+</script>
+<!-- wc-clear:end -->
+<script src="../profile.js" defer></script>
+<script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
+</body>
+</html>

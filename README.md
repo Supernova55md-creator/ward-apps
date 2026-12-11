@@ -69,6 +69,7 @@ ward-apps/
 ├─ pd/                   … PD薬剤調整ナビ（今の抗PD薬をタップで入れて LEDD〈Jost 2023〉、絶食・周術期の置き換え〈胃管投与・L-dopa注・ロチゴチン貼付〉、wearing-off・ジスキネジア・幻覚の対処順〈GL2018〉、悪性症候群・DAWS の初期対応）
 ├─ pdadv/                … PD生活アドバイスナビ（電子カルテから出力した NMSQ・MDS-UPDRS Part Ⅰ〜Ⅲ のCSVを読み込み、患者IDで抽出→拾い上げた症状ごとの生活アドバイス用紙〈A4印刷〉とカルテ用メモ。CSVはメモリ上だけで扱い保存しない・氏名は読み飛ばす）
 ├─ ans/                  … 自律神経症状ナビ（便秘・排尿障害・起立性低血圧を神経疾患全般で横断。便秘は型と段階から次の一手、排尿は症状×残尿から初手〈β3作動薬・α1遮断薬・間欠導尿・夜間多尿〉、起立は臥位5分→立位3分から起立性低血圧・ΔHR/ΔSBP・臥位高血圧を判定、横断は飲んでいる薬の分類と症状から抗コリン負荷・起立性低血圧・臥位高血圧などの影響を列挙。検査タブは『自律神経機能検査 第5版』〈日本自律神経学会編〉の起立試験・食後低血圧・排尿排便時失神・排尿/排便機能・MIBG・抗gAChR抗体などを自分の言葉で要約。年齢・性別・腎機能は profile.js、結果は wc-sum、カルテ用コピー）
+├─ score/                … スコア計算ナビ（分類タブ：脳卒中〈mRS・GCS・JCS・ABCD2・CHA2DS2-VASc〈CHADS2 も〉・HAS-BLED・ASPECTS・ICH・Hunt and Kosnik・WFNS〉・神経免疫/変性/神経筋〈EDSS 簡易・MG-ADL・QMG・INCAT・ALSFRS-R・Barthel〉・認知症〈MMSE・MoCA-J・HDS-R・CDR・FAB・DASC-21・NPI-Q〉・PD〈Hoehn-Yahr・NMSQ・PDQ-8・WOQ-9・RBDSQ-J・ESS・SCOPA-AUT〉・内科〈qSOFA・SOFA・A-DROP・CURB-65・Wells DVT/PE・Child-Pugh・MELD-Na・eGFR/CCr・CSRS〈dizzy と同じ配点〉・Padua〉＋資料。一覧＋検索→項目を押す→合計と解釈を上に固定〈未入力は「残り○項目」〉→カルテ用コピー〈6行以内〉。NIHSS・MDS-UPDRS・MMT は nih・updrs・mmt へリンク。profile.js〈年齢・性別・体重・腎・肝・抗血栓〉と連動し、区分が決まる値は書き戻す。権利のある尺度の設問文は暗号化して埋め込み〈下の「score について」〉。wc-sum・wc-clear・karte-copy.js・bar.js〈SELF：スコアを開くと履歴を1段積む〉）
 └─ updrs/                … MDS-UPDRS 評価ツール（各フォルダは dm/ と同じ構成）
 ```
 
@@ -163,6 +164,16 @@ ward-apps/
 - 素材：京大病院 脳神経内科「脳内検査検索サイト」。事実を項目別に整理したデータを `lab/data.enc`（AES-256-GCM／PBKDF2-SHA256 60万回）に暗号化して置く。平文のデータはリポジトリに置かない。
 - 更新：`lab/tools/labdata.py` で解読→JSONを直す→暗号化（既存の salt を引き継ぐ）。salt が同じなので、パスフレーズを記憶した端末は次に開いたとき自動で新しいデータを取り込む。
 - 原典の確認は月2回の定期タスクで行う。
+
+## スコア計算ナビ（score/）について
+- 権利者の使用許諾が要る尺度（MMSE・MoCA-J・DASC-21・NPI-Q・NMSQ・PDQ-8・WOQ-9・RBDSQ-J・ESS・SCOPA-AUT）は、**設問文の平文をこのリポジトリに置かない。** 画面の項目名・選択肢は要点を自分の言葉で書いたもので、パスフレーズなしでも採点できる。
+- 設問文は `score/index.html` の `<script id="qenc">`（score-qtext:start〜end）に暗号文で埋め込む。形式は lab・ext と同じ AES-256-GCM／PBKDF2-SHA256 60万回。開いた端末でパスフレーズを入れると全文が出る（「この端末で記憶する」で IndexedDB `score-db` に取り出せない鍵を保存）。
+- 作り方（本人の Mac で）：
+  1. 雛形 `score/src/qtext-template.json`（尺度 id・項目 id・自作の項目名だけ）をリポジトリの外に写し、手元の正式な用紙から items（設問文）・intro（教示）・opts（選択肢の文、任意）を書く。
+  2. `SCORE_PASS='パスフレーズ' python3 score/tools/scoretext.py encrypt <平文.json>` で index.html に埋め込む（既存の salt を引き継ぐ）。確かめは `decrypt`。
+  3. APP_VER・wc-log・sw.js の VERSION を上げて commit（暗号文だけが入る。平文 JSON は commit しない）。
+- カルテ端末版：`SCORE_QTEXT=<平文.json> python3 tools/karte.py score <出力先>`（または `SCORE_PASS=… python3 tools/karte.py score …` で埋め込んだ暗号文をビルド時に復号）で、設問文を平文で内蔵した単体HTMLになる（処理は `score/src/karte_hook.py`）。どちらも無ければ暗号文のまま（開いてパスフレーズで表示）。出力は平文を含むので karte-dist/（.gitignore 済み）など、リポジトリの外かコミットしない場所に作る。
+- パスフレーズはリポジトリ・コード・コミット・Claude との会話に書かない。
 
 ## テスト勉強計画（study/）について
 - 病棟アプリではなく家族用（息子のテスト勉強計画）。アカウント不要で、データはその端末の localStorage（キー studyplan-v1）のみ。
