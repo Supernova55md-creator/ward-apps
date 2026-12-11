@@ -794,16 +794,18 @@ function renderSugg(){
 function li(a){return"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>";}
 /* ---- カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー）：判定の注意の下にボタンを出す ---- */
 let KCP=null;
-const kbD=d=>d.b?d.n+"（"+d.b.split(/[、・]/)[0]+"）":d.n;
+const kbD=d=>d.b?d.n+"（"+d.b.replace(/（[^）]*）/g,"").split(/[、・]/)[0]+"）":d.n;
 function kcRow(o,hint){KCP=o||null;return '<div class="kc"><button type="button" class="kc-btn" data-kc="pt"'+(o?"":' disabled aria-disabled="true"')+'>カルテ用にコピー</button><span class="kc-t">'+(o?"":esc(hint||""))+"</span></div>";}
 function kcText(){
   const o=KCP;if(!o)return "";
   const ev=o.ev.filter(Boolean).slice(0,3),plan=o.plan.filter(Boolean).slice(0,6-ev.length);
   return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:ev},{h:"方針",lines:plan}],footer:"妊娠・授乳と神経疾患薬ナビ "+APP_VER+" 参照"});
 }
+/* 最初の1文（「。」まで） */
+const kc1=t=>{const i=String(t||"").indexOf("。");return i>=0?t.slice(0,i):String(t||"");};
 /* 画面の注意（alert）の箇条を1行に。薬名は「一般名（商品名）」に */
 function kcAlert(a,meds){
-  const items=(a[2].match(/<li>[\s\S]*?<\/li>/g)||[]).slice(0,2).map(x=>x.replace(/<[^>]+>/g,""));
+  const items=(a[2].match(/<li>[\s\S]*?<\/li>/g)||[]).slice(0,a[1]==="ホルモン避妊薬が効きにくくなる薬"?2:1).map(x=>kc1(x.replace(/<[^>]+>/g,"")));
   let t=a[1]+"："+items.join("；");
   meds.filter(d=>d.b).forEach(d=>{const n=esc(d.n).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");t=t.replace(new RegExp(n+"(?![〈（(])","g"),kbD(d));});
   return t;
@@ -842,10 +844,14 @@ function renderPt(){
     const stl=STAGES.find(s=>s[0]===S.stage)[1];
     const dzn=S.dz.map(id=>DZ.find(x=>x.id===id)).filter(Boolean).map(z=>z.t);
     const kk=vs.length&&vs[0][1].k==="授"?"授乳":"妊娠";
-    const kp=(meds.length||A.length||dzn.length)?{subject:"妊娠・授乳と神経疾患の薬（"+stl+"）",
+    const SV={crit:0,warn:1,info:2};
+    const As=A.slice().sort((x,y)=>SV[x[0]]-SV[y[0]]);
+    const careD=vs.filter(x=>x[1].v===3).map(x=>kbD(x[0])+"（"+x[1].lbl+"）："+x[1].t.replace(/（新生児・早産児は[^）]*）/,"").replace(/。$/,""));
+    const neo=S.stage==="lact"&&S.inf==="neo"&&vs.some(x=>x[1].v>=2)?"新生児・早産児は代謝が未熟で影響が出やすい。観察を密に":"";
+    const kp=(meds.length||A.length||dzn.length)?{subject:"妊娠・授乳と神経疾患の薬："+stl,
       ev:[stl+(S.stage==="preg"&&!isNaN(g)?" "+g+"週（"+(g<14?"第1三半期":g<28?"第2三半期":"第3三半期")+"）":"")+(S.stage==="lact"&&S.inf?"、児："+(S.inf==="neo"?"新生児・早産児":"生後1か月以降"):"")+(dzn.length?"、疾患："+dzn.join("・"):""),
         vs.length?"薬の判定（"+kk+"）："+vs.map(x=>kbD(x[0])+"＝"+x[1].lbl).join("、"):""],
-      plan:A.map(a=>a[0]==="crit"&&a===A[0]&&bad.length?(a[1]+"："+bad.map(x=>kbD(x[0])+"（"+x[1].lbl+"）"+(x[0].alt&&x[0].alt.length?"→候補："+x[0].alt.filter(c=>BY[c]).map(c=>kbD(BY[c])).join("・"):"")).join("、")):kcAlert(a,meds))}:null;
+      plan:As.map(a=>a[0]==="crit"&&a===A[0]&&bad.length?(a[1]+"："+bad.map(x=>kbD(x[0])+"（"+x[1].lbl+"）"+(x[0].alt&&x[0].alt.length?"→候補："+x[0].alt.filter(c=>BY[c]).map(c=>kbD(BY[c])).join("・"):"")).join("、")):kcAlert(a,meds)).concat(careD,[neo])}:null;
     h+=kcRow(kp,"薬か疾患を入れるとコピーできます");
   }
   if(meds.length){

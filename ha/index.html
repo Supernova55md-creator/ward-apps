@@ -934,13 +934,14 @@ function renderAc(){
   const ex1=[late?"服用が遅れた・ピーク後":"",status?"72時間以上続く（重積）":"",recur?"24時間以内に再発しやすい":"",mens?"月経時片頭痛":"",nsfail?"NSAIDs・アセトアミノフェン無効":"",tfail?"トリプタン2剤以上が無効・不耐":"",days!==null?"急性期薬 "+lab("a-days"):""].filter(Boolean);
   const ex2=[ci.length?"トリプタン禁忌（"+ci.join("・")+"）":"",ck("a-asthma")?"アスピリン喘息・NSAIDs過敏":"",ck("a-prop")?"プロプラノロール併用":"",ck("a-maoi")?"MAO阻害薬併用":"",ck("a-cyp")?"強いCYP3A4阻害薬併用":"",tripOK&&ck("a-renal")?"重度腎障害":""].filter(Boolean);
   const ka={subject:"片頭痛：急性期治療",
-    ev:["片頭痛発作："+[SEVL[sev],NVL[nv],set==="er"?"救急・病棟":""].filter(Boolean).join("、"),ex1.join("、"),ex2.join("、")],
+    ev:["片頭痛発作："+[SEVL[sev],NVL[nv],set==="er"?"救急・病棟":""].filter(Boolean).join("、"),ex1.concat(ex2).join("、")],
     plan:[big,
       pickT.length?"トリプタン："+pickT[0]+(pickT.length>1?"、次に"+pickT[1]:""):"",
       er?"救急：輸液＋メトクロプラミド（プリンペラン）10 mg 静注"+(tripOK&&!ck("a-maoi")?"、スマトリプタン 3 mg 皮下注":"")+"、再発予防にデキサメタゾン 6.6〜9.9 mg 静注":"",
-      nv&&!er?"制吐薬を先に：メトクロプラミド（プリンペラン）5〜10 mg、ドンペリドン（ナウゼリン）10 mg":"",
-      nsaidNG?"NSAIDsは使わない（アスピリン喘息・NSAIDs過敏）":"",
+      (!tripOK||tfail)?"リメゲパント 75 mg（ナルティークOD錠）、ラスミジタン 100 mg（レイボー錠）"+(ck("a-drive")?"（服用後は運転させない）":""):"",
       warnMoh?"急性期薬が"+lab("a-days")+"：予防療法を始める":(days!==null&&days>=6)?"急性期薬が"+lab("a-days")+"：予防療法を考える":"",
+      nsaidNG?"NSAIDsは使わない（アスピリン喘息・NSAIDs過敏）":"",
+      nv&&!er?"制吐薬を先に：メトクロプラミド（プリンペラン）5〜10 mg、ドンペリドン（ナウゼリン）10 mg":"",
       "効果判定は3回の発作で"]};
   $("a-out").innerHTML=verdict(cls,"片頭痛の急性期",big,"")+kcRow("a",ka)+er+
     (pick.length?card("トリプタン（この順に試す）",ul(pick)):"")+
