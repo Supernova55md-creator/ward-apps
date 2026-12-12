@@ -14,7 +14,7 @@ def hook(html, app):
     st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
     qp = os.environ.get("SCORE_QTEXT")
     if qp:
-        plain = st.normalize(json.load(open(qp, encoding="utf-8")))  # 雛形の形（items が並び）でもよい
+        plain = st.normalize(json.load(open(qp, encoding="utf-8")), os.path.dirname(os.path.abspath(qp)))  # 雛形の形（items が並び）でもよい
         src = "SCORE_QTEXT"
     elif os.environ.get("SCORE_PASS"):
         enc = st.read_enc(html)

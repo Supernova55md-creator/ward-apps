@@ -44,13 +44,27 @@ def decrypt(enc, pw):
     return json.loads(pt)
 
 
-def normalize(o):
-    """雛形（items が並び）でも辞書でも {"v":1,"scales":{id:{"intro","items":{id:文},"opts":{id:[…]}}}} にそろえる"""
+IMG_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml"}
+
+
+def img_uri(ref, base):
+    """図：平文 JSON からの相対パス（または data: URI）→ data URI。図は設問文と一緒に暗号化される"""
+    if ref.startswith("data:image/"):
+        return ref
+    fp = ref if os.path.isabs(ref) else os.path.join(base or ".", ref)
+    mt = IMG_TYPES.get(os.path.splitext(fp)[1].lower())
+    assert mt, "図の形式は png・jpg・webp・svg だけ：" + ref
+    return "data:%s;base64,%s" % (mt, base64.b64encode(open(fp, "rb").read()).decode())
+
+
+def normalize(o, base=None):
+    """雛形（items が並び）でも辞書でも {"v":1,"scales":{id:{"intro","items":{id:文},"opts":{id:[…]},"imgs":{id:[data URI…]}}}} にそろえる。
+    図は items の各項目の "imgs": ["figs/x.jpg", …]（平文 JSON からの相対パス）。base は平文 JSON のあるフォルダ"""
     out = {"v": 1, "scales": {}}
     for sid, sc in (o.get("scales") or {}).items():
         if sid.startswith("_") or not isinstance(sc, dict):
             continue
-        items, opts = {}, dict(sc.get("opts") or {})
+        items, opts, imgs = {}, dict(sc.get("opts") or {}), {}
         src = sc.get("items") or {}
         if isinstance(src, list):
             for it in src:
@@ -58,11 +72,15 @@ def normalize(o):
                     items[it["id"]] = it["text"]
                 if any(it.get("options") or []):
                     opts[it["id"]] = list(it["options"])
+                if it.get("imgs"):
+                    imgs[it["id"]] = [img_uri(r, base) for r in it["imgs"]]
         else:
             items = {k: v for k, v in src.items() if v}
         opts = {k: v for k, v in opts.items() if any(v)}
-        if items or opts or sc.get("intro"):
+        if items or opts or imgs or sc.get("intro"):
             out["scales"][sid] = {"intro": sc.get("intro") or "", "items": items, "opts": opts}
+            if imgs:
+                out["scales"][sid]["imgs"] = imgs
     return out
 
 
@@ -93,7 +111,7 @@ def main():
     elif cmd == "encrypt":
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
         import unicodedata
-        payload = normalize(json.load(open(path, encoding="utf-8")))
+        payload = normalize(json.load(open(path, encoding="utf-8")), os.path.dirname(os.path.abspath(path)))
         n = check_plain(payload)
         old = read_enc(html)
         salt = base64.b64decode(old["salt"]) if old else os.urandom(16)
