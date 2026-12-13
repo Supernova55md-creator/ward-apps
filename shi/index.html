@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="肢体不自由ナビ">
 <title>肢体不自由 等級判定ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11d","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11d","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -284,12 +284,12 @@ details>summary{min-height:44px}
       <p class="hint">片麻痺で一側の体幹筋力低下を伴うものは下肢で認定（両側性病変を除く）。PD・SCD・MSAなどは体幹。下肢と体幹は指数合算せず高い方。</p>
     </details>
   </section>
-  <section class="card">
+  <section class="card" data-wide="side">
     <div id="qOut"></div>
     <div class="rowx" style="margin-top:10px"><button class="btn" type="button" data-act="copyAll">1枚目をまとめてコピー</button><button class="btn" type="button" data-go="rs">1枚目を欄ごとに見る</button></div>
     <p class="hint">ROM・MMT・握力・動作活動を詳細タブ（所見・関節）で足すと、総合所見の根拠（MMT著減など）と整合性チェックに反映される。診断書の2・3枚目にはこれらの記載が必要。</p>
   </section>
-  <details class="card more" id="qRef" style="--x:0"><summary><b>等級の早見</b></summary>
+  <details class="card more" id="qRef" data-wide="side" style="--x:0"><summary><b>等級の早見</b></summary>
     <div class="wrapx" style="margin-top:8px"><table class="tl">
       <tr><th></th><th>全廃</th><th>著しい障害</th><th>軽度の障害</th></tr>
       <tr><td>一上肢</td><td>2級</td><td>3級（5kg以内）</td><td>7級（精密運動不可・10kg以内）</td></tr>
@@ -584,7 +584,7 @@ details>summary{min-height:44px}
 <div id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11d";
+const APP_VER="ver1_2026-12-13a";
 const KEY="shi-nav-v1";
 const $=id=>document.getElementById(id);
 const IDX={1:18,2:11,3:7,4:4,5:2,6:1,7:0.5};

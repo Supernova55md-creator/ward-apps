@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="抗血栓薬ナビ">
 <title>抗血栓薬ナビ（DAPT・DOAC・周術期）</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-11c","名前を「抗血栓薬ナビ（DAPT・DOAC・周術期）」に"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver2_2026-12-11c","名前を「抗血栓薬ナビ（DAPT・DOAC・周術期）」に"]]</script>
 <style>
 :root{
   /* 抗血栓＝藍紫。DAPT（橙）・抗凝固（青）で薬効群を色分け。縦1カラム、上部タブで4場面を切替 */
@@ -242,7 +242,7 @@ button.go{font-size:16px;min-height:44px}
 <main>
 <!-- ===================== DAPT ===================== -->
 <div id="v-dapt" class="view">
-  <div class="kc hidden" id="d-kc"><button type="button" class="kc-btn" id="d-kcb">カルテ用にコピー</button><span class="kc-t" id="d-kct"></span></div>
+  <div class="kc hidden" id="d-kc" data-wide="side"><button type="button" class="kc-btn" id="d-kcb">カルテ用にコピー</button><span class="kc-t" id="d-kct"></span></div>
   <section class="card">
     <h2>DAPT：非心原性の脳梗塞・TIA</h2>
     <div class="q"><span class="lb">① 重症度</span><div class="chips">
@@ -282,12 +282,12 @@ button.go{font-size:16px;min-height:44px}
       </div>
     </details>
   </section>
-  <div id="d-out" aria-live="polite"></div>
+  <div id="d-out" data-wide="side" aria-live="polite"></div>
 </div>
 
 <!-- ===================== DOAC ===================== -->
 <div id="v-doac" class="view hidden">
-  <div class="kc hidden" id="c-kc"><button type="button" class="kc-btn" id="c-kcb">カルテ用にコピー</button><span class="kc-t" id="c-kct"></span></div>
+  <div class="kc hidden" id="c-kc" data-wide="side"><button type="button" class="kc-btn" id="c-kcb">カルテ用にコピー</button><span class="kc-t" id="c-kct"></span></div>
   <section class="card">
     <h2>心房細動を伴う脳梗塞：DOACを始める日</h2>
     <div class="q"><span class="lb">① 重症度</span><div class="chips">
@@ -316,12 +316,12 @@ button.go{font-size:16px;min-height:44px}
       <label class="chk"><input type="checkbox" id="c-ap" data-wp="at" data-wp-v="ap,both">抗血小板薬を内服中（プロファイルと連動）</label>
     </details>
   </section>
-  <div id="c-out" aria-live="polite"></div>
+  <div id="c-out" data-wide="side" aria-live="polite"></div>
 </div>
 
 <!-- ===================== 周術期 ===================== -->
 <div id="v-peri" class="view hidden">
-  <div class="kc hidden" id="p-kc"><button type="button" class="kc-btn" id="p-kcb">カルテ用にコピー</button><span class="kc-t" id="p-kct"></span></div>
+  <div class="kc hidden" id="p-kc" data-wide="side"><button type="button" class="kc-btn" id="p-kcb">カルテ用にコピー</button><span class="kc-t" id="p-kct"></span></div>
   <section class="card">
     <h2>手術・内視鏡の前の休薬と再開</h2>
     <div class="q"><span class="lb">① 薬</span>
@@ -343,12 +343,12 @@ button.go{font-size:16px;min-height:44px}
       <div class="calc" style="margin-top:8px">CrCl <span class="out" id="p-crcl">—</span> mL/分</div>
     </details>
   </section>
-  <div id="p-out" aria-live="polite"></div>
+  <div id="p-out" data-wide="side" aria-live="polite"></div>
 </div>
 
 <!-- ===================== 出血・中和 ===================== -->
 <div id="v-bleed" class="view hidden">
-  <div class="kc hidden" id="b-kc"><button type="button" class="kc-btn" id="b-kcb">カルテ用にコピー</button><span class="kc-t" id="b-kct"></span></div>
+  <div class="kc hidden" id="b-kc" data-wide="side"><button type="button" class="kc-btn" id="b-kcb">カルテ用にコピー</button><span class="kc-t" id="b-kct"></span></div>
   <section class="card">
     <h2>抗血栓薬内服中の出血：中和</h2>
     <div class="q"><span class="lb">① 内服中の薬</span><div class="chips">
@@ -372,7 +372,7 @@ button.go{font-size:16px;min-height:44px}
       <p class="hint">ヘパリンは持続投与なら直近2〜3時間の合計を目安に（半減期は約1時間）。</p>
     </details>
   </section>
-  <div id="b-out" aria-live="polite"></div>
+  <div id="b-out" data-wide="side" aria-live="polite"></div>
 </div>
 
 <!-- ===================== 根拠 ===================== -->
@@ -405,7 +405,7 @@ button.go{font-size:16px;min-height:44px}
 
 <script src="../karte-copy.js"></script>
 <script>
-const APP_VER="ver2_2026-12-11c";
+const APP_VER="ver2_2026-12-13a";
 try{document.getElementById("appVer").textContent=APP_VER;}catch(e){}
 /* カルテ用コピーの薬名：「一般名（商品名）」。false で一般名だけ */
 const KC_BRAND=true;

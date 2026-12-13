@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="低Naナビ">
 <title>低Na・電解質補正ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
 <style>
 :root{
   /* 電解質＝深い青緑 */
@@ -178,7 +179,7 @@ input[type=number]{min-height:44px}
     </details>
   </section>
 
-  <div id="h-out"></div>
+  <div id="h-out" data-wide="side"></div>
 
   <section class="card" id="rc-card">
     <h2>再検したら（上がり幅の確認）</h2>
@@ -243,7 +244,7 @@ input[type=number]{min-height:44px}
       <label class="chip"><input type="radio" name="ecf" value="high" data-s><span>増加（浮腫・腹水）</span></label>
     </div></div>
     <label class="chk"><input type="checkbox" id="diu" data-s><span>利尿薬を使用中 <small>（尿Naが当てにならない）</small></span></label>
-    <div id="c-out" style="margin-top:10px"></div>
+    <div id="c-out" data-wide="side" style="margin-top:10px"></div>
     <p class="hint">先に、血清浸透圧が低い（275未満が目安）ことで高張性（高血糖・マンニトール・グリセオール）と偽性（高脂血症・高蛋白）を除く。</p>
   </section>
 
@@ -288,7 +289,7 @@ input[type=number]{min-height:44px}
         <label class="chip"><input type="radio" name="hnon" value="acute" data-s><span>48時間以内と分かる</span></label>
         <label class="chip"><input type="radio" name="hnon" value="chronic" data-s><span>48時間超・不明</span></label>
       </div></div>
-      <div id="hn-out"></div>
+      <div id="hn-out" data-wide="side"></div>
     </section>
     <section class="card">
       <h2>要点</h2>
@@ -310,7 +311,7 @@ input[type=number]{min-height:44px}
       <label class="chk"><input type="checkbox" id="lk-wk" data-s><span>筋力低下・麻痺・横紋筋融解</span></label>
       <label class="chk"><input type="checkbox" id="lk-pp" data-s><span>周期性四肢麻痺（甲状腺中毒性など）を疑う</span></label>
       <label class="chk"><input type="checkbox" id="lk-dig" data-s><span>ジゴキシン内服中</span></label>
-      <div id="lk-out" style="margin-top:10px"></div>
+      <div id="lk-out" data-wide="side" style="margin-top:10px"></div>
     </section>
     <section class="card">
       <h2>要点</h2>
@@ -331,7 +332,7 @@ input[type=number]{min-height:44px}
       <label class="chk"><input type="checkbox" id="hk-ecg" data-s><span>心電図変化 <small>（テント状T、PR延長・P消失、QRS幅拡大、徐脈、不整脈）</small></span></label>
       <label class="chk"><input type="checkbox" id="hk-acid" data-s><span>代謝性アシドーシスあり</span></label>
       <label class="chk"><input type="checkbox" id="hk-dig" data-s><span>ジゴキシン内服中</span></label>
-      <div id="hk-out" style="margin-top:10px"></div>
+      <div id="hk-out" data-wide="side" style="margin-top:10px"></div>
     </section>
     <section class="card">
       <h2>要点</h2>
@@ -350,7 +351,7 @@ input[type=number]{min-height:44px}
       <label class="chk"><input type="checkbox" id="mg-tdp" data-s><span>torsades de pointes・心室性不整脈</span></label>
       <label class="chk"><input type="checkbox" id="mg-sz" data-s><span>痙攣・テタニー・振戦</span></label>
       <div data-wp-show="renal:15-29,lt15" hidden><p class="hint" style="color:var(--warn);font-weight:700">腎機能が低い（プロファイル）：量を半分程度にし、頻回に測る。</p></div>
-      <div id="mg-out" style="margin-top:10px"></div>
+      <div id="mg-out" data-wide="side" style="margin-top:10px"></div>
     </section>
     <section class="card">
       <h2>要点</h2>
@@ -403,7 +404,7 @@ input[type=number]{min-height:44px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-13a";
 const KEY="na-nav-v1";
 const $=id=>document.getElementById(id);
 let tab="hypo", oth="hyperna";

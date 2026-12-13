@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>感染症治療ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","表記をそろえる（か月・じんましん）"],["ver1_2026-12-11b","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","表記をそろえる（か月・じんましん）"],["ver1_2026-12-11b","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
 <script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0E8C8C">
@@ -218,9 +218,9 @@ table.rt th{font-size:13px}
         <button type="button" data-v="ge60" data-wp="renal" data-wp-v="ge60" aria-pressed="false">60以上</button><button type="button" data-v="30-59" data-wp="renal" data-wp-v="30-59" aria-pressed="false">30〜59</button><button type="button" data-v="15-29" data-wp="renal" data-wp-v="15-29" aria-pressed="false">15〜29</button><button type="button" data-v="lt15" data-wp="renal" data-wp-v="lt15" aria-pressed="false">15未満</button>
       </div>
     </div>
-    <div class="res" id="crclRes"></div>
-    <div id="wpNote"></div>
-    <p class="hint" id="crclNote"></p>
+    <div class="res" id="crclRes" data-wide="side"></div>
+    <div id="wpNote" data-wide="side"></div>
+    <p class="hint" id="crclNote" data-wide="side"></p>
     <div class="row-btn" style="margin-top:8px">
       <button class="btn primary" type="button" data-go="v-focus">Focusを選ぶ →</button>
       <button class="btn" type="button" data-go="v-flow">起因菌不明フロー →</button>
@@ -267,8 +267,8 @@ table.rt th{font-size:13px}
     <div id="fMods"></div>
     <p class="hint">年齢は患者タブの入力を使います（髄膜炎の分岐：50歳超）。</p>
   </div>
-  <div class="kc"><button type="button" class="kc-btn" id="f-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="f-kct"></span></div>
-  <div id="fResult"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="f-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="f-kct"></span></div>
+  <div id="fResult" data-wide="side"></div>
   <div class="row-btn" style="margin:4px 0 12px"><button class="btn" type="button" id="fReset">フローをやり直す</button></div>
 </section>
 
@@ -934,7 +934,7 @@ simpleCard("#agCard","アミノグリコシドの投与法（表10C）",DATA.ag)
 simpleCard("#extCard","長時間・持続静注（表10D）",DATA.ext);
 simpleCard("#prefaceCard","腎障害時の用量の前提（表17A）",{rows:DATA.preface,notes:DATA.noAdjust&&DATA.noAdjust.length?["腎機能による用量調整が不要とされる薬剤："+DATA.noAdjust.join("、")]:[],pages:DATA.prefacePages});
 $("#dataVer").textContent=DATA.version;
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-13a";
 $("#appVer").textContent=APP_VER;
 $("#forceUpdate").addEventListener("click",async()=>{
   const b=$("#forceUpdate");b.textContent="確認しています…";

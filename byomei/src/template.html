@@ -150,7 +150,7 @@ label.ck{min-height:44px}
   <input type="search" id="q" placeholder="例：アムロジピン、ミカルディス、たけきゃぶ" autocomplete="off" enterkeyhint="search">
   <div class="sug" id="sug"></div>
 </section>
-<section class="card">
+<section class="card" data-wide="side">
   <div class="res" id="res"><div class="big">薬を入れると、登録する病名の候補がここに出ます</div></div>
   <div class="bar" style="margin-top:10px">
     <button type="button" class="btn pri" id="copyBtn">病名をコピー</button>
@@ -159,7 +159,7 @@ label.ck{min-height:44px}
   </div>
   <div class="caution" id="notes" hidden></div>
 </section>
-<section class="card">
+<section class="card" data-wide="side">
   <h2>選んだ薬 <small id="nSel"></small></h2>
   <p class="lead">病名の候補を押して、登録する病名を選びます（色つきが選択中）。</p>
   <div id="selList"></div>
@@ -203,7 +203,7 @@ label.ck{min-height:44px}
   <textarea id="txt" placeholder="ここに処方の文字（読み取り結果）が入ります。直してから「照合」も可"></textarea>
   <div class="bar" style="margin-top:8px"><button type="button" class="btn pri" id="matchBtn">照合</button><button type="button" class="btn" id="txtClr">消す</button></div>
 </section>
-<section class="card" id="hitCard" hidden>
+<section class="card" id="hitCard" data-wide="side" hidden>
   <h2>見つかった薬 <small id="hitN"></small></h2>
   <p class="lead">「あいまい」は読み取りの誤りを補正して当てたものです。違っていればチェックを外してください。</p>
   <div id="hits"></div>

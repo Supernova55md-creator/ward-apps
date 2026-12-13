@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="プリオン病ナビ">
 <title>プリオン病ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","症候0件の表示を「症候なし」に、カルテ用コピーを定型（疾患：場面・6行以内）にそろえる"],["ver1_2026-12-11b","脳炎鑑別ナビへのリンクの名前と表記（か月）をそろえる"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","症候0件の表示を「症候なし」に、カルテ用コピーを定型（疾患：場面・6行以内）にそろえる"],["ver1_2026-12-11b","脳炎鑑別ナビへのリンクの名前と表記（か月）をそろえる"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 /* 基調色：ワインレッド（プリオン病）。enc と同じ形（下部タブ・場面→最小入力→結論固定→カルテ用コピー） */
@@ -154,8 +154,8 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
 
 <!-- ===================== 診断 ===================== -->
 <section class="view" id="v-dx">
-  <div id="dxOut" aria-live="polite"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct"></span></div>
+  <div id="dxOut" data-wide="side" aria-live="polite"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct"></span></div>
   <div class="card">
     <h2>1 臨床</h2>
     <div class="q"><div class="ql">経過</div><div class="chips" data-one="dx.rpd">
@@ -230,8 +230,8 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
 
 <!-- ===================== 病型 ===================== -->
 <section class="view" id="v-ty">
-  <div id="tyOut" aria-live="polite"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="ty-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ty-kct"></span></div>
+  <div id="tyOut" data-wide="side" aria-live="polite"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="ty-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ty-kct"></span></div>
   <div class="card">
     <h2>病型の手がかり</h2>
     <div class="note" data-wp-show="age:lt65">プロファイル：65歳未満。若い発症では遺伝性・獲得性（硬膜移植・変異型）を先に確かめる。</div>
@@ -272,8 +272,8 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
 
 <!-- ===================== 感染対策 ===================== -->
 <section class="view" id="v-ic">
-  <div id="icOut" aria-live="polite"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="ic-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ic-kct"></span></div>
+  <div id="icOut" data-wide="side" aria-live="polite"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="ic-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ic-kct"></span></div>
   <div class="card">
     <h2>誰の・何をするか</h2>
     <div class="q"><div class="ql">患者</div><div class="chips" data-one="ic.who">
@@ -295,8 +295,8 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
 
 <!-- ===================== 支援 ===================== -->
 <section class="view" id="v-sp">
-  <div id="spOut" aria-live="polite"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="sp-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sp-kct"></span></div>
+  <div id="spOut" data-wide="side" aria-live="polite"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="sp-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sp-kct"></span></div>
   <div class="card">
     <h2>いまの段階</h2>
     <div class="chips" data-one="sp.st">
@@ -407,7 +407,7 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
 </div></nav>
 
 <script>
-var APP_VER="ver1_2026-12-11c";
+var APP_VER="ver1_2026-12-13a";
 (function(){
 "use strict";
 var KEY="prion-v1";

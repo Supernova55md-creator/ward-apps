@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="経管栄養">
 <title>経管栄養 漸増指示</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に、ボタン名を「カルテ用にコピー」に"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に、ボタン名を「カルテ用にコピー」に"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -271,7 +271,7 @@ table.tl td small{font-size:13px}
     </div></div>
   </section>
 
-  <section class="card">
+  <section class="card" data-wide="side">
     <h2>4. 増量スケジュール</h2>
     <div id="verdict" class="verdict info"><span class="pill" id="vPill">漸増</span><div class="big" id="vBig">身長・体重を入れてください</div><div class="hint" id="vSub"></div></div>
     <div id="manNote" class="hint hidden" style="margin-top:6px">1回量を手で調整中です。<button type="button" class="btn" id="manReset" style="min-height:30px;padding:3px 10px;font-size:12.5px">自動に戻す</button></div>
@@ -279,14 +279,14 @@ table.tl td small{font-size:13px}
     <p class="hint">±で各段階の1回量を変えられます（他の入力を変えると自動計算に戻ります）。</p>
   </section>
 
-  <section class="card">
+  <section class="card" data-wide="side">
     <h2>5. 指示文に入れる注意</h2>
     <div id="noteList"></div>
     <label class="chk"><input type="checkbox" id="rfsOn" data-s><span>リフィーディング対策を入れる <small id="rfsAuto"></small></span></label>
     <label class="f" style="margin-top:6px">追記（自由記載）<textarea id="extra" rows="2" data-s placeholder="例 STで嚥下評価中。経口開始時は医師に確認"></textarea></label>
   </section>
 
-  <section class="card" id="outCard">
+  <section class="card" id="outCard" data-wide="side">
     <h2>6. カルテ用の指示文</h2>
     <div class="rowbtn">
       <button type="button" class="btn pri" id="copyBtn">カルテ用にコピー</button>
@@ -295,7 +295,7 @@ table.tl td small{font-size:13px}
     <textarea id="out" rows="18" spellcheck="false"></textarea>
     <p class="hint">貼り付け前にこの欄で直接書き直せます（入力を変えると作り直されます）。</p>
   </section>
-  <p class="fine">診療判断の補助です。最終判断は診察と原典・各製剤の電子添文で行ってください。製剤の水分量は、記載のないものは kcal/mL からの目安です。</p>
+  <p class="fine" data-wide="side">診療判断の補助です。最終判断は診察と原典・各製剤の電子添文で行ってください。製剤の水分量は、記載のないものは kcal/mL からの目安です。</p>
 </div>
 
 <!-- ===================== リフィーディング ===================== -->
@@ -318,7 +318,7 @@ table.tl td small{font-size:13px}
     <label class="chk"><input type="checkbox" class="rf" data-k="X" id="rf10" data-s><span>15日を超えてほとんど食べていない</span></label>
     <div class="rowbtn" style="margin-top:8px"><button type="button" class="btn" id="rfNone">該当なし</button><button type="button" class="btn" id="rfBmi">BMIから自動で押す</button></div>
   </section>
-  <section class="card">
+  <section class="card" data-wide="side">
     <div id="rfVerdict" class="verdict ok"><span class="pill" id="rfPill">低リスク</span><div class="big" id="rfBig"></div></div>
     <h3>高リスクのときの進め方</h3>
     <ul class="pl">
@@ -407,7 +407,7 @@ table.tl td small{font-size:13px}
 <div class="toast" id="toast" role="status"></div>
 <script>
 const MODE="pwa";
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-13a";
 const $=id=>document.getElementById(id);
 const KEY="tf-nav-v1", SKEY=(MODE==="pwa"?"tf-nav-set-v1":"tf-karte-set-v1");
 const PRODS=[

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="開始前検査">
 <title>治療開始前スクリーニング・定期検査ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","コピーのボタン名を「カルテ用にコピー」に、表記をそろえる（免疫抑制薬・か月）"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","コピーのボタン名を「カルテ用にコピー」に、表記をそろえる（免疫抑制薬・か月）"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -239,7 +239,7 @@ select{min-height:44px}
 <!-- ===== 開始前 ===== -->
 <div id="v-pre" class="view hidden">
   <div class="selbar" id="selbar2"></div>
-  <div id="verdict" class="verdict"><span class="pill">開始前</span><span class="big" id="vBig">薬を選んでください</span><ul class="al" id="vList"></ul></div>
+  <div id="verdict" class="verdict" data-wide="side"><span class="pill">開始前</span><span class="big" id="vBig">薬を選んでください</span><ul class="al" id="vList"></ul></div>
   <section class="card">
     <h2>開始予定日（任意）</h2>
     <div class="rowbtn" style="margin-top:0"><input type="date" id="startD"><button type="button" class="btn sm" id="startToday">今日</button></div>
@@ -250,7 +250,7 @@ select{min-height:44px}
     <p class="hint">未入力のままで構いません。入れたものは「済」として扱います。</p>
     <div id="resBox"></div>
   </section>
-  <section class="card">
+  <section class="card" data-wide="side">
     <h2>開始前チェックリスト</h2>
     <p class="hint">既定は未チェック。済んだものだけ押してください。併用時は同じ検査を1つにまとめています。</p>
     <div class="rowbtn" style="margin-top:4px"><button type="button" class="btn sm" id="ckReset">チェックを外す</button></div>
@@ -268,7 +268,7 @@ select{min-height:44px}
     <div class="q"><span class="lb">近い日の検査</span><div class="seg" id="mgSeg"><button data-v="1" class="on">7日以内はまとめる</button><button data-v="0">そのまま</button></div></div>
     <p class="hint">「目安」は添付文書と照合していない一般的な間隔です。施設の方針と最新の電子添文で調整してください。</p>
   </section>
-  <section class="card"><div id="schBox"><p class="hint">開始日を入れてください。</p></div></section>
+  <section class="card" data-wide="side"><div id="schBox"><p class="hint">開始日を入れてください。</p></div></section>
 </div>
 
 <!-- ===== 注意点 ===== -->
@@ -336,7 +336,7 @@ select{min-height:44px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const MODE=(location.protocol==="file:")?"karte":"pwa";
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-13a";
 const KEY="scr-nav-v1";
 
 /* ---------- 開始前チェックの項目（併用時はキーでまとめる） ---------- */

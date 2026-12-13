@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="腎・用量ナビ">
 <title>腎機能・用量調整ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
 <style>
 :root{
   /* 腎＝プラム。結果の色：ok緑・warn琥珀・crit赤・info青 */
@@ -242,8 +243,8 @@ nav.tabs button{font-size:13px}
   <div class="flt2">
     <button type="button" class="tg adj" id="onlyAdj" aria-pressed="false"><span class="bx"></span>調整が必要な薬だけ</button>
   </div>
-  <div id="list"></div>
-  <p class="disc">用量は成人の目安。<span class="vf ok">照合済</span>は電子添文（PMDA／JAPIC 掲載版）と照合した記載、<span class="vf un">未照合</span>は添付文書に具体的な量がなく成書・一般的な目安で補ったもの。診療判断の補助であり、最終判断は診察と最新の添付文書で行う。</p>
+  <div id="list" data-wide="side"></div>
+  <p class="disc" data-wide="side">用量は成人の目安。<span class="vf ok">照合済</span>は電子添文（PMDA／JAPIC 掲載版）と照合した記載、<span class="vf un">未照合</span>は添付文書に具体的な量がなく成書・一般的な目安で補ったもの。診療判断の補助であり、最終判断は診察と最新の添付文書で行う。</p>
 </section>
 
 <!-- ============ 計算 ============ -->
@@ -278,15 +279,15 @@ nav.tabs button{font-size:13px}
         </select>
       </label>
     </details>
-    <div id="calcOut"></div>
-    <div class="kc"><button type="button" class="kc-btn" id="kcCalc" disabled>カルテ用にコピー</button></div>
-    <div id="vCalc" class="verdict info"><span class="big"><span class="pill">計算</span>年齢・性別・体重・Cr を入れると計算します</span></div>
-    <div class="btns">
+    <div id="calcOut" data-wide="side"></div>
+    <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="kcCalc" disabled>カルテ用にコピー</button></div>
+    <div id="vCalc" class="verdict info" data-wide="side"><span class="big"><span class="pill">計算</span>年齢・性別・体重・Cr を入れると計算します</span></div>
+    <div class="btns" data-wide="side">
       <button type="button" class="btn pri" id="wbCcr" disabled>CCr の区分をプロファイルへ</button>
       <button type="button" class="btn" id="wbEgfr" disabled>eGFR の区分をプロファイルへ</button>
       <button type="button" class="btn" id="goDose">用量を見る</button>
     </div>
-    <p class="sm mu" style="margin-top:6px">区分（60以上／30〜59／15〜29／15未満）は共通の患者プロファイルに入り、他のナビでも使われます。年齢の区分は年齢を入れると自動で反映されます。</p>
+    <p class="sm mu" style="margin-top:6px" data-wide="side">区分（60以上／30〜59／15〜29／15未満）は共通の患者プロファイルに入り、他のナビでも使われます。年齢の区分は年齢を入れると自動で反映されます。</p>
   </div>
   <div class="card sm">
     <b>使い分けの目安</b>
@@ -340,7 +341,7 @@ nav.tabs button{font-size:13px}
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-13a";
 const KEY="ren-nav-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

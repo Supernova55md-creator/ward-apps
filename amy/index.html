@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>アミロイドーシスナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11d","画面の preg 表記を「妊娠・授乳ナビ参照」に、カルテ用コピーを定型（疾患：場面・6行以内）にそろえる"],["ver1_2026-12-11c","リンクの名前と表記（用語）をそろえる"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11d","画面の preg 表記を「妊娠・授乳ナビ参照」に、カルテ用コピーを定型（疾患：場面・6行以内）にそろえる"],["ver1_2026-12-11c","リンクの名前と表記（用語）をそろえる"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -183,8 +183,8 @@ table.tb td:first-child{font-weight:700}
 
 <!-- ====== 1 病型と診断 ====== -->
 <section class="page" id="p-dx">
-  <div id="dxV"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct"></span></div>
+  <div id="dxV" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct"></span></div>
   <div class="card">
     <h2>入力</h2>
     <div class="q">神経の症状</div>
@@ -220,8 +220,8 @@ table.tb td:first-child{font-weight:700}
 
 <!-- ====== 2 臓器評価 ====== -->
 <section class="page" id="p-org">
-  <div id="orgV"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="org-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="org-kct"></span></div>
+  <div id="orgV" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="org-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="org-kct"></span></div>
   <div class="card">
     <h2>入力</h2>
     <div class="q">病型</div>
@@ -255,8 +255,8 @@ table.tb td:first-child{font-weight:700}
 
 <!-- ====== 3 全身性の治療 ====== -->
 <section class="page" id="p-tx">
-  <div id="txV"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="tx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="tx-kct"></span></div>
+  <div id="txV" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="tx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="tx-kct"></span></div>
   <div class="card">
     <h2>入力</h2>
     <div class="q">病型</div>
@@ -273,7 +273,7 @@ table.tb td:first-child{font-weight:700}
       <div class="seg" data-k="tx.cur"><button data-v="none">なし</button><button data-v="stab">TTR安定化薬</button><button data-v="sil">TTRサイレンサー</button><button data-v="lt">肝移植後</button></div>
     </details>
   </div>
-  <div id="txList"></div>
+  <div id="txList" data-wide="side"></div>
   <div class="card">
     <h2>どの病型でも：対症療法</h2>
     <ul>
@@ -286,8 +286,8 @@ table.tb td:first-child{font-weight:700}
 
 <!-- ====== 4 CAA ====== -->
 <section class="page" id="p-caa">
-  <div id="caaV"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="caa-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="caa-kct"></span></div>
+  <div id="caaV" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="caa-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="caa-kct"></span></div>
   <div class="card">
     <h2>入力</h2>
     <div class="q">受診のきっかけ</div>
@@ -325,8 +325,8 @@ table.tb td:first-child{font-weight:700}
 
 <!-- ====== 5 支援と検査予定 ====== -->
 <section class="page" id="p-sup">
-  <div id="supV"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="sup-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sup-kct"></span></div>
+  <div id="supV" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="sup-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sup-kct"></span></div>
   <div class="card">
     <h2>入力</h2>
     <div class="q">病型</div>
@@ -388,7 +388,7 @@ table.tb td:first-child{font-weight:700}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-11d";
+const APP_VER="ver1_2026-12-13a";
 const KEY="amy-v1";
 const FILE=location.protocol==="file:";
 const $=s=>document.querySelector(s);

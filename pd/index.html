@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PD薬剤ナビ">
 <title>PD薬剤調整ナビ（LEDD・周術期・運動合併症・悪性症候群）</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
 <style>
 :root{
   /* PD＝深緑。L-dopa（緑）・DA（青）・MAO-B/COMT（橙）・その他（灰）で薬効群を色分け */
@@ -165,14 +166,14 @@ details summary{font-size:16px;min-height:44px}
 
 <!-- ===== LEDD ===== -->
 <section class="pane" id="p-led">
-  <div class="verdict info" id="ledV"><span class="pill">LEDD</span><span class="big" id="ledBig">薬を下から選ぶと合計が出ます</span>
+  <div class="verdict info" id="ledV" data-wide="side"><span class="pill">LEDD</span><span class="big" id="ledBig">薬を下から選ぶと合計が出ます</span>
     <div class="bars" id="ledBars"></div>
     <div class="legend"><span><i style="background:var(--ld)"></i>L-dopa</span><span><i style="background:var(--en)"></i>COMT・MAO-B</span><span><i style="background:var(--da)"></i>DA</span><span><i style="background:var(--ot)"></i>その他</span></div>
     <div class="small" id="ledBreak"></div>
   </div>
-  <div class="kc"><button type="button" class="kc-btn" id="led-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="led-kct"></span></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="led-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="led-kct"></span></div>
   <div id="medList"></div>
-  <div class="box warn" id="profWarn" hidden></div>
+  <div class="box warn" id="profWarn" data-wide="side" hidden></div>
   <div class="card picker">
     <h2>今飲んでいる薬をタップ</h2>
     <div id="picker"></div>
@@ -186,9 +187,9 @@ details summary{font-size:16px;min-height:44px}
 
 <!-- ===== 絶食・周術期 ===== -->
 <section class="pane" id="p-npo" hidden>
-  <div class="verdict info" id="npoV"><span class="pill" id="npoPill">周術期</span><span class="big" id="npoBig">「入院時内服」で薬を入れると、置き換え量を計算します</span><div class="sub" id="npoSub"></div></div>
-  <div class="planpick" id="npoPlan" hidden><span class="pp-l">カルテに入れる案</span><div class="seg" data-k="npoplan" role="group" aria-label="カルテに入れる案"><button type="button" data-val="1">案1（基本）</button><button type="button" data-val="2">案2（貼付だけ）</button></div></div>
-  <div class="kc"><button type="button" class="kc-btn" id="npo-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="npo-kct"></span></div>
+  <div class="verdict info" id="npoV" data-wide="side"><span class="pill" id="npoPill">周術期</span><span class="big" id="npoBig">「入院時内服」で薬を入れると、置き換え量を計算します</span><div class="sub" id="npoSub"></div></div>
+  <div class="planpick" id="npoPlan" data-wide="side" hidden><span class="pp-l">カルテに入れる案</span><div class="seg" data-k="npoplan" role="group" aria-label="カルテに入れる案"><button type="button" data-val="1">案1（基本）</button><button type="button" data-val="2">案2（貼付だけ）</button></div></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="npo-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="npo-kct"></span></div>
   <div class="card">
     <div class="q">① 経口できない期間</div>
     <div class="seg" data-k="dur">
@@ -208,7 +209,7 @@ details summary{font-size:16px;min-height:44px}
     </div>
     <p class="muted" id="delHint"></p>
   </div>
-  <div id="npoOut"></div>
+  <div id="npoOut" data-wide="side"></div>
   <div class="card">
     <h2>どの場合も</h2>
     <ul>
@@ -224,8 +225,8 @@ details summary{font-size:16px;min-height:44px}
 
 <!-- ===== 対処の順 ===== -->
 <section class="pane" id="p-mc" hidden>
-  <div class="verdict info" id="mcV"><span class="pill" id="mcPill">次の一手</span><span class="big" id="mcBig">症状を選ぶと次の一手が出ます</span><div class="sub" id="mcSub"></div></div>
-  <div class="kc"><button type="button" class="kc-btn" id="mc-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="mc-kct"></span></div>
+  <div class="verdict info" id="mcV" data-wide="side"><span class="pill" id="mcPill">次の一手</span><span class="big" id="mcBig">症状を選ぶと次の一手が出ます</span><div class="sub" id="mcSub"></div></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="mc-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="mc-kct"></span></div>
   <div class="card">
     <div class="seg" data-k="mc">
       <button type="button" data-val="wo">wearing-off</button>
@@ -235,7 +236,7 @@ details summary{font-size:16px;min-height:44px}
     </div>
     <p class="muted">枠が濃い段階＝「入院時内服」に入れた薬と関係する段階。「使用中」「済」の印は入力から自動で付きます。</p>
   </div>
-  <div id="mcOut"></div>
+  <div id="mcOut" data-wide="side"></div>
 </section>
 
 <!-- ===== 悪性症候群・離脱 ===== -->
@@ -247,9 +248,9 @@ details summary{font-size:16px;min-height:44px}
       <button type="button" data-val="daws">DAWS を疑う</button>
     </div>
   </div>
-  <div class="verdict crit" id="nmsV"><span class="pill" id="nmsPill">疑ったら</span><span class="big" id="nmsBig">止めた薬をすぐ戻す＋冷却・補液・CK・腎機能。重症は ICU</span><div class="sub" id="nmsSub"></div></div>
-  <div class="kc"><button type="button" class="kc-btn" id="nms-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="nms-kct"></span></div>
-  <div class="card" id="nmsCard">
+  <div class="verdict crit" id="nmsV" data-wide="side"><span class="pill" id="nmsPill">疑ったら</span><span class="big" id="nmsBig">止めた薬をすぐ戻す＋冷却・補液・CK・腎機能。重症は ICU</span><div class="sub" id="nmsSub"></div></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="nms-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="nms-kct"></span></div>
+  <div class="card" id="nmsCard" data-wide="side">
     <h2>悪性症候群（parkinsonism-hyperpyrexia syndrome）</h2>
     <h3>疑う所見</h3>
     <table>
@@ -268,7 +269,7 @@ details summary{font-size:16px;min-height:44px}
       <li><b>D2 遮断薬を止める</b>（抗精神病薬・メトクロプラミドなど）。誤嚥・深部静脈血栓・横紋筋融解による腎障害に備える。</li>
     </ol>
   </div>
-  <div class="card" id="dawsCard">
+  <div class="card" id="dawsCard" data-wide="side">
     <h2>DA 離脱症候群（DAWS）</h2>
     <p>DA の減量・中止で、抑うつ、疲労、不安、不眠、パニック発作、全身痛、自律神経症状（多汗・めまい・悪心・顔面紅潮）、薬物渇望などが出る。衝動制御障害（ICD）を合併している人で起こりやすい。</p>
     <ul>
@@ -325,7 +326,7 @@ details summary{font-size:16px;min-height:44px}
 <script src="../karte-copy.js"></script>
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-11a";
+const APP_VER="ver2_2026-12-13a";
 const $=id=>document.getElementById(id);
 const KEY="pdnav-v1";
 /* ---------- 薬の定義 ----------

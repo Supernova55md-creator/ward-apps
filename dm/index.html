@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="糖尿病ナビ">
 <meta name="theme-color" content="#0b5cad">
 <title>糖尿病治療ナビ（病棟用）</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
 <style>
 :root{
   --blue:#0b5cad; --blue-d:#073f78; --blue-l:#e8f1fb; --blue-m:#cfe2f7;
@@ -472,7 +473,7 @@ header>#wpBand,header>#wpBandWrap{flex:1 1 100%}
     <button class="btn pri" id="titBtn">調整案を出す</button>
     <button class="btn ghost" id="shiftBtn" title="3日目→2日目へずらし、3日目を空にする">1日進める</button>
   </div>
-  <div id="titResult"></div>
+  <div id="titResult" data-wide="side"></div>
 </section>
 
 <!-- ============ 結果 ============ -->
@@ -1052,7 +1053,7 @@ function render(p,o){
 }
 
 /* ---------- 場面（入力欄の出し分け・結果の要約・カルテ文） ---------- */
-const APP_VER="ver2_2026-12-11d";
+const APP_VER="ver2_2026-12-13a";
 var APPVER=APP_VER;
 var SKEY="dmWardNavi.scene.v1";
 var SCENES={

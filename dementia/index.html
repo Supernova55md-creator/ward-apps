@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>認知症外来ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11d","表記をそろえる（か月）"],["ver1_2026-12-11c","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11d","表記をそろえる（か月）"],["ver1_2026-12-11c","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
 <script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1f5f8b">
@@ -193,8 +193,8 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
       <div class="seg" data-k="obj"><button data-v="1">有意な低下あり</button><button data-v="0">正常範囲</button></div></div>
     <div class="q"><span class="qlab">IADL（本人と家族の双方から具体例で）</span>
       <div class="seg" data-k="iadl"><button data-v="0">自立</button><button data-v="1">工夫すれば自立</button><button data-v="2">他者の援助が必要</button></div></div>
-    <div id="cls" class="result"><b>上の3項目を選ぶと区分を表示します</b></div>
-    <div class="kc"><button type="button" class="kc-btn" id="fl-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="fl-kct">区分を選ぶか、Step 2 にチェックするとコピーできます</span></div>
+    <div id="cls" class="result" data-wide="side"><b>上の3項目を選ぶと区分を表示します</b></div>
+    <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="fl-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="fl-kct">区分を選ぶか、Step 2 にチェックするとコピーできます</span></div>
     <div class="btnrow"><a class="btn ghost" href="#cdr">CDRを判定する</a></div>
     <details><summary>IADLの具体例（MCIか軽度認知症か）</summary><div>
       <div class="grid2">
@@ -220,7 +220,7 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
     <p class="note">当てはまる項目にチェックすると、考える疾患と次の一手を表示します。</p>
     <div id="redflags"></div>
     <details class="more" id="rfmore"><summary>ほかの手がかり</summary><div id="redflags2"></div></details>
-    <div id="rfout"></div>
+    <div id="rfout" data-wide="side"></div>
     <details><summary>全例に行う血液検査（表1-8）</summary><div><ul class="list" id="blood-all"></ul></div></details>
     <details><summary>画像で最初に確認すること</summary><div><ul class="list">
       <li>第一の目的は治せる認知症（慢性硬膜下血腫・iNPH・腫瘍）の除外（p.33）</li>
@@ -261,9 +261,9 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
   <p class="note">当てはまる手がかりを選んでください。候補は重みづけの合計で並びます（目安であり診断ではありません）。</p>
   <div id="clues"></div>
   <div class="btnrow"><button class="btn ghost" id="clr">選択をすべて解除</button></div>
-  <h2 style="margin-top:6px">候補疾患</h2>
-  <div class="kc"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct">手がかりを選ぶとコピーできます</span></div>
-  <div id="dxout" style="display:flex;flex-direction:column;gap:8px"></div>
+  <h2 style="margin-top:6px" data-wide="side">候補疾患</h2>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct">手がかりを選ぶとコピーできます</span></div>
+  <div id="dxout" data-wide="side" style="display:flex;flex-direction:column;gap:8px"></div>
 </section>
 
 <!-- ============ LIST ============ -->
@@ -279,10 +279,10 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
   <h2>CDR判定（Global Score・Sum of Boxes）</h2>
   <p class="note">本人と情報提供者への半構造化面接で得た情報から、6領域それぞれ最も当てはまる段階を選びます。Global Scoreは記憶を主項目とするWashington大学の公式アルゴリズム（Morris 1993）で計算します。</p>
   <div id="cdrbox" style="display:flex;flex-direction:column;gap:10px"></div>
-  <div id="cdrout" class="result" style="position:sticky;bottom:8px"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="cd-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="cd-kct">6領域すべて選ぶとコピーできます</span></div>
-  <div class="btnrow"><button class="btn" id="cdr2ab">この結果を抗Aβ抗体薬チェックに反映</button><button class="btn ghost" id="cdrclr">リセット</button></div>
-  <div class="card">
+  <div id="cdrout" class="result" data-wide="side" style="position:sticky;bottom:8px"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="cd-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="cd-kct">6領域すべて選ぶとコピーできます</span></div>
+  <div class="btnrow" data-wide="side"><button class="btn" id="cdr2ab">この結果を抗Aβ抗体薬チェックに反映</button><button class="btn ghost" id="cdrclr">リセット</button></div>
+  <div class="card" data-wide="side">
     <h3>評価のルール</h3>
     <ul class="list">
       <li>各領域は、本人の以前の水準からの低下を、認知機能の低下によるものに限って評価する。身体障害やうつによる低下は含めない</li>
@@ -328,10 +328,10 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
       <label class="check"><input type="checkbox" class="ci" id="x-hyp"><span>本剤成分への重篤な過敏症の既往</span></label>
     </div>
   </div>
-  <div id="absum" class="result"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="ab-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ab-kct">項目を入れるとコピーできます</span></div>
-  <div class="grid2" id="about"></div>
-  <div class="card">
+  <div id="absum" class="result" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="ab-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ab-kct">項目を入れるとコピーできます</span></div>
+  <div class="grid2" id="about" data-wide="side"></div>
+  <div class="card" data-wide="side">
     <h3>慎重に判断したい点</h3>
     <p class="wpnote" data-wp-show="at:ac,both" hidden>抗凝固薬を内服中（共通プロファイル）：ARIAに伴う脳出血のリスクに注意し、適応を慎重に判断</p>
     <ul class="list">
@@ -385,7 +385,7 @@ a.note{display:inline-block;min-height:44px;padding:11px 0}
       <li>症状があれば投与期間にかかわらず速やかに受診するよう指導し、臨床評価のうえARIAを疑えばMRI</li>
     </ul>
   </div>
-  <div class="card">
+  <div class="card" data-wide="side">
     <h3>2剤の比較</h3>
     <div class="tbl"><table>
       <thead><tr><th></th><th>レカネマブ（レケンビ）</th><th>ドナネマブ（ケサンラ）</th></tr></thead>
@@ -908,7 +908,7 @@ ariaCalc();effCalc();
 
 
 /* ---------- version / update ---------- */
-const APP_VER="ver1_2026-12-11d";
+const APP_VER="ver1_2026-12-13a";
 ["fl","dx","cd","ab","ar","ef"].forEach(k=>WardCopy.bind(document.getElementById(k+"-kcb"),()=>kcText(k),{status:document.getElementById(k+"-kct")}));
 $("#appVer").textContent=APP_VER;
 $("#forceUpdate").addEventListener("click",async()=>{const b=$("#forceUpdate");b.textContent="確認中…";

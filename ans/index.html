@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="自律神経ナビ">
 <title>自律神経症状ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -276,7 +276,7 @@ table.tb th{font-size:13px}
   </div></div>
   <p class="calc" id="cProf"></p>
 </section>
-<div id="cOut"></div>
+<div id="cOut" data-wide="side"></div>
 </div>
 
 <!-- ===================== 排尿 ===================== -->
@@ -311,7 +311,7 @@ table.tb th{font-size:13px}
   </div></div>
   <p class="calc" id="uProf"></p>
 </section>
-<div id="uOut"></div>
+<div id="uOut" data-wide="side"></div>
 </div>
 
 <!-- ===================== 起立 ===================== -->
@@ -345,7 +345,7 @@ table.tb th{font-size:13px}
   </div></div>
   <div class="bar"><button type="button" class="btn" id="oClr">数値を消す</button></div>
 </section>
-<div id="oOut"></div>
+<div id="oOut" data-wide="side"></div>
 </div>
 
 <!-- ===================== 横断 ===================== -->
@@ -367,8 +367,8 @@ table.tb th{font-size:13px}
   <div class="chips" data-multi="x.d" id="xDrug"></div>
   <div class="bar"><button type="button" class="chip none" id="xNone">薬の選択をすべて外す</button></div>
 </section>
-<div id="xOut"></div>
-<section class="card">
+<div id="xOut" data-wide="side"></div>
+<section class="card" data-wide="side">
   <h2>カルテ用のまとめ</h2>
   <p class="lead">便秘・排尿・起立・横断の結果を1つの文にしてコピーします。患者を特定する情報は入りません。</p>
   <div class="bar"><button type="button" class="btn pri" id="copyAll">カルテ用にコピー</button></div>
@@ -528,7 +528,7 @@ table.tb th{font-size:13px}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-13a";
 var KEY="ans-v1";
 try{document.getElementById("appVer").textContent=APP_VER;}catch(e){}
 var FILE=location.protocol==="file:";

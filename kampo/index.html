@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="漢方ナビ">
 <title>漢方ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -210,7 +210,7 @@ nav.tabs button{font-size:13px;white-space:nowrap;letter-spacing:-.06em;padding-
 </section>
 </form>
 
-<section class="card" id="result">
+<section class="card" id="result" data-wide="side">
   <h2>候補</h2>
   <div id="candList" style="display:flex;flex-direction:column;gap:10px"></div>
   <p class="note" id="sceneNote" style="margin-top:10px"></p>
@@ -277,7 +277,7 @@ nav.tabs button{font-size:13px;white-space:nowrap;letter-spacing:-.06em;padding-
     <label class="chip"><input type="checkbox" class="mw" value="elder"><span>高齢（75歳以上）</span></label>
   </div>
 </section>
-<section class="card">
+<section class="card" data-wide="side">
   <h2>1日量の合計（注意生薬）</h2>
   <div class="tot" id="totBox"></div>
   <ul class="flags" id="mixFlags" style="margin-top:10px"></ul>
@@ -978,7 +978,7 @@ function safety(fid, c){
 }
 
 /* ======================= 選ぶ：入力 ======================= */
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-13a";
 const MAIN_SCENES=['headache','dizzy','cramp','bpsd','insomnia','dysphagia','constip','anorexia','fatigue','numb'];
 function buildScenes(){
   const chip=(s,i)=>`<label class="chip"><input type="radio" name="scene" value="${s.id}"${i===0?' checked':''}><span>${esc(s.label)}</span></label>`;

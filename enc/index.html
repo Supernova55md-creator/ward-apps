@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="脳炎鑑別ナビ">
 <title>自己免疫性脳炎・脳症 鑑別ナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-11d","カルテ用コピーを定型に、文字を16px・押せる範囲を44pxに、橋本脳症の減量時の単位を mg/日 に直す"],["ver2_2026-12-11c","コピーのボタン名を「カルテ用にコピー（irAE）」に、表記をそろえる（か月）"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver2_2026-12-11d","カルテ用コピーを定型に、文字を16px・押せる範囲を44pxに、橋本脳症の減量時の単位を mg/日 に直す"],["ver2_2026-12-11c","コピーのボタン名を「カルテ用にコピー（irAE）」に、表記をそろえる（か月）"]]</script>
 <style>
 /* Same base as 脂質異常症治療ナビ. Violet = neuroimmunology. */
 :root{
@@ -198,9 +198,9 @@ table.qt th{color:var(--muted);font-size:13px}
     <div class="seg" data-seg="iciOn" role="group" aria-label="ICI投与中"><button type="button" data-v="y">はい</button><button type="button" data-v="n">いいえ</button></div>
   </div>
 
-  <div id="concl" aria-live="polite"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="enc-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="enc-kct"></span></div>
-  <div id="conclMore"></div>
+  <div id="concl" data-wide="side" aria-live="polite"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="enc-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="enc-kct"></span></div>
+  <div id="conclMore" data-wide="side"></div>
 
   <div id="irBox" hidden>
   <div class="card">
@@ -423,7 +423,7 @@ table.qt th{color:var(--muted);font-size:13px}
 
 <script src="../karte-copy.js"></script>
 <script>
-var APP_VER="ver2_2026-12-11d";
+var APP_VER="ver2_2026-12-13a";
 (function(){
 "use strict";
 var KEY="aeNav.v1";

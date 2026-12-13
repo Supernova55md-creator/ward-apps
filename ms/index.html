@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>多発性硬化症ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11d","抗JCV抗体「未検」でも測る案内を出す、カルテ用コピー文を決まりにそろえる"],["ver1_2026-12-11c","表記をそろえる（か月）"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11d","抗JCV抗体「未検」でも測る案内を出す、カルテ用コピー文を決まりにそろえる"],["ver1_2026-12-11c","表記をそろえる（か月）"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -164,8 +164,8 @@ table.tb td:first-child{font-weight:700}
 
 <!-- ====== 1 診断 ====== -->
 <section class="page" id="p-dx">
-  <div id="dxV"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct"></span></div>
+  <div id="dxV" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="dx-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dx-kct"></span></div>
   <div class="card">
     <h2>入力</h2>
     <div class="q">抗体（AQP4・MOG）</div>
@@ -204,8 +204,8 @@ table.tb td:first-child{font-weight:700}
 
 <!-- ====== 2 再発治療 ====== -->
 <section class="page" id="p-rel">
-  <div id="relV"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="rel-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="rel-kct"></span></div>
+  <div id="relV" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="rel-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="rel-kct"></span></div>
   <div class="card">
     <h2>入力</h2>
     <div class="q">本当の再発か <small>新しい症状が24時間以上・発熱や感染なし</small></div>
@@ -235,8 +235,8 @@ table.tb td:first-child{font-weight:700}
 
 <!-- ====== 3 DMT選択・切替 ====== -->
 <section class="page" id="p-dmt">
-  <div id="dmtV"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="dmt-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dmt-kct"></span></div>
+  <div id="dmtV" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="dmt-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="dmt-kct"></span></div>
   <div class="card">
     <h2>入力</h2>
     <div class="q">病型</div>
@@ -255,7 +255,7 @@ table.tb td:first-child{font-weight:700}
       <div class="seg" data-k="dmt.route"><button data-v="any">こだわらない</button><button data-v="self">自宅で（内服・自己注射）</button><button data-v="hosp">4週ごとの通院で点滴できる</button></div>
     </details>
   </div>
-  <div id="dmtList"></div>
+  <div id="dmtList" data-wide="side"></div>
   <div class="card">
     <h2>切り替えるときの間隔とPML</h2>
     <div class="wrapx"><table class="tb">
@@ -285,8 +285,8 @@ table.tb td:first-child{font-weight:700}
 
 <!-- ====== 4 投与前・定期検査 ====== -->
 <section class="page" id="p-lab">
-  <div id="labV"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="lab-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="lab-kct"></span></div>
+  <div id="labV" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="lab-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="lab-kct"></span></div>
   <div class="card">
     <h2>入力</h2>
     <div class="q">薬</div>
@@ -317,8 +317,8 @@ table.tb td:first-child{font-weight:700}
 
 <!-- ====== 5 妊娠・授乳 ====== -->
 <section class="page" id="p-preg">
-  <div id="pgV"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="pg-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="pg-kct"></span></div>
+  <div id="pgV" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="pg-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="pg-kct"></span></div>
   <div class="card">
     <h2>入力</h2>
     <div class="q">段階 <small>妊娠中・授乳中はプロファイルと連動</small></div>
@@ -377,7 +377,7 @@ table.tb td:first-child{font-weight:700}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-11d";
+const APP_VER="ver1_2026-12-13a";
 const KEY="ms-v1";
 const FILE=location.protocol==="file:";
 const $=s=>document.querySelector(s);

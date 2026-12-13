@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="妊娠授乳ナビ">
 <title>妊娠・授乳と神経疾患薬ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","カルテ用にコピー（評価・方針の文）を判定の下に追加"],["ver1_2026-12-11b","患者プロファイル（年齢・妊娠授乳など）と連動"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","カルテ用にコピー（評価・方針の文）を判定の下に追加"],["ver1_2026-12-11b","患者プロファイル（年齢・妊娠授乳など）と連動"]]</script>
 <style>
 :root{
   /* 妊娠・授乳ナビ＝ラベンダー。妊娠（P）と授乳（L）は5段階で色分け */
@@ -196,8 +196,8 @@ details.dz .in h4{font-size:16px}
     <div class="q" style="margin:0"><span class="lb">しぼり込み</span><div class="chips" id="flt"></div></div>
     <div class="legend" style="margin-top:10px" id="legend"></div>
   </section>
-  <div class="cnt" id="cnt"></div>
-  <ul class="dl" id="dlist"></ul>
+  <div class="cnt" id="cnt" data-wide="side"></div>
+  <ul class="dl" id="dlist" data-wide="side"></ul>
 </div>
 
 <!-- 患者で考える -->
@@ -227,7 +227,7 @@ details.dz .in h4{font-size:16px}
     <div class="medlist" id="meds"></div>
     <p class="hint">患者の氏名などの個人情報は入れないでください。入力はこの端末内にだけ保存されます。</p>
   </section>
-  <section class="card" id="ptOut"></section>
+  <section class="card" id="ptOut" data-wide="side"></section>
 </div>
 
 <!-- 疾患別 -->
@@ -252,7 +252,7 @@ details.dz .in h4{font-size:16px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../karte-copy.js"></script>
 <script>
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-13a";
 /* ===== データ（2026年11月時点。数値は代表的な報告値で、最新の電子添文・文献で確認すること） =====
  p：妊娠  1 使える／2 使用可（データ限定・条件付き）／3 慎重（利益が上回るときに）／4 避ける（切替を検討）／5 禁忌
  l：授乳  1 授乳可／2 可（児の観察・データ限定）／3 慎重（代替を検討）／4 避ける／5 授乳不可

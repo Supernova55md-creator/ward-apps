@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="二次予防ナビ">
 <title>脳卒中二次予防ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11d","カルテ端末版に文字認識の部品を内蔵（写真の読み取りが通信なしで使える）"],["ver1_2026-12-11c","抗血栓薬ナビへのリンクの名前をそろえる"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11d","カルテ端末版に文字認識の部品を内蔵（写真の読み取りが通信なしで使える）"],["ver1_2026-12-11c","抗血栓薬ナビへのリンクの名前をそろえる"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
 <style>
 :root{
   --accent:#4338ca; --accent-ink:#fff; --accent-soft:#eceafd;
@@ -277,13 +277,13 @@ textarea{font-size:16px}
   </details>
 </section>
 
-<section class="card" id="resCard">
+<section class="card" id="resCard" data-wide="side">
   <div class="res" id="sumBox"><div class="big">病型を選ぶと、4つの領域（抗血栓・血圧・LDL-C・糖代謝）の目標と達成度がここに出ます</div></div>
   <div class="dash" id="dash"></div>
   <div class="bar" style="margin-top:10px" id="copyBar" hidden><button type="button" class="btn pri" id="copyBtn">カルテ用にコピー</button><button type="button" class="btn" id="copyShort">短く（1行ずつ）</button></div>
 </section>
-<div id="doms"></div>
-<section class="card" id="quickEv">
+<div id="doms" data-wide="side"></div>
+<section class="card" id="quickEv" data-wide="side">
   <h2>二次予防の目標（早見）</h2>
   <div class="wrapx"><table class="tb">
     <tr><th>領域</th><th>目標・方針</th></tr>
@@ -319,7 +319,7 @@ textarea{font-size:16px}
   <h2>画像の読み取り</h2>
   <p class="lead">この版（カルテ端末用の単体ファイル）では画像の読み取りは使えません。電子カルテの画面の文字を選んでコピーし、上に貼り付けてください。</p>
 </section>
-<section class="card" id="hitCard" hidden>
+<section class="card" id="hitCard" data-wide="side" hidden>
   <h2>読み取った内容を確認</h2>
   <p class="lead" id="dropNote"></p>
   <h3>薬 <small id="hitN" style="font-weight:500;color:var(--muted)"></small></h3>

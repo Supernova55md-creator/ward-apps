@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>神経免疫治療ナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-11c","PSL換算量の欄を1つに・GIOPの年齢を患者プロファイルから・カルテ用コピーの定型・押せる範囲と文字を大きく"],["ver2_2026-12-11b","表記をそろえる（免疫抑制薬・か月）"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver2_2026-12-11c","PSL換算量の欄を1つに・GIOPの年齢を患者プロファイルから・カルテ用コピーの定型・押せる範囲と文字を大きく"],["ver2_2026-12-11b","表記をそろえる（免疫抑制薬・か月）"]]</script>
 <style>
 :root{
   --c:#5b3f9e; --c2:#ece6f7; --bg:#f6f5f9; --card:#fff; --tx:#1d1b22; --mut:#6a6676; --bd:#dedbe6;
@@ -193,9 +193,9 @@ table.qt th{color:var(--mut);font-weight:600}
       </div>
     </details>
   </div>
-  <div id="selV" aria-live="polite"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="sel-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sel-kct"></span></div>
-  <div id="navOut"></div>
+  <div id="selV" aria-live="polite" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="sel-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sel-kct"></span></div>
+  <div id="navOut" data-wide="side"></div>
   <p class="mut">診療判断の補助です。適応・用量の最終判断は診察と原典（最新の電子添文・ガイドライン）で行ってください。</p>
 </section>
 
@@ -216,8 +216,8 @@ table.qt th{color:var(--mut);font-weight:600}
     </div>
     <label class="q">免疫抑制状態（ステロイド・免疫抑制薬使用中など）</label>
     <div class="seg" data-k="m_imm" data-unset="1"><button data-v="y">あり（2回接種）</button><button data-v="n">なし</button></div>
-    <div id="menOut" class="res"></div>
-    <div class="kc"><button type="button" class="kc-btn" id="men-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="men-kct"></span></div>
+    <div id="menOut" class="res" data-wide="side"></div>
+    <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="men-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="men-kct"></span></div>
   </div>
   <div class="card">
     <h3 style="margin-top:0">補体阻害薬 開始前チェック</h3>
@@ -238,8 +238,8 @@ table.qt th{color:var(--mut);font-weight:600}
 
 <!-- ====== ステロイド ====== -->
 <section class="page" id="p-ster">
-  <div id="sterV" aria-live="polite"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="ster-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ster-kct"></span></div>
+  <div id="sterV" aria-live="polite" data-wide="side"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="ster-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ster-kct"></span></div>
   <div class="card">
     <label class="q" for="psl" style="margin-top:0">PSL換算 mg/日（骨と PJP の両方に使う）</label>
     <input type="number" id="psl" inputmode="decimal" step="0.5" placeholder="例 10">
@@ -337,7 +337,7 @@ table.qt th{color:var(--mut);font-weight:600}
 <script src="../karte-copy.js"></script>
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-11c";
+const APP_VER="ver2_2026-12-13a";
 /* ---------- 保存 ---------- */
 const KEY="immnav_v1";
 let S={};

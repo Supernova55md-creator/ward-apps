@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="めまい・失神ナビ">
 <title>めまい・失神ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","急性めまいで末梢パターンなのに歩行が未確認のとき赤字で注意、カルテ用コピーを定型にそろえる"],["ver1_2026-12-11b","リンクの名前と表記（用語）をそろえる"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","急性めまいで末梢パターンなのに歩行が未確認のとき赤字で注意、カルテ用コピーを定型にそろえる"],["ver1_2026-12-11b","リンクの名前と表記（用語）をそろえる"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 /* 基調色：深い青緑（めまい・失神）。prion と同じ形（下部タブ・場面→最小入力→結論固定→カルテ用コピー） */
@@ -176,8 +176,8 @@ svg.fig .lb3.er{fill:var(--warn)}
 
 <!-- ===================== 急性めまい（急性前庭症候群） ===================== -->
 <section class="view" id="v-avs">
-  <div id="avsOut" aria-live="polite"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="avs-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="avs-kct"></span></div>
+  <div id="avsOut" data-wide="side" aria-live="polite"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="avs-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="avs-kct"></span></div>
   <div class="card">
     <h2>急性めまい <small>続くめまい・嘔気・頭を動かすと悪化・歩行不安定</small></h2>
     <div class="note" id="avsProf" hidden></div>
@@ -242,8 +242,8 @@ svg.fig .lb3.er{fill:var(--warn)}
 
 <!-- ===================== 頭位めまい（BPPV） ===================== -->
 <section class="view" id="v-bppv">
-  <div id="bpOut" aria-live="polite"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="bp-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="bp-kct"></span></div>
+  <div id="bpOut" data-wide="side" aria-live="polite"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="bp-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="bp-kct"></span></div>
   <div class="card">
     <h2>頭位で誘発される反復性めまい</h2>
     <div class="q"><div class="ql">頭位検査で見えた眼振</div><div class="chips" data-one="bp.type">
@@ -271,13 +271,13 @@ svg.fig .lb3.er{fill:var(--warn)}
       </div></div>
     </details>
   </div>
-  <div id="bpFig"></div>
+  <div id="bpFig" data-wide="side"></div>
 </section>
 
 <!-- ===================== 失神 ===================== -->
 <section class="view" id="v-syn">
-  <div id="synOut" aria-live="polite"></div>
-  <div class="kc"><button type="button" class="kc-btn" id="syn-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="syn-kct"></span></div>
+  <div id="synOut" data-wide="side" aria-live="polite"></div>
+  <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="syn-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="syn-kct"></span></div>
   <div class="card">
     <h2>1 本当に失神か</h2>
     <div class="note" id="synProf" hidden></div>
@@ -443,7 +443,7 @@ svg.fig .lb3.er{fill:var(--warn)}
 </div></nav>
 
 <script>
-var APP_VER="ver1_2026-12-11c";
+var APP_VER="ver1_2026-12-13a";
 (function(){
 "use strict";
 var KEY="dizzy-v1";

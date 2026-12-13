@@ -255,7 +255,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 var framed=true;try{framed=window.self!==window.top;}catch(e){}
 if(framed||window.__wcWide||!window.matchMedia)return;window.__wcWide=1;
 var MQ=window.matchMedia("screen and (min-width:700px) and (min-height:600px) and (pointer:coarse)");
-var css='html.wb-wide main,html.wb-wide header.top .brand,html.wb-wide nav.tabs{max-width:1160px!important}'
+var css='html.wb-wide main,html.wb-wide body>.app,html.wb-wide header.top .brand,html.wb-wide nav.tabs{max-width:1160px!important}'
 +'.wb-wcols{display:flex;align-items:flex-start;gap:16px;width:100%}'
 +'.wb-wl,.wb-wr{flex:1 1 0;min-width:0}'
 +'@media (horizontal-viewport-segments:2){'

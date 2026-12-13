@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>神経病巣局在ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#D48A00">
@@ -241,7 +241,7 @@ details.dict>div[style*="font-size:13px"],details.dict span[style*="font-size:11
     <p class="hint" style="margin-top:8px"><a href="../exam/">神経診察チェック</a>で診察しながら入力し、カルテ文を作ってからここへ送ることもできます。候補が出たら「鑑別」タブで経過を選ぶと、鑑別とアセスメント文が出ます。</p>
     <p class="hint">神経診察の順（高次脳→脳神経→運動→反射→感覚→協調）に並べています。左右のある所見は「<b>症状が出ている側</b>」で入力（眼の偏位は眼が向いている側、注視麻痺は向けない側、舌は偏る側、半盲・無視は欠損側）。もう一度押すと解除。</p>
   </div>
-  <div class="card" id="liveCard"><h2>いまの候補</h2><div id="live"></div></div>
+  <div class="card" id="liveCard" data-wide="side"><h2>いまの候補</h2><div id="live"></div></div>
   <div id="groups"></div>
   <div class="card">
     <h2>設定</h2>
@@ -260,8 +260,8 @@ details.dict>div[style*="font-size:13px"],details.dict span[style*="font-size:11
 <section class="view" id="v-ddx" aria-label="鑑別とアセスメント">
   <div class="card"><h2>1. 経過</h2><div class="ddg" id="ddCourse"></div></div>
   <div class="card"><h2>2. 背景（あるものだけ）</h2><div class="ddg" id="ddBg"></div></div>
-  <div id="ddOut"></div>
-  <div class="card"><h2>アセスメント（カルテ用）</h2>
+  <div id="ddOut" data-wide="side"></div>
+  <div class="card" data-wide="side"><h2>アセスメント（カルテ用）</h2>
     <textarea id="ddTxt" spellcheck="false" aria-label="アセスメント文" style="width:100%;min-height:220px;font:inherit;font-size:14px;line-height:1.6;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"></textarea>
     <div class="row-btn" style="margin-top:8px"><button class="btn primary" type="button" id="ddCopy">コピー</button><span class="hint" id="ddMsg" style="margin-left:8px"></span></div>
     <p class="hint">所見の要約・局在・経過・鑑別・検査計画を並べた下書きです。手で直してから貼ってください（直した内容は保存されません）。鑑別は一般的な疾患群の目安で、網羅的ではありません。</p>
@@ -330,7 +330,7 @@ details.dict>div[style*="font-size:13px"],details.dict span[style*="font-size:11
 </div></nav>
 
 <script>
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-13a";
 (function(){
 "use strict";
 /* ---------------- 出典 ---------------- */

@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ERナビ">
 <title>ER業務支援ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
 <style>
 :root{
   --accent:#b23a1c; --accent-ink:#fff; --accent-soft:#fbeae4;
@@ -237,8 +238,8 @@ select{min-height:44px}
         <label class="f"><span>流量 mL/時</span><input type="number" id="infR" inputmode="decimal" min="0" step="any"></label>
       </div>
       <p class="hint">投与量を入れると流量、流量を入れると投与量を出します。目安：<span id="infRange"></span></p>
-      <div id="infOut" class="result info" hidden></div>
-      <div class="kc"><button type="button" class="kc-btn" id="infKc" disabled>カルテ用にコピー</button></div>
+      <div id="infOut" class="result info" data-wide="side" hidden></div>
+      <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="infKc" disabled>カルテ用にコピー</button></div>
       <div class="seg" id="infQuick" style="margin-top:4px"></div>
       <p class="hint">濃度は施設の調製法に合わせて書き換えてください（書き換えた値は薬剤ごとに残ります）。</p>
     </section>
@@ -763,7 +764,7 @@ const REFS = [
 <script>
 (function(){
 "use strict";
-var APP_VER="ver1_2026-12-11e";
+var APP_VER="ver1_2026-12-13a";
 var KEY="er-nav-v1";
 var st={tab:"cc",cid:null,q:"",g:"",rq:"",rg:"",sc:"heart",scv:{},inf:{i:0,d:"",r:"",last:"d"},infc:{},recent:[]};
 try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(var k in o)st[k]=o[k];}catch(e){}
