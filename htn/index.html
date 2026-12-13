@@ -236,6 +236,11 @@ details.card > .in,details.more .in{padding-top:6px}
 .disc{font-size:13px;color:var(--muted)}
 @media (max-width:380px){dl.sum3{grid-template-columns:4.6em 1fr}dl.sum3 dd{font-size:16px}.verdict .subl{font-size:16px}}
 @media (max-width:340px){.verdict .big{font-size:17px}}
+/* 開いた折りたたみ画面（bar.js が html に wb-wide を付ける）：入力の右に結果を常に出す。「結果を見る」の帯と「← 入力」は不要なので隠し、「カルテ用にコピー」は右列の下に貼りつける */
+html.wb-wide #vInput .dock,html.wb-wide #resDock .back{display:none}
+html.wb-wide body.has-dock{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+html.wb-wide #resDock{position:sticky;left:auto;right:auto;bottom:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px}
+html.wb-wide #resDock .in{justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -504,7 +509,7 @@ details.card > .in,details.more .in{padding-top:6px}
 </div>
 
 <!-- ============ 3. 結果 ============ -->
-<div class="view" id="vResult" hidden>
+<div class="view" id="vResult" hidden data-wide="side">
   <section class="card" id="result" aria-live="polite">
     <div id="verdict"></div>
     <p class="hint" style="margin:6px 0 0">下の「カルテ用にコピー」で「評価・方針」の文をプレーンテキストでコピーします（記号は電子カルテで崩れにくいものに置き換え）。</p>
@@ -582,7 +587,7 @@ const CLS = {
 
 
 /* ======================= 入力の読み取り（場面 → 今の判定ロジックの scene に対応づけ） ======================= */
-const APP_VER='ver2_2026-12-11b';
+const APP_VER='ver3_2026-12-13a';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const num = id => { const v = parseFloat($('#'+id).value); return isNaN(v) ? null : v; };
@@ -1069,10 +1074,16 @@ function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 
 /* ======================= 画面（場面を選ぶ → 入力 → 結果） ======================= */
 let VIEW='home';
+/* 開いた折りたたみ画面では、入力の画面の右に結果を出す（表示の切り替えだけ。計算は同じ render） */
+function wideNow(){ return document.documentElement.classList.contains('wb-wide'); }
+function sideResult(){ $('#vResult').hidden = !(VIEW==='result' || (VIEW==='input' && wideNow() && canJudge())); }
+let wasWide=false;
+window.addEventListener('resize', ()=>{ const w=wideNow(); if(w===wasWide) return; wasWide=w; if(w && VIEW==='result') show('input',false); else sideResult(); });
 function show(v, push){
   if(v==='result' && !canJudge()) v='input';
+  if(v==='result' && wideNow()) v='input';
   VIEW=v;
-  $('#vHome').hidden = v!=='home'; $('#vInput').hidden = v!=='input'; $('#vResult').hidden = v!=='result';
+  $('#vHome').hidden = v!=='home'; $('#vInput').hidden = v!=='input'; sideResult();
   document.body.classList.toggle('has-dock', v==='input'||v==='result');
   if(push!==false){ try{ history.pushState({htnView:v}, ''); }catch(e){} }
   if(v==='result'){ $('#whyBox').open=false; $('#refs').open=false; $('#saveBox').open=false; }
@@ -1162,6 +1173,7 @@ function render(){
   layout();
   const mode=curMode();
   $('#goResult').disabled = !canJudge();
+  sideResult();
   if(!canJudge()){
     $('#dockT').textContent='病型を選ぶと結論が出ます'; $('#dockDot').className='dot';
     window._last=null; saveDraft(); return;

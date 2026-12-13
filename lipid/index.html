@@ -213,6 +213,12 @@ nav.tabs button{letter-spacing:-.06em;white-space:nowrap}
 .seg button[aria-pressed="true"]{border-color:var(--accent)}
 @media (max-width:360px){nav.tabs button{font-size:0}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+/* 開いた折りたたみ画面（bar.js が html に wb-wide を付ける）：入力の右に結果を常に出す（入力の画面のときだけ）。「結果」のタブ・ボタンは右列と重なるので隠す */
+html.wb-wide #ioPair:not(:has(#v-input.active)){display:none}
+html.wb-wide #v-result{display:block}
+html.wb-wide #btnGo,html.wb-wide #btnGoTop,html.wb-wide nav.tabs button[data-view="v-result"]{display:none}
+html.wb-wide nav.tabs .in{grid-template-columns:repeat(4,1fr)}
+html.wb-wide body:has(#v-input.active) #wcSum{display:none!important}
 </style>
 </head>
 <body>
@@ -236,6 +242,7 @@ nav.tabs button{letter-spacing:-.06em;white-space:nowrap}
 </section>
 
 <!-- ===================== INPUT ===================== -->
+<div id="ioPair">
 <section class="view" id="v-input" aria-label="入力">
   <div class="card scenebar">
     <div class="sb-l"><span class="k">場面</span><b id="sceneName">—</b></div>
@@ -336,9 +343,10 @@ nav.tabs button{letter-spacing:-.06em;white-space:nowrap}
 </section>
 
 <!-- ===================== RESULT ===================== -->
-<section class="view" id="v-result" aria-label="結果">
+<section class="view" id="v-result" aria-label="結果" data-wide="side">
   <div id="resultArea"><p class="empty">「入力」で年齢と検査値を入れると、ここに結果が出ます。</p></div>
 </section>
+</div>
 
 <!-- ===================== DRUGS ===================== -->
 <section class="view" id="v-drugs" aria-label="薬剤">
@@ -427,7 +435,7 @@ nav.tabs button{letter-spacing:-.06em;white-space:nowrap}
 (function(){
 "use strict";
 var KEY="lipidNavi.v2";
-var APP_VER="ver2_2026-12-11a";
+var APP_VER="ver3_2026-12-13a";
 try{localStorage.removeItem("lipidNavi.v1");}catch(e){}
 var NUM=["age","sbp","egfr","ldlMax","tc","tg","hdl","ldl","lpa","ck","ckUln","alt","altUln"];
 var CHK=["cad","acs","recurrent","pad","ich","dm","dmMicro","igt","ckd","smoke","fh","xan","famhx","eze","bemp","pcsk9","mg","cyclo","cyp","warf","anticoag","preg","dysph"];
@@ -1096,8 +1104,13 @@ document.querySelectorAll(".seg").forEach(function(g){
   g.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;setSeg(g.id,b.dataset.v);render();});
 });
 document.querySelectorAll("#pool input,#pool select").forEach(function(el){el.addEventListener("input",render);el.addEventListener("change",render);});
+// 開いた折りたたみ画面では結果を入力の右に出すので、「結果」の画面は入力の画面に置き換える（表示だけ。結果は同じ render が常に書く）
+function wideNow(){return document.documentElement.classList.contains("wb-wide");}
+var wasWide=false;
+window.addEventListener("resize",function(){var w=wideNow();if(w===wasWide)return;wasWide=w;if(w&&$("v-result").classList.contains("active"))show("v-input");});
 function show(id){
   if(id!=="v-scene"&&!scene)id="v-scene";
+  if(id==="v-result"&&wideNow())id="v-input";
   document.body.classList.toggle("on-result",id==="v-result");
   document.querySelectorAll("section.view").forEach(function(v){v.classList.toggle("active",v.id===id);});
   document.querySelectorAll("nav.tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===id?"true":"false");});

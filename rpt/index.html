@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="再開通ナビ">
 <title>再開通療法 適応チェッカー（rt-PA・血栓回収）</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","コピーのボタン名を「カルテ用にコピー」に、NIHSS評価へのリンク名を直す"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力の右に結果を出す"],["ver1_2026-12-11c","コピーのボタン名を「カルテ用にコピー」に、NIHSS評価へのリンク名を直す"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
 <style>
 :root{
   /* 再開通＝深紅。IVT（青）・EVT（緑）で治療を色分け。縦1カラム、上部タブで4画面 */
@@ -195,6 +195,14 @@ table.tl th{font-size:13px}
 textarea.out{font-size:16px}
 .ver{font-size:13px;display:block;margin-top:8px}
 .ver .btn{margin-left:8px}
+/* 入力と判定を包む入れ物：スマホでは無いのと同じ（display:contents）。開いた折りたたみ画面（bar.js が html に wb-wide を付ける）では入力の右に判定を常に出し、「判定」タブと「判定を見る」は隠す */
+#ioPair{display:contents}
+html.wb-wide #ioPair{display:block}
+html.wb-wide #ioPair:not(:has(#v-in:not(.hidden))){display:none}
+html.wb-wide #v-res.hidden{display:block!important}
+html.wb-wide nav.tabs{grid-template-columns:repeat(3,1fr)}
+html.wb-wide nav.tabs button[data-v="res"],html.wb-wide #v-in section.card:has(>[data-go="res"]){display:none}
+html.wb-wide #v-in label.f:has(>.row2){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -211,6 +219,7 @@ textarea.out{font-size:16px}
 
 <main>
 <!-- ===================== 入力 ===================== -->
+<div id="ioPair">
 <div id="v-in" class="view">
 <section class="card">
   <h2>① 時間</h2>
@@ -295,7 +304,7 @@ textarea.out{font-size:16px}
 </div>
 
 <!-- ===================== 判定 ===================== -->
-<div id="v-res" class="view hidden">
+<div id="v-res" class="view hidden" data-wide="side">
   <div id="resIvt"></div>
   <div id="resEvt"></div>
   <section class="card">
@@ -306,6 +315,7 @@ textarea.out{font-size:16px}
   <section class="card fine">
     <p>判定は日本脳卒中学会『脳卒中治療ガイドライン2021［改訂2025］』『静注血栓溶解（rt-PA）療法 適正治療指針 第三版（2023年9月追補）』と主要RCTの適格基準に基づく目安です。推奨度は推奨文の表現（勧められる＝A、妥当＝B、考慮しても良い＝C）に対応させています。最終判断は施設のプロトコルと担当医の判断で行ってください。</p>
   </section>
+</div>
 </div>
 
 <!-- ===================== 効果とリスク ===================== -->
@@ -345,7 +355,7 @@ textarea.out{font-size:16px}
 <script src="../karte-copy.js"></script>
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver2_2026-12-13a";
 const $=id=>document.getElementById(id);
 const KEY="rpt-nav-v1";
 const PM=id=>"https://pubmed.ncbi.nlm.nih.gov/"+id+"/";
@@ -783,7 +793,11 @@ function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o)
   if(o.onset){const r=document.querySelector('input[name=onset][value="'+o.onset+'"]');if(r)r.checked=true}
   $("disabling").checked=!!o.dis;$("salv").checked=!!o.salv;}catch(e){}}
 
-function setTab(v){curTab=v;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!=="v-"+v));
+/* 開いた折りたたみ画面では判定を入力の右に出すので、「判定」の画面は入力の画面に置き換える（表示だけ。判定は同じ renderAll が常に書く） */
+function wideNow(){return document.documentElement.classList.contains("wb-wide")}
+let wasWide=false;
+window.addEventListener("resize",()=>{const w=wideNow();if(w===wasWide)return;wasWide=w;if(w&&curTab==="res"){setTab("in");save()}});
+function setTab(v){if(v==="res"&&wideNow())v="in";curTab=v;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!=="v-"+v));
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v?"true":"false"))}
 function nowStr(){const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),3500)}
