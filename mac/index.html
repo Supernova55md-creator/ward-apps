@@ -72,6 +72,10 @@ h2:first-child{margin-top:0}
 .card .meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .chip{font-size:11px;background:var(--chip);color:var(--sub);border-radius:5px;padding:1px 6px}
 .chip.new{background:#fde9c8;color:#8a4b00}
+.chip.dx{background:#ece8f6;color:#5a3f9e}
+:root[data-theme=dark] .chip.dx{background:#2a2440;color:#b9a6ef}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]) .chip.dx{background:#2a2440;color:#b9a6ef}}
+#dxMsg{font-size:12px;color:var(--sub);margin:4px 0 8px}
 :root[data-theme=dark] .chip.new{background:#4a3410;color:#ffcf85}
 @media (prefers-color-scheme: dark){:root:not([data-theme=light]) .chip.new{background:#4a3410;color:#ffcf85}}
 .view iframe{color-scheme:inherit}
@@ -94,10 +98,10 @@ h2:first-child{margin-top:0}
   <div class="kbd">⌘K 検索 ／ ↑↓ 選択 ／ Enter 開く ／ ⌥1〜9 タブ ／ ⌥W 閉じる ／ ⌥0 一覧</div>
   <nav id="nav"></nav>
   <div id="sfoot">
-    <div>公開版：<span id="vSrv">確認中</span><br>この端末：<span id="vLoc">—</span></div>
+    <div>公開版：<span id="vSrv">確認中</span><br>この端末：<span id="vLoc">—</span><br>DXナビ：<span id="vDx">確認中</span></div>
     <div id="upd" role="status"></div><div id="upd2" role="status" style="color:var(--c);font-weight:700"></div><div id="addMsg" role="status" style="color:var(--c);font-weight:700"></div>
     <button type="button" id="bUpd">最新版に更新</button><button type="button" id="bDate">更新日を取り直す</button>
-    <div>入口の版：ver1_2026-11-27d</div>
+    <div>入口の版：ver1_2026-12-13a</div>
   </div>
 </aside>
 <main>
@@ -118,7 +122,7 @@ h2:first-child{margin-top:0}
       <div id="wfBox" hidden></div><!-- 中身まで探す検索（../find.js・../search-index.json） -->
       <h2 id="feedH">最近の更新（GitHub）</h2>
       <div id="feed">読み込み中…</div>
-      <p class="note">一覧は入口（病棟アプリ）から読み込むので、他の会話で足したアプリも自動で並びます（開いたままでも、画面に戻ったときと15分ごとに読み直します。新しく足したアプリは7日間「新規追加」と表示）。版はアプリ内の表示、更新日は GitHub の最終更新です（通信できないときは前回の値）。<br>入力はこの端末のブラウザ内にだけ保存されます。患者個人情報は入力しないでください。診療判断の補助であり、最終判断は診察と原典で行ってください。</p>
+      <p class="note">一覧は入口（病棟アプリ）から読み込むので、他の会話で足したアプリも自動で並びます（開いたままでも、画面に戻ったときと15分ごとに読み直します。新しく足したアプリは7日間「新規追加」と表示）。版はアプリ内の表示、更新日は GitHub の最終更新です（通信できないときは前回の値）。<br>DXナビ（DX推進室の業務支援ツール）も一覧の最後に並びます。DXナビのツールは、DXナビのパスフレーズで開きます（中身が暗号化されているため、版は「暗号化」と表示）。<br>入力はこの端末のブラウザ内にだけ保存されます。患者個人情報は入力しないでください。診療判断の補助であり、最終判断は診察と原典で行ってください。</p>
     </section>
     <div id="views" hidden></div>
   </div>
@@ -126,7 +130,10 @@ h2:first-child{margin-top:0}
 <script>
 (function(){
   "use strict";
-  var REPO="Supernova55md-creator/ward-apps";
+  var REPO="Supernova55md-creator/ward-apps",DXREPO="Supernova55md-creator/dx-apps",DXBASE="../../dx-apps/";
+  /* キー：病棟アプリは slug、DXナビは "dx/slug"（ms が両方にあるため区別する） */
+  function isDx(k){return String(k).indexOf("dx/")===0;}
+  function U(k){return isDx(k)?DXBASE+k.slice(3)+"/":"../"+k+"/";}
   var $=function(id){return document.getElementById(id);};
   function get(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v;}catch(e){return d;}}
   function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -140,7 +147,10 @@ h2:first-child{margin-top:0}
 
   /* ---------- 入口（../index.html）から一覧を読む ---------- */
   function load(){
-    return fetch("../index.html?fresh=1",{cache:"no-cache"}).then(function(r){return r.text();}).then(function(html){
+    var pw=fetch("../index.html?fresh=1",{cache:"no-cache"}).then(function(r){return r.text();});
+    var pd=loadDxList();
+    return Promise.all([pw,pd]).then(function(a){
+      var html=a[0],dx=a[1];
       var doc=new DOMParser().parseFromString(html,"text/html"),KW={};
       if(!doc.querySelector("body>ul>li a"))throw new Error("empty");
       APPS=[];BY={};CATS=[];
@@ -153,12 +163,40 @@ h2:first-child{margin-top:0}
           Array.prototype.forEach.call(el.querySelectorAll(":scope>li"),function(li){
             var a=li.querySelector("a");if(!a)return;var mm=/^([^\/]+)\//.exec(a.getAttribute("href")||"");if(!mm)return;
             var s=mm[1],full=a.textContent.trim(),p=full.indexOf("（");
-            var o={s:s,full:full,name:p>0?full.slice(0,p):full,sub:p>0?full.slice(p+1).replace(/）$/,""):"",cat:c.name,
+            var o={k:s,s:s,dx:false,full:full,name:p>0?full.slice(0,p):full,sub:p>0?full.slice(p+1).replace(/）$/,""):"",cat:c.name,
               txt:norm(full+" "+s+" "+(KW[s]||"")+" "+(li.getAttribute("data-kw")||"")+" "+c.name)};
             if(BY[s])return;BY[s]=o;APPS.push(o);c.apps.push(o);
           });
         }
       });
+      /* DXナビ（dx-apps の入口）：分類ごとに「DXナビ：分類」として最後に並べる */
+      (dx||[]).forEach(function(x){
+        var k="dx/"+x.s;if(BY[k])return;
+        var cn="DXナビ："+x.cat,dc=CATS.filter(function(z){return z.name===cn;})[0];
+        if(!dc){dc={name:cn,apps:[],dx:true};CATS.push(dc);}
+        var o={k:k,s:x.s,dx:true,full:"DXナビ "+x.name+(x.sub?"（"+x.sub+"）":""),name:x.name,sub:x.sub,cat:cn,
+          txt:norm(x.name+" "+x.sub+" "+x.s+" "+x.cat+" dxナビ dx")};
+        BY[k]=o;APPS.push(o);dc.apps.push(o);
+      });
+    });
+  }
+  /* DXナビの一覧：取れないときは前回の一覧（この端末に保存）を使う。DXナビが読めなくても病棟アプリの一覧は出す */
+  var dxState="";
+  function loadDxList(){
+    return fetch(DXBASE+"index.html?fresh=1",{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.text();}).then(function(html){
+      var doc=new DOMParser().parseFromString(html,"text/html"),list=[],c="";
+      Array.prototype.forEach.call(doc.querySelectorAll("h2, ul li a[href]"),function(el){
+        if(el.tagName==="H2"){c=el.textContent.trim();return;}
+        var mm=/^([A-Za-z0-9_-]+)\/?$/.exec(el.getAttribute("href")||"");if(!mm)return;
+        var b=el.querySelector("b"),sm=el.querySelector("small");
+        list.push({s:mm[1],name:(b?b.textContent:el.textContent).trim(),sub:sm?sm.textContent.trim():"",cat:c||"DXナビ"});
+      });
+      if(!list.length)throw new Error("empty");
+      put("ward-mac-dxlist",{t:Date.now(),list:list});dxState="";return list;
+    }).catch(function(){
+      var sv=get("ward-mac-dxlist",null);
+      if(sv&&Array.isArray(sv.list)&&sv.list.length){dxState="DXナビ：通信できないため、前回の一覧を表示しています";return sv.list;}
+      dxState="DXナビの一覧を取得できませんでした";return [];
     });
   }
 
@@ -170,21 +208,29 @@ h2:first-child{margin-top:0}
     return m?m[1]:"";
   }
   function loadVers(){
-    var q=APPS.slice(),n=0;
+    var q=APPS.filter(function(o){return !o.dx;}),n=0;
     function next(){var o=q.shift();if(!o)return Promise.resolve();
       return fetch("../"+o.s+"/index.html?fresh=1").then(function(r){return r.ok?r.text():"";}).then(function(t){vers[o.s]=findVer(t);if(++n%6===0)render();}).catch(function(){}).then(next);}
     return Promise.all([next(),next(),next(),next()]).then(render);
   }
   function loadDates(force){
     if(!navigator.onLine)return;
-    if(!force&&Date.now()-upd.t<6*3600e3)return;
-    var api="https://api.github.com/repos/"+REPO+"/commits?per_page=1&path=",q=APPS.slice(),d={},fail=0;
+    var recent=Date.now()-upd.t<6*3600e3,q;
+    if(!force&&recent){
+      /* 6時間以内でも、まだ一度も取っていないDXナビの分だけは取る */
+      q=APPS.filter(function(o){return o.dx&&!(o.k in upd.d)&&!(upd.tried||{})[o.k];});
+      if(!q.length)return;
+    }else q=APPS.slice();
+    var partial=!force&&recent,d={},fail=0,tried=upd.tried||{};
     function next(){var o=q.shift();if(!o)return Promise.resolve();
+      if(o.dx)tried[o.k]=1;
+      var api="https://api.github.com/repos/"+(o.dx?DXREPO:REPO)+"/commits?per_page=1&path=";
       return fetch(api+encodeURIComponent(o.s)).then(function(r){if(!r.ok)throw r.status;return r.json();})
-        .then(function(j){if(j&&j[0])d[o.s]=j[0].commit.committer.date;}).catch(function(){fail++;}).then(next);}
+        .then(function(j){if(j&&j[0])d[o.k]=j[0].commit.committer.date;}).catch(function(){fail++;}).then(next);}
     $("upd").textContent="更新日を取得中…";
     Promise.all([next(),next(),next()]).then(function(){
-      if(Object.keys(d).length){upd={t:Date.now(),d:d};put("ward-mac-upd",upd);}
+      if(partial){var m={};Object.keys(upd.d).forEach(function(k){m[k]=upd.d[k];});Object.keys(d).forEach(function(k){m[k]=d[k];});upd={t:upd.t,d:m,tried:tried};put("ward-mac-upd",upd);}
+      else if(Object.keys(d).length){upd={t:Date.now(),d:d,tried:tried};put("ward-mac-upd",upd);}
       $("upd").textContent=fail?"更新日の一部を取れませんでした（GitHubの回数制限の可能性。1時間ほどで戻ります）":"";
       render();
     });
@@ -192,24 +238,35 @@ h2:first-child{margin-top:0}
   function loadFeed(){
     var f=$("feed");
     if(!navigator.onLine){f.textContent="オフラインのため表示できません";return;}
-    fetch("https://api.github.com/repos/"+REPO+"/commits?per_page=12").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+    function one(repo,dx){
+      return fetch("https://api.github.com/repos/"+repo+"/commits?per_page=12").then(function(r){if(!r.ok)throw 0;return r.json();})
+        .then(function(j){return j.map(function(c){return {c:c,dx:dx};});}).catch(function(){return null;});
+    }
+    Promise.all([one(REPO,false),one(DXREPO,true)]).then(function(a){
+      if(!a[0]&&!a[1])throw 0;
+      var all=(a[0]||[]).concat(a[1]||[]).sort(function(x,y){return x.c.commit.committer.date<y.c.commit.committer.date?1:-1;}).slice(0,15);
       f.innerHTML="";
-      j.forEach(function(c){
-        var msg=c.commit.message.split("\n")[0],m=/^([a-z0-9_-]+)\s*[:：]/i.exec(msg)||/（([a-z0-9_-]+)\/?）/.exec(msg),s=m&&BY[m[1]]?m[1]:null;
+      all.forEach(function(it){
+        var c=it.c,msg=c.commit.message.split("\n")[0],m=/^([a-z0-9_-]+)\s*[:：]/i.exec(msg)||/^([a-z0-9_-]+)\s+ver/i.exec(msg)||/（([a-z0-9_-]+)\/?）/.exec(msg);
+        var k=m?(it.dx?"dx/"+m[1]:m[1]):null;if(k&&!BY[k])k=null;
         var row=document.createElement("div");
-        row.innerHTML="<time>"+esc(fmtDate(c.commit.committer.date))+"</time>"+(s?"<a data-s='"+s+"'>"+esc(BY[s].name)+"</a>":"")+"<span title='"+esc(msg)+"'>"+esc(msg)+"</span>";
+        row.innerHTML="<time>"+esc(fmtDate(c.commit.committer.date))+"</time>"+(it.dx?"<span class='chip dx' style='flex:none'>DX</span>":"")+(k?"<a data-s='"+esc(k)+"'>"+esc(BY[k].name)+"</a>":"")+"<span title='"+esc(msg)+"'>"+esc(msg)+"</span>";
         f.appendChild(row);
       });
       f.querySelectorAll("a[data-s]").forEach(function(a){a.addEventListener("click",function(){openApp(a.dataset.s);});});
+      if(!a[1])f.insertAdjacentHTML("beforeend","<div style='color:var(--sub)'>DXナビの更新は取得できませんでした</div>");
     }).catch(function(){f.textContent="取得できませんでした（GitHubの回数制限か通信エラー）";});
   }
 
   /* ---------- サイドバー・カード ---------- */
-  function favs(){var f=get("ward-fav",[]);return Array.isArray(f)?f.filter(function(s){return BY[s];}):[];}
-  function recents(){var r=get("ward-recent",[]);return Array.isArray(r)?r.filter(function(x){return x&&BY[x.s];}):[];}
+  /* お気に入り・最近開いた：病棟アプリ分は入口と共有（ward-fav・ward-recent）、DXナビ分は Mac版だけで持つ */
+  function arr(k){var v=get(k,[]);return Array.isArray(v)?v:[];}
+  function favs(){return arr("ward-fav").filter(function(s){return BY[s]&&!isDx(s);}).concat(arr("ward-mac-dxfav").filter(function(s){return BY[s]&&isDx(s);}));}
+  function recents(){return arr("ward-recent").filter(function(x){return x&&BY[x.s]&&!isDx(x.s);}).concat(arr("ward-mac-dxrecent").filter(function(x){return x&&BY[x.s];})).sort(function(a,b){return (b.t||0)-(a.t||0);});}
   function drawNav(){
     var nav=$("nav"),items=[["all","すべて",APPS.length],["fav","☆ お気に入り",favs().length],["rec","最近開いた",Math.min(recents().length,10)],["add","新しく追加（7日）",APPS.filter(isAdded).length],["new","最近更新（3日）",APPS.filter(isNew).length],["sep"]];
-    CATS.forEach(function(c){items.push(["c:"+c.name,c.name,c.apps.length]);});
+    CATS.forEach(function(c){if(!c.dx)items.push(["c:"+c.name,c.name,c.apps.length]);});
+    var nd=APPS.filter(function(o){return o.dx;}).length;if(nd||dxState)items.push(["sep"],["dx","DXナビ",nd]);
     nav.innerHTML="";
     items.forEach(function(it){
       if(it[0]==="sep"){var d=document.createElement("div");d.className="sep";nav.appendChild(d);return;}
@@ -223,24 +280,26 @@ h2:first-child{margin-top:0}
   var seen=get("ward-mac-seen",null);
   function markSeen(){
     var first=!seen||typeof seen!=="object",added=[];if(first)seen={};
-    APPS.forEach(function(o){if(!(o.s in seen)){seen[o.s]=first?0:Date.now();if(!first)added.push(o);}});
+    var dxFirst=!first&&!seen["__dx"]&&APPS.some(function(o){return o.dx;});
+    APPS.forEach(function(o){if(!(o.k in seen)){seen[o.k]=(first||(o.dx&&dxFirst))?0:Date.now();if(!first&&!(o.dx&&dxFirst))added.push(o);}});
+    if(APPS.some(function(o){return o.dx;}))seen["__dx"]=1;
     put("ward-mac-seen",seen);return added;
   }
-  function isAdded(o){var t=seen&&seen[o.s];return t>0&&Date.now()-t<7*864e5;}
-  function isNew(o){var t=upd.d[o.s];return t&&Date.now()-new Date(t)<3*864e5;}
+  function isAdded(o){var t=seen&&seen[o.k];return t>0&&Date.now()-t<7*864e5;}
+  function isNew(o){var t=upd.d[o.k];return t&&Date.now()-new Date(t)<3*864e5;}
   function card(o){
-    var f=favs().indexOf(o.s)>=0,b=document.createElement("div");b.className="card";b.tabIndex=0;b.dataset.s=o.s;
-    var meta=isAdded(o)?"<span class='chip new'>新規追加</span>":"";
-    if(vers[o.s])meta+="<span class='chip'>"+esc(vers[o.s])+"</span>";
-    if(upd.d[o.s])meta+="<span class='chip"+(isNew(o)?" new":"")+"'>更新 "+esc(fmtDate(upd.d[o.s]))+"</span>";
-    b.innerHTML="<img src='../"+o.s+"/icon-192.png' alt=''><div><b>"+esc(o.name)+"</b>"+(o.sub?"<span class='sub'>"+esc(o.sub)+"</span>":"")+(meta?"<div class='meta'>"+meta+"</div>":"")+"</div>"+
+    var k=o.k,f=favs().indexOf(k)>=0,b=document.createElement("div");b.className="card";b.tabIndex=0;b.dataset.s=k;
+    var meta=(o.dx?"<span class='chip dx'>DXナビ</span>":"")+(isAdded(o)?"<span class='chip new'>新規追加</span>":"");
+    if(o.dx)meta+="<span class='chip'>版：暗号化</span>";else if(vers[k])meta+="<span class='chip'>"+esc(vers[k])+"</span>";
+    if(upd.d[k])meta+="<span class='chip"+(isNew(o)?" new":"")+"'>更新 "+esc(fmtDate(upd.d[k]))+"</span>";
+    b.innerHTML="<img src='"+esc(U(k))+"icon-192.png' alt=''><div><b>"+esc(o.name)+"</b>"+(o.sub?"<span class='sub'>"+esc(o.sub)+"</span>":"")+(meta?"<div class='meta'>"+meta+"</div>":"")+"</div>"+
       "<button type='button' class='fv' aria-label='お気に入り' aria-pressed='"+f+"'>★</button><button type='button' class='nw' title='別タブで開く'>↗</button>";
     b.addEventListener("click",function(e){
-      if(e.target.closest(".fv")){toggleFav(o.s);return;}
-      if(e.target.closest(".nw")||e.metaKey){window.open("../"+o.s+"/","_blank");return;}
-      openApp(o.s);
+      if(e.target.closest(".fv")){toggleFav(k);return;}
+      if(e.target.closest(".nw")||e.metaKey){window.open(U(k),"_blank");return;}
+      openApp(k);
     });
-    b.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();openApp(o.s);}});
+    b.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();openApp(k);}});
     return b;
   }
   /* 中身まで探す検索：候補を押すと、そのアプリをタブで開いて該当場面へ（#wq= は scene.js が処理） */
@@ -254,30 +313,33 @@ h2:first-child{margin-top:0}
     var f=frames[s]&&frames[s].querySelector("iframe");if(!f)return;
     var w=null;try{w=f.contentWindow;}catch(e){}
     if(had&&w&&/^#wq=/.test(hash)){try{w.location.hash=hash;return;}catch(e){}}
-    f.src="../"+s+"/"+hash;
+    f.src=U(s)+hash;
   }
-  function toggleFav(s){var f=get("ward-fav",[]);if(!Array.isArray(f))f=[];var i=f.indexOf(s);if(i>=0)f.splice(i,1);else f.push(s);put("ward-fav",f);render();}
+  function toggleFav(s){var key=isDx(s)?"ward-mac-dxfav":"ward-fav",f=arr(key);var i=f.indexOf(s);if(i>=0)f.splice(i,1);else f.push(s);put(key,f);render();}
   function render(){
     drawNav();
     var box=$("cards"),t=norm($("q").value).trim(),ws=t?t.split(" "):[];box.innerHTML="";shown=[];
     function section(title,list){
       if(!list.length)return;
       var h=document.createElement("h2");h.textContent=title;box.appendChild(h);
-      var g=document.createElement("div");g.className="grid";list.forEach(function(o){g.appendChild(card(o));shown.push(o.s);});box.appendChild(g);
+      var g=document.createElement("div");g.className="grid";list.forEach(function(o){g.appendChild(card(o));shown.push(o.k);});box.appendChild(g);
     }
     if(ws.length){
       section("検索結果",APPS.filter(function(o){return ws.every(function(w){return o.txt.indexOf(w)>=0;});}));
     }else if(cat==="fav"){section("☆ お気に入り",favs().map(function(s){return BY[s];}));}
     else if(cat==="rec"){section("最近開いた",recents().slice(0,10).map(function(x){return BY[x.s];}));}
-    else if(cat==="add"){section("新しく追加（7日以内）",APPS.filter(isAdded).sort(function(a,b){return seen[b.s]-seen[a.s];}));}
-    else if(cat==="new"){section("最近更新（3日以内・新しい順）",APPS.filter(isNew).sort(function(a,b){return upd.d[a.s]<upd.d[b.s]?1:-1;}));}
+    else if(cat==="add"){section("新しく追加（7日以内）",APPS.filter(isAdded).sort(function(a,b){return seen[b.k]-seen[a.k];}));}
+    else if(cat==="new"){section("最近更新（3日以内・新しい順）",APPS.filter(isNew).sort(function(a,b){return upd.d[a.k]<upd.d[b.k]?1:-1;}));}
+    else if(cat==="dx"){dxHead();CATS.forEach(function(c){if(c.dx)section(c.name,c.apps);});}
     else if(cat.indexOf("c:")===0){var c=CATS.filter(function(x){return "c:"+x.name===cat;})[0];if(c)section(c.name,c.apps);}
     else{
       var ad=APPS.filter(isAdded);if(ad.length)section("新しく追加（7日以内）",ad);
       var f=favs();if(f.length)section("☆ お気に入り",f.map(function(s){return BY[s];}));
-      CATS.forEach(function(c){section(c.name,c.apps);});
+      CATS.forEach(function(c){if(!c.dx)section(c.name,c.apps);});
+      dxHead();CATS.forEach(function(c){if(c.dx)section(c.name,c.apps);});
     }
     $("none").style.display=shown.length?"none":"block";
+    function dxHead(){if(dxState){var d=document.createElement("div");d.id="dxMsg";d.textContent=dxState;box.appendChild(d);}}
     findIn(ws.length?$("q").value:"");
     var showFeed=!ws.length&&cat==="all";$("feed").hidden=$("feedH").hidden=!showFeed;
     if(sel>=shown.length)sel=shown.length-1;
@@ -296,7 +358,7 @@ h2:first-child{margin-top:0}
     var v=document.createElement("div");v.className="view";
     v.innerHTML="<div class='cap'><span></span><span>クリックで操作対象</span></div>";
     v.querySelector(".cap span").textContent=BY[s]?BY[s].name:s;
-    var f=document.createElement("iframe");f.title=BY[s]?BY[s].full:s;f.src="../"+s+"/";
+    var f=document.createElement("iframe");f.title=BY[s]?BY[s].full:s;f.src=U(s);
     f.addEventListener("load",function(){
       themeFrame(f);
       try{
@@ -313,7 +375,7 @@ h2:first-child{margin-top:0}
     if(tabs.indexOf(s)<0){tabs.push(s);put("ward-mac-tabs",tabs);}
     if(cur!==s){if(cur)prev=cur;cur=s;}
     frame(s);drawTabs();showViews();
-    try{var r=get("ward-recent",[]);if(!Array.isArray(r))r=[];r=r.filter(function(x){return x&&x.s!==s;});r.unshift({s:s,t:Date.now()});put("ward-recent",r.slice(0,20));}catch(e){}
+    try{var rk=isDx(s)?"ward-mac-dxrecent":"ward-recent",r=arr(rk);r=r.filter(function(x){return x&&x.s!==s;});r.unshift({s:s,t:Date.now()});put(rk,r.slice(0,20));}catch(e){}
   }
   function closeTab(s){
     var i=tabs.indexOf(s);if(i<0)return;tabs.splice(i,1);put("ward-mac-tabs",tabs);
@@ -336,7 +398,7 @@ h2:first-child{margin-top:0}
     tabs.forEach(function(s,i){
       var o=BY[s];if(!o)return;
       var b=document.createElement("div");b.className="tab"+(!homeOn&&s===cur?" on":"");b.dataset.s=s;b.title=o.full+(i<9?"（⌥"+(i+1)+"）":"");b.setAttribute("role","button");
-      b.innerHTML="<img src='../"+s+"/icon-192.png' alt=''><span>"+esc(o.name)+"</span><button type='button' class='x' aria-label='閉じる'>×</button>";
+      b.innerHTML="<img src='"+esc(U(s))+"icon-192.png' alt=''><span>"+(o.dx?"<span class='chip dx' style='margin-right:4px'>DX</span>":"")+esc(o.name)+"</span><button type='button' class='x' aria-label='閉じる'>×</button>";
       b.addEventListener("click",function(e){if(e.target.closest(".x")){closeTab(s);return;}openApp(s);});
       b.addEventListener("auxclick",function(e){if(e.button===1)closeTab(s);});
       T.appendChild(b);
@@ -346,7 +408,7 @@ h2:first-child{margin-top:0}
   $("tHome").addEventListener("click",function(){goHome();$("q").focus();});
   $("bSplit").addEventListener("click",function(){split=!split;put("ward-mac-split",split);if(!homeOn&&cur)showViews();else drawTabs();});
   $("bRe").addEventListener("click",function(){if(!homeOn&&cur&&frames[cur]){var f=frames[cur].querySelector("iframe");try{f.contentWindow.location.reload();}catch(e){f.src=f.src;}}else location.reload();});
-  $("bOut").addEventListener("click",function(){if(!homeOn&&cur){var f=frames[cur].querySelector("iframe"),u="../"+cur+"/";try{u=f.contentWindow.location.href;}catch(e){}window.open(u,"_blank");}});
+  $("bOut").addEventListener("click",function(){if(!homeOn&&cur){var f=frames[cur].querySelector("iframe"),u=U(cur);try{u=f.contentWindow.location.href;}catch(e){}window.open(u,"_blank");}});
   /* 表示モード：自動（Macの設定に合わせる）／ホワイト／ブラック。中で開くアプリにも反映する */
   var THEMES=["auto","light","dark"],TNAME={auto:"自動",light:"ホワイト",dark:"ブラック"};
   var theme=get("ward-mac-theme","auto");if(THEMES.indexOf(theme)<0)theme="auto";
@@ -404,12 +466,12 @@ h2:first-child{margin-top:0}
     if(inQ||document.activeElement===document.body||(document.activeElement&&document.activeElement.classList.contains("card"))){
       if(e.key==="ArrowDown"){e.preventDefault();sel=Math.min(shown.length-1,sel+1);mark();}
       else if(e.key==="ArrowUp"){e.preventDefault();sel=Math.max(0,sel-1);mark();}
-      else if(e.key==="Enter"&&inQ){e.preventDefault();var s=shown[sel>=0?sel:0];if(s){if(e.metaKey)window.open("../"+s+"/","_blank");else openApp(s);}}
+      else if(e.key==="Enter"&&inQ){e.preventDefault();var s=shown[sel>=0?sel:0];if(s){if(e.metaKey)window.open(U(s),"_blank");else openApp(s);}}
       else if(e.key==="Escape"&&inQ){$("q").value="";sel=-1;render();}
     }
   });
   $("q").addEventListener("input",function(){sel=$("q").value.trim()?0:-1;if(!homeOn)goHome();render();});
-  window.addEventListener("storage",function(e){if(e.key==="ward-fav"||e.key==="ward-recent")render();});
+  window.addEventListener("storage",function(e){if(e.key==="ward-fav"||e.key==="ward-recent"||e.key==="ward-mac-dxfav"||e.key==="ward-mac-dxrecent")render();});
 
   /* ---------- 版の確認・更新 ---------- */
   function swVer(t){var m=/VERSION\s*=\s*"([^"]+)"/.exec(t||"");return m?m[1]:"";}
@@ -417,6 +479,8 @@ h2:first-child{margin-top:0}
     var loc="";
     var p1=("caches" in window)?caches.keys().then(function(k){loc=k.filter(function(x){return /^ward-\d/.test(x);}).sort().pop()||"";}).catch(function(){}):Promise.resolve();
     var p2=navigator.onLine?fetch("../sw.js",{cache:"no-store"}).then(function(r){return r.text();}).then(swVer).catch(function(){return"";}):Promise.resolve("");
+    if(navigator.onLine)fetch(DXBASE+"sw.js?fresh=1",{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){$("vDx").textContent=swVer(t)||"取得できず";}).catch(function(){$("vDx").textContent="取得できず";});
+    else $("vDx").textContent="オフライン";
     Promise.all([p1,p2]).then(function(a){
       var srv=a[1];$("vSrv").textContent=srv||(navigator.onLine?"取得できず":"オフライン");$("vLoc").textContent=loc||"未取り込み";
       $("upd2").textContent=srv&&loc?(srv!==loc?"新しい版があります。「最新版に更新」を押してください":"最新版です"):"";
@@ -466,7 +530,7 @@ h2:first-child{margin-top:0}
       var added=markSeen();render();drawTabs();checkVer();
       if(added.length){
         $("addMsg").textContent="アプリが追加されました："+added.map(function(o){return o.name;}).join("、");
-        added.forEach(function(o){fetch("../"+o.s+"/index.html?fresh=1").then(function(r){return r.ok?r.text():"";}).then(function(t){vers[o.s]=findVer(t);render();}).catch(function(){});});
+        added.filter(function(o){return !o.dx;}).forEach(function(o){fetch("../"+o.s+"/index.html?fresh=1").then(function(r){return r.ok?r.text():"";}).then(function(t){vers[o.s]=findVer(t);render();}).catch(function(){});});
       }else if(APPS.length!==before){loadVers();}
     }).catch(function(){});
   }

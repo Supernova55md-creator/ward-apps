@@ -37,7 +37,7 @@
 - 結論は上部に固定し、入力のたびに更新する。カルテ用コピーは結論の近くに置く。
 
 ## 5. 組み込みと公開
-- 全体で1つのPWA。新しいアプリは、<slug>/ に index.html とアイコン3つ → 入口 index.html の分類に1行（li の data-kw）→ manifest.webmanifest の shortcuts → sw.js の APPS → README.md の構成の順に足す。取り込みが必要なアプリ（暗号化データなど）は入口スクリプトの SETUP にも1件足す。mac/ は入口から一覧を作るので更新不要。
+- 全体で1つのPWA。新しいアプリは、<slug>/ に index.html とアイコン3つ → 入口 index.html の分類に1行（li の data-kw）→ manifest.webmanifest の shortcuts → sw.js の APPS → README.md の構成の順に足す。取り込みが必要なアプリ（暗号化データなど）は入口スクリプトの SETUP にも1件足す。mac/ は入口から一覧を作るので更新不要（mac/ は DXナビ〈dx-apps〉の入口も読んで並べる。sw.js は ward-apps の外のパスに手を出さない）。
 - アプリを直したら、必ず直下の sw.js の VERSION（ward-YYYY-MM-DDx）を上げる。
 - 場面名・見出し・薬を足したり変えたりしたら、node tools/search_index.js <slug> で中身検索の索引（search-index.json）を作り直す。
 - アイコン（icon-192.png・icon-512.png・apple-touch-icon.png）を差し替えたら、VERSION に加えて sw.js の ICON_REV も上げる（上げないと更新時に前の版のアイコンを写して使う）。
