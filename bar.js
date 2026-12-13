@@ -246,7 +246,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 
 /* 広い画面（折りたたみ端末を開いた内側・iPad を横）：入力を左、結論・カルテ用コピー・結果を右に並べる
-   - 指で操作する画面で幅 840px 以上のときだけ（閉じた外側・iPhone・パソコン・Mac・カルテ端末は今のまま）。
+   - 指で操作する画面で幅 700px 以上・高さ 600px 以上のときだけ（閉じた外側・iPhone・パソコン・Mac・カルテ端末は今のまま）。
    - アプリ側は右に置きたい要素に data-wide="side" を付けるだけ（その要素の親が「場面」になる）。印のないアプリは何もしない。
    - 場面の子要素を左右の入れ物へ移し、条件を外れたら元の順番に戻す（要素そのものを動かすので id・イベントは元のまま）。
    - 本のように半開きのとき（horizontal-viewport-segments: 2、Chrome 138 以降）は、折り目で左右を分ける。 */
@@ -254,7 +254,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 "use strict";
 var framed=true;try{framed=window.self!==window.top;}catch(e){}
 if(framed||window.__wcWide||!window.matchMedia)return;window.__wcWide=1;
-var MQ=window.matchMedia("screen and (min-width:840px) and (pointer:coarse)");
+var MQ=window.matchMedia("screen and (min-width:700px) and (min-height:600px) and (pointer:coarse)");
 var css='html.wb-wide main,html.wb-wide header.top .brand,html.wb-wide nav.tabs{max-width:1160px!important}'
 +'.wb-wcols{display:flex;align-items:flex-start;gap:16px;width:100%}'
 +'.wb-wl,.wb-wr{flex:1 1 0;min-width:0}'

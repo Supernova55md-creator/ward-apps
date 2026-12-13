@@ -65,7 +65,7 @@ li a{min-height:44px;box-sizing:border-box;line-height:1.5}
 #setupBar.done{font-size:16px}
 @media (prefers-color-scheme: dark){body{background:#12171c;color:#e6ebf0}.tools{background:#12171c}#q{background:#1c232a;border-color:#34404b}li a{background:#1c232a;border-color:#2c3640}h2,#msg.nt{color:#7fb3ea}#msg{color:#7d8893}p,.hint,#none,li a small{color:#9aa7b4}.fv{color:#55626e}}
 /* 広い画面（折りたたみ端末を開いた内側・iPad を横）：アプリのカードを2列に */
-@media screen and (min-width:840px) and (pointer:coarse){ul:not(#suList){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}ul:not(#suList)>li{display:flex;flex-direction:column}ul:not(#suList)>li>a{flex:1 1 auto}}
+@media screen and (min-width:700px) and (min-height:600px) and (pointer:coarse){ul:not(#suList){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}ul:not(#suList)>li{display:flex;flex-direction:column}ul:not(#suList)>li>a{flex:1 1 auto}}
 </style></head><body>
 <h1>病棟アプリ</h1>
 <div class="tools" data-wp-host><input id="q" type="search" placeholder="アプリ名・薬名・病名で検索（例：DOAC、重積、レベチラセタム）" autocomplete="off" aria-label="アプリを検索"></div>
