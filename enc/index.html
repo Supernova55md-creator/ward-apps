@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="脳炎鑑別ナビ">
 <title>自己免疫性脳炎・脳症 鑑別ナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-11c","コピーのボタン名を「カルテ用にコピー（irAE）」に、表記をそろえる（か月）"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-11d","カルテ用コピーを定型に、文字を16px・押せる範囲を44pxに、橋本脳症の減量時の単位を mg/日 に直す"],["ver2_2026-12-11c","コピーのボタン名を「カルテ用にコピー（irAE）」に、表記をそろえる（か月）"]]</script>
 <style>
 /* Same base as 脂質異常症治療ナビ. Violet = neuroimmunology. */
 :root{
@@ -37,7 +37,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-siz
 h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
 a{color:var(--accent-strong)}
 .app{max-width:640px;margin:0 auto;min-height:100%;padding:0 calc(16px + env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));}
-.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:16px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px}
@@ -56,7 +56,7 @@ section.view.active{display:block}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .card h2{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .card h2 .n{font-size:12px;color:var(--accent-strong);background:var(--accent-soft);border-radius:6px;padding:0 6px}
-.card h3{font-size:14px;font-family:var(--font-body);font-weight:700;margin:12px 0 6px;color:var(--accent-strong)}
+.card h3{font-size:16px;font-family:var(--font-body);font-weight:700;margin:12px 0 6px;color:var(--accent-strong)}
 .card h3:first-of-type{margin-top:0}
 label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
 select,input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%;min-height:44px}
@@ -66,37 +66,37 @@ select:focus,input:focus,button:focus-visible,.chk:focus-within{outline:3px soli
 .chks{display:flex;flex-direction:column;gap:6px}
 .chk{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer;min-height:44px}
 .chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
-.chk span{font-size:15px;line-height:1.45}
-.chk em{font-style:normal;color:var(--muted);font-size:12px;display:block}
-.chk .pt{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent-strong);white-space:nowrap;padding-left:6px}
-.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.chk span{font-size:16px;line-height:1.45}
+.chk em{font-style:normal;color:var(--muted);font-size:13px;display:block}
+.chk .pt{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent-strong);white-space:nowrap;padding-left:6px}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
 .row-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:10px 14px;cursor:pointer;min-height:44px}
+.btn{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:10px 14px;cursor:pointer;min-height:44px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr)}
-nav.tabs button{font:inherit;font-size:12px;border:0;background:none;color:var(--muted);padding:9px 0 11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav.tabs button{font:inherit;font-size:13px;border:0;background:none;color:var(--muted);padding:9px 0 11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
 nav.tabs button b{font-size:15px;font-family:var(--font-display)}
 nav.tabs button[aria-selected="true"]{color:var(--accent-strong)}
 nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
-.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap}
 .pill.met{color:var(--ok)} .pill.no{color:var(--muted)} .pill.part{color:var(--warn)} .pill.hi{color:var(--crit)}
 .crit{border-top:1px solid var(--line);padding:10px 0}
 .crit:first-of-type{border-top:0;padding-top:0}
 .crit .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.crit .hd b{font-size:15px}
-.crit ul{margin:6px 0 0;padding-left:0;list-style:none;font-size:14px}
+.crit .hd b{font-size:16px}
+.crit ul{margin:6px 0 0;padding-left:0;list-style:none;font-size:16px}
 .crit li{display:flex;gap:6px;align-items:flex-start;margin:2px 0}
 .crit li i{font-style:normal;flex:none;width:18px;text-align:center;font-weight:700}
 .crit li.y i{color:var(--ok)} .crit li.n i{color:var(--muted)}
 .crit li.n{color:var(--muted)}
-.alert{border-left:5px solid var(--warn);background:var(--warn-soft);border-radius:9px;padding:10px 12px;margin:8px 0;font-size:14px}
+.alert{border-left:5px solid var(--warn);background:var(--warn-soft);border-radius:9px;padding:10px 12px;margin:8px 0;font-size:16px}
 .alert.crit2{border-color:var(--crit);background:var(--crit-soft)}
 .alert.ok{border-color:var(--ok);background:var(--ok-soft)}
 .alert.info{border-color:var(--accent);background:var(--accent-soft)}
 .alert b{display:block;margin-bottom:2px}
 .alert ul{margin:4px 0 0;padding-left:18px}
-.score{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin-top:6px}
+.score{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:16px;margin-top:6px}
 .score .t{font-weight:700;border-top:1px solid var(--line);padding-top:4px}
 .score .z{color:var(--muted)}
 .meter{height:10px;border-radius:5px;background:var(--bg);border:1px solid var(--line);position:relative;margin:8px 0 18px}
@@ -104,58 +104,58 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--accent)}
 .meter .cut{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
 .meter .cl{position:absolute;top:12px;font-size:11px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer;min-height:38px}
+.chip{font:inherit;font-size:16px;line-height:1.4;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;min-height:44px;text-align:left}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .ab{border-top:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
 .ab:first-child{border-top:0}
-.ab b{font-size:15px}
+.ab b{font-size:16px}
 .ab .sp{font-size:12px;font-weight:700;white-space:nowrap;align-self:start;border-radius:6px;padding:1px 7px;background:var(--accent-soft);color:var(--accent-strong)}
 .ab .d{grid-column:1/-1;font-size:13px;color:var(--muted)}
 .ab .w{grid-column:1/-1;font-size:13px;color:var(--warn)}
 .cmp{width:100%;border-collapse:collapse;font-size:13px}
 .cmp th,.cmp td{border-top:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
-.cmp th{font-weight:700;color:var(--muted);font-size:12px;position:sticky;top:0;background:var(--surface)}
+.cmp th{font-weight:700;color:var(--muted);font-size:13px;position:sticky;top:0;background:var(--surface)}
 .cmp td:first-child{font-weight:700;white-space:nowrap}
 .tblwrap{overflow-x:auto}
-.grp{font-size:12px;font-weight:700;color:var(--accent-strong);background:var(--accent-soft)}
+.grp{font-size:13px;font-weight:700;color:var(--accent-strong);background:var(--accent-soft)}
 .refs{padding-left:20px;font-size:14px}
 .refs li{margin:7px 0}
-.src{font-size:11px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.src{font-size:13px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
 details{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);margin-top:8px}
-details summary{cursor:pointer;font-weight:700;font-size:14px}
-details p,details li{font-size:14px}
-.empty{color:var(--muted);font-size:14px}
-ul.plain{margin:4px 0;padding-left:18px;font-size:14px}
+details summary{cursor:pointer;font-weight:700;font-size:16px;padding:10px 0;margin:-10px 0}
+details p,details li{font-size:16px}
+.empty{color:var(--muted);font-size:16px}
+ul.plain{margin:4px 0;padding-left:18px;font-size:16px}
 ul.plain li{margin:3px 0}
 /* 場面タブ化（2026-12-10）：結論・コピー・入力の畳み */
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 16px;min-height:42px;cursor:pointer}
+.seg button{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 16px;min-height:44px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .verdict{border:1.5px solid var(--line);border-left-width:6px;border-radius:var(--r);padding:12px 14px;margin-bottom:8px;background:var(--surface)}
 .verdict.ok{border-color:var(--ok);background:var(--ok-soft)}.verdict.warn{border-color:var(--warn);background:var(--warn-soft)}.verdict.crit{border-color:var(--crit);background:var(--crit-soft)}.verdict.info{border-color:var(--accent);background:var(--accent-soft)}
 .verdict .pill{border-color:var(--accent-strong);color:var(--accent-strong)}
 .verdict .big{font-size:17px;font-weight:700;font-family:var(--font-display);line-height:1.45;margin-top:4px}
-.verdict .nx{font-size:14px;margin-top:6px}
+.verdict .nx{font-size:16px;margin-top:6px}
 .verdict .nx b{display:inline}
-.prov{display:inline-block;font-size:12px;font-weight:700;color:var(--warn);border:1px solid currentColor;border-radius:6px;padding:0 6px;margin-left:4px;white-space:nowrap}
-.wait{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:var(--muted);font-size:14px;background:var(--surface)}
+.prov{display:inline-block;font-size:13px;font-weight:700;color:var(--warn);border:1px solid currentColor;border-radius:6px;padding:0 6px;margin-left:4px;white-space:nowrap}
+.wait{border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:var(--muted);font-size:16px;background:var(--surface)}
 .kc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 12px}
-.kc-btn{flex:none;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.kc-btn{flex:none;font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
 .kc-btn:disabled{background:var(--surface);color:var(--muted);border-color:var(--line);cursor:not-allowed}
 .kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
 .kc-t{flex:1 1 140px;min-width:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
 #phChips.picked .chip[aria-pressed="false"]{display:none}
-.phTog{margin-top:8px;font-size:14px;min-height:38px;padding:6px 12px}
-h2.sec{font-size:15px;margin:18px 0 6px;color:var(--accent-strong)}
+.phTog{margin-top:8px;font-size:16px;min-height:44px;padding:8px 12px}
+h2.sec{font-size:16px;margin:18px 0 6px;color:var(--accent-strong)}
 details.in{background:var(--surface);margin:0 0 8px;padding:10px 12px}
-details.in>summary{font-size:15px;min-height:28px}
+details.in>summary{font-size:16px;padding:10px 0;margin:-10px 0}
 details.in[open]>summary{margin-bottom:8px}
 details.in .card{border:0;padding:4px 0 8px;margin:0;border-top:1px solid var(--line);border-radius:0}
 .cnt{font-size:12px;font-weight:700;color:var(--accent-strong);background:var(--accent-soft);border-radius:6px;padding:0 6px;margin-left:4px}
-.line1{font-size:14px;margin:4px 0}
+.line1{font-size:16px;margin:4px 0}
 table.qt{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
 table.qt th,table.qt td{border-top:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top;word-break:break-word}
-table.qt th{color:var(--muted);font-size:12px}
+table.qt th{color:var(--muted);font-size:13px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -372,7 +372,7 @@ table.qt th{color:var(--muted);font-size:12px}
       <li><b>VGKC複合体抗体（RIA）</b>：LGI1・CASPR2とも陰性の「ダブルネガティブ」は細胞内ドメインへの抗体が多く、病態とは関連しない。CJD・ALSでも低力価陽性になる（渡邊）。Graus 2016もVGKC抗体単独の測定を推奨していない。</li>
       <li><b>LGI1</b>：FBDS（1日に10〜360回）、低Na血症、発作期徐脈、立毛発作。FBDSの段階で治療すると認知障害への進展を防げる可能性。</li>
       <li><b>CASPR2</b>：ニューロミオトニア・疼痛・自律神経障害（モルヴァン症候群）。男性、胸腺腫。</li>
-      <li><b>橋本脳症</b>：抗NAE抗体は特異度約90%・感度約50%の目安。MRI異常は少なく（約38%）、脳波の徐波化（約80%）・SPECT血流低下（約76%）が多い。小脳失調型（眼振が少ない）、CJD類似型、辺縁系脳炎型あり。PSL 10〜15mmへの減量時に再発が多い（米田）。</li>
+      <li><b>橋本脳症</b>：抗NAE抗体は特異度約90%・感度約50%の目安。MRI異常は少なく（約38%）、脳波の徐波化（約80%）・SPECT血流低下（約76%）が多い。小脳失調型（眼振が少ない）、CJD類似型、辺縁系脳炎型あり。PSL 10〜15 mg/日への減量時に再発が多い（米田）。</li>
       <li><b>傍腫瘍性</b>：細胞内抗原抗体（Hu, Yo, Ma2など）は腫瘍随伴率が高く免疫療法の反応が乏しい。初回検索で腫瘍がなければ3〜6か月後に再検し、以後6か月ごとに4年（河内／EFNS）。</li>
       <li><b>ICI</b>：神経・筋irAEは1〜2%。MG・筋炎・心筋炎は同時発症しうるのでCK・トロポニン・心電図を確認（鈴木）。</li>
     </ul>
@@ -423,7 +423,7 @@ table.qt th{color:var(--muted);font-size:12px}
 
 <script src="../karte-copy.js"></script>
 <script>
-var APP_VER="ver2_2026-12-11c";
+var APP_VER="ver2_2026-12-11d";
 (function(){
 "use strict";
 var KEY="aeNav.v1";
@@ -820,11 +820,11 @@ function renderIr(s){
     diffuse:["びまん性脳症","局所所見がなければ代謝・内分泌（下垂体炎・副腎不全）、NCSE、PRESをまず否定。"]
   };
   if(s.irPh&&phTxt[s.irPh]){
-    h.push('<div class="card"><h2>病型：'+esc(phTxt[s.irPh][0])+'</h2><p style="margin:0;font-size:14px">'+esc(phTxt[s.irPh][1])+'</p>');
+    h.push('<div class="card"><h2>病型：'+esc(phTxt[s.irPh][0])+'</h2><p style="margin:0;font-size:16px">'+esc(phTxt[s.irPh][1])+'</p>');
     var tu=s.tumor&&TU_AB[s.tumor]?TU_AB[s.tumor]:[];
     var base=["NMDAR","LGI1","CASPR2","GABABR","AMPAR","Hu","Ma2","CV2","Yo","Ri","Amph","SOX1","KLHL11","GFAP"];
     var list=base.slice();tu.forEach(function(a){if(list.indexOf(a)<0)list.push(a);});
-    h.push('<h3>提出する抗体（血清＋髄液）</h3><p style="margin:0;font-size:14px">'+list.map(function(k){var hi=tu.indexOf(k)>=0;return (hi?"<b>":"")+esc(AB[k].n)+(hi?"</b>":"");}).join("、")+'</p>');
+    h.push('<h3>提出する抗体（血清＋髄液）</h3><p style="margin:0;font-size:16px">'+list.map(function(k){var hi=tu.indexOf(k)>=0;return (hi?"<b>":"")+esc(AB[k].n)+(hi?"</b>":"");}).join("、")+'</p>');
     if(tu.length)h.push('<p class="hint">太字：'+esc(TU_NAME[s.tumor])+'と関連しやすい抗体。</p>');
     if(s.tumor==="mel"||s.tumor==="rcc")h.push('<p class="hint">悪性黒色腫・腎癌などでは抗体陰性のICI脳炎が多い。</p>');
     h.push('<p class="src">出典：Graus 2021（ICI関連PNSの推奨）、Guidon 2021</p></div>');
@@ -973,7 +973,7 @@ function setKC(k,o,hint){
 }
 function kcText(k){
   var o=KCO[k];if(!o)return "";
-  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],footer:"自己免疫性脳炎・脳症 鑑別ナビ "+APP_VER+" 参照"});
+  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],footer:"自己免疫性脳炎・脳症 鑑別ナビ "+APP_VER+" 参照（診療判断の補助）"});
 }
 function abSet(s){
   var set=[];
@@ -982,35 +982,54 @@ function abSet(s){
   if(s.fbds&&set.indexOf("LGI1")<0)set.unshift("LGI1");
   return set;
 }
+/* 抗体結果（画面の選択肢を短く） */
+var ABN={neg:"神経抗体 陰性",nmdar:"抗NMDAR 陽性（髄液）",surface:"細胞表面抗体 陽性",gad:"抗GAD65 高力価",onco:"細胞内抗原抗体 陽性"};
+/* コピーの決まり：評価は入力した所見と判定だけ、方針は1〜3行・用量は1つ、合計6行以内 */
 function encKC(s,G,A,c){
   if(!c){setKC("enc",null,"臨床像を選ぶとコピーできます");return;}
   var ph=PHSEL.map(function(k){return PH.filter(function(p){return p.k===k;})[0].t;}).join("・");
-  var csf;
-  if(s.csfDone!=="y")csf="髄液 未施行";
-  else{var cf=[];if(s.csfCell)cf.push("細胞数>5/μL");if(s.csfProt)cf.push("蛋白>50 mg/dL");if(s.ocb)cf.push("OCB/IgG index上昇");if(s.csfRbcHi)cf.push("赤血球≥1,000/μL");csf="髄液 "+(cf.length?cf.join("・"):"異常の入力なし");}
-  var eeg=[];if(s.eegTemp)eeg.push("側頭葉のてんかん性放電・徐波");if(s.eegAbn)eeg.push("その他の異常");
-  var ev=["MRI "+(s.mri===""?"未施行":MRIN[s.mri])+"、"+csf+"、脳波 "+(eeg.length?eeg.join("・"):"異常の入力なし"),
-    "Graus 2016："+G.level+(c.prov?"（暫定：MRI・髄液 未）":""),
+  var MP=kb("メチルプレドニゾロン","ソル・メドロール"),ACV=kb("アシクロビル","ゾビラックス");
+  var fx=[];
+  if(s.mri!=="")fx.push("MRI "+MRIN[s.mri]);
+  if(s.csfDone==="y"){var cf=[];if(s.csfCell)cf.push("細胞数>5/μL");if(s.csfProt)cf.push("蛋白>50 mg/dL");if(s.ocb)cf.push("OCB/IgG index上昇");if(s.csfRbcHi)cf.push("赤血球≥1,000/μL");if(cf.length)fx.push("髄液 "+cf.join("・"));}
+  var eeg=[];if(s.eegTemp)eeg.push("側頭葉の放電・徐波");if(s.eegAbn)eeg.push("その他の異常");if(eeg.length)fx.push("脳波 "+eeg.join("・"));
+  if(ABN[s.ab])fx.push(ABN[s.ab]);
+  var ev=["Graus 2016："+G.level+(c.prov?"（暫定：MRI・髄液 未）":""),
     "APE2 "+A.ape+"点、RITE2 "+A.rite+"点"+(c.prov?"（暫定）":"")];
-  var set=abSet(s),top=set.slice(0,6),grp=[],gi={};
-  top.forEach(function(k){var sp=AB[k].sp;if(gi[sp]==null){gi[sp]=grp.length;grp.push([sp,[]]);}grp[gi[sp]][1].push(AB[k].n);});
-  var plan=["抗体提出 "+grp.map(function(g){return g[0]+"："+g[1].join("、");}).join("／")+(set.length>6?" ほか"+(set.length-6)+"項目":"")];
-  if(c.nx)plan.push("次の一手："+c.nx.h);
+  if(fx.length)ev.push(fx.join("、"));
+  var set=abSet(s),top=set.slice(0,5),grp=[],gi={};
+  top.forEach(function(k){var sp=AB[k].sp;if(gi[sp]==null){gi[sp]=grp.length;grp.push([sp,[]]);}grp[gi[sp]][1].push(AB[k].n.replace(/（[^）]*）$/,""));});
+  var plan=[];
+  /* 次の一手（画面の「次の一手」を方針の1行に） */
+  var NX={"除外が未完了":"他の原因を除外、HSV PCRの結果まで"+ACV+"併用",
+    "Possible AE：抗体提出と一次治療の検討":"感染を除外できれば一次治療（"+MP+"パルス・IVIg・血漿交換）を検討",
+    "免疫療法の開始を優先":"一次治療を開始："+MP+" 1 g/日×3〜5日（未照合）",
+    "細胞内抗原抗体陽性":"腫瘍治療を優先、初回陰性なら3〜6か月後に再検索",
+    "ICI使用中":"irAEとして除外と同時irAEを確認",
+    "MRI・髄液・脳波が未入力":"MRI（FLAIR・DWI・造影）・髄液・脳波を施行"};
+  if(c.nx&&NX[c.nx.h])plan.push(NX[c.nx.h]);
+  if(set.length)plan.push("抗体提出 "+grp.map(function(g){return g[0]+"："+g[1].join("、");}).join("／")+(set.length>5?" ほか"+(set.length-5)+"項目":""));
   var hi=set.some(function(k){return AB[k].cls==="i"&&RISK_HI.indexOf(k)>=0;});
-  if(hi||s.tumor||s.ab==="onco"||s.teratoma)plan.push("腫瘍検索：胸腹骨盤CT、婦人科は経腟超音波・骨盤MRI、精巣超音波、陰性なら全身FDG-PET");
-  setKC("enc",{subject:"自己免疫性脳炎疑い："+ph,ev:ev,plan:plan},"");
+  if(hi||s.tumor||s.ab==="onco"||s.teratoma)plan.push("腫瘍検索：胸腹骨盤CT、陰性なら全身FDG-PET");
+  if(c.nx&&c.nx.h==="細胞内抗原抗体陽性")plan=plan.filter(function(x){return x.indexOf("腫瘍検索")!==0;});
+  setKC("enc",{subject:"自己免疫性脳炎：脳炎を疑う（"+ph+"）",ev:ev,plan:plan.slice(0,3)},"");
 }
-var ICIN={pd1:"抗PD-1",pdl1:"抗PD-L1",ctla4:"抗CTLA-4",combo:"併用（抗PD-1＋抗CTLA-4など）"};
+var ICIN={pd1:"抗PD-1",pdl1:"抗PD-L1",ctla4:"抗CTLA-4",combo:"抗PD-1＋抗CTLA-4 併用"};
 var IRPN={mening:"髄膜脳炎型",limbic:"辺縁系脳炎",cereb:"小脳炎・小脳失調",brainstem:"脳幹脳炎",em:"脳脊髄炎・多巣性",diffuse:"びまん性脳症"};
 function irKC(s){
   if(s.iciOn!=="y"||!s.ici||!s.grade){setKC("ir",null,s.iciOn==="y"?"ICIの種類と重症度を選ぶとコピーできます":"");return;}
-  var g=s.grade,MP=kb("メチルプレドニゾロン","ソル・メドロール");
-  var gl={"1":"Grade 1：神経irAEは軽症でも休薬して評価する",
-    "2":"Grade 2："+MP+" 1〜2 mg/kg/日（未照合）。進行性・重症化ならパルスへ",
-    "3":"Grade 3：ICIは中止を原則とし、"+MP+" 1 g/日×3〜5日（未照合）",
-    "4":"Grade 4：ICIは中止を原則とし、"+MP+" 1 g/日×3〜5日（未照合）"}[g];
-  var ev=["ICI："+ICIN[s.ici]+(s.iciWk!=null?"、開始から"+s.iciWk+"週":""),"病型："+(IRPN[s.irPh]||"未選択"),"CTCAE Grade "+g];
-  setKC("ir",{subject:"ICI関連脳炎（irAE）疑い",ev:ev,plan:["全Grade：ICIを休薬して評価、HSV PCRの結果までアシクロビル静注を併用",gl]},"");
+  var g=s.grade,MP=kb("メチルプレドニゾロン","ソル・メドロール"),ACV=kb("アシクロビル","ゾビラックス");
+  var gl={"1":"",
+    "2":MP+" 1〜2 mg/kg/日（未照合）、進行・重症化ならパルス",
+    "3":"ICI中止を原則、"+MP+" 1 g/日×3〜5日（未照合）",
+    "4":"ICI中止を原則、"+MP+" 1 g/日×3〜5日（未照合）"}[g];
+  var ev=["ICI："+ICIN[s.ici]+(s.iciWk!=null?"（開始から"+s.iciWk+"週）":"")+"、CTCAE Grade "+g];
+  if(IRPN[s.irPh])ev.push("病型："+IRPN[s.irPh]);
+  var exLeft=IR_EXCL.filter(function(x){return !s[x[0]];}).map(function(x){return x[1];});
+  ev.push(exLeft.length?"除外 未確認："+(exLeft.length>2?exLeft.slice(0,2).join("・")+" ほか"+(exLeft.length-2)+"項目":exLeft.join("・")):"主な除外 完了");
+  var conc=IR_CONC.filter(function(x){return s[x[0]];}).map(function(x){return x[1];});
+  if(conc.length)ev.push("同時irAE："+conc.join("・"));
+  setKC("ir",{subject:"自己免疫性脳炎：ICI関連脳炎（irAE）",ev:ev,plan:["ICIを休薬して評価、HSV PCRの結果まで"+ACV+"静注を併用",gl]},"");
 }
 
 /* ---------- main render ---------- */

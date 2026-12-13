@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>多発性硬化症ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","表記をそろえる（か月）"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11d","抗JCV抗体「未検」でも測る案内を出す、カルテ用コピー文を決まりにそろえる"],["ver1_2026-12-11c","表記をそろえる（か月）"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -377,7 +377,7 @@ table.tb td:first-child{font-weight:700}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-11d";
 const KEY="ms-v1";
 const FILE=location.protocol==="file:";
 const $=s=>document.querySelector(s);
@@ -445,6 +445,14 @@ function appLink(slug,name){return FILE&&!(window.KARTE_LINKS||{})[slug]?`${esc(
 const KC={};
 function setKC(k,spec,hint){KC[k]=spec;const b=$("#"+k+"-kcb");b.disabled=!spec;$("#"+k+"-kct").textContent=spec?"評価・方針の定型文をコピー":(hint||"");}
 function kcText(k){const s=KC[k];if(!s)return "";return WardCopy.build({title:"評価・方針",subject:s.subject,sections:[{h:"評価",lines:s.ev},{h:"方針",lines:s.plan}],footer:"多発性硬化症ナビ "+APP_VER+" 参照（診療判断の補助）"});}
+/* カルテ用コピーの薬名（KC_BRAND=false で一般名だけ）。商品名は DR.b の最初の販売名（規格・承認日は入れない） */
+const KC_BRAND=true;
+const KBN={ifn:"ベタフェロン",ga:"コパキソン",dmf:"テクフィデラ",drf:"ブメリティ",fty:"ジレニア",sip:"メーゼント",ofa:"ケシンプタ",ntz:"タイサブリ"};
+const kb=k=>KC_BRAND&&KBN[k]?DR[k].g+"（"+KBN[k]+"）":DR[k].g;
+const KMP=KC_BRAND?"メチルプレドニゾロン（ソル・メドロール）":"メチルプレドニゾロン";
+const KSUB="多発性硬化症：";
+/* 本文は合計6行まで：超えたら方針の後ろ（一般的な助言）から削る */
+function kcCap(ev,plan){ev=ev.filter(Boolean);plan=plan.filter(Boolean);while(ev.length+plan.length>6&&plan.length>1)plan.pop();return {ev,plan};}
 const strip=h=>String(h).replace(/<span class="st v">照合<\/span>/g,"（照合）").replace(/<span class="st">未照合<\/span>/g,"（未照合）").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
 
 /* ---------- 1 診断 ---------- */
@@ -485,9 +493,9 @@ function rDx(){
   const d=S.dx,p=prof(),el=$("#dxV");
   const rf=d.rf||[];
   if(d.ab==="aqp4"){ el.innerHTML=V("crit","AQP4抗体陽性","NMOSD を考える → MSの基準では判定しない",ul(["国際NMOSD診断基準（2015）で評価。AQP4陽性なら中核症状1つで診断できる","インターフェロンβ・フィンゴリモド・ナタリズマブはNMOSDを悪化させうる。再発予防は別の薬","急性期：ステロイドパルスで改善が乏しければ早めに血漿交換","治療は "+appLink("imm","神経免疫治療ナビ")]));
-    setKC("dx",{subject:"多発性硬化症ナビ：診断",ev:["AQP4抗体陽性"],plan:["NMOSDとして評価（国際NMOSD診断基準2015）","MS用のDMT（IFNβ・フィンゴリモド・ナタリズマブ）は使わない"]});return; }
+    setKC("dx",{subject:KSUB+"診断",ev:["AQP4抗体陽性"],plan:["NMOSDとして評価（国際NMOSD診断基準2015）","MS用のDMT（IFNβ・フィンゴリモド・ナタリズマブ）は使わない"]});return; }
   if(d.ab==="mog"){ el.innerHTML=V("crit","MOG抗体陽性","MOGAD を考える → MSの基準では判定しない",ul(["MOGAD診断基準（2023）で評価。低力価陽性は臨床・画像と合わせて解釈","視神経乳頭浮腫を伴う視神経炎、ADEM様、円錐を含む脊髄炎","国内承認の再発予防薬は限られる。"+appLink("imm","神経免疫治療ナビ")+" を参照"]));
-    setKC("dx",{subject:"多発性硬化症ナビ：診断",ev:["MOG抗体陽性"],plan:["MOGADとして評価（MOGAD診断基準2023）","MSとしてのDMT開始は保留"]});return; }
+    setKC("dx",{subject:KSUB+"診断",ev:["MOG抗体陽性"],plan:["MOGADとして評価（MOGAD診断基準2023）","MSとしてのDMT開始は保留"]});return; }
   if(!d.pres||!(d.loc||[]).length&&d.pres!=="two"){ el.innerHTML=W("臨床像と、MRIで病変がある部位を選ぶと、2024年改訂と2017年版の判定が出ます。"+(rf.length?"<br>red flag があります。":""));setKC("dx",null,"臨床像と病変の部位を選ぶとコピーできます");return; }
   const r=dxEval(d,p);
   const T={yes:["ok","満たす"],need:["cd","まだ満たさない（追加で判定可）"],no:["ng","満たさない"]};
@@ -517,17 +525,21 @@ function rDx(){
   if(rf.length) body+=`<div class="pre"><b>red flag</b>${ul(rf.map(k=>(RF.find(x=>x[0]===k)||["",k])[1]))}MS以外（NMOSD・MOGAD・サルコイドーシス・血管炎・感染・リンパ腫など）を先に除外。</div>`;
   if(d.ab!=="neg") body+=`<div class="pre">AQP4抗体・MOG抗体（cell-based assay）の結果を必ず確認。</div>`;
   el.innerHTML=V(cls,pill,big,body);
-  setKC("dx",{subject:"多発性硬化症ナビ：診断（McDonald 2024／2017）",
-    ev:["臨床像："+({cis:"初回の発作（CIS）",two:"2回以上の発作",prog:"進行性の経過",ris:"症状なし（RIS）"}[d.pres]),"MRI病変の部位："+locs,"時間的多発："+({no:"なし・未確認",gd:"造影・非造影病変が同時",new:"経過MRIで新病変",clin:"別の時期の臨床発作"}[d.dit]||"未入力"),"髄液："+({nd:"未検",neg:"OCB陰性・κFLC正常",ocb:"OCB陽性",kflc:"κFLC index高値"}[d.csf]||"未入力"),"AQP4・MOG抗体："+({neg:"陰性",pend:"未検・結果待ち"}[d.ab]||"未入力"),
-      "McDonald 2024："+T[r.m24][1]+"／2017："+T[r.m17][1],rf.length?"red flag："+rf.map(k=>(RF.find(x=>x[0]===k)||["",k])[1]).join("、"):null],
-    plan:(r.m24==="yes"?["MSとして治療方針を検討（DMT）"]:["追加："+r.add.slice(0,4).join("、")]).concat(d.ab!=="neg"?["AQP4抗体・MOG抗体の結果を確認"]:[]).concat(rf.length?["MS以外の疾患を先に除外"]:[])});
+  { const dl=[d.dit?"時間的多発："+({no:"なし・未確認",gd:"造影・非造影病変が同時",new:"経過MRIで新病変",clin:"別の時期の臨床発作"}[d.dit]):null,d.csf?"髄液："+({nd:"未検",neg:"OCB陰性・κFLC正常",ocb:"OCB陽性",kflc:"κFLC index高値"}[d.csf]):null].filter(Boolean).join("、");
+    const addS=r.add.slice(0,3).map(t=>t.replace(/（[^）]*）/g,"").split("、")[0].trim()).join("／");
+    setKC("dx",Object.assign({subject:KSUB+"診断"},kcCap(
+      ["臨床像："+({cis:"初回の発作（CIS）",two:"2回以上の発作",prog:"進行性の経過",ris:"症状なし（RIS）"}[d.pres])+"、病変："+locs,dl||null,
+       "AQP4・MOG抗体："+({neg:"陰性",pend:"未検・結果待ち"}[d.ab]||"未確認"),
+       "McDonald 2024："+T[r.m24][1]+"／2017："+T[r.m17][1].replace("（追加で判定可）",""),rf.length?"red flag："+rf.map(k=>(RF.find(x=>x[0]===k)||["",k])[1]).join("、"):null],
+      [rf.length?"MS以外の疾患を先に除外":null,r.m24==="yes"?"MSとして治療方針を検討（DMT）":"追加："+addS,d.ab!=="neg"?"AQP4抗体・MOG抗体の結果を確認":null])));
+  }
 }
 
 /* ---------- 2 再発治療 ---------- */
 function rRel(){
   const d=S.rel,el=$("#relV"),p=prof();
   if(d.true==="pseudo"){ el.innerHTML=V("warn","偽再発を疑う","まず感染・発熱・暑熱の原因を治療 → パルスは保留",ul(["尿路感染・肺炎などを探す（尿検査・血算・CRP・胸部X線）","体温が下がって24時間たっても新しい症状が続けば、再発として扱う","古い症状の一時的な悪化（Uhthoff 現象）はパルスの対象ではない"]));
-    setKC("rel",{subject:"多発性硬化症ナビ：再発治療",ev:["発熱・感染・暑熱に伴う悪化：偽再発を疑う"],plan:["感染の検索と治療","解熱後も24時間以上続く新規症状なら再発として再評価"]});return; }
+    setKC("rel",{subject:KSUB+"再発治療",ev:["発熱・感染・暑熱に伴う悪化：偽再発を疑う"],plan:["感染の検索と治療","解熱後も24時間以上続く新規症状なら再発として再評価"]});return; }
   if(!d.true||!d.sev){ el.innerHTML=W("「本当の再発か」と「重さ」を選ぶと出ます。");setKC("rel",null,"再発か・重さを選ぶとコピーできます");return; }
   const step=d.step||"0",risk=d.risk||[],pr=p.preg;
   const cautions=[];
@@ -543,15 +555,16 @@ function rRel(){
   const MP="メチルプレドニゾロン（ソル・メドロール静注用1000mg）1,000 mg/日 点滴を3〜5日"+UV;
   const PE="血漿浄化療法：単純血漿交換または免疫吸着を隔日で計5〜7回程度（保険は一連につき月7回・3か月まで）"+UV;
   if(step==="2"){ v=V("crit","再発・パルス2クール後も不十分","血漿浄化療法（単純血漿交換・免疫吸着）",ul([PE,"抗凝固・血管確保（ブラッドアクセス）、低Ca・低血圧に注意","NMOSD・MOGAD・他疾患でないかもう一度確認（AQP4・MOG抗体）"])+'<div class="pre"><b>注意</b>'+ul(cautions)+'</div>');
-    kc={ev:["MS再発、ステロイドパルス2クール後も改善不十分"],plan:["血漿浄化療法（単純血漿交換または免疫吸着、隔日・計5〜7回程度）","AQP4・MOG抗体を再確認"]}; }
+    kc={ev:["MS再発、ステロイドパルス2クール後も改善不十分"],plan:["血漿浄化療法：単純血漿交換または免疫吸着を隔日・計5〜7回程度（未照合）","AQP4・MOG抗体を再確認"]}; }
   else if(step==="1"){ v=V("warn","再発・パルス1クール後も不十分","2クール目のパルス、または血漿浄化療法",ul(["1クール終了後1〜2週で改善が乏しい → "+MP+"をもう1クール",d.sev==="sev"?"重い障害が残っているなら血漿浄化療法を早めに考える："+PE:"改善しなければ血漿浄化療法："+PE])+'<div class="pre"><b>注意</b>'+ul(cautions)+'</div>');
-    kc={ev:["MS再発、ステロイドパルス1クール後も改善不十分（"+({mild:"軽い",mod:"機能障害あり",sev:"重い"}[d.sev])+"）"],plan:["ステロイドパルス2クール目（メチルプレドニゾロン1,000 mg/日×3〜5日）","改善不十分なら血漿浄化療法"]}; }
+    kc={ev:["MS再発、ステロイドパルス1クール後も改善不十分（"+({mild:"軽い",mod:"機能障害あり",sev:"重い"}[d.sev])+"）"],plan:["パルス2クール目："+KMP+"1,000 mg/日×3〜5日（未照合）","改善不十分なら血漿浄化療法"]}; }
   else if(d.sev==="mild"){ v=V("info","軽い再発","経過観察も選べる（パルスは回復を早めるが長期の障害は変えない）",ul(["感覚症状だけで生活に支障がなければ、経過観察も選択肢","本人が早い回復を望む・仕事に支障があれば "+MP,"DMTの効果不十分のサインかどうか、DMTタブで見直す"])+'<div class="pre"><b>注意</b>'+ul(cautions)+'</div>');
     kc={ev:["MS再発（軽い：感覚症状のみ）"],plan:["経過観察、または希望によりステロイドパルス","DMTの見直しを検討"]}; }
   else { v=V(d.sev==="sev"?"crit":"warn","再発・"+(d.sev==="sev"?"重い":"機能障害あり"),"ステロイドパルス：メチルプレドニゾロン 1,000 mg/日×3〜5日",ul([MP,"後療法の経口ステロイドは必須ではない"+UV,d.sev==="sev"?"重い（歩行不能・高度の視力低下）なら、改善が乏しいとき早めに血漿浄化療法へ":"終了1〜2週後に評価。不十分なら2クール目か血漿浄化療法","再発はDMTの効果不十分のサイン → DMTタブで見直す"])+'<div class="pre"><b>注意</b>'+ul(cautions)+'</div>');
-    kc={ev:["MS再発（"+(d.sev==="sev"?"重い":"機能障害あり")+"）"],plan:["ステロイドパルス：メチルプレドニゾロン1,000 mg/日×3〜5日","1〜2週後に評価、不十分なら2クール目か血漿浄化療法","DMTの見直し"]}; }
+    kc={ev:["MS再発（"+(d.sev==="sev"?"重い":"機能障害あり")+"）"],plan:[KMP+"1,000 mg/日 点滴×3〜5日（未照合）","1〜2週後に評価、不十分なら2クール目か血漿浄化療法","DMTの見直し"]}; }
   el.innerHTML=v+refl(["gl"]);
-  setKC("rel",Object.assign({subject:"多発性硬化症ナビ：再発治療"},kc));
+  if(pr==="preg"||pr==="lact") kc.ev.push(pr==="preg"?"妊娠中":"授乳中");
+  setKC("rel",Object.assign({subject:KSUB+"再発治療"},kc));
 }
 
 /* ---------- 3 DMT ---------- */
@@ -607,7 +620,7 @@ function rDmt(){
   if(!d.type||!d.cur){ el.innerHTML=W("病型と今のDMTを選ぶと、候補が出ます。");L.innerHTML="";setKC("dmt",null,"病型・今のDMTを選ぶとコピーできます");return; }
   const r=dmtEval(d,p);
   if(r.none){ el.innerHTML=V("info","一次進行型","国内承認の DMT はない（オクレリズマブは国内未承認）",ul(["対症療法（痙縮・排尿・疲労・歩行）とリハビリ","海外では：オクレリズマブが一次進行型に承認されている","活動性（再発・造影病変）があれば再評価"]));L.innerHTML="";
-    setKC("dmt",{subject:"多発性硬化症ナビ：DMT",ev:["一次進行型MS"],plan:["国内承認のDMTなし。対症療法・リハビリ"]});return; }
+    setKC("dmt",{subject:KSUB+"DMT",ev:["一次進行型MS"],plan:["国内承認のDMTなし。対症療法・リハビリ"]});return; }
   const ok=r.list.filter(x=>x[1]==="ok"),cd=r.list.filter(x=>x[1]==="cd");
   const top=(ok.length?ok:cd).slice(0,3).map(x=>DR[x[0]].g);
   const switching=d.cur!=="none";
@@ -620,12 +633,23 @@ function rDmt(){
   let swText="";
   if(switching){ const sw={inj:"IFNβ・グラチラマーから：休薬不要",fum:"フマル酸系から：リンパ球数の回復を確認して",s1p:"S1P受容体調節薬から：リバウンドを避けるため間をあけすぎない（4〜8週以内が目安）"+UV,ntz:"ナタリズマブから：最終投与から4〜8週以内に次の薬。抗JCV抗体陽性なら切替前にMRIでPMLを除外"+UV,ofa:"オファツムマブから：B細胞・IgGを見て判断"}[d.cur]; swText=sw; body.push(sw); }
   if(p.sex!=="m"&&(d.preg==="plan"||d.preg==="preg"||d.preg==="lact")) body.push("妊娠・授乳：薬ごとの扱いは「妊娠」タブ");
-  if(act.length&&d.jcv==="nd"||(!d.jcv&&r.list.some(x=>x[0]==="ntz"&&x[1]!=="ng"))) body.push("ナタリズマブを考えるなら抗JCV抗体（index）を先に測る");
+  const jcvAsk=(!d.jcv||d.jcv==="nd")&&r.list.some(x=>x[0]==="ntz"&&x[1]!=="ng");
+  if(jcvAsk) body.push("ナタリズマブを考えるなら抗JCV抗体（index）を先に測る");
   el.innerHTML=V(r.hi||r.fail?"warn":"ok",pill,esc(big),ul(body.map(esc).map(s=>s.replace(/&lt;span class=&quot;st&quot;&gt;未照合&lt;\/span&gt;/g,UV))));
   L.innerHTML='<div class="card"><h2>候補の一覧（国内承認薬）</h2><p class="mut">並べ方：候補 → 条件つき → 避ける。区分は海外の分け方。用量の横の印は照合の有無。</p>'+r.list.map(x=>drugCard(x[0],x[1],x[2])).join("")+refl(["gl","abn","can","ect18","aan18"])+'</div>';
-  setKC("dmt",{subject:"多発性硬化症ナビ：DMT"+(switching?"の切替":"の選択"),
-    ev:["病型："+({rr:"CIS・再発寛解型",aspms:"二次進行型（活動性あり）",ispms:"二次進行型（活動性なし）"}[d.type]),"今のDMT："+({none:"なし",inj:"IFNβ・グラチラマー",fum:"フマル酸系",s1p:"S1P受容体調節薬",ntz:"ナタリズマブ",ofa:"オファツムマブ"}[d.cur]),act.length?"活動性・予後不良因子："+act.map(k=>({rel2:"年2回以上の再発",sevrel:"重い再発",gd:"造影・新規T2病変多数",loc:"脊髄・脳幹病変",fail:"DMT中の再発・新病変"}[k])).join("、"):"活動性の高い因子なし",d.jcv&&d.jcv!=="nd"?"抗JCV抗体："+({neg:"陰性",lo:"index 0.9以下",mid:"0.9超〜1.5",hi:"1.5超"}[d.jcv]):null,p.sex!=="m"&&d.preg&&d.preg!=="no"?"妊娠："+({plan:"1〜2年以内に希望",preg:"妊娠中",lact:"授乳中"}[d.preg]):null],
-    plan:["候補："+(ok.length?ok:cd).slice(0,3).map(x=>DR[x[0]].g+"（"+DR[x[0]].b.split("・")[0].replace(/[（(].*$/,"")+"）").join("、")].concat(swText?[strip(swText)]:[])});
+  { const hasN=r.list.some(x=>x[0]==="ntz")||d.cur==="ntz";
+    const swK={inj:"切替：休薬不要",fum:"切替：リンパ球数の回復を確認して",s1p:"切替：間をあけすぎない（4〜8週以内が目安）（未照合）",ntz:"切替：最終投与から4〜8週以内に次の薬（未照合）",ofa:"切替：B細胞・IgGを見て判断"}[d.cur];
+    const ntzMri=d.cur==="ntz"&&["lo","mid","hi"].includes(d.jcv)?"抗JCV抗体陽性：切替前にMRIでPMLを除外（未照合）":null;
+    const k=kcCap(
+      ["病型："+({rr:"CIS・再発寛解型",aspms:"二次進行型（活動性あり）",ispms:"二次進行型（活動性なし）"}[d.type])+"、今のDMT："+({none:"なし",inj:"IFNβ・グラチラマー",fum:"フマル酸系",s1p:"S1P受容体調節薬",ntz:"ナタリズマブ",ofa:"オファツムマブ"}[d.cur]),
+       act.length?"活動性："+act.map(k=>({rel2:"年2回以上の再発",sevrel:"重い再発",gd:"造影・新規T2病変多数",loc:"脊髄・脳幹病変",fail:"DMT中の再発・新病変"}[k])).join("、"):null,
+       p.sex!=="m"&&d.preg&&d.preg!=="no"?"妊娠："+({plan:"1〜2年以内に希望",preg:"妊娠中",lact:"授乳中"}[d.preg]):null,
+       hasN&&d.jcv&&d.jcv!=="nd"?"抗JCV抗体："+({neg:"陰性",lo:"index 0.9以下",mid:"index 0.9超〜1.5",hi:"index 1.5超"}[d.jcv]):null],
+      [top.length?"候補："+(ok.length?ok:cd).slice(0,3).map(x=>kb(x[0])).join("、"):"候補なし（専門施設へ）",swK||null,ntzMri,jcvAsk?"ナタリズマブを考えるなら抗JCV抗体（index）を先に測る":null]);
+    /* 投与の形は、6行に収まるときだけ評価に書く */
+    if(d.route==="self"||d.route==="hosp"){ if(k.ev.length+k.plan.length<6) k.ev.push("投与の形："+(d.route==="self"?"自宅で（内服・自己注射）":"4週ごとの通院点滴可")); }
+    setKC("dmt",Object.assign({subject:KSUB+"DMT"+(switching?"の切替":"の選択")},k));
+  }
 }
 
 /* ---------- 4 検査 ---------- */
@@ -658,7 +682,27 @@ function rLab(){
     else alerts.push("抗JCV抗体（index）が未検：開始前・6か月ごとに測る"); }
   const big=x.g+"："+(d.ph==="pre"?"開始前に":"治療中は")+items.length+"項目"+(alerts.length&&cls!=="ok"?"（要対応あり）":"");
   el.innerHTML=V(cls,d.ph==="pre"?"開始前":"定期検査",esc(big),'<div class="pre"><b>検査</b>'+ul(items)+'</div>'+(alerts.length?'<div class="pre"><b>結果からの対応</b>'+ul(alerts)+'</div>':"")+'<p class="refs">予定日の計算・中止の基準は '+appLink("scr","治療開始前スクリーニング・定期検査ナビ")+'</p>');
-  setKC("lab",{subject:"多発性硬化症ナビ："+x.g+"（"+x.b.split("・")[0]+"）の"+(d.ph==="pre"?"投与前検査":"定期検査"),ev:alerts.map(strip),plan:items.map(strip)});
+  { const ev=[],pl=[],j=d.jcv,ofa=d.drug==="ofa";
+    if(d.hbv==="car"){ev.push("HBs抗原陽性");pl.push("開始前に肝臓専門医へ。核酸アナログ（エンテカビル〈バラクルード〉など）を先に");}
+    else if(d.hbv==="past"){ev.push("HBV既往感染");pl.push("HBV-DNA "+(ofa?"月1回（終了後12か月まで）":"1〜3か月ごと")+"、20 IU/mL以上で核酸アナログ");}
+    else if(d.ph==="pre"&&d.hbv!=="neg"&&!["ga","ifn","ofa"].includes(d.drug)) ev.push("HBV："+(d.hbv==="nd"?"未検":"未確認"));
+    if((d.drug==="fty"||d.drug==="sip")&&d.vzv==="neg"){ev.push("VZV抗体陰性");pl.push("水痘ワクチン（生）を接種し、1か月以上あけて開始");}
+    if(d.drug==="ntz"){
+      if(j==="hi"){ev.push("抗JCV抗体 index 1.5超（推定PML 28.0/1,000人）");pl.push("切替を考える。続けるならMRIを3〜6か月ごと");}
+      else if(j==="mid"){ev.push("抗JCV抗体 index 0.9超〜1.5（推定PML 8.5/1,000人）");pl.push("継続の是非を定期的に評価");}
+      else if(j==="lo") ev.push("抗JCV抗体 index 0.9以下（推定PML 1.6/1,000人）");
+      else if(j==="neg") ev.push("抗JCV抗体陰性（推定PML 0.1/1,000人）");
+      else ev.push("抗JCV抗体："+(j==="nd"?"未検":"未確認"));
+    }
+    const ev2=ev;
+    /* 検査名は括弧・コロンの前まで。1行40字程度で折り返し、6行に収める */
+    const heads=items.map(t=>strip(t).split("。")[0].replace(/（[^）]*）/g,"").trim());
+    let room=Math.max(1,6-ev2.length-pl.length),lines=[],cur="検査：";
+    heads.forEach((h,i)=>{const add=(cur==="検査："||cur===""?"":"／")+h;if(cur.length+add.length>40&&cur!==""&&cur!=="検査："){lines.push(cur);cur=h;}else cur+=add;});
+    if(cur)lines.push(cur);
+    if(lines.length>room){lines=lines.slice(0,room);lines[room-1]+="など";}
+    setKC("lab",{subject:KSUB+kb(d.drug)+"の"+(d.ph==="pre"?"投与前検査":"定期検査"),ev:ev2,plan:lines.concat(pl)});
+  }
 }
 
 /* ---------- 5 妊娠・授乳 ---------- */
@@ -684,7 +728,15 @@ function rPg(){
   if(d.st==="lact"){ extra.push("産後3か月は再発が増える：早めにDMTを再開"); extra.push("授乳と両立しやすい：IFNβ・グラチラマー・抗CD20抗体・ナタリズマブ"); }
   const bad=/禁忌|中止|使わない/.test(t);
   el.innerHTML=V(bad?"warn":"ok",({plan:"妊娠を考えている",preg:"妊娠中",lact:"授乳中・産後"}[d.st])+"・"+name,esc(t),ul(extra.map(esc))+'<p class="refs">薬ごとの相対乳児用量・新生児の注意は '+appLink("preg","妊娠・授乳と神経疾患薬ナビ")+'</p>');
-  setKC("pg",{subject:"多発性硬化症ナビ：妊娠・授乳",ev:["段階："+({plan:"妊娠を考えている",preg:"妊娠中",lact:"授乳中・産後"}[d.st]),"今のDMT："+name,"病勢："+(hi?"高い":(d.act==="lo"?"落ち着いている":"未入力"))],plan:[t].concat(extra)});
+  { const kn=d.drug==="none"?"DMTなし":kb(d.drug);
+    const tl=t.split("。").map(x=>x.trim()).filter(Boolean);
+    const ex=extra.map(x=>x.replace("メチルプレドニゾロンのパルス",KMP+"のパルス").replace(/^病勢が高い：/,"").replace(/。/g,"、"));
+    if(ex.some(x=>x.startsWith("再発時は"))){const i=tl.indexOf("再発時はパルス");if(i>=0)tl.splice(i,1);}
+    /* 病勢が高いときの助言を一般的な助言より前に置く（6行を超えたら後ろから削る） */
+    const exO=ex.slice(1).concat(ex.slice(0,1));
+    const k=kcCap([({plan:"妊娠を考えている",preg:"妊娠中",lact:"授乳中・産後"}[d.st])+"、今のDMT："+kn,hi?"病勢：高い":(d.act==="lo"?"病勢：落ち着いている":null)],tl.concat(d.st==="lact"?ex:exO));
+    setKC("pg",Object.assign({subject:KSUB+"妊娠・授乳"},k));
+  }
 }
 
 /* ---------- 早見表 ---------- */

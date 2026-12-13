@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>神経免疫治療ナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-11b","表記をそろえる（免疫抑制薬・か月）"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-11c","PSL換算量の欄を1つに・GIOPの年齢を患者プロファイルから・カルテ用コピーの定型・押せる範囲と文字を大きく"],["ver2_2026-12-11b","表記をそろえる（免疫抑制薬・か月）"]]</script>
 <style>
 :root{
   --c:#5b3f9e; --c2:#ece6f7; --bg:#f6f5f9; --card:#fff; --tx:#1d1b22; --mut:#6a6676; --bd:#dedbe6;
@@ -23,7 +23,7 @@
     --ok:#6fd39e; --okb:#173326; --cd:#e6bd5c; --cdb:#352a12; --ng:#f08a82; --ngb:#3a1c1a; --info:#8db6ef; --infob:#18253a; }
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:10;background:var(--c);color:#fff;
   padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left))}
 header h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.02em}
@@ -39,14 +39,16 @@ nav.tabs button[aria-selected="true"] b{border-bottom:3px solid var(--c)}
 h2{font-size:16px;margin:2px 0 8px;color:var(--c)}
 h3{font-size:14.5px;margin:12px 0 6px}
 .mut{color:var(--mut);font-size:12.5px}
-.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
-.seg button,.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 11px;font-size:13.5px;font-family:inherit}
+.seg{display:flex;flex-wrap:wrap;gap:10px 6px;margin:4px 0 10px}
+.seg button,.chip{position:relative;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 11px;font-size:13.5px;font-family:inherit}
+/* 押せる範囲を上下に広げて44px以上に（見た目の大きさは変えない） */
+.seg button::before,.chip::before{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
 .seg button.on,.chip.on{background:var(--c);border-color:var(--c);color:#fff}
 label.q{display:block;font-weight:600;font-size:13.5px;margin:10px 0 2px}
-select,input[type=date],input[type=number]{font-size:15px;font-family:inherit;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);width:100%}
+select,input[type=date],input[type=number]{font-size:16px;min-height:44px;font-family:inherit;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);width:100%}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .row2>div{min-width:0}input[type=date]{min-width:0;max-width:100%}
-.btn{display:inline-block;border:0;background:var(--c);color:#fff;border-radius:9px;padding:9px 14px;font-size:14.5px;font-family:inherit;font-weight:600}
+.btn{display:inline-block;min-height:44px;border:0;background:var(--c);color:#fff;border-radius:9px;padding:9px 14px;font-size:14.5px;font-family:inherit;font-weight:600}
 .btn.sec{background:var(--c2);color:var(--c)}
 .res{margin-top:8px}
 .drug{border:1px solid var(--bd);border-radius:10px;padding:9px 11px;margin:8px 0;background:var(--card)}
@@ -201,7 +203,7 @@ table.qt th{color:var(--mut);font-weight:600}
 <section class="page" id="p-men">
   <div class="card">
     <h2>髄膜炎菌ワクチン スケジュール</h2>
-    <p class="mut">対象：エクリズマブ・ラブリズマブ・ジルコプラン。国内承認は4価結合型（メンクアッドフィ筋注 0.5 mL 筋注）のみ。</p>
+    <p class="mut">対象：エクリズマブ・ラブリズマブ・ジルコプラン。国内承認は4価結合型（メンクアッドフィ筋注 0.5 mL を筋注）のみ。</p>
     <label class="q">補体阻害薬</label>
     <select id="m_drug">
       <option value="ecu">エクリズマブ（ソリリス）</option>
@@ -239,12 +241,16 @@ table.qt th{color:var(--mut);font-weight:600}
   <div id="sterV" aria-live="polite"></div>
   <div class="kc"><button type="button" class="kc-btn" id="ster-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ster-kct"></span></div>
   <div class="card">
+    <label class="q" for="psl" style="margin-top:0">PSL換算 mg/日（骨と PJP の両方に使う）</label>
+    <input type="number" id="psl" inputmode="decimal" step="0.5" placeholder="例 10">
+  </div>
+
+  <div class="card">
     <h2>骨（GIOP スコア）</h2>
     <p class="mut">対象：経口ステロイドを3か月以上使用中または使用予定。日本骨代謝学会GL（2014年改訂版のスコア法、2023年版でも変更なし）</p>
-    <div class="row2">
-      <div><label class="q">年齢</label><input type="number" id="g_age" inputmode="numeric" placeholder="例 62"></div>
-      <div><label class="q">PSL換算 mg/日</label><input type="number" id="g_psl" inputmode="decimal" step="0.5" placeholder="例 10"></div>
-    </div>
+    <label class="q">年齢</label>
+    <div id="g_ageProf" class="note hide"></div>
+    <div id="g_ageWrap" class="row2"><div><input type="number" id="g_age" inputmode="numeric" placeholder="歳（例 62）" aria-label="年齢"></div></div>
     <label class="q">既存骨折（脆弱性骨折）</label>
     <div class="seg" data-k="g_fx"><button data-v="n" class="on">なし</button><button data-v="y">あり</button></div>
     <label class="q">腰椎骨密度 %YAM</label>
@@ -255,8 +261,8 @@ table.qt th{color:var(--mut);font-weight:600}
   <div class="card">
     <h2>感染（PJP・HBV・結核）</h2>
     <h3 style="margin-top:4px">ニューモシスチス肺炎 予防</h3>
+    <p class="mut" style="margin:0">PSL換算量は上の欄の値を使う。</p>
     <div class="row2">
-      <div><label class="q">PSL換算 mg/日</label><input type="number" id="p_psl" inputmode="decimal" step="0.5" placeholder="例 30"></div>
       <div><label class="q">予定期間（週）</label><input type="number" id="p_wk" inputmode="numeric" placeholder="例 8"></div>
     </div>
     <label class="q">他の免疫抑制薬・生物学的製剤の併用</label>
@@ -306,7 +312,7 @@ table.qt th{color:var(--mut);font-weight:600}
     <div class="seg" id="clsSeg">
       <button data-v="all" class="on">すべて</button><button data-v="C5">補体C5</button><button data-v="FcRn">FcRn</button><button data-v="IL6R">IL-6R</button><button data-v="CD19">CD19/20</button><button data-v="IG">IVIg等</button>
     </div>
-    <input class="search" id="q" type="search" placeholder="一般名・商品名で検索" style="font-size:15px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;width:100%;background:var(--card);color:var(--tx)">
+    <input class="search" id="q" type="search" placeholder="一般名・商品名で検索" style="font-size:16px;min-height:44px;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;width:100%;background:var(--card);color:var(--tx)">
     <p class="mut">用量は要約です。投与前に必ず最新の電子添文を確認してください。</p>
   </div>
   <div id="drugList"></div>
@@ -315,7 +321,6 @@ table.qt th{color:var(--mut);font-weight:600}
     <div id="refList"></div>
     <p class="mut" style="margin-top:10px">入力内容はこの端末内（localStorage）にのみ保存され、送信されません。患者氏名・IDは入力しないでください。本アプリは自分用の診療補助メモであり、適応・用量の最終判断は最新の電子添文・ガイドラインで行ってください。</p>
     <p class="mut">用量の照合：GBS・MMN の IVIg（量・効能のある製剤・注意文）は PMDA 電子添文（2026年確認）と照合済み。それ以外の用量は要約で、電子添文との照合は未了（未照合）。</p>
-    <button class="btn sec" id="resetAll">入力をすべて消去</button>
     <p style="margin-top:12px">アプリの版：<b id="appVer"></b>　<button type="button" class="btn sec" id="forceUpdate">最新版に更新</button></p>
   </div>
 </section>
@@ -332,7 +337,7 @@ table.qt th{color:var(--mut);font-weight:600}
 <script src="../karte-copy.js"></script>
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-11b";
+const APP_VER="ver2_2026-12-11c";
 /* ---------- 保存 ---------- */
 const KEY="immnav_v1";
 let S={};
@@ -341,6 +346,8 @@ try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){S={};}
 if(!S._unset1){ delete S.mg_ref; delete S.g_bmd; S._unset1=1; }
 /* 2026-12-10：場面タブ化。疾患・抗体・年齢・腎機能・免疫抑制の既定をやめた。保存済みの値も一度だけ未選択に戻す（CIDP の既定はそのまま） */
 if(!S._unset2){ ["dz","mg_ab","mg_age","nmo_ab","nmo_age","p_ren","m_imm"].forEach(k=>{delete S[k];}); S._unset2=1; }
+/* 2026-12-13：PSL換算量の欄を1つに（骨 g_psl・PJP p_psl → psl）。古い値を読み込む（骨の値を優先） */
+if(S.psl===undefined){ const o=[S.g_psl,S.p_psl].find(v=>v!==undefined&&v!==null&&String(v).trim()!==""); if(o!==undefined) S.psl=o; delete S.g_psl; delete S.p_psl; }
 if(S.tab==="p-nav") S.tab="p-sel"; else if(S.tab==="p-drug") S.tab="p-ref";
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const $=s=>document.querySelector(s);
@@ -715,7 +722,7 @@ function setKC(k,o,hint){
 }
 function kcText(k){
   const o=KCO[k]; if(!o) return "";
-  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],footer:"神経免疫治療ナビ "+APP_VER+" 参照"});
+  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],footer:"神経免疫治療ナビ "+APP_VER+" 参照（診療判断の補助）"});
 }
 function quickTable(){
   return `<div class="card"><h3 style="margin-top:0">早見表：薬と国内の対象疾患</h3><table class="qt"><colgroup><col style="width:24%"><col style="width:38%"><col></colgroup>
@@ -737,7 +744,7 @@ function renderSelV(){
       const big=use.length?(dz==="mg"?"使える分子標的薬":"使える再発予防薬")+`（${use.length}）`:(dz==="mg"?"分子標的薬は対象外":"国内承認の再発予防薬は対象外");
       v=verdict(use.length?(use.some(r=>r[1]==="ok")?"ok":"warn"):"crit",DZNAME[dz],big,body);
       const ev=[(ABN[ab]||(ab==="aqp4"?"抗AQP4抗体陽性":"抗AQP4抗体陰性"))+"、"+(AGEN[age]||"")];
-      if(dz==="mg"&&S.mg_ref==="y") ev.push("ステロイド・免疫抑制薬で効果不十分");
+      if(dz==="mg") ev.push(S.mg_ref==="y"?"ステロイド・免疫抑制薬で効果不十分":S.mg_ref==="n"?"ステロイド・免疫抑制薬で効果不十分：いいえ／未治療":"保険上の前提（効果不十分）：未確認");
       if(dz==="mg"&&S.mg_thy==="y") ev.push("胸腺腫あり・既往");
       if(fl.length) ev.push(fl.join("、"));
       const plan=use.length?["候補："+use.slice(0,2).map(r=>kn(r[0])).join("、")]:[dz==="mg"?"分子標的薬は保険上の対象外。まず行う治療を検討":"抗AQP4抗体陰性：抗体の再検・抗MOG抗体を測定"];
@@ -755,7 +762,7 @@ function renderSelV(){
       const ev=[(S.ci_dx==="pos"?"possible CIDP":"CIDP")+"（"+ty+"、EAN/PNS 2021）"];
       if(S.ci_ab==="pos") ev.push("ノード/パラノード抗体陽性");
       const cf=(S.ci_flag||[]).map(x=>CIFN[x]); if(cf.length) ev.push(cf.join("、"));
-      const dose=S.ci_ph==="ind"?IVIG_G+" 400 mg/kg/日×5日":IVIG_G+" 1 g/kg を3週毎";
+      const dose=S.ci_ph==="ind"?IVIG_G+" 400 mg/kg/日×5日（未照合）":IVIG_G+" 1 g/kg を3週毎（未照合）";
       const plan=[stg+"："+dose];
       if(S.ci_ph==="ref") plan.push("効果不十分：診断を再確認、IVIg の量と間隔を確認");
       plan.push(PRE_IG);
@@ -765,12 +772,12 @@ function renderSelV(){
   else if(dz==="mmn"){
     if(!S.mmn_ph){ v=wait("導入か維持かを選ぶと出ます。"); hint="段階を選ぶとコピーできます"; }
     else if(S.mmn_ph==="ind"){ v=verdict("ok","MMN・導入","IVIg 400 mg/kg/日×5日",`<div class="pre">${PRE_IG}</div>`); kc={subject:"MMN：薬を選ぶ",ev:["多巣性運動ニューロパチー、導入"],plan:["導入："+IVIG_G+" 400 mg/kg/日×5日",PRE_IG]}; }
-    else { v=verdict("ok","MMN・維持","IVIg 1,000 mg/kg を1日 または 500 mg/kg を2日・3週間隔",`<div class="pre">${PRE_IG}</div>`); kc={subject:"MMN：薬を選ぶ",ev:["多巣性運動ニューロパチー、維持"],plan:["維持："+IVIG_G+" 1,000 mg/kg（1日 または 500 mg/kg を2日）・3週間隔","ヴェノグロブリンIH は再発・再燃を繰り返す例に限る",PRE_IG]}; }
+    else { v=verdict("ok","MMN・維持","IVIg 1,000 mg/kg を1日 または 500 mg/kg を2日・3週間隔",`<div class="pre">${PRE_IG}</div>`); kc={subject:"MMN：薬を選ぶ",ev:["多巣性運動ニューロパチー、維持"],plan:["維持："+IVIG_G+" 1,000 mg/kg を1日・3週間隔",PRE_IG]}; }
   }
   else if(dz==="gbs"){
     if(!S.gbs_fg){ v=wait("独歩できるかを選ぶと出ます（Hughes FG 3以上＝独歩できない）。"); hint="独歩できるかを選ぶとコピーできます"; }
     else if(S.gbs_fg==="y"){ v=verdict("warn","GBS・FG 3以上","IVIg 400 mg/kg/日×5日 または 血漿浄化療法",`<div class="pre">${PRE_IG}</div>`);
-      kc={subject:"GBS：薬を選ぶ",ev:["Hughes FG 3以上（独歩できない）"],plan:[IVIG_G+" 400 mg/kg/日×5日、または血漿浄化療法","IVIg 開始後7〜9日で mEGOS 6点以上なら追加治療を考慮",PRE_IG]}; }
+      kc={subject:"GBS：薬を選ぶ",ev:["Hughes FG 3以上（独歩できない）"],plan:[IVIG_G+" 400 mg/kg/日×5日、または血漿浄化療法",PRE_IG]}; }
     else { v=verdict("info","GBS・独歩可能","免疫治療の結論は出しません","<div class=\"pre\">判断材料：歩行・嚥下障害・自律神経障害・mEGOS</div>");
       kc={subject:"GBS：薬を選ぶ",ev:["Hughes FG 2以下（独歩可能）"],plan:["歩行・嚥下障害・自律神経障害・mEGOS を確認","免疫治療：（記入）"]}; }
   }
@@ -836,8 +843,8 @@ function renderMen(){
     const plan=["予防なしで開始できる日："+fmt(safe)+" 以降"];
     if(imm) plan.push("2回目接種："+fmt(d2)+" 以降");
     if(before) plan.push("開始予定日が1回目接種より前：抗菌薬予防を併用し、速やかに接種");
-    else if(early) plan.push("開始予定日 "+fmt(st)+" は接種後2週未満："+fmt(safe)+" まで抗菌薬を予防投与");
-    kc={subject:"髄膜炎菌ワクチン：補体阻害薬の開始前",ev:[DN,"1回目接種："+fmt(d1)+"、2回接種："+(imm?"要（免疫抑制あり）":"不要")],plan};
+    else if(early) plan.push("接種後2週未満で開始："+fmt(safe)+" まで抗菌薬を予防投与");
+    kc={subject:"髄膜炎菌ワクチン：補体阻害薬の開始前",ev:[DN+"、免疫抑制"+(imm?"あり（2回接種）":"なし"),"1回目接種 "+fmt(d1)+(st?"、開始予定 "+fmt(st):"")],plan};
     h+=`<div class="tl"><div><b>1回目</b>${fmt(d1)}</div>
       <div><b>予防なしで開始可</b>${fmt(safe)} 以降</div>
       ${imm?`<div><b>2回目</b>${fmt(d2)} 以降（8週以上あける）</div>`:""}
@@ -855,20 +862,50 @@ function renderMen(){
 }
 
 /* ---------- GIOP ---------- */
-["g_age","g_psl","p_psl","p_wk","h_s","h_c","h_sab","h_dna"].forEach(id=>{const el=$("#"+id); if(S[id]!==undefined) el.value=S[id]; el.addEventListener("input",()=>{S[id]=el.value;save();renderSter();}); el.addEventListener("change",()=>{S[id]=el.value;save();renderSter();});});
+["g_age","psl","p_wk","h_s","h_c","h_sab","h_dna"].forEach(id=>{const el=$("#"+id); if(S[id]!==undefined) el.value=S[id]; el.addEventListener("input",()=>{S[id]=el.value;save();renderSter();}); el.addEventListener("change",()=>{S[id]=el.value;save();renderSter();});});
+/* 年齢は患者プロファイル（../profile.js）から。実年齢を入れればそれを優先し、区分をプロファイルに書き戻す（dm と同じ）。
+   GIOP の年齢点（50歳未満 0・50〜64歳 2・65歳以上 4）は変えない。プロファイルの「65〜74」「75以上」は65歳以上として 4点。
+   「65未満」は50歳の境界が分からないので実年齢を入れてもらう。 */
+const WP_AGE={"lt65":"65歳未満","65-74":"65〜74歳","ge75":"75歳以上"};
+let gAgeOpen=false;
+function wpP(){ try{ return window.WardProfile?WardProfile.get():null; }catch(e){ return null; } }
+function giopAge(){
+  const a=parseFloat($("#g_age").value);
+  if(!isNaN(a)) return {pts:a<50?0:a<65?2:4, txt:a+"歳"};
+  const p=wpP()||{};
+  if(p.age==="65-74"||p.age==="ge75") return {pts:4, txt:WP_AGE[p.age]};
+  return null;
+}
+function setH(el,h){ if(el.innerHTML!==h) el.innerHTML=h; }
+function paintAge(){
+  const p=wpP()||{}, num=$("#g_age").value.trim()!=="", box=$("#g_ageProf");
+  const prof=WP_AGE[p.age], hi=p.age==="65-74"||p.age==="ge75";
+  $("#g_ageWrap").classList.toggle("hide", hi&&!num&&!gAgeOpen);
+  if(num){ box.classList.add("hide"); return; }
+  let h;
+  if(hi) h="年齢："+prof+"（患者プロファイル）→ 65歳以上として計算"+(gAgeOpen?"":' <button type="button" class="btn sec" data-gage="num">実年齢を入れる</button>');
+  else if(prof) h="年齢："+prof+"（患者プロファイル）。GIOP は50歳で点数が変わるため、実年齢を入れる";
+  else h='年齢は患者プロファイル（上の帯）で設定するか、実年齢を入れる <button type="button" class="btn sec" data-gage="prof">プロファイルを開く</button>';
+  setH(box,h); box.classList.remove("hide");
+}
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-gage]"); if(!b) return;
+  if(b.dataset.gage==="prof"){ try{WardProfile.open();}catch(x){} return; }
+  gAgeOpen=true; paintAge(); const f=$("#g_age"); if(f) f.focus(); });
+$("#g_age").addEventListener("change",()=>{ const a=parseFloat($("#g_age").value); if(isNaN(a)||a<18||!window.WardProfile) return; try{WardProfile.set({age:a<65?"lt65":a<75?"65-74":"ge75"});}catch(x){} });
 function renderSter(){
   // GIOP
-  const age=parseFloat($("#g_age").value), psl=parseFloat($("#g_psl").value);
+  paintAge();
+  const AG=giopAge(), psl=parseFloat($("#psl").value);
   let h="", G=null;
-  if(isNaN(age)||isNaN(psl)){ h=`<p class="mut">年齢とPSL換算量を入れるとスコアを計算します。</p>`; }
+  if(!AG||isNaN(psl)){ h=`<p class="mut">${!AG&&isNaN(psl)?"年齢とPSL換算量":!AG?"年齢":"PSL換算量"}を入れるとスコアを計算します。</p>`; }
   else if(!S.g_bmd){ h=`<p class="mut">%YAMを選んでください（未測定なら「未測定」）。</p>`; }
   else{
     let sc=0, det=[];
     const fx=S.g_fx==="y"?7:0; sc+=fx; det.push(`既存骨折 ${fx}`);
-    const a=age<50?0:age<65?2:4; sc+=a; det.push(`年齢 ${a}`);
+    const a=AG.pts; sc+=a; det.push(`年齢 ${a}`);
     const p=psl<5?0:psl<7.5?1:4; sc+=p; det.push(`PSL ${p}`);
     let b=0; if(S.g_bmd==="70") b=2; else if(S.g_bmd==="0") b=4; sc+=b; det.push(`%YAM ${S.g_bmd==="u"?"未測定(0で計算)":b}`);
-    const tx=sc>=3; G={sc,tx,det};
+    const tx=sc>=3; G={sc,tx,det,fx,a,p,b,ageTxt:AG.txt};
     h=`<div><span class="score">${sc}</span> 点 <span class="mut">（${det.join("・")}）</span></div>
     ${tx?`<div class="warn"><b>3点以上 → 薬物療法を開始</b>。ガイドラインではアレンドロン酸・リセドロン酸が中心（他の候補・2023年版の推奨は本文で確認）。カルシウム・ビタミンDの摂取も確保。投与前に歯科チェック。</div>`
        :`<div class="note">3点未満 → 生活指導と経過観察。スコアを定期的に再評価。${S.g_bmd==="u"?"<br>骨密度未測定のため、測定すると点数が上がる可能性あり。":""}</div>`}
@@ -877,7 +914,7 @@ function renderSter(){
   $("#giopOut").innerHTML=h;
 
   // PJP
-  const pp=parseFloat($("#p_psl").value), wk=parseFloat($("#p_wk").value), is=S.p_is==="y", ren=S.p_ren;
+  const pp=parseFloat($("#psl").value), wk=parseFloat($("#p_wk").value), is=S.p_is==="y", ren=S.p_ren;
   let j="", P=null;
   if(isNaN(pp)){ j=`<p class="mut">PSL換算量を入れると判定します。</p>`; }
   else if(!ren){ j=`<div class="wait">腎機能を選ぶと出ます。</div>`; }
@@ -920,20 +957,23 @@ function renderSter(){
 /* ---------- ステロイドの予防：結論とコピー ---------- */
 const PJPN={yes:"予防投与を推奨",short:"4週未満の予定（延長・パルス反復なら予防開始）",consider:"予防を考慮",consider2:"個別に判断（免疫抑制薬併用）",no:"通常は予防不要"};
 function renderSterV(G,P){
-  if(!G&&!P){ $("#sterV").innerHTML=`<div class="wait">年齢・PSL換算量（骨）か、PSL換算量・腎機能（PJP）を入れると結論が出ます。</div>`; setKC("ster",null,"入力するとコピーできます"); return; }
+  const pslV=parseFloat($("#psl").value);
+  if(!G&&!P){ $("#sterV").innerHTML=`<div class="wait">PSL換算量を入れ、年齢・%YAM（骨）か腎機能（PJP）を入れると結論が出ます。</div>`; setKC("ster",null,"入力するとコピーできます"); return; }
   const li=[];
   if(G) li.push(`骨：GIOP ${G.sc}点 → ${G.tx?"薬物療法を開始":"生活指導と経過観察"}`);
   else li.push("骨：年齢・PSL換算量・%YAM を入れると出ます");
   if(P) li.push(`PJP：${PJPN[P.lvl]}`);
-  else li.push("PJP："+(isNaN(parseFloat($("#p_psl").value))?"PSL換算量を入れると出ます":"腎機能を選ぶと出ます"));
+  else li.push("PJP："+(isNaN(pslV)?"PSL換算量を入れると出ます":"腎機能を選ぶと出ます"));
   const bad=(G&&G.tx)||(P&&(P.lvl==="yes"||P.lvl==="consider"));
   $("#sterV").innerHTML=verdict(bad?"warn":"ok","ステロイドの予防",li[0],`<div class="pre">${esc(li[1])}</div><div class="pre">HBV・結核は開始前に確認（下の各項目）</div>`);
+  /* コピー：評価は判定を変えた入力だけ（0点の因子・併用なしは書かない） */
   const ev=[], plan=[];
-  const pv=P?P.pp:parseFloat($("#g_psl").value);
-  if(!isNaN(pv)) ev.push(`PSL換算 ${pv} mg/日`+(P&&!isNaN(P.wk)?`、予定 ${P.wk}週`:""));
-  if(G) ev.push(`GIOP スコア ${G.sc}点（${G.det.join("・")}）`);
+  if(!isNaN(pslV)) ev.push(`PSL換算 ${pslV} mg/日`+(P&&!isNaN(P.wk)?`、予定 ${P.wk}週`:""));
+  if(G){ const d=[]; if(G.fx) d.push(`既存骨折 ${G.fx}`); if(G.a) d.push(`年齢 ${G.a}（${G.ageTxt}）`); if(G.p) d.push(`PSL ${G.p}`);
+    if(S.g_bmd==="u") d.push("%YAM 未測定"); else if(G.b) d.push(`%YAM ${G.b}`);
+    ev.push(`GIOP ${G.sc}点`+(d.length?"："+d.join("・"):"")); }
   if(P){ const c=[]; if(P.is) c.push("免疫抑制薬・生物学的製剤の併用あり"); c.push({n:"腎機能 30以上",l:"腎機能 15〜30",vl:"腎機能 15未満"}[P.ren]); ev.push("PJP："+c.join("、")); }
-  if(G) plan.push(G.tx?"骨粗鬆症薬を開始："+(KC_BRAND?"アレンドロン酸（ボナロン）":"アレンドロン酸")+" など＋カルシウム・ビタミンD":"骨粗鬆症薬は不要（スコア3点未満）。定期的に再評価");
+  if(G) plan.push(G.tx?"骨："+(KC_BRAND?"アレンドロン酸（ボナロン）":"アレンドロン酸")+" など開始＋カルシウム・ビタミンD":"骨：生活指導と経過観察、スコアを定期的に再評価");
   if(P){
     if(P.lvl==="yes"||P.lvl==="consider"){
       const dr=P.ren==="vl"?(KC_BRAND?"アトバコン（サムチレール） 1,500 mg/日（未照合）":"アトバコン 1,500 mg/日（未照合）")
@@ -975,7 +1015,6 @@ const REFS=[
 ];
 $("#refList").innerHTML=REFS.map(r=>`<div class="ref"><span class="cls">${r[0]}</span> ${esc(r[1])}${r[2]?`<br><a href="${r[2]}" target="_blank" rel="noopener">${r[2]}</a>`:""}</div>`).join("");
 
-$("#resetAll").addEventListener("click",()=>{ if(confirm("入力をすべて消去しますか？")){ try{localStorage.removeItem(KEY);}catch(e){} location.reload(); } });
 
 function renderAll(){ renderNav(); renderMen(); renderSter(); }
 ["sel","men","ster"].forEach(k=>WardCopy.bind($("#"+k+"-kcb"),()=>kcText(k),{status:$("#"+k+"-kct")}));
@@ -986,6 +1025,7 @@ $("#forceUpdate").addEventListener("click",async()=>{toast("最新版を確認�
   try{await fetch(location.href,{cache:"reload"});}catch(x){toast("通信できないため更新を確認できません");return;}
   setTimeout(()=>location.reload(),800);});
 renderCK("ck-men"); renderCK("ck-ster"); renderDrugs(); renderAll();
+(function hookProfile(n){ if(window.WardProfile){ try{ WardProfile.onChange(()=>setTimeout(renderSter,0)); }catch(e){} renderSter(); } else if(n<25) setTimeout(()=>hookProfile(n+1),200); })(0);
 
 /* ---------- Service Worker（ward-apps 共通） ---------- */
 try{

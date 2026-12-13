@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>アミロイドーシスナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","リンクの名前と表記（用語）をそろえる"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11d","画面の preg 表記を「妊娠・授乳ナビ参照」に、カルテ用コピーを定型（疾患：場面・6行以内）にそろえる"],["ver1_2026-12-11c","リンクの名前と表記（用語）をそろえる"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -388,7 +388,7 @@ table.tb td:first-child{font-weight:700}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-11d";
 const KEY="amy-v1";
 const FILE=location.protocol==="file:";
 const $=s=>document.querySelector(s);
@@ -423,7 +423,7 @@ const DR={
  taf20:{g:"タファミジスメグルミン",b:"ビンダケルカプセル20mg",cls:"安定化薬",pn:1,cm:1,
   dose:"ニューロパチー：1回20 mgを1日1回／心筋症：1回80 mg（4カプセル）を1日1回、忍容性がなければ減量可",ver:"v",
   ind:"①トランスサイレチン型家族性アミロイドポリニューロパチーの末梢神経障害の進行抑制 ②トランスサイレチン型心アミロイドーシス（野生型及び変異型）",
-  cau:"ビンマック（61mg）との取り違えに注意。服用中〜中止後1か月は避妊（preg に準拠）。心筋症での導入は循環器の認定施設で"},
+  cau:"ビンマック（61mg）との取り違えに注意。服用中〜中止後1か月は避妊（妊娠・授乳ナビ参照）。心筋症での導入は循環器の認定施設で"},
  taf61:{g:"タファミジス",b:"ビンマックカプセル61mg",cls:"安定化薬",pn:0,cm:1,
   dose:"心筋症：1回61 mgを1日1回（ビンダケル 80 mg に相当）",ver:"v",
   ind:"トランスサイレチン型心アミロイドーシス（野生型及び変異型）",
@@ -463,8 +463,16 @@ const ul=a=>{a=a.filter(Boolean);return a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>
 function appLink(slug,name){return FILE&&!(window.KARTE_LINKS||{})[slug]?`${esc(name)}（病棟アプリ ${slug}）`:`<a class="xl" href="../${slug}/">${esc(name)}</a>`;}
 const KC={};
 function setKC(k,spec,hint){KC[k]=spec;const b=$("#"+k+"-kcb");b.disabled=!spec;$("#"+k+"-kct").textContent=spec?"評価・方針の定型文をコピー":(hint||"");}
-const strip=h=>String(h).replace(/<span class="st v">照合<\/span>/g,"（照合）").replace(/<span class="st">未照合<\/span>/g,"（未照合）").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
-function kcText(k){const s=KC[k];if(!s)return "";return WardCopy.build({title:"評価・方針",subject:s.subject,sections:[{h:"評価",lines:s.ev.filter(Boolean).map(strip)},{h:"方針",lines:s.plan.filter(Boolean).map(strip)}],footer:"アミロイドーシスナビ "+APP_VER+" 参照（診療判断の補助）"});}
+const strip=h=>String(h).replace(/<span class="st v">照合<\/span>/g,"").replace(/<span class="st">未照合<\/span>/g,"（未照合）").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+/* カルテ用コピー：薬は 一般名（商品名）。長い行（40字超）は括弧の補足を外し、まだ長ければ最初の「。」「／」まで（未照合は残す） */
+const KC_BRAND=true;
+const kb=k=>{const x=DR[k];return KC_BRAND?x.g+"（"+x.b.replace(/(配合皮下注|皮下注|点滴静注|カプセル|錠).*$/,"")+"）":x.g;};
+function kcS(h){let t=strip(h);if(t.length<=40)return t;const uv=t.includes("（未照合）");
+  let u=t;for(let i=0;i<3;i++)u=u.replace(/（(?!未照合）)[^（）]*）/g,"");u=u.replace(/\s+/g," ").trim();
+  if(u.length>44){const m=u.search(/[。／]/);if(m>0)u=u.slice(0,m)+(uv&&!u.slice(0,m).includes("（未照合）")?"（未照合）":"");}
+  return u;}
+const kcN=(ev,plan,mx)=>plan.filter(Boolean).slice(0,Math.min(mx||3,6-ev.filter(Boolean).length));
+function kcText(k){const s=KC[k];if(!s)return "";return WardCopy.build({title:"評価・方針",subject:s.subject,sections:[{h:"評価",lines:s.ev.filter(Boolean).map(strip)},{h:"方針",lines:s.plan.filter(Boolean).map(kcS)}],footer:"アミロイドーシスナビ "+APP_VER+" 参照（診療判断の補助）"});}
 const TN={attrv:"ATTRv（遺伝性）",attrwt:"ATTRwt（野生型）",al:"AL",und:"病型未確定",caa:"脳アミロイド血管症"};
 const AGE={"lt65":"65歳未満","65-74":"65〜74歳","ge75":"75歳以上"};
 
@@ -542,12 +550,12 @@ function rDx(){
   if(r.cls==="crit")body+='<div class="pre"><b>AL を疑ったら</b>：心病変があると数か月で悪化しうる。血液内科へ当日〜数日で相談。</div>';
   el.innerHTML=V(r.cls,r.pill,r.big,body+refl(["jgl","jcs","jsnc"]));
   const c=d.clue||[];
-  setKC("dx",{subject:"アミロイドーシスナビ：病型と診断",
-    ev:["神経："+({pn:"長さ依存性ニューロパチー",cts:"手根管症候群・脊柱管狭窄",none:"神経症状なし"}[d.neuro]||"未入力"),c.length?"手がかり："+c.map(k=>CLN[k]).join("、"):null,
-      "M蛋白・遊離軽鎖："+({nd:"未検",neg:"異常なし",pos:"異常あり"}[d.m||"nd"]),"骨シンチ："+({nd:"未検",neg:"Grade 0〜1",pos:"Grade 2〜3"}[d.sc||"nd"]),
-      d.bx&&d.bx!=="nd"?"生検："+({neg:"アミロイドなし",amy:"アミロイドあり（型未確定）",attr:"TTR型",al:"軽鎖型"}[d.bx]):null,
-      d.gene&&d.gene!=="nd"?"TTR遺伝子："+({neg:"病的変異なし",pos:"病的変異あり"}[d.gene]):null,"判断："+r.big],
-    plan:r.plan});
+  const jd=r.type==="al?"?"AL を疑う":r.type==="attrv?"?"TTR の病的変異あり":r.big.split(" → ")[0];
+  const dev=[[d.neuro?"神経："+{pn:"長さ依存性ニューロパチー",cts:"手根管症候群・脊柱管狭窄",none:"神経症状なし"}[d.neuro]:null,c.length?"手がかり："+c.map(k=>CLN[k]).join("・"):null].filter(Boolean).join("、"),
+      "M蛋白・遊離軽鎖："+({nd:"未検",neg:"異常なし",pos:"異常あり"}[d.m||"nd"])+(d.sc&&d.sc!=="nd"?"、骨シンチ："+{neg:"Grade 0〜1",pos:"Grade 2〜3"}[d.sc]:""),
+      [d.bx&&d.bx!=="nd"?"生検："+({neg:"アミロイドなし",amy:"アミロイドあり（型未確定）",attr:"TTR型",al:"軽鎖型"}[d.bx]):null,d.gene&&d.gene!=="nd"?"TTR遺伝子："+({neg:"病的変異なし",pos:"病的変異あり"}[d.gene]):null].filter(Boolean).join("、"),
+      "判断："+jd].filter(Boolean);
+  setKC("dx",{subject:"アミロイドーシス：病型と診断",ev:dev,plan:kcN(dev,r.plan)});
 }
 
 /* ---------- 2 臓器評価 ---------- */
@@ -580,7 +588,11 @@ function rOrg(){
   else if(nac&&nac.need)st.push("NAC 病期には eGFR 45 以上か未満かが要る（詳しくで選ぶ）");
   const body=(st.length?'<div class="pre"><b>重症度</b>'+ul(st)+'</div>':"")+'<div class="pre"><b>神経・自律神経</b>'+ul(N)+'</div><div class="pre"><b>心臓</b>'+ul(H)+'</div><div class="pre"><b>腎・眼・その他</b>'+ul(K.concat(E,X))+'</div>'+refl(["jgl","jcs","isa"]);
   el.innerHTML=V(cls,pill,esc(big),body);
-  setKC("org",{subject:"アミロイドーシスナビ：臓器評価（"+TN[T]+"）",ev:["病型："+TN[T]].concat(st),plan:N.concat(H,K,E,X)});
+  const oev=[fap?st[0]:null,nac&&nac.st?"心臓の病期（NAC 分類）：Stage "+nac.st+UV:null].filter(Boolean);
+  const eye=E.length&&T!=="attrwt";
+  const opl=base?["神経所見（FAP stage・PND score・NIS）、神経伝導検査、起立試験","心電図・Holter・心エコー・NT-proBNP・トロポニン"+(T==="al"?"":"、骨シンチ（未検なら）"),"尿蛋白・eGFR"+(eye?"、眼科":"")+(T==="al"?"、血液内科で遊離軽鎖・Mayo 病期":"")]
+    :["FAP stage・PND score を6か月ごと、神経伝導検査を年1回"+UV,"心電図・心エコー・NT-proBNP・トロポニンを6〜12か月ごと"+UV,"尿蛋白・eGFR"+(eye?"、眼科を年1回":"")+(T==="al"?"、血液内科で治療効果の判定":"")+UV];
+  setKC("org",{subject:(T==="caa"?"脳アミロイド血管症":"アミロイドーシス")+"：臓器評価（"+TN[T]+"・"+(base?"初回評価":"経過観察")+"）",ev:oev,plan:opl});
 }
 
 /* ---------- 3 全身性の治療 ---------- */
@@ -602,7 +614,7 @@ function txEval(d,p){
       if(k==="aco"&&d.cur==="lt"){rk="cd";why.push("肝移植後の有効性・安全性は確立していない（電子添文）");}
       if(okCm)why.push("心筋症への導入は日本循環器学会の認定施設・医師で");
       if(k==="taf20"&&pn&&cm)why.push("両方あるときの用量は電子添文・循環器と確認（ニューロパチー 20 mg・心筋症 80 mg）");
-      if(p.preg==="preg"){rk="ng";why.push("妊娠中は使わない（preg 参照）");}
+      if(p.preg==="preg"){rk="ng";why.push("妊娠中は使わない（妊娠・授乳ナビ参照）");}
       if(d.cur==="stab"&&x.cls==="安定化薬")why.push("今の治療と同じ系統");
       if(d.cur==="sil"&&x.cls.startsWith("サイレンサー"))why.push("今の治療と同じ系統");
     } else if(pn&&x.pn&&T==="attrwt"){rk="ng";why.push("ニューロパチーの適応は家族性（ATTRv）だけ");}
@@ -626,7 +638,7 @@ function rTx(){
   if(r.al){
     el.innerHTML=V("crit","AL","血液内科で化学療法：ダラツムマブ皮下注（ダラキューロ）＋ボルテゾミブ・シクロホスファミド・デキサメタゾン",ul(["適格なら自家末梢血幹細胞移植を併用する選択肢（血液内科の判断）","神経内科：ニューロパチー・自律神経障害の対症療法、起立性低血圧（化学療法中に悪化しやすい）","TTR安定化薬・サイレンサーは AL には効かない"])+refl(["jgl","pmda"]));
     L.innerHTML='<div class="card"><h2>AL の薬（国内承認）</h2>'+drugCard("dara","ok",[])+'</div>';
-    setKC("tx",{subject:"アミロイドーシスナビ：治療（AL）",ev:["ALアミロイドーシス"],plan:["血液内科で化学療法（ダラツムマブ皮下注＋ボルテゾミブ・シクロホスファミド・デキサメタゾン）","ニューロパチー・自律神経障害の対症療法"]});return;}
+    setKC("tx",{subject:"アミロイドーシス：治療（AL）",ev:[],plan:["血液内科で化学療法：ダラツムマブ皮下注（ダラキューロ）","併用：ボルテゾミブ・シクロホスファミド・デキサメタゾン","ニューロパチー・自律神経障害の対症療法"]});return;}
   const ok=r.list.filter(x=>x[1]==="ok"),cd=r.list.filter(x=>x[1]==="cd");
   const top=(ok.length?ok:cd).map(x=>DR[x[0]].g+"（"+DR[x[0]].b.replace(/（.*$/,"")+"）");
   const pts=[];
@@ -641,9 +653,13 @@ function rTx(){
   const sea=["海外では（ISA 2026）：タファミジス・ブトリシランはニューロパチーと心筋症の両方、パチシラン・エプロンテルセン・ジフルニサルはニューロパチーだけ、アコラミジスは心筋症だけの位置づけ。エプロンテルセン・ジフルニサルは国内では候補にしない"];
   el.innerHTML=V(ok.length?"ok":"warn",TN[d.type]+"・"+[r.pn?"ニューロパチー":null,r.cm?"心筋症":null].filter(Boolean).join("＋"),esc(top.length?"候補："+top.join("／"):"国内承認の疾患修飾薬なし"),ul(pts)+'<div class="pre">'+ul(sea.map(esc))+'</div>'+refl(["jgl","isa","jcs","jcsdmt"]));
   L.innerHTML=r.list.length?'<div class="card"><h2>候補の一覧（国内承認薬）</h2><p class="mut">並べ方：候補 → 条件つき → 適応外。PN＝ニューロパチー、CM＝心筋症の適応。</p>'+r.list.map(x=>drugCard(x[0],x[1],x[2])).join("")+refl(["vyn","pmda","bey","amv","onp"])+'</div>':"";
-  setKC("tx",{subject:"アミロイドーシスナビ：治療（"+TN[d.type]+"）",
-    ev:["病型："+TN[d.type],"病態："+[r.pn?"ニューロパチー":null,r.cm?"心筋症":null].filter(Boolean).join("・"),d.fap?"FAP stage "+d.fap:null,d.nyha?"NYHA "+(d.nyha==="iv"?"Ⅳ":"Ⅰ〜Ⅲ"):null],
-    plan:[top.length?"候補："+top.join("、"):"国内承認の疾患修飾薬なし。対症療法"].concat(r.list.some(x=>DR[x[0]].cls.startsWith("サイレンサー")&&x[1]==="ok")?["サイレンサー使用時はビタミンA補充"]:[]).concat(r.cm?["心筋症は循環器（認定施設）と導入"]:[])});
+  const tl=(ok.length?ok:cd).map(x=>kb(x[0])),tpl=[];
+  if(tl.length)tpl.push("候補："+tl.slice(0,2).join("、"));
+  if(tl.length>2)tpl.push("候補："+tl.slice(2,4).join("、")+(tl.length>4?" ほか"+(tl.length-4)+"剤":""));
+  const tev=["病態："+[r.pn?"ニューロパチー":null,r.cm?"心筋症":null].filter(Boolean).join("・")+(d.fap?"、FAP stage "+d.fap:"")+(d.nyha?"、NYHA "+(d.nyha==="iv"?"Ⅳ":"Ⅰ〜Ⅲ"):""),
+    d.cur&&d.cur!=="none"?"今の治療："+{stab:"TTR安定化薬",sil:"TTRサイレンサー",lt:"肝移植後"}[d.cur]:null,p.preg==="preg"?"妊娠中":null].filter(Boolean);
+  setKC("tx",{subject:"アミロイドーシス：治療（"+TN[d.type]+"）",ev:tev,
+    plan:kcN(tev,(tl.length?tpl:["国内承認の疾患修飾薬なし。対症療法"]).concat(r.list.some(x=>DR[x[0]].cls.startsWith("サイレンサー")&&x[1]==="ok")?["サイレンサー使用時はビタミンA補充"]:[]).concat(r.cm?["心筋症は循環器（認定施設）と導入"]:[]))});
 }
 
 /* ---------- 4 CAA ---------- */
@@ -699,9 +715,13 @@ function rCaa(){
   const anti=(r.res==="prob"||+(d.cmb||0)>=2||n2(d.css)||ichHx)?"抗Aβ抗体薬（レカネマブ・ドナネマブ）：ARIA・脳出血のリスクが高く対象外になる所見あり（微小出血の数・脳表ヘモジデリン沈着・脳出血の基準は "+appLink("dementia","認知症外来ナビ")+"）":null;
   const body=ul(pts)+ri+'<div class="pre"><b>抗血栓薬・抗凝固薬の考え方</b>'+ul(atl)+'</div>'+(anti?'<div class="pre">'+anti+'</div>':"")+refl(["bos","aur","wso"]);
   el.innerHTML=V(d.ri==="y"?"crit":cls,"Boston 2.0",esc(label)+(d.ri==="y"?"＋CAA関連炎症を疑う":""),body);
-  setKC("caa",{subject:"アミロイドーシスナビ：脳アミロイド血管症（Boston 2.0）",
-    ev:["きっかけ："+({ich:"自然発症の脳出血",tfne:"一過性局所神経症状",cog:"認知障害",inc:"その他・偶然"}[d.pres]),"lobar の脳出血 "+ln(d.ich)+"・微小出血 "+ln(d.cmb)+"・脳表ヘモジデリン沈着/円蓋部SAH "+({0:"なし",1:"1か所",2:"2か所以上"}[d.css]),"深部の出血性病変："+(r.deep?"あり":"なし"),(d.wm||[]).length?"白質の所見："+d.wm.map(k=>({pvs:"半卵円中心の高度な血管周囲腔拡大",ms:"多発点状の白質高信号"}[k])).join("、"):null,"判定："+label,d.ri==="y"?"CAA関連炎症を疑う":null],
-    plan:atl.concat(d.ri==="y"?["CAA関連炎症：造影MRI・髄液で除外診断、ステロイドを検討"]:[]).concat(anti?["抗Aβ抗体薬は対象外の所見あり"]:[])});
+  const cev=["きっかけ："+({ich:"自然発症の脳出血",tfne:"一過性局所神経症状",cog:"認知障害",inc:"その他・偶然"}[d.pres])+(r.age50===false?"、50歳未満":""),
+      "lobar：脳出血 "+ln(d.ich)+"・微小出血 "+ln(d.cmb)+"・脳表ヘモジデリン沈着 "+({0:"なし",1:"1か所",2:"2か所以上"}[d.css])+"、深部："+(r.deep?"あり":"なし"),
+      (d.wm||[]).length?"白質："+d.wm.map(k=>({pvs:"半卵円中心の高度な血管周囲腔拡大",ms:"多発点状の白質高信号"}[k])).join("、"):null,
+      "判定："+label+UV+(d.ri==="y"?"＋CAA関連炎症を疑う":""),
+      (r.res==="prob"||r.res==="poss")&&(at||(need&&need!=="none"))?[at?"抗血栓薬："+AT[at]:null,need&&need!=="none"?"適応："+{af:"心房細動",cad:"冠動脈ステント・急性冠症候群",isch:"脳梗塞・TIA の二次予防",vte:"静脈血栓塞栓症"}[need]:null].filter(Boolean).join("、"):null].filter(Boolean);
+  setKC("caa",{subject:"脳アミロイド血管症：Boston 2.0",ev:cev,
+    plan:kcN(cev,(d.ri==="y"?["CAA関連炎症：造影MRI・髄液で除外診断、ステロイドを検討"]:[]).concat(atl.slice(1).map(x=>x.replace("。目標値は"+UV,"（目標値は未照合）"))).concat(anti?["抗Aβ抗体薬は対象外の所見あり"]:[]))});
 }
 function n2(v){return v==="1"||v==="2";}
 function ln(v){return v==="2"?"2以上":(v||"0");}
@@ -728,7 +748,10 @@ function rSup(){
   else lab.push("CAA：血圧の管理、認知機能の経過。抗Aβ抗体薬を考えるときは MRI（SWI・T2*）を先に");
   const body='<div class="pre"><b>制度</b>'+ul(sys)+'</div><div class="pre"><b>遺伝</b>'+ul(gen)+'</div><div class="pre"><b>検査の予定</b>'+ul(lab)+'</div>'+refl(["nan","nank","mhlw","jgl"]);
   el.innerHTML=V(T==="attrv"&&d.fam==="y"?"warn":"info",TN[T],esc(T==="caa"?"支援：指定難病の対象外。障害・介護の制度と血圧管理":"指定難病28で医療費助成を申請"+(T==="attrv"?"・遺伝カウンセリングへ":"")),body);
-  setKC("sup",{subject:"アミロイドーシスナビ：支援と検査予定（"+TN[T]+"）",ev:["病型："+TN[T],d.tx?"治療："+({none:"疾患修飾薬なし",stab:"TTR安定化薬",sil:"TTRサイレンサー",al:"AL の化学療法"}[d.tx]):null,d.fam==="y"?"血縁者が相談・検査を希望":null],plan:sys.concat(gen,lab)});
+  const sev=[T!=="caa"&&d.tx?"治療："+({none:"疾患修飾薬なし",stab:"TTR安定化薬",sil:"TTRサイレンサー",al:"AL の化学療法"}[d.tx]):null,T==="attrv"&&d.fam==="y"?"血縁者が相談・検査を希望":null].filter(Boolean);
+  const slab=T==="caa"?"CAA：血圧の管理、認知機能の経過":{stab:"TTR安定化薬：妊娠可能なら避妊（タファミジスは中止後1か月まで）",sil:"TTRサイレンサー：開始前と経過で血清ビタミンA、夜盲などの眼症状",al:"AL の化学療法：開始前に HBV、ダラツムマブ（ダラキューロ）投与前に輸血部へ連絡"+UV}[d.tx]||"神経：6か月ごとに FAP stage・PND・体重、年1回 神経伝導検査"+UV;
+  const sgen=T==="attrv"?gen[d.fam==="y"?2:1]:gen[0];
+  setKC("sup",{subject:(T==="caa"?"脳アミロイド血管症":"アミロイドーシス")+"：支援と検査予定"+(T==="caa"?"":"（"+TN[T]+"）"),ev:sev,plan:kcN(sev,[sys[0],sgen,slab])});
 }
 
 /* ---------- 早見表 ---------- */
