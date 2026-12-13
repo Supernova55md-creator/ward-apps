@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="QCストーリー">
 <title>QCストーリー支援</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力カードを2列に並べる"]]</script>
 <style>
 :root{
   --accent:#0f766e; --accent-ink:#fff; --accent-soft:#e3f3f1;
@@ -146,6 +147,14 @@ details.tip summary{min-height:44px}
 .toast{font-size:16px}
 .disc{font-size:13px;color:var(--muted)}
 .ver{font-size:13px}
+/* 開いた折りたたみ画面（指で操作・幅700px以上・高さ600px以上。bar.js の左右分けと同じ条件）：続けて並ぶ入力カードを2列にする。図・見出し・説明は全幅のまま（図は幅が要るため左右分けにしない） */
+@media screen and (min-width:700px) and (min-height:600px) and (pointer:coarse){
+  main:has(>.card+.card){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;align-content:start}
+  main:has(>.card+.card)>*{grid-column:1/-1;min-width:0}
+  main>.card:has(+.card),main>.card:not(:has([data-a=ceff]))+.card{grid-column:auto;margin:5px 0}
+  main>.card:has([data-a=ceff]){grid-column:1/-1;margin:10px 0}
+  main>.card:has(+.card) .g2.r,main>.card:not(:has([data-a=ceff]))+.card .g2.r{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -179,7 +188,7 @@ const STEPS=[
  {k:"ref",n:"8 反省・今後"},
  {k:"rep",n:"報告書"}
 ];
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver2_2026-12-13a";
 const PLAN_STEPS=["テーマの選定","現状の把握と目標の設定","活動計画の作成","要因の解析","対策の検討と実施","効果の確認","標準化と管理の定着","反省と今後の対応"];
 const TPL={
  med:{n:"医療版（患者・スタッフ・手順・物品設備・環境・管理）",b:["患者","スタッフ","手順・方法","物品・設備","環境","管理・体制"]},

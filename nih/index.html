@@ -152,6 +152,11 @@ textarea{font-size:16px}
 .toast{font-size:16px}
 footer.foot{font-size:13px}
 footer .ver button{margin-left:8px}
+/* 開いた折りたたみ画面（bar.js が html に wb-wide を付ける）：左に15項目、右に保存ボタンと経時変化 */
+html.wb-wide .pair{grid-template-columns:1fr}
+html.wb-wide .wb-wr>#saveRow{margin-top:0!important}
+html.wb-wide .wb-wr>section.rec{margin-top:12px}
+html.wb-wide .wb-wr td.empty{white-space:normal}
 </style>
 <script src="../karte-copy.js"></script>
 </head>
@@ -213,12 +218,12 @@ footer .ver button{margin-left:8px}
 
   <div class="items" id="items"></div>
 
-  <div class="controls" style="margin-top:18px">
+  <div class="controls" id="saveRow" data-wide="side" style="margin-top:18px">
     <button class="btn primary" id="save" type="button">この評価を保存</button>
     <button class="btn" id="clearForm" type="button">入力をクリア</button>
   </div>
 
-  <section class="rec" aria-labelledby="recH">
+  <section class="rec" aria-labelledby="recH" data-wide="side">
     <h2 id="recH">保存した評価（経時変化）</h2>
     <div class="chart" id="chart"></div>
     <div class="tbl-wrap"><table id="recTbl"></table></div>
@@ -249,7 +254,7 @@ footer .ver button{margin-left:8px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver2_2026-12-13a";
 const ITEMS = [
   {id:"1a", name:"意識水準", how:"どの強さの刺激で覚醒するかをみる（観察→声かけ→強い刺激の順）。",
    opts:[[0,"完全に覚醒（声をかける前から開眼し、こちらを見る）"],[1,"簡単な刺激（声かけ）で覚醒する。「眠そう」程度でも1点"],[2,"繰り返し・強い刺激（体をゆする、痛み刺激）でようやく覚醒する"],[3,"痛み刺激にも反射以外の反応がない（除脳・除皮質硬直を含む）"]],

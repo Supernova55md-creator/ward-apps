@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="紹介状">
 <title>紹介状アシスト</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11d","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力と文面を左右に並べる"],["ver1_2026-12-11d","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -106,6 +106,10 @@ nav.tabs button{font-size:13px}
 #toast{font-size:16px}
 .ver{font-size:13px;display:block;margin-top:8px}
 .ver .btn{margin-left:8px}
+/* 開いた折りたたみ画面：文面は右列に常に見えるので「文面へ」ボタンは出さない */
+html.wb-wide #jump{display:none!important}
+html.wb-wide #outCard{margin-bottom:0}
+html.wb-wide #out{min-height:max(320px,calc(100vh - var(--wb-wt,0px) - var(--wb-wb,0px) - 220px))}
 </style>
 </head>
 <body>
@@ -264,7 +268,7 @@ nav.tabs button{font-size:13px}
     <input type="text" data-k="fuTx" placeholder="例：3か月後に当科外来で頭部MRIを再検予定です" style="margin-top:6px"></div>
   </div>
 
-  <div class="card" id="outCard">
+  <div class="card" id="outCard" data-wide="side">
     <h2>文面（カルテの自由記載欄に貼る）</h2>
     <div id="dirty" class="dirty">文面を手で直しています。上の入力を変えても文面は変わりません。<button type="button" class="btn" id="regen" style="min-height:32px;padding:4px 10px;margin-left:6px">入力から作り直す</button></div>
     <textarea id="out" spellcheck="false"></textarea>
@@ -329,7 +333,7 @@ nav.tabs button{font-size:13px}
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11d";
+const APP_VER="ver2_2026-12-13a";
 const MODE=(location.protocol==="file:")?"karte":"pwa";
 const DKEY="shokai-draft-v1", SKEY="shokai-set-v1";
 const $=id=>document.getElementById(id);

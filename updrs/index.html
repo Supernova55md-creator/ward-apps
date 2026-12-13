@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="UPDRS評価">
 <title>MDS-UPDRS 評価ツール（Part I–III）</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver3_2026-12-13a","開いた折りたたみ画面で入力と結果を左右に並べる"],["ver2_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--sub:#5b6475;--line:#e2e5ea;--acc:#2457c5;--acc-weak:#e8eefb;--ur:#8a5a00;--ur-weak:#fff3dc;--ok:#1f7a4d;--warn:#b3261e;
@@ -158,6 +158,10 @@ textarea{font-size:16px}
   main{padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
   .item{padding:8px 6px}
 }
+/* 開いた折りたたみ画面（bar.js が html に wb-wide を付ける）：左に基本情報・Part I〜III、右に結果（集計・カルテ文）を常に出す。結果タブは右列と重なるので隠す */
+html.wb-wide section[data-tab="res"].hidden{display:block!important}
+html.wb-wide nav button[data-t="res"]{display:none}
+html.wb-wide .fab{right:calc(50% + 14px)}
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#10151b;--card:#19212b;--ink:#e6edf5;--sub:#a7b3c2;--line:#2e3a48;--acc:#8db7f2;--acc-weak:#172a40;
@@ -254,7 +258,7 @@ textarea{font-size:16px}
   <section data-tab="p2" class="hidden"></section>
   <section data-tab="p3" class="hidden"></section>
 
-  <section data-tab="res" class="hidden">
+  <section data-tab="res" class="hidden" data-wide="side">
     <div class="card">
       <h2>集計</h2>
       <div class="res-grid" id="kpis"></div>
@@ -296,7 +300,7 @@ textarea{font-size:16px}
 <div class="modal hidden" id="modal"><div class="box"><p id="mtext" style="margin:0 0 14px"></p><div class="tools" style="justify-content:flex-end"><button class="btn" id="mno">キャンセル</button><button class="btn pri" id="myes">OK</button></div></div></div>
 
 <script>
-const APP_VER="ver2_2026-12-11c";
+const APP_VER="ver3_2026-12-13a";
 const LSCRIT='mdsupdrs_criteria_v1';
 const FALLBACK={'1.1':'認知機能障害','1.2':'幻覚と精神症状','1.3':'抑うつ気分','1.4':'不安気分','1.5':'アパシー','1.6':'ドパミン調節異常症候群','1.7':'睡眠の問題','1.8':'日中の眠気','1.9':'痛みとその他の感覚','1.10':'排尿の問題','1.11':'便秘','1.12':'立ちくらみ','1.13':'疲労',
 '2.1':'会話','2.2':'唾液・よだれ','2.3':'咀嚼と嚥下','2.4':'食事動作','2.5':'着替え','2.6':'身の回りの清潔','2.7':'書字','2.8':'趣味などの活動','2.9':'寝返り','2.10':'振戦','2.11':'ベッド・車・椅子からの立ち上がり','2.12':'歩行とバランス','2.13':'すくみ',
@@ -345,7 +349,11 @@ let cur='info';
 const nav=document.getElementById('nav');
 nav.innerHTML=TABS.map(t=>`<button data-t="${t[0]}" role="tab" aria-selected="${t[0]===cur}">${t[1]}<span class="prog" id="pg_${t[0]}"></span></button>`).join('');
 nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t);});
-function show(t){cur=t;document.querySelectorAll('section[data-tab]').forEach(s=>s.classList.toggle('hidden',s.dataset.tab!==t));
+// 開いた折りたたみ画面では結果を右列に常に出す（表示の切り替えだけ。計算は同じ renderRes）
+function wideNow(){return document.documentElement.classList.contains('wb-wide');}
+let lastIn='info',wasWide=false;
+window.addEventListener('resize',()=>{const w=wideNow();if(w===wasWide)return;wasWide=w;if(w){if(cur==='res')show(lastIn);renderRes();}});
+function show(t){cur=t;if(t!=='res')lastIn=t;document.querySelectorAll('section[data-tab]').forEach(s=>s.classList.toggle('hidden',s.dataset.tab!==t));
   nav.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t?'true':'false');});
   document.querySelector('.fab').classList.toggle('hidden',!['p1','p2','p3'].includes(t));
   if(t==='res')renderRes();window.scrollTo(0,0);}
@@ -474,7 +482,7 @@ function paint(){
   document.getElementById('h1').textContent=r.p1.s;document.getElementById('h2').textContent=r.p2.s;document.getElementById('h3').textContent=r.p3.s;document.getElementById('ht').textContent=r.total;
   for(const p of ['p1','p2','p3']){const x=r[p];const done=x.n+x.ur;const el=document.getElementById('pg_'+p);el.textContent=done+'/'+x.tot;el.classList.toggle('done',done===x.tot);}
   const m=elapsedMin();document.getElementById('elapsed').textContent=m!==null?`最終L-ドーパ内服から ${m} 分（${Math.floor(m/60)}時間${m%60}分）`:'';
-  if(cur==='res')renderRes();
+  if(cur==='res'||wideNow())renderRes();
 }
 function elapsedMin(){const a=S.f.ltime,b=S.f.etime;if(!a||!b)return null;const[ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);let d=(bh*60+bm)-(ah*60+am);if(d<0)d+=1440;return d;}
 

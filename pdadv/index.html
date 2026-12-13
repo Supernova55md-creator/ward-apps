@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PD助言">
 <title>PD生活アドバイスナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11d","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で左右に並べる"],["ver1_2026-12-11d","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -95,6 +95,11 @@ figure.ill{flex:1 1 260px}
 .ills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .illcap{flex-basis:100%;font-size:11px;color:#6a7471;text-align:right}
 .lib figure.ill{max-width:520px}
+/* 開いた折りたたみ画面（bar.js が html に wb-wide を付ける）：症状から＝選ぶ症状を左・説明を右／アドバイス＝載せる項目を左・まとめ・印刷・カルテ用メモを右／早見表は2列（開いた項目は全幅） */
+html.wb-wide [data-tab] .wb-wl,html.wb-wide [data-tab] .wb-wr{display:flex;flex-direction:column;gap:12px}
+html.wb-wide #pickOut>section:first-child{margin-top:0!important}
+html.wb-wide #lib{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+html.wb-wide #lib details[open]{grid-column:1/-1}
 /* ===== 印刷（患者配布用） ===== */
 #print{display:none}
 @media print{
@@ -190,14 +195,14 @@ nav.bottom{gap:4px}
     <div id="pickChips"></div>
     <div class="row small"><button type="button" class="btn" id="pickClear">選択をすべて外す</button></div>
   </section>
-  <div id="pickOut"></div>
+  <div id="pickOut" data-wide="side"></div>
   <div id="pickBar"><button type="button" class="btn pri" id="pickGo" disabled>この症状で用紙を作る</button></div>
 </div>
 
 <!-- ===== アドバイス ===== -->
 <div data-tab="adv" hidden>
-  <div id="verdict" class="info"><div class="big">CSVを読み込み、患者IDを選ぶとここに結果が出ます</div></div>
-  <section class="card" id="scoreCard" hidden>
+  <div id="verdict" class="info" data-wide="side"><div class="big">CSVを読み込み、患者IDを選ぶとここに結果が出ます</div></div>
+  <section class="card" id="scoreCard" data-wide="side" hidden>
     <h2>評価のまとめ</h2>
     <div id="scores"></div>
   </section>
@@ -207,7 +212,7 @@ nav.bottom{gap:4px}
     <div class="row small"><button type="button" class="btn" id="allOn">全部入れる</button><button type="button" class="btn" id="allOff">全部外す</button></div>
     <div id="doms"></div>
   </section>
-  <section class="card" id="printCard" hidden>
+  <section class="card" id="printCard" data-wide="side" hidden>
     <h2>印刷（患者さん用）</h2>
     <label class="row small"><input type="checkbox" id="optBase" checked> 「毎日の基本」を入れる</label>
     <label class="row small"><input type="checkbox" id="optSos" checked> 「すぐに連絡・受診してほしいとき」を入れる</label>
@@ -219,7 +224,7 @@ nav.bottom{gap:4px}
     <div class="row" style="margin-top:8px"><button type="button" class="btn pri" id="printBtn">印刷する</button><button type="button" class="btn" id="prevBtn">用紙の文面を確認</button></div>
     <div id="prevBox" hidden style="margin-top:10px"></div>
   </section>
-  <section class="card" id="memoCard" hidden>
+  <section class="card" id="memoCard" data-wide="side" hidden>
     <h2>カルテ用メモ</h2>
     <pre class="memo" id="memo"></pre>
     <button type="button" class="btn" id="copyMemo">コピー</button>
@@ -289,7 +294,7 @@ nav.bottom{gap:4px}
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11d";
+const APP_VER="ver2_2026-12-13a";
 const LS="pdadv-v1";
 document.getElementById("appVer").textContent=APP_VER;
 function $(s,r){return (r||document).querySelector(s);}
@@ -819,7 +824,7 @@ const DOM=id=>DOMS.find(d=>d.id===id);
 function domCardHTML(d,ctrl){return '<div class="dom">'+ctrl+'<ul>'+d.p.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ul>'+illHTML(d)+'<details><summary>医師向け</summary><ul>'+d.dr.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ul>'+refLine(d)+'</details></div>';}
 function renderPick(){
   $("#pickChips").innerHTML=PICK_GROUPS.map(([g,subs])=>'<h3>'+g+'</h3>'+subs.map(([sg,ids])=>(sg?'<div class="grp">'+sg+'</div>':'')+'<div class="chips">'+ids.filter(DOM).map(id=>'<button type="button" class="chip" data-id="'+id+'" aria-pressed="'+(SEL.includes(id)?"true":"false")+'">'+esc(DOM(id).t)+'</button>').join("")+'</div>').join("")).join("");
-  $$("#pickChips .chip").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.id,i=SEL.indexOf(id);if(i>=0)SEL.splice(i,1);else SEL.push(id);renderPick();if(i<0){const c=$("#pk-"+id);if(c)c.scrollIntoView({behavior:"smooth",block:"start"});}}));
+  $$("#pickChips .chip").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.id,i=SEL.indexOf(id);if(i>=0)SEL.splice(i,1);else SEL.push(id);renderPick();if(i<0){const c=$("#pk-"+id);const w=c&&c.closest(".wb-wr");if(w)w.scrollTo({top:w.scrollTop+c.getBoundingClientRect().top-w.getBoundingClientRect().top,behavior:"smooth"});else if(c)c.scrollIntoView({behavior:"smooth",block:"start"});}}));
   const ds=SEL.map(DOM).sort((a,b)=>a.ord-b.ord);
   $("#pickOut").innerHTML=ds.map(d=>'<section class="card" id="pk-'+d.id+'" style="margin-top:10px">'+domCardHTML(d,'<div style="display:flex;gap:8px;align-items:center"><b style="flex:1">'+esc(d.t)+'</b><button type="button" class="btn" style="flex:none;min-height:36px;padding:4px 12px" data-rm="'+d.id+'">外す</button></div>')+'</section>').join("");
   $$("#pickOut [data-rm]").forEach(b=>b.addEventListener("click",()=>{SEL.splice(SEL.indexOf(b.dataset.rm),1);renderPick();}));

@@ -109,6 +109,13 @@ nav#tabs button.on{color:var(--acc);font-weight:700}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
 .seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+/* 開いた折りたたみ画面（指で操作・幅700px以上・高さ600px以上。bar.js の左右分けと同じ条件）：「計画」の日ごとのカードと「教科」の教科カードを2列にする。「今日」「設定」は今のまま */
+@media screen and (min-width:700px) and (min-height:600px) and (pointer:coarse){
+  .wrap:has(main>.card>.dayhd),.wrap:has(main>.card>.subhd){max-width:1000px}
+  main:has(>.card>.dayhd),main:has(>.card>.subhd){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-content:start}
+  main:has(>.card>.dayhd)>*,main:has(>.card>.subhd)>*{grid-column:1/-1;min-width:0}
+  main>.card:has(>.dayhd),main>.card:has(>.subhd){grid-column:auto;margin:5px 0}
+}
 </style>
 </head>
 <body>
