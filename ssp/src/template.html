@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="二次予防ナビ">
 <title>脳卒中二次予防ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","抗血栓薬ナビへのリンクの名前をそろえる"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11d","カルテ端末版に文字認識の部品を内蔵（写真の読み取りが通信なしで使える）"],["ver1_2026-12-11c","抗血栓薬ナビへのリンクの名前をそろえる"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
 <style>
 :root{
   --accent:#4338ca; --accent-ink:#fff; --accent-soft:#eceafd;
@@ -402,6 +402,7 @@ textarea{font-size:16px}
 </div>
 </main>
 <div id="toast" role="status"></div>
+<!--karte-ocr-->
 <script src="../karte-copy.js"></script>
 <script>
 var DICT=__DICT__;
@@ -966,14 +967,27 @@ function apply(){
 /* ===================== 画像の読み取り（処方アシストの部品を共用） ===================== */
 var OCR_FILES=["../byomei/ocr/tesseract.min.js","../byomei/ocr/worker.min.js","../byomei/ocr/tesseract-core-lstm.wasm.js","../byomei/ocr/tesseract-core-simd-lstm.wasm.js","../byomei/ocr/jpn.traineddata.gz"];
 var OCR_CACHE="ocrdata-jpn-v1";
-var canOCR=/^https?:$/.test(location.protocol)&&typeof Worker!=="undefined"&&typeof WebAssembly!=="undefined";
+var EMB=!!document.getElementById("ocr-core");
+var canOCR=(EMB||/^https?:$/.test(location.protocol))&&typeof Worker!=="undefined"&&typeof WebAssembly!=="undefined"&&typeof Blob!=="undefined";
 function ocrStat(m,p){$("ocrStat").textContent=m||"";var pg=$("ocrProg");if(p==null){pg.hidden=true;}else{pg.hidden=false;pg.firstChild.style.width=Math.round(p*100)+"%";}}
 function baseURL(f){return new URL(f,location.href).href;}
-function cacheOcr(){if(!("caches" in window))return Promise.resolve(false);
+function cacheOcr(){if(EMB||!("caches" in window))return Promise.resolve(false);
   return caches.open(OCR_CACHE).then(function(c){return Promise.all(OCR_FILES.map(function(f){var u=baseURL(f);return c.match(u).then(function(hit){if(hit)return true;return fetch(u,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(f);return c.put(u,r);});});}));});}
-function loadTess(){if(window.Tesseract)return Promise.resolve();return new Promise(function(ok,ng){var s=document.createElement("script");s.src=OCR_FILES[0];s.onload=ok;s.onerror=function(){ng(new Error("load"));};document.head.appendChild(s);});}
+function loadTess(){if(window.Tesseract||EMB)return Promise.resolve();return new Promise(function(ok,ng){var s=document.createElement("script");s.src=OCR_FILES[0];s.onload=ok;s.onerror=function(){ng(new Error("load"));};document.head.appendChild(s);});}
 var worker=null;
 function getWorker(){if(worker)return Promise.resolve(worker);
+  if(EMB)return loadTess().then(function(){
+    /* カルテ端末版：文字認識の部品（本体・日本語モデル）をこのファイルに内蔵。通信なしで動く（処方アシストと同じ形） */
+    var t=function(id){return document.getElementById(id).textContent;};
+    var pre="var __JPN=\""+t("ocr-jpn").replace(/\s+/g,"")+"\";\n"+
+      "(function(){var of=self.fetch;self.fetch=function(u,o){if(/traineddata/.test(String(u))){var b=atob(__JPN),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return Promise.resolve(new Response(a));}return of?of.apply(self,arguments):Promise.reject(new Error('offline'));};})();\n";
+    var src=t("ocr-core")+"\n;self.TesseractCore=TesseractCore;\n"+pre+t("ocr-worker");
+    var url=URL.createObjectURL(new Blob([src],{type:"application/javascript"}));
+    return Tesseract.createWorker("jpn",1,{
+      workerPath:url,workerBlobURL:false,corePath:"embedded.js",langPath:"https://embedded.invalid/ocr",gzip:true,cacheMethod:"none",
+      logger:function(m){if(m.status==="recognizing text")ocrStat("読み取り中…",m.progress);else if(m.status)ocrStat("準備中："+m.status,m.progress||0);}
+    });
+  }).then(function(w){worker=w;return w;});
   return loadTess().then(function(){return Tesseract.createWorker("jpn",1,{workerPath:baseURL("../byomei/ocr/worker.min.js"),corePath:baseURL("../byomei/ocr/"),langPath:baseURL("../byomei/ocr/"),workerBlobURL:false,gzip:true,
     logger:function(m){if(m.status==="recognizing text")ocrStat("読み取り中…",m.progress);else if(m.status)ocrStat("準備中："+m.status,m.progress||0);}});}).then(function(w){worker=w;return w;});}
 function prepImage(file){return new Promise(function(ok,ng){var url=URL.createObjectURL(file),im=new Image();
@@ -1044,7 +1058,8 @@ window.addEventListener("load",function(){try{if(window.WardProfile)WardProfile.
 $("refList").innerHTML=Object.keys(R).map(function(k){var x=R[k];return '<li>'+esc(x.t)+'：'+(FILE&&!/^https?:/.test(x.u)?"":'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.u)+'</a>')+'</li>';}).join("");
 $("nDict").textContent=DICT.length;
 if(FILE){document.querySelectorAll('a.xl').forEach(function(a){if(/^\.\.\//.test(a.getAttribute("href")))a.hidden=true;});}
-if(!canOCR){$("ocrCard").hidden=true;$("ocrNo").hidden=!FILE;}
+if(!canOCR){$("ocrCard").hidden=true;$("ocrNo").hidden=!FILE||EMB;}
+if(EMB){$("prepOcr").hidden=true;$("ocrStat").textContent="このファイルに文字認識の部品が入っています（通信なしで読み取れます）。初回の読み取りは準備に数秒かかります。";}
 
 load();
 if(S.tab==="in")S.tab="ev";
