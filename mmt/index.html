@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MMTナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で一覧と中身を左右に並べる"],["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#6B4FA0">
@@ -247,6 +247,10 @@ nav.tabs button{font-size:13px}
 .disc{font-size:13px;color:var(--muted);margin:8px 0 0}
 .mu[style*="font-size:12px"],.mu[style*="font-size:11px"]{font-size:13px!important}
 .mlist li{padding:2px 0}
+/* 広い画面（bar.js の html.wb-wide）：筋の手技を全画面ではなく右の列に出し、左の一覧は押せるまま */
+html.wb-wide #sheet{position:static;inset:auto;z-index:auto;border-left:1px solid var(--line)}
+html.wb-wide body{overflow:visible!important}
+html.wb-wide body.ovl #wcClrBtn,html.wb-wide body.ovl #wcQrBtn{display:inline-flex!important}
 </style>
 </head>
 <body>
@@ -300,9 +304,9 @@ nav.tabs button{font-size:13px}
 <section class="view" id="v-gen">
   <div id="genOut"></div>
 </section>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" data-wide="side"><div class="in" id="sheetIn"></div></div>
 </div>
 
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="in" id="sheetIn"></div></div>
 
 <div class="picker" id="picker" role="dialog" aria-label="グレードを選ぶ">
   <div class="ph"><span id="pkTitle"></span><button class="btn sm" id="pkClose">閉じる</button></div>
@@ -321,7 +325,7 @@ nav.tabs button{font-size:13px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver2_2026-12-13a";
 /* 分布パターンの判定。g(id,side) はグレード数値（未入力は null）。本書の臨床的事項・コラムに基づく */
 const PATTERNS=(function(){
   const S=[["R","右"],["L","左"]];

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="自律神経ナビ">
 <title>自律神経症状ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13b", "開いた折りたたみ画面で早見のカードを2段組みにする"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -152,6 +152,10 @@ table.tb th{font-size:13px}
 .xl{font-size:16px;min-height:44px;display:inline-flex;align-items:center;margin:4px 12px 0 0}
 .calc{font-size:16px}
 #toast{font-size:16px}
+/* 開いた折りたたみ画面：早見のカードを2段組みに */
+html.wb-wide [data-pane="qk"]:not([hidden]){display:block;columns:2;column-gap:16px}
+html.wb-wide [data-pane="qk"]>*{break-inside:avoid;margin:0 0 12px}
+html.wb-wide [data-pane="qk"]>*:has(table){column-span:all}
 </style>
 </head>
 <body>
@@ -528,7 +532,7 @@ table.tb th{font-size:13px}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-13a";
+const APP_VER="ver1_2026-12-13b";
 var KEY="ans-v1";
 try{document.getElementById("appVer").textContent=APP_VER;}catch(e){}
 var FILE=location.protocol==="file:";

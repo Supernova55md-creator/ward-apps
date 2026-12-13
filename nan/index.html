@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="難病・制度ナビ">
 <title>指定難病・制度ナビ</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で一覧と中身を左右に並べる"]]</script>
 <style>
 :root{
   --accent:#3f6b2a; --accent-ink:#fff; --accent-soft:#eaf2e3;
@@ -165,6 +166,9 @@ nav.tabs{gap:4px}
 nav.tabs button{font-size:13px}
 #toast{font-size:16px}
 @media print{nav.tabs{display:none}header.top{position:static}}
+/* 開いた折りたたみ画面：早見の疾患一覧を2列に */
+html.wb-wide .qk{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+html.wb-wide .qk button:nth-last-child(2):nth-child(odd){border-bottom:0}
 </style>
 </head>
 <body>
@@ -194,9 +198,9 @@ nav.tabs button{font-size:13px}
     <select id="dz" aria-label="疾患"></select>
   </section>
   <section class="card" id="panel"></section>
-  <div id="verdict"></div>
-  <section class="card" id="keiQ"></section>
-  <section class="card" id="dzinfo"></section>
+  <div id="verdict" data-wide="side"></div>
+  <section class="card" id="keiQ" data-wide="side"></section>
+  <section class="card" id="dzinfo" data-wide="side"></section>
 </div>
 
 <!-- ========== 費用 ========== -->
@@ -326,7 +330,7 @@ nav.tabs button{font-size:13px}
 const $=id=>document.getElementById(id);
 const MH="https://www.mhlw.go.jp/content/10905000/";
 const KEY="nan-nav-v2";
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver2_2026-12-13a";
 const WP=()=>window.WardProfile||null;
 
 /* ---------- 尺度（厚労省個票の文言。[値, 短い名前, 定義]） ---------- */

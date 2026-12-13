@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="説明用紙">
 <title>神経疾患 説明用紙</title>
-<script type="application/json" id="wc-log">[["ver3_2026-12-11k","押せる範囲を44px以上に、本文と印刷設定の入力欄を16pxに"],["ver3_2026-12-11j","説明用紙の表記をそろえる（担当医・いらいら・じんましんなど）"]]</script>
+<script type="application/json" id="wc-log">[["ver4_2026-12-13a","開いた折りたたみ画面で一覧と中身を左右に並べる"],["ver3_2026-12-11k","押せる範囲を44px以上に、本文と印刷設定の入力欄を16pxに"],["ver3_2026-12-11j","説明用紙の表記をそろえる（担当医・いらいら・じんましんなど）"]]</script>
 <style>
 :root{--c:#2f6b5e;--c2:#e6f1ee;--bg:#f4f6f5;--fg:#1d2422;--mut:#5d6965;--line:#d5ddda;--card:#fff;--warn:#b3261e}
 @media (prefers-color-scheme:dark){:root{--c:#5fb3a0;--c2:#1f3330;--bg:#121615;--fg:#e4ebe8;--mut:#9aa8a3;--line:#33403c;--card:#1a201e}}
@@ -45,6 +45,11 @@ aside{background:var(--card);border-bottom:1px solid var(--line)}
  main{position:sticky;top:50px;max-height:calc(100vh - 50px);overflow:auto}
  .toList{display:none!important}
 }
+/* 開いた折りたたみ画面など（bar.js が html.wb-wide を付けて一覧と用紙を左右に分けたとき）：.wrap の格子は使わない（右列の固定は bar.js）。ヘッダーは折り返して横にはみ出さない */
+html.wb-wide .wrap{display:block}
+@media (min-width:1100px){html.wb-wide .wrap>.wb-wcols>.wb-wl{flex:0 0 max(380px,36%)}}
+html.wb-wide header.top{flex-wrap:wrap}
+html.wb-wide header.top>#wpBandWrap{flex:1 1 320px;min-width:0}
 .srch{padding:10px;border-bottom:1px solid var(--line)}
 .srch input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;min-height:44px}
 .chips{display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:8px}
@@ -204,7 +209,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   </div>
  </details>
 </aside>
-<main>
+<main data-wide="side">
  <div class="tool" id="tool">
   <button class="btn toList" id="toListBtn" type="button">↑ 項目を選び直す</button>
   <button class="btn" id="optBtn" type="button">印刷の設定（氏名・処方・説明欄）</button>
@@ -2775,7 +2780,7 @@ PI("mecobalamin",{eff:["末梢性神経障害"],
 <script>
 (function(){
 "use strict";
-var APP_VER="ver3_2026-12-11k";
+var APP_VER="ver4_2026-12-13a";
 var VERSION=APP_VER;
 var K="pis-v1-";
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);if(v===null)localStorage.removeItem(K+k);else localStorage.setItem(K+k,v);}catch(e){return null;}}

@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>多発性硬化症ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11d","抗JCV抗体「未検」でも測る案内を出す、カルテ用コピー文を決まりにそろえる"],["ver1_2026-12-11c","表記をそろえる（か月）"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13b", "開いた折りたたみ画面で最初の画面も左右に並べ、右側を固定して単独でスクロールする"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11d","抗JCV抗体「未検」でも測る案内を出す、カルテ用コピー文を決まりにそろえる"],["ver1_2026-12-11c","表記をそろえる（か月）"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -137,19 +137,19 @@ table.tb td:first-child{font-weight:700}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-wide="side">
     <h2>早見：国内で使える疾患修飾薬（DMT）</h2>
     <p class="mut">2026年12月時点。オクレリズマブ・ポネシモド・クラドリビン・オザニモドなどは国内未承認（海外では使用）。有効性の区分は海外の分け方（ABN 2024など）で、国内GLの区分ではありません。</p>
     <div class="wrapx"><table class="tb" id="qtDmt"></table></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-wide="side">
     <h2>早見：MS以外を考える red flag</h2>
     <ul id="qtRed"></ul>
     <p class="mut">AQP4抗体・MOG抗体（cell-based assay）は、初回の脱髄でまず測る。NMOSDにインターフェロンβ・フィンゴリモド・ナタリズマブは悪化させうる。</p>
   </div>
 
-  <div class="card">
+  <div class="card" data-wide="side">
     <h2>早見：2024年改訂の要点（2017年版との違い）</h2>
     <ul>
       <li>空間的多発（DIS）の部位に<b>視神経</b>が加わり5部位に（MRI・OCT・VEPで示す）。</li>
@@ -377,7 +377,7 @@ table.tb td:first-child{font-weight:700}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-13a";
+const APP_VER="ver1_2026-12-13b";
 const KEY="ms-v1";
 const FILE=location.protocol==="file:";
 const $=s=>document.querySelector(s);

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="意見書自立度">
 <title>主治医意見書 自立度判定</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力と結果を左右に並べる"],["ver1_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -119,7 +119,7 @@ details.help>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
   <h2>障害高齢者の日常生活自立度 <small>寝たきり度</small></h2>
   <p class="lead">能力ではなく、実際の<b>移動</b>の状態で選ぶ。補装具・自助具を使った状態でよい。</p>
   <div id="rkD"></div>
-  <div class="det" id="detD" hidden></div>
+  <div class="det" id="detD" data-wide="side" hidden></div>
   <details class="help" id="helpD"><summary>迷ったら：2問で決める</summary><div id="flowD"></div></details>
 </section>
 
@@ -127,7 +127,7 @@ details.help>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
   <h2>認知症高齢者の日常生活自立度</h2>
   <p class="lead">Ⅲ・Ⅳは症状の内容は同じで<b>頻度</b>で分ける。a／bはⅡが<b>場面</b>、Ⅲが<b>時間帯</b>。</p>
   <div id="rkN"></div>
-  <div class="det" id="detN" hidden></div>
+  <div class="det" id="detN" data-wide="side" hidden></div>
   <details class="help" id="helpN"><summary>迷ったら：3〜4問で決める</summary><div id="flowN"></div></details>
 </section>
 
@@ -185,7 +185,7 @@ details.help>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 <div id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver2_2026-12-13a";
 var KEY="iken-nav-v2";
 var S={tab:"j",d:"",n:""};
 var F={d1:"",n1:"",n2:"",n3:""};

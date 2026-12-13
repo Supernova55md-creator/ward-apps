@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="めまい・失神ナビ">
 <title>めまい・失神ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","急性めまいで末梢パターンなのに歩行が未確認のとき赤字で注意、カルテ用コピーを定型にそろえる"],["ver1_2026-12-11b","リンクの名前と表記（用語）をそろえる"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13b", "開いた折りたたみ画面で最初の画面も左右に並べ、右側を固定して単独でスクロールする"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","急性めまいで末梢パターンなのに歩行が未確認のとき赤字で注意、カルテ用コピーを定型にそろえる"],["ver1_2026-12-11b","リンクの名前と表記（用語）をそろえる"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 /* 基調色：深い青緑（めまい・失神）。prion と同じ形（下部タブ・場面→最小入力→結論固定→カルテ用コピー） */
@@ -157,7 +157,7 @@ svg.fig .lb3.er{fill:var(--warn)}
       <button type="button" data-go="v-ref"><b>資料</b><span>基準・点数表・出典・代表例</span></button>
     </div>
   </div>
-  <div class="card">
+  <div class="card" data-wide="side">
     <h2>早見表 <small>入力なしで使う要点</small></h2>
     <div class="caution"><b>印の意味：</b><span class="st v">照合済</span> は出典（資料タブ）の要旨・本文と照らし合わせたもの、<span class="st off">未照合</span> はまだのもの。最終判断は診察と原典で行う。</div>
     <div class="wrapx"><table class="tb" style="margin-top:8px">
@@ -443,7 +443,7 @@ svg.fig .lb3.er{fill:var(--warn)}
 </div></nav>
 
 <script>
-var APP_VER="ver1_2026-12-13a";
+var APP_VER="ver1_2026-12-13b";
 (function(){
 "use strict";
 var KEY="dizzy-v1";

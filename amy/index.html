@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>アミロイドーシスナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11d","画面の preg 表記を「妊娠・授乳ナビ参照」に、カルテ用コピーを定型（疾患：場面・6行以内）にそろえる"],["ver1_2026-12-11c","リンクの名前と表記（用語）をそろえる"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13b", "開いた折りたたみ画面で最初の画面も左右に並べ、右側を固定して単独でスクロールする"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11d","画面の preg 表記を「妊娠・授乳ナビ参照」に、カルテ用コピーを定型（疾患：場面・6行以内）にそろえる"],["ver1_2026-12-11c","リンクの名前と表記（用語）をそろえる"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -139,7 +139,7 @@ table.tb td:first-child{font-weight:700}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" data-wide="side">
     <h2>早見：全身性アミロイドーシスの3つの型</h2>
     <div class="wrapx"><table class="tb">
       <tr><th></th><th>ATTRv（遺伝性）</th><th>ATTRwt（野生型）</th><th>AL</th></tr>
@@ -152,7 +152,7 @@ table.tb td:first-child{font-weight:700}
     <p class="mut">どの型を疑っても、最初に <b>M蛋白（血清・尿の免疫固定法）と血清遊離軽鎖（κ/λ比）</b> で AL を除外する。</p>
   </div>
 
-  <div class="card">
+  <div class="card" data-wide="side">
     <h2>早見：アミロイドーシスを疑う手がかり</h2>
     <ul>
       <li>原因のはっきりしない<b>軸索型ニューロパチー＋自律神経障害</b>（起立性低血圧・下痢と便秘・勃起障害・発汗低下）</li>
@@ -163,13 +163,13 @@ table.tb td:first-child{font-weight:700}
     </ul>
   </div>
 
-  <div class="card">
+  <div class="card" data-wide="side">
     <h2>早見：国内で使える全身性 ATTR・AL の薬</h2>
     <p class="mut">適応は薬ごとに違う。ニューロパチー（PN）の適応は「家族性」＝ATTRv だけ。</p>
     <div class="wrapx"><table class="tb" id="qtDrug"></table></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-wide="side">
     <h2>早見：脳アミロイド血管症（CAA）の Boston 基準 2.0</h2>
     <ul>
       <li>対象：<b>50歳以上</b>で、自然発症の脳出血・一過性局所神経症状（TFNE）・認知障害のどれかで受診した人。</li>
@@ -388,7 +388,7 @@ table.tb td:first-child{font-weight:700}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-13a";
+const APP_VER="ver1_2026-12-13b";
 const KEY="amy-v1";
 const FILE=location.protocol==="file:";
 const $=s=>document.querySelector(s);
