@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="めまい・失神ナビ">
 <title>めまい・失神ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11b","リンクの名前と表記（用語）をそろえる"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11c","急性めまいで末梢パターンなのに歩行が未確認のとき赤字で注意、カルテ用コピーを定型にそろえる"],["ver1_2026-12-11b","リンクの名前と表記（用語）をそろえる"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 /* 基調色：深い青緑（めまい・失神）。prion と同じ形（下部タブ・場面→最小入力→結論固定→カルテ用コピー） */
@@ -60,6 +60,7 @@ details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::before{content:"＋";margin-right:.3em}
 details.more[open]>summary::before{content:"－"}
 .verdict{border:1.5px solid var(--line);border-left-width:6px;border-radius:var(--r);padding:12px 14px;margin-bottom:8px;background:var(--surface)}
+.gwarn{color:var(--crit);font-weight:800;margin:4px 0 2px;font-size:14px;line-height:1.4}
 .verdict.ok{border-color:var(--ok);background:var(--ok-soft)}.verdict.warn{border-color:var(--warn);background:var(--warn-soft)}.verdict.crit{border-color:var(--crit);background:var(--crit-soft)}.verdict.info{border-color:var(--info);background:var(--info-soft)}
 .pill{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:1px 9px;border:1px solid currentColor;color:var(--accent-strong);white-space:nowrap}
 .verdict .big{font-size:17px;font-weight:800;line-height:1.45;margin-top:4px}
@@ -442,7 +443,7 @@ svg.fig .lb3.er{fill:var(--warn)}
 </div></nav>
 
 <script>
-var APP_VER="ver1_2026-12-11b";
+var APP_VER="ver1_2026-12-11c";
 (function(){
 "use strict";
 var KEY="dizzy-v1";
@@ -496,11 +497,10 @@ function paint(){
   document.querySelectorAll("[data-one]").forEach(function(g){var v=get(g.dataset.one);g.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===v));});});
   document.querySelectorAll("[data-multi]").forEach(function(g){var v=get(g.dataset.multi)||[];g.querySelectorAll(".chip").forEach(function(b){b.setAttribute("aria-pressed",String(v.indexOf(b.dataset.v)>=0));});});
 }
-function box(cls,pill,big,body){return '<div class="verdict '+cls+'"><span class="pill">'+esc(pill)+'</span><div class="big">'+big+'</div>'+(body?'<div class="sub">'+body+'</div>':'')+'</div>';}
+function box(cls,pill,big,body,after){return '<div class="verdict '+cls+'"><span class="pill">'+esc(pill)+'</span><div class="big">'+big+'</div>'+(after||'')+(body?'<div class="sub">'+body+'</div>':'')+'</div>';}
 function wait(t){return '<div class="wait">'+esc(t)+'</div>';}
 function it(cls,h,m){return '<div class="it '+cls+'"><div class="h">'+h+'</div><div class="m">'+m+'</div></div>';}
 function ul(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul>';}
-function strip(h){var d=document.createElement("div");d.innerHTML=h;d.querySelectorAll(".st.v").forEach(function(s){s.remove();});d.querySelectorAll(".st").forEach(function(s){s.textContent="（"+s.textContent+"）";});return d.textContent.replace(/\s+/g," ").trim();}
 
 /* ---------- 急性めまい ---------- */
 var FX={dys:"構音障害・嚥下障害",dip:"複視",sen:"感覚障害",atx:"四肢失調",wk:"麻痺",hor:"Horner 徴候",loc:"意識障害"};
@@ -554,6 +554,7 @@ function avsEval(a){
       if(a.hear!=="n")r.plan.push("聴力（指こすり）を確認：新たな難聴なら中枢（AICA）を疑う "+OK);
       return r;}
     r.cls="ok";r.pill="末梢パターン";r.big="HINTS は末梢パターン：前庭神経炎として矛盾しない";
+    r.gaitU=!a.gait||a.gait==="u"; /* 歩行未確認：判定は出し、赤字で歩行の確認を促す（ver1_2026-12-11c） */
     r.why.push("頭位インパルス異常・一方向の水平性眼振・斜偏倚なし"+(a.hear==="n"?"・新たな難聴なし（HINTS＋も末梢）":"")+" "+OK);
     if(a.hear!=="n")r.why.push("聴力が未確認：新たな片側の難聴があれば中枢（AICA 梗塞）を疑う（HINTS＋） "+OK);
     r.plan.push("HINTS に慣れた医師の所見なら、ルーチンの MRI は不要 "+OK+"（GRACE-3）");
@@ -581,13 +582,41 @@ function renderAvs(){
   if(!r){el.innerHTML=wait("経過を選ぶと出ます。");setKC("avs",null,"経過を選ぶとコピーできます");return;}
   if(r.wait){el.innerHTML=wait(r.wait);setKC("avs",null,"入力が足りません");return;}
   if(p.at&&p.at!=="none"&&r.cls==="crit")r.plan.push("抗血栓薬内服中：出血の除外に頭部CTを先に "+OFF);
-  el.innerHTML=box(r.cls,r.pill,esc(r.big),ul(r.why)+(r.plan.length?'<div style="margin-top:6px"><b>方針</b>'+ul(r.plan)+'</div>':'')+(r.cls==="crit"?'<div class="row-btn"><a class="btn xl" href="../rpt/">再開通療法適応チェッカー</a><a class="btn xl" href="../nih/">NIHSS評価</a></div>':''))
+  el.innerHTML=box(r.cls,r.pill,esc(r.big),ul(r.why)+(r.plan.length?'<div style="margin-top:6px"><b>方針</b>'+ul(r.plan)+'</div>':'')+(r.cls==="crit"?'<div class="row-btn"><a class="btn xl" href="../rpt/">再開通療法適応チェッカー</a><a class="btn xl" href="../nih/">NIHSS評価</a></div>':''),r.gaitU?'<p class="gwarn" id="avsGaitW">歩行を確認：支えなしで立てない（grade 3）なら中枢を疑う</p>':'')
     +(r.pill==="頭位めまい"?'<div class="row-btn"><button type="button" class="btn" data-go="v-bppv">頭位めまいへ</button></div>':'');
-  var ev=["経過："+({cont:"持続するめまい（急性前庭症候群）",pos:"頭位で誘発される短いめまい",spon:"誘因のない反復性めまい"}[a.course]),
-    [a.nys?NYS[a.nys]:null,hn&&a.hit?HIT[a.hit]:null,a.skew?("斜偏倚"+{y:"あり",n:"なし",u:"未施行"}[a.skew]):null,a.hear?("新たな難聴"+{y:"あり",n:"なし",u:"未確認"}[a.hear]):null,a.gait?GAIT[a.gait]:null].filter(Boolean).join("、"),
-    (a.fx&&a.fx.length?"ほかの神経症状："+a.fx.map(function(k){return FX[k];}).join("・"):"")].filter(Boolean);
+  setKC("avs",avsKC(a,r,p));
+}
+
+/* カルテ用コピー：判定を変えた入力・選ばれた方針だけ（本文6行以内） */
+var VSUP="前庭抑制薬（抗ヒスタミン薬・ベンゾジアゼピン）";
+function avsKC(a,r,p){
+  var ev=[],pl=[],fx=a.fx||[],hearT=a.hear==="n"?"新たな難聴なし":a.hear==="y"?"新たな難聴あり":"新たな難聴：未確認";
+  var HINTS="HINTS：頭位インパルス異常・一方向の水平性眼振・斜偏倚なし";
+  if(a.course==="pos"){ev.push("経過：頭位で誘発される短いめまい");}
+  else if(a.course==="spon"){ev.push("経過：誘因のない反復性めまい");if(fx.length)ev.push("ほかの神経症状："+fx.map(function(k){return FX[k];}).join("・"));
+    pl.push("神経症状・血管危険因子・発作の持続時間を確認");pl.push("片頭痛性めまい・メニエール病・不整脈も鑑別");}
+  else if(r.cls==="crit"){ev.push("中枢のしるし："+r.cen.join("、"));
+    if(a.pain==="y")ev.push("新たな頭痛・後頸部痛あり");
+    pl.push("脳卒中として対応：NIHSS・再開通療法の適応を確認");
+    pl.push("MRI（拡散強調画像）。陰性でも中枢所見があれば入院・再検");
+    pl.push(p.at&&p.at!=="none"?"抗血栓薬内服中：出血の除外に頭部CTを先に":"脳卒中の判断に頭部CTは使わない（出血の除外には役立つ）");}
+  else if(r.pill==="判定できない"){
+    ev.push([NYS[a.nys],a.hit?HIT[a.hit]:"頭位インパルス未選択",a.skew?("斜偏倚"+{y:"あり",n:"なし",u:"未施行"}[a.skew]):"斜偏倚未選択"].join("、"));
+    pl.push("HINTS に慣れた医師がいなければ MRI、または神経内科へ相談");
+    if(a.hear!=="n")pl.push("聴力（指こすり）も確認");}
+  else if(r.pill==="末梢パターン・要注意"){ev.push(HINTS);ev.push("歩行："+GAIT.g2+(a.hear?"、"+hearT:""));
+    pl.push("帰宅させずに経過をみる。歩けないまま・ほかの所見が出れば MRI");
+    if(a.hear!=="n")pl.push("聴力（指こすり）を確認：新たな難聴なら中枢（AICA）を疑う");}
+  else if(r.cls==="ok"){ev.push(HINTS);
+    ev.push((r.gaitU?"歩行：未確認":"歩行："+GAIT[a.gait])+"、"+hearT);
+    pl.push("HINTS に慣れた医師の所見なら、ルーチンの MRI は不要");
+    pl.push("前庭神経炎：短期間のステロイドを選択肢として考える");
+    pl.push(VSUP+"は急性期の短期間に");}
+  else if(a.nys==="none"){
+    if(a.gait==="g1"){ev.push("自発眼振なし、歩行："+GAIT.g1);pl.push("起立性低血圧・不整脈・貧血・低血糖・薬剤も確認");pl.push("ほかの神経症状・頭痛があれば MRI");}
+    else ev.push("自発眼振なし、歩行：未確認");}
   ev.push("判定："+r.big);
-  setKC("avs",{subject:"急性めまい",ev:ev,plan:r.plan.map(strip).concat(r.why.map(strip).filter(function(x){return /^中枢のしるし/.test(x);}))});
+  return {subject:"めまい：急性めまい（AVS）",ev:ev,plan:pl.slice(0,Math.min(3,6-ev.length))};
 }
 
 /* ---------- 手技の模式図（自作 SVG）----------
@@ -709,8 +738,20 @@ function renderBp(){
     if(lim.indexOf("fall")>=0)plan.push("BPPV は転倒の危険と関係する。安全と再発について説明する "+OK+"（AAO-HNS 2017）");}
   el.innerHTML=box(cls,pill,esc(big),ul(why)+'<div style="margin-top:6px"><b>方針</b>'+ul(plan)+'</div>');
   var ev=["頭位眼振："+({pc:"Dix-Hallpike で回旋性・上眼瞼向き",geo:"仰臥位頭位で水平性・向地性",apo:"仰臥位頭位で水平性・背地性",none:"眼振は見えない",atyp:"非典型（下眼瞼向き・持続など）"}[b.type])+(needSide&&b.side?"（患側 "+(b.side==="R"?"右":"左")+"）":""),"判定："+big];
-  if(red.length)ev.push("所見："+red.map(function(k){return redTxt[k];}).join("・"));
-  setKC("bp",{subject:"頭位めまい（BPPV）",ev:ev,plan:plan.map(strip)});
+  if(red.length)ev.splice(1,0,"所見："+red.map(function(k){return redTxt[k];}).join("・"));
+  /* コピーの方針：選ばれた方針だけ3行まで */
+  var kp=[],lt=lim.length?"手技の事情（"+lim.map(function(k){return {neck:"頸部後屈できない",back:"体を動かしにくい",fall:"転倒の危険"}[k];}).join("・")+"）：介助者2人・ティルトテーブル、または経過観察":"";
+  if(cls==="crit")kp.push("MRI で後頭蓋窩を確認。神経内科へ");
+  else if(b.type==="none"){kp.push("フレンツェル眼鏡・赤外線カメラで再検し、眼振を見て型を決める");kp.push("発症1週間は頭位治療をせず経過をみてもよい");}
+  else{
+    if(red.indexOf("fail")>=0)kp.push("頭位治療に反応しない：型・患側の見直し、MRI で中枢性を除外");
+    var sd2=b.side==="R"?"右":"左",hd2=b.side==="R"?"左":"右";
+    kp.push(b.type==="pc"?sd2+"の Epley 法（頭位治療）":b.type==="geo"?"Lempert 法（"+hd2+"へ90°ずつ回す）または Gufoni 法（"+hd2+"を下に）":"Gufoni 法（"+sd2+"を下に、頭を天井へ）または頭振り法");
+    if(lt)kp.push(lt);
+    kp.push(VSUP+"をルーチンに使わない");
+    if(b.type==="apo")kp.push("背地性が続くときは中枢性頭位眼振も考える");
+    kp.push("1か月以内に再評価");}
+  setKC("bp",{subject:"めまい：頭位めまい（BPPV）",ev:ev,plan:kp.slice(0,Math.min(3,6-ev.length))});
 }
 
 /* ---------- 失神 ---------- */
@@ -743,7 +784,7 @@ function renderSyn(){
       pers:["crit","意識障害が続く","失神ではない：意識障害として評価する",["低血糖・脳卒中・てんかん重積・中毒などを考える。失神の点数は使わない "+OFF]],
       fall:["info","転倒","意識消失がなければ失神ではない（転倒として評価）",["高齢者は失神を覚えていないことがある。目撃情報を確認 "+OFF]]}[s.tloc];
     el.innerHTML=box(m[0],m[1],esc(m[2]),ul(m[3])+(s.tloc==="sz"?'<div class="row-btn"><a class="btn xl" href="../aed/">抗てんかん薬ナビ</a></div>':''));
-    setKC("syn",{subject:"一過性意識消失",ev:["判定："+m[2]],plan:m[3].map(strip)});return;}
+    setKC("syn",{subject:"失神：本当に失神か",ev:["判定："+m[2]],plan:[{sz:"脳波へ",pers:"低血糖・脳卒中・てんかん重積・中毒などを考える",fall:"目撃情報を確認"}[s.tloc]]});return;}
   var red=s.red||[],c=csrs(s),why=[],plan=[],cls,pill,big;
   var csLine="Canadian Syncope Risk Score "+c.pts+"点（"+c.cat[0]+"）"+(c.risk!=null?"・30日の重篤なできごと 推定"+c.risk+"%":"");
   if(red.length){
@@ -770,17 +811,27 @@ function renderSyn(){
   plan.push("運転は再発の危険と原因が分かるまで控えるよう説明し、記録する "+OFF);
   if(p.age==="ge75")plan.push("高齢：降圧薬・利尿薬・α遮断薬など薬剤性の起立性低血圧を見直す "+OFF);
   el.innerHTML=box(cls,pill,esc(big),ul(why)+'<div style="margin-top:6px"><b>方針</b>'+ul(plan)+'</div><div class="row-btn"><a class="btn xl" href="../ans/">自律神経症状ナビ（起立性低血圧）</a></div>');
-  var ev=["失神（一過性意識消失、自然に速やかに回復）",red.length?"危険サイン："+red.map(function(k){return RED[k];}).join("・"):"危険サインなし"];
-  if(!c.miss.filter(function(x){return x!=="トロポニン";}).length)ev.push(csLine+"（"+(c.items.join("、")||"該当なし")+"）"+(c.miss.length?"、トロポニン未測定":""));
+  var ev=[],kp;
+  if(red.length){ev.push("危険サイン："+red.map(function(k){return RED[k];}).join("、"));
+    kp=["心電図モニター・心エコー・採血（Hb・トロポニン・電解質）、循環器へ相談"];
+    if(red.indexOf("chest")>=0)kp.push("胸痛・呼吸困難：急性冠症候群・肺塞栓・大動脈解離、頭痛：くも膜下出血");
+    if(red.indexOf("bleed")>=0)kp.push("消化管出血を探す（直腸診・Hb の推移）");
+    kp.push("12誘導心電図と起立時の血圧（臥位→立位）");}
+  else{ev.push("CSRS "+c.pts+"点（"+c.cat[0]+"）"+(c.risk!=null?"・30日の重篤なできごと推定"+c.risk+"%":"")+"（未照合）");
+    if(c.items.length)ev.push("内訳："+c.items.join("、"));
+    if(c.miss.length)ev.push("トロポニン：未測定（0点で計算）");
+    kp=[c.pts<=0?"帰宅時：再発時の受診目安・脱水を避ける・起立はゆっくり":c.pts<=3?"救急外来で経過観察・心電図モニター。外来で心エコー・ホルター心電図":"入院・心電図モニターで不整脈を探す。心エコー","12誘導心電図と起立時の血圧（臥位→立位）"];}
   ev.push("判定："+big);
-  setKC("syn",{subject:"失神",ev:ev,plan:plan.map(strip)});
+  setKC("syn",{subject:"失神：帰宅か入院",ev:ev,plan:kp.slice(0,Math.min(3,6-ev.length))});
 }
 
 /* ---------- カルテ用コピー（共通の ../karte-copy.js） ---------- */
+/* カルテ用コピーの薬名（KC_BRAND=false で一般名だけ）。いまのコピー文に商品名つきの薬は無い */
+var KC_BRAND=true;
 var KCO={};
 function setKC(k,o,hint){KCO[k]=o;var b=$(k+"-kcb");if(!b)return;b.disabled=!o;b.setAttribute("aria-disabled",String(!o));$(k+"-kct").textContent=o?"":(hint||"");}
 function kcText(k){var o=KCO[k];if(!o)return "";
-  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],footer:"めまい・失神ナビ "+APP_VER+" 参照（基準・数値は原典で確認）"});}
+  return WardCopy.build({title:"評価・方針",subject:o.subject,sections:[{h:"評価",lines:o.ev},{h:"方針",lines:o.plan}],footer:"めまい・失神ナビ "+APP_VER+" 参照（診療判断の補助）"});}
 
 /* ---------- 画面 ---------- */
 function render(){renderAvs();renderBp();renderSyn();paint();save();}
