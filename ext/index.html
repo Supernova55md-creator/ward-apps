@@ -94,6 +94,15 @@ textarea{font-size:16px}
 .num{min-height:44px}
 .num i{font-size:16px}
 .rk{font-size:13px}
+@media screen and (min-width:700px) and (min-height:600px) and (pointer:coarse){
+  /* 開いた折りたたみ画面：一覧を2列に */
+  main{max-width:1160px}
+  #res{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}
+  #res>.sec,#res>.empty,#res>.list{grid-column:1/-1}
+  #res>.list{display:grid;grid-template-columns:1fr 1fr}
+  #res>.list>.it:nth-child(2){border-top:0}
+  #res>.list>.it:nth-child(even){border-left:1px solid var(--line)}
+}
 </style>
 </head>
 <body>
@@ -196,7 +205,7 @@ textarea{font-size:16px}
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver2_2026-12-13a";
 const $=id=>document.getElementById(id);
 const ITER=600000;
 const FIELDS=[["d","部署"],["n","名称"],["k","かな"],["t","内線"],["p","PHS"],["r","ランク"],["f","場所"],["m","備考"]];

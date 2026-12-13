@@ -103,6 +103,13 @@ header h1 small{font-size:13px}
 .chips .lab{font-size:16px}
 .badge{font-size:13px}
 .dt dl,.dt dt,.dt .lk li{font-size:16px}
+@media screen and (min-width:700px) and (min-height:600px) and (pointer:coarse){
+  /* 開いた折りたたみ画面：結果のカードを2列に */
+  main{max-width:1160px}
+  .chips{flex-wrap:wrap;overflow-x:visible}
+  #res{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}
+  #res>.empty{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -212,7 +219,7 @@ header h1 small{font-size:13px}
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver2_2026-12-13a";
 const $=id=>document.getElementById(id);
 const LS_Q="lab-q",LS_FAV="lab-fav",LS_TAB="lab-tab",LS_F="lab-filter",LS_SIG="lab-sig";
 const SRCBASE="https://sites.google.com/kuhp.kyoto-u.ac.jp/gaichukensa/";

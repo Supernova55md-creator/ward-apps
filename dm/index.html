@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="糖尿病ナビ">
 <meta name="theme-color" content="#0b5cad">
 <title>糖尿病治療ナビ（病棟用）</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
+<script type="application/json" id="wc-log">[["ver3_2026-12-13a","開いた折りたたみ画面で入力の右に結果を出す"],["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
 <style>
 :root{
   --blue:#0b5cad; --blue-d:#073f78; --blue-l:#e8f1fb; --blue-m:#cfe2f7;
@@ -232,6 +232,12 @@ input[type=number],select{min-height:44px}
 header{flex-wrap:wrap}
 header>#wpBand,header>#wpBandWrap{flex:1 1 100%}
 .linkbtn{font:inherit;font-size:14px;border:0;background:none;color:inherit;text-decoration:underline;padding:6px 2px;min-height:36px;cursor:pointer}
+/* 入力と結果を包む入れ物：スマホでは無いのと同じ（display:contents）。開いた折りたたみ画面（bar.js が html に wb-wide を付ける）では入力の右に結果を常に出す（入力の画面のときだけ）。結果は入力のたびに書き直すので「判定する」「入力に戻る」は隠す */
+#ioPair{display:contents}
+html.wb-wide #ioPair{display:block}
+html.wb-wide #ioPair:not(:has(#v-input.active)){display:none}
+html.wb-wide #v-result{display:block}
+html.wb-wide #runBtn,html.wb-wide #rsBack{display:none}
 </style>
 </head>
 <body>
@@ -255,6 +261,7 @@ header>#wpBand,header>#wpBandWrap{flex:1 1 100%}
   <div class="hint" style="margin-top:10px">早見表（薬の一覧・低血糖時の対応）と出典は下のタブから開けます。</div>
 </section>
 
+<div id="ioPair">
 <!-- ============ 場面ごとの入力 ============ -->
 <section id="v-input" class="view">
   <div class="scbar"><button type="button" class="back" data-go="v-home">‹ 場面</button><b id="scTitle"></b></div>
@@ -447,6 +454,12 @@ header>#wpBand,header>#wpBandWrap{flex:1 1 100%}
   </div>
 </section>
 
+<!-- ============ 結果 ============ -->
+<section id="v-result" class="view" data-wide="side">
+  <div id="result"><div class="empty">場面を選んで「判定する」を押してください。</div></div>
+</section>
+</div>
+
 <!-- ============ インスリン調整 ============ -->
 <section id="v-tit" class="view">
   <div class="scbar"><button type="button" class="back" id="titBack">‹ 場面</button><b>3日分の血糖からインスリン調整</b></div>
@@ -474,11 +487,6 @@ header>#wpBand,header>#wpBandWrap{flex:1 1 100%}
     <button class="btn ghost" id="shiftBtn" title="3日目→2日目へずらし、3日目を空にする">1日進める</button>
   </div>
   <div id="titResult" data-wide="side"></div>
-</section>
-
-<!-- ============ 結果 ============ -->
-<section id="v-result" class="view">
-  <div id="result"><div class="empty">場面を選んで「判定する」を押してください。</div></div>
 </section>
 
 <!-- ============ 早見表 ============ -->
@@ -523,7 +531,10 @@ function cite(){ var a=[].slice.call(arguments); return '<div class="src">出典
 
 /* ---------- タブ ---------- */
 var tabBtns = document.querySelectorAll("nav.tabs button");
+/* 開いた折りたたみ画面では結果を入力の右に出すので、「結果」の画面は入力の画面に置き換える（表示だけ。結果は同じ runScene が書く） */
+function wideNow(){ return document.documentElement.classList.contains("wb-wide"); }
 function show(v){
+  if(v==="v-result" && wideNow()) v="v-input";
   document.querySelectorAll(".view").forEach(function(s){s.classList.toggle("active", s.id===v);});
   tabBtns.forEach(function(b){var on=b.dataset.v===v || (b.dataset.v==="v-home" && (v==="v-input"||v==="v-result")); b.classList.toggle("on", on); b.setAttribute("aria-selected", on?"true":"false");});
   try{ window.scrollTo(0,0); }catch(e){}
@@ -641,8 +652,9 @@ function clearAll(){
   document.querySelectorAll('input[name="sex"]').forEach(function(f){ f.checked=false; });
   ["nutr","stroke","ster","cat"].forEach(function(id){ $(id).selectedIndex=0; });
   try{ localStorage.removeItem(KEY); }catch(err){}
-  $("result").innerHTML='<div class="empty">場面を選んで「判定する」を押してください。</div>';
+  $("result").innerHTML='<div class="empty">場面を選んで「判定する」を押してください。</div>'; $("result")._h=null;
   liveCalc(); if(typeof optCount==="function") optCount(); toast("入力をクリアしました");
+  wideRun();
 }
 
 /* ---------- 判定ロジック ---------- */
@@ -1053,7 +1065,7 @@ function render(p,o){
 }
 
 /* ---------- 場面（入力欄の出し分け・結果の要約・カルテ文） ---------- */
-const APP_VER="ver2_2026-12-13a";
+const APP_VER="ver3_2026-12-13a";
 var APPVER=APP_VER;
 var SKEY="dmWardNavi.scene.v1";
 var SCENES={
@@ -1085,6 +1097,7 @@ function setScene(sc, keepView){
   $("scOpt").open=false;
   liveCalc(); optCount();
   if(!keepView) show("v-input");
+  wideRun();
 }
 /* 「その他の項目」に入っている入力の数（既定から変わっているもの）。あれば開いておく */
 function optCount(){
@@ -1290,21 +1303,27 @@ function sceneResult(sc,p,o){
   return {html:H.join(""), text:text};
 }
 
-function runScene(){
+function runScene(live){
+  live=(live===true); /* live：開いた折りたたみ画面で入力のたびに右の結果を書き直す（画面は移らない） */
   var sc=curScene||"a";
-  if(sc==="c" && $("ster").value==="none"){ toast("ステロイドの種類を選んでください"); $("ster").focus(); return; }
+  if(sc==="c" && $("ster").value==="none"){ if(live){ $("result").innerHTML='<div class="empty">ステロイドの種類を選んでください</div>'; $("result")._h=null; return; } toast("ステロイドの種類を選んでください"); $("ster").focus(); return; }
+  var dOpen=live && !!document.querySelector("#result details.detail[open]");
   var p=collect(), o=judge(p), r=sceneResult(sc,p,o);
   var h=[r.html];
   h.push('<div class="copyrow"><button type="button" class="btn pri" id="karteCopy">カルテ用にコピー</button><button type="button" class="btn ghost" id="rsBack">‹ 入力に戻る</button></div>');
   if(SCENES[sc].tit) h.push('<button type="button" class="btn sec wide" id="rsTit" style="margin:0 0 12px">3日分の血糖からインスリンを調整する</button>');
   h.push('<details class="card detail"><summary>根拠・詳細と出典</summary><div class="body">'+render(p,o)+'</div></details>');
-  $("result").innerHTML=h.join("");
+  var hs=h.join("");
+  if(live && $("result")._h===hs) return; /* 同じ内容なら書き換えない（入力欄を離れたときの change で、押そうとした右のボタンが消えないように） */
+  $("result").innerHTML=hs; $("result")._h=hs;
   window.__dmLast=r;
   $("karteCopy").addEventListener("click", function(){ WardCopy.copy(r.text,{button:this}); });
   $("rsBack").addEventListener("click", function(){ show("v-input"); });
   if($("rsTit")) $("rsTit").addEventListener("click", function(){ openTit(); });
+  if(live){ if(dOpen) $("result").querySelector("details.detail").open=true; return; }
   save(); show("v-result");
 }
+function wideRun(){ if(wideNow() && curScene) runScene(true); }
 function openTit(){
   $("titUses").textContent = curScene?("（いまの場面："+SCENES[curScene].t+"）"):"";
   show("v-tit");
@@ -1759,10 +1778,15 @@ document.querySelectorAll("#v-input input, #v-input select").forEach(function(e)
   e.addEventListener("change", function(){ liveCalc(); save(); });
 });
 $("runBtn").addEventListener("click", runScene);
+/* 開いた折りたたみ画面：入力のたびに右の結果を書き直す。画面が広くなったとき結果の画面なら入力の画面へ */
+$("v-input").addEventListener("input", wideRun);
+$("v-input").addEventListener("change", wideRun);
+var wasWide=false;
+window.addEventListener("resize", function(){ var w=wideNow(); if(w===wasWide) return; wasWide=w; if(!w) return; if($("v-result").classList.contains("active")) show("v-input"); wideRun(); });
 ["age","egfr","cr"].forEach(function(id){ $(id).addEventListener("change", wpBack); });
 document.querySelectorAll('input[name="sex"]').forEach(function(r){ r.addEventListener("change", wpBack); });
 document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-wpopen]"); if(!b) return; wpOpen[b.dataset.wpopen]=true; wpPaint(); var f=$(b.dataset.wpopen==="age"?"age":"egfr"); if(f) f.focus(); });
-(function hookProfile(n){ if(window.WardProfile){ try{ WardProfile.onChange(function(){ setTimeout(liveCalc,0); }); }catch(e){} liveCalc(); } else if(n<25) setTimeout(function(){ hookProfile(n+1); },200); })(0);
+(function hookProfile(n){ if(window.WardProfile){ try{ WardProfile.onChange(function(){ setTimeout(function(){ liveCalc(); wideRun(); },0); }); }catch(e){} liveCalc(); } else if(n<25) setTimeout(function(){ hookProfile(n+1); },200); })(0);
 document.querySelectorAll(".scene").forEach(function(b){ b.addEventListener("click", function(){ setScene(b.dataset.sc); }); });
 document.querySelectorAll("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.go); }); });
 $("homeTit").addEventListener("click", openTit);
