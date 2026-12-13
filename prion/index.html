@@ -598,7 +598,7 @@ function renderIc(){
   if(!c.who||!c.act){el.innerHTML=wait("患者と場面を選ぶと出ます");setKC("ic",null,"患者と場面を選ぶとコピーできます");return;}
   var x=IC[c.act][c.who];
   el.innerHTML=box(x[0],"感染対策",esc(x[1]),ul(x[2])+'<div class="calc">感染予防GL2020（厚労省通知で周知）の要約。院内の手順書と感染対策部門の判断が優先。</div>');
-  setKC("ic",{subject:"プリオン病：感染対策（"+ICA[c.act]+"）",ev:["患者："+ICW[c.who],x[1]],plan:ICK[c.act+"."+c.who]||x[2].map(strip)},"");
+  setKC("ic",{subject:"プリオン病：感染対策（"+ICA[c.act]+"）",ev:["患者："+ICW[c.who],/：/.test(x[1])&&!/：リスク保有者$/.test(x[1])?x[1].replace(/^[^：]*：/,"判断："):""],plan:ICK[c.act+"."+c.who]||x[2].map(strip)},"");
 }
 
 /* ---------- 支援 ---------- */
