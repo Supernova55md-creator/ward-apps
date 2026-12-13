@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="頭痛ナビ">
 <title>頭痛ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11b","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる（試行）"],["ver1_2026-12-11b","カルテ用にコピー（評価・方針の文）を結果の下に追加"]]</script>
 <style>
 :root{
   /* 頭痛ナビ＝ワインレッド。急性期（橙）・予防（青）で薬効群を色分け */
@@ -345,7 +345,7 @@ details.more .cnt{font-size:13px}
         </div></div>
     </details>
   </section>
-  <div id="a-out"></div>
+  <div id="a-out" data-wide="side"></div>
 </div>
 
 <!-- ===================== 予防を決める ===================== -->
@@ -426,7 +426,7 @@ details.more .cnt{font-size:13px}
       <p class="hint">65歳以上・腎機能・肝機能はプロファイルから取ります。</p>
     </details>
   </section>
-  <div id="p-out"></div>
+  <div id="p-out" data-wide="side"></div>
   <details class="card more" id="m-box"><summary>薬剤の使用過多を判定する（ICHD-3 8.2）<span class="cnt" id="m-more-n"></span></summary>
     <div class="q" style="margin-top:8px"><span class="lb">頭痛のある日</span>
       <div class="chips">
@@ -465,7 +465,7 @@ details.more .cnt{font-size:13px}
     <div class="flags" id="x-flags"></div>
     <div class="bulk"><button type="button" data-bulk="x" data-a="0">該当なし（残りすべて）</button><button type="button" data-bulk="x" data-a="-1">やり直す</button></div>
   </section>
-  <div id="x-out"></div>
+  <div id="x-out" data-wide="side"></div>
   <details class="card more" id="x-box"><summary>一次性頭痛の見分け（ICHD-3）</summary>
     <div class="q" style="margin-top:8px"><span class="lb">発作1回の長さ</span>
       <div class="chips">
@@ -635,7 +635,7 @@ const $=id=>document.getElementById(id);
 const val=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:""};
 const num=id=>{const e=$(id);let v;if(e)v=parseFloat(e.value);else v=parseFloat(val(id));return isNaN(v)?null:v};
 const lab=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?(e.dataset.l||""):""};
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-13a";
 const ck=id=>{const e=$(id);return !!(e&&e.checked)};
 
 /* ============ カルテ用コピー（共通の ../karte-copy.js で組み立て・コピー） ============

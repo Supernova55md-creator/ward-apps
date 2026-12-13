@@ -244,3 +244,76 @@ function init(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+
+/* 広い画面（折りたたみ端末を開いた内側・iPad を横）：入力を左、結論・カルテ用コピー・結果を右に並べる
+   - 指で操作する画面で幅 840px 以上のときだけ（閉じた外側・iPhone・パソコン・Mac・カルテ端末は今のまま）。
+   - アプリ側は右に置きたい要素に data-wide="side" を付けるだけ（その要素の親が「場面」になる）。印のないアプリは何もしない。
+   - 場面の子要素を左右の入れ物へ移し、条件を外れたら元の順番に戻す（要素そのものを動かすので id・イベントは元のまま）。
+   - 本のように半開きのとき（horizontal-viewport-segments: 2、Chrome 138 以降）は、折り目で左右を分ける。 */
+(function(){
+"use strict";
+var framed=true;try{framed=window.self!==window.top;}catch(e){}
+if(framed||window.__wcWide||!window.matchMedia)return;window.__wcWide=1;
+var MQ=window.matchMedia("screen and (min-width:840px) and (pointer:coarse)");
+var css='html.wb-wide main,html.wb-wide header.top .brand,html.wb-wide nav.tabs{max-width:1160px!important}'
++'.wb-wcols{display:flex;align-items:flex-start;gap:16px;width:100%}'
++'.wb-wl,.wb-wr{flex:1 1 0;min-width:0}'
++'@media (horizontal-viewport-segments:2){'
++'.wb-wcols{gap:calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 16px)}'
++'.wb-wl{flex:0 0 calc(env(viewport-segment-width 0 0) - var(--wb-wx,0px) - 8px)}}'
++'@media print{.wb-wcols{display:block}}';
+var hosts=[],on=false;
+function setup(){
+  var marks=document.querySelectorAll('[data-wide="side"]');
+  for(var i=0;i<marks.length;i++){var p=marks[i].parentElement;if(p&&hosts.indexOf(p)<0)hosts.push(p);}
+  if(!hosts.length)return false;
+  var s=document.createElement("style");s.id="wbWideCss";s.textContent=css;document.head.appendChild(s);
+  return true;
+}
+function wrapper(host,cls){
+  var d=document.createElement("div");d.className=cls;
+  // 場面が縦並びの flex（gap あり）なら入れ物も同じ間隔にする。隠れた場面は display が none なので gap で見分ける
+  var cs=getComputedStyle(host),g=cs.rowGap;
+  if(g&&g!=="normal"&&cs.flexDirection!=="row"){d.style.display="flex";d.style.flexDirection="column";d.style.gap=g;}
+  return d;
+}
+function split(host){
+  if(host.__wbKids)return;
+  var kids=Array.prototype.slice.call(host.children);
+  host.__wbKids=kids;
+  var row=document.createElement("div");row.className="wb-wcols";
+  var l=wrapper(host,"wb-wl"),r=wrapper(host,"wb-wr");
+  kids.forEach(function(k){(k.getAttribute("data-wide")==="side"?r:l).appendChild(k);});
+  row.appendChild(l);row.appendChild(r);host.appendChild(row);
+}
+function join(host){
+  var kids=host.__wbKids;if(!kids)return;host.__wbKids=null;
+  var row=host.querySelector(":scope>.wb-wcols");
+  // 元の順番に戻す（入れ物の中でアプリが足した要素も、その入れ物の並びのまま後ろに戻す）
+  var extra=row?Array.prototype.slice.call(row.querySelectorAll(":scope>.wb-wl>*,:scope>.wb-wr>*")).filter(function(k){return kids.indexOf(k)<0;}):[];
+  kids.concat(extra).forEach(function(k){host.appendChild(k);});
+  if(row)row.remove();
+}
+function edge(){ // 半開きのとき、左列の始まり（画面の左端からの距離）を折り目の計算に使う
+  var h=hosts[0];if(!h)return;
+  document.documentElement.style.setProperty("--wb-wx",Math.max(0,Math.round(h.getBoundingClientRect().left))+"px");
+}
+function apply(){
+  var want=MQ.matches;
+  if(want===on){if(on)edge();return;}
+  on=want;
+  var y=window.scrollY;
+  document.documentElement.classList.toggle("wb-wide",on);
+  hosts.forEach(on?split:join);
+  if(on)edge();
+  window.scrollTo(0,y);
+  try{window.dispatchEvent(new Event("resize"));}catch(e){}
+}
+function init(){
+  if(!setup())return;
+  apply();
+  if(MQ.addEventListener)MQ.addEventListener("change",apply);else if(MQ.addListener)MQ.addListener(apply);
+  window.addEventListener("resize",function(){if(on)edge();});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();

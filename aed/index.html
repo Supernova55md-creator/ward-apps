@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="抗てんかん薬ナビ">
 <title>抗てんかん薬ナビ</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる（試行）"]]</script>
 <style>
 :root{
   --accent:#0e6b6b; --accent-ink:#fff; --accent-soft:#e3f2f1;
@@ -292,8 +293,8 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 </div>
 <!-- ===================== 重積 ===================== -->
 <div id="v-se" class="view">
-  <div id="se-res" style="display:flex;flex-direction:column;gap:8px"></div>
-  <div class="kc" id="se-kc"><button type="button" class="kc-btn" id="se-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="se-kct"></span></div>
+  <div id="se-res" data-wide="side" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="kc" id="se-kc" data-wide="side"><button type="button" class="kc-btn" id="se-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="se-kct"></span></div>
   <section class="card">
     <h2>発作が始まってから</h2>
     <div class="stg" id="se-stg">
@@ -308,7 +309,7 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
     <div class="bgl" id="se-bg"></div>
     <div class="wtin" id="se-wtq"><span>体重</span><input type="number" id="se-wt" data-wp="weight" inputmode="decimal" step="0.1" placeholder="kg"><span class="hint" style="margin:0">用量の計算に使います（プロファイルと共通）</span></div>
   </section>
-  <div id="se-out" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div id="se-out" data-wide="side" style="display:flex;flex-direction:column;gap:10px"></div>
   <details class="more" id="se-more">
     <summary>詳しく：呼吸・血圧・内服薬・怠薬・原因</summary>
     <div class="q"><span class="lb">呼吸</span><div class="chips">
@@ -349,8 +350,8 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 
 <!-- ===================== 開始（薬の選択） ===================== -->
 <div id="v-sel" class="view hidden">
-  <div class="verdict info" id="sel-v"><span class="pill" id="sel-vp">開始</span><div class="big" id="sel-vb">発作型を選ぶと候補が出ます</div><div class="sub" id="sel-vs"></div></div>
-  <div class="kc" id="sel-kc"><button type="button" class="kc-btn" id="sel-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sel-kct"></span></div>
+  <div class="verdict info" id="sel-v" data-wide="side"><span class="pill" id="sel-vp">開始</span><div class="big" id="sel-vb">発作型を選ぶと候補が出ます</div><div class="sub" id="sel-vs"></div></div>
+  <div class="kc" id="sel-kc" data-wide="side"><button type="button" class="kc-btn" id="sel-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sel-kct"></span></div>
   <section class="card">
     <h2>発作型</h2>
     <div class="q"><div class="chips">
@@ -367,7 +368,7 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
     <div class="bgl" id="sel-bg"></div>
   </section>
 
-  <div id="sel-res" style="display:flex;flex-direction:column;gap:12px">
+  <div id="sel-res" data-wide="side" style="display:flex;flex-direction:column;gap:12px">
   <div class="sumline" id="sel-sum"></div>
   <section class="card">
     <h2>候補（上ほど優先）</h2>
@@ -393,12 +394,12 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 
 <!-- ===================== 相互作用 ===================== -->
 <div id="v-ia" class="view hidden">
-  <div class="verdict info" id="ia-v"><span class="pill" id="ia-vp">判定</span><div class="big" id="ia-vb">薬を選ぶと判定が出ます</div></div>
-  <section class="card" id="ia-res">
+  <div class="verdict info" id="ia-v" data-wide="side"><span class="pill" id="ia-vp">判定</span><div class="big" id="ia-vb">薬を選ぶと判定が出ます</div></div>
+  <section class="card" id="ia-res" data-wide="side">
     <h2>判定</h2>
     <ul class="list" id="ia-out"></ul>
   </section>
-  <div class="kc" id="ia-kc"><button type="button" class="kc-btn" id="ia-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ia-kct"></span></div>
+  <div class="kc" id="ia-kc" data-wide="side"><button type="button" class="kc-btn" id="ia-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="ia-kct"></span></div>
   <section class="card">
     <h2>使っている（使う予定の）抗てんかん薬</h2>
     <div class="chips" id="ia-aed"></div>
@@ -428,8 +429,8 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
     <label class="chip"><input type="radio" name="sw-md" value="iv" data-s><span>静注→内服</span></label>
     <label class="chip"><input type="radio" name="sw-md" value="npo" data-s><span>内服できない</span></label>
   </div>
-  <div class="verdict info" id="sw-v"><span class="pill" id="sw-vp">切替</span><div class="big" id="sw-vb">現在の薬・切替先・量を入れるとスケジュールが出ます</div><div class="sub" id="sw-vs"></div></div>
-  <div class="kc" id="sw-kc"><button type="button" class="kc-btn" id="sw-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sw-kct"></span></div>
+  <div class="verdict info" id="sw-v" data-wide="side"><span class="pill" id="sw-vp">切替</span><div class="big" id="sw-vb">現在の薬・切替先・量を入れるとスケジュールが出ます</div><div class="sub" id="sw-vs"></div></div>
+  <div class="kc" id="sw-kc" data-wide="side"><button type="button" class="kc-btn" id="sw-kcb" disabled>カルテ用にコピー</button><span class="kc-t" id="sw-kct"></span></div>
   <div id="md-sw" style="display:flex;flex-direction:column;gap:12px">
   <section class="card">
     <h2>切替の設定</h2>
@@ -613,7 +614,7 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 <script src="../karte-copy.js"></script>
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-11b";
+const APP_VER="ver2_2026-12-13a";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="aed-nav-v1";
