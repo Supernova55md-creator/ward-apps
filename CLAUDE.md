@@ -46,7 +46,7 @@
 - 公開は main への push。反映後に公開版の表示と sw.js の版を確かめる。
 
 ## 6. カルテ端末版（毎回同時に作る）
-- どのアプリも、直したら院内共有フォルダ用の単体HTMLを同じ版で作る：python3 tools/karte.py <slug> <出力先>（出力は <title>_<APP_VER>.html〈APP_VER／APPVER が verN_YYYY-MM-DDx のとき。無ければ <title>.html〉、出力先の既定は ./karte-dist）。手で別に直さない。カルテ端末だけの処理は <slug>/src/karte_hook.py の hook(html, app) に書く（例：byomei）。外部ファイルを読む箇所は karte.py が警告するので、一緒に持ち込むか、その機能を使わない。
+- どのアプリも、直したら院内共有フォルダ用の単体HTMLを同じ版で作る：python3 tools/karte.py <slug> <出力先>（出力は版を付けない決まった名前 <title>.html〈2026-12-14〜。改訂しても名前が変わらず、院内では上書きするだけでリンクを直さずに済む。従来の <title>_<APP_VER>.html は --ver〉、出力先の既定は ./karte-dist）。版は画面の版表示（APP_VER）で確かめる。<title> を変えるとファイル名が変わるので、変えるときは --all で全アプリを作り直す。手で別に直さない。カルテ端末だけの処理は <slug>/src/karte_hook.py の hook(html, app) に書く（例：byomei）。外部ファイルを読む箇所は karte.py が警告するので、一緒に持ち込むか、その機能を使わない。
 - file:// で開き、pageerror がないこと、主な機能が動くこと、横長の画面で崩れないことを確かめる。
 - 院内申請（USB持ち込み）：院内申請の手順はリポジトリの外の指示書に書く。
 - 院内の情報を含むアプリ（院内内線 ext・外注検査 lab など）は、カルテ端末版でも平文にしない（暗号化データ方式のまま）。家族用のアプリ（study）はカルテ端末版を作らない。

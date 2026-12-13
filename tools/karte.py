@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """病棟ナビのアプリから、カルテ端末（院内共有フォルダ）用の単体HTMLを作る。全アプリ共通。
 
-使い方:  python3 tools/karte.py <slug> [出力フォルダ] [--link]
-        python3 tools/karte.py --all [出力フォルダ]
+使い方:  python3 tools/karte.py <slug> [出力フォルダ] [--link] [--ver]
+        python3 tools/karte.py --all [出力フォルダ] [--ver]
   例:    python3 tools/karte.py setsumei /tmp/karte
         python3 tools/karte.py --all /tmp/karte     （全アプリを一括。アプリ間リンクも付け替える）
-出力:   <出力フォルダ>/<アプリの<title>>_<版>.html  （既定の出力フォルダは ./karte-dist）
-        版は本体の APP_VER / APPVER（"verN_YYYY-MM-DDx"）。見つからなければ <title>.html
+出力:   <出力フォルダ>/<アプリの<title>>.html  （既定の出力フォルダは ./karte-dist）
+        ファイル名に版を付けない決まった名前（2026-12-14〜）。改訂しても名前が変わらないので、
+        院内では同じ名前のファイルを上書きするだけで、ほかのアプリやメニューからのリンクを直さずに済む。
+        版は本体の APP_VER / APPVER（"verN_YYYY-MM-DDx"）で、アプリ画面の版表示と、生成時の表示（wrote の行）で確かめる。
+        --ver（または環境変数 KARTE_VER_NAME=1）：従来どおり <title>_<版>.html で作る
 
 やること:
   - ../profile.js をインライン化（患者プロファイルの帯はそのまま動く。保存先はその端末のブラウザ）
@@ -17,7 +20,9 @@
   - <slug>/data.enc（暗号化データ：lab・ext）があれば、暗号化したまま埋め込み、fetch("data.enc") をその中身で返す
     （file:// でもパスフレーズ入力で復号できる。平文は出力に入らない）
   - --link / --all：アプリ内の ../<slug>/ へのリンクを、同じフォルダに置く相手のカルテ端末版ファイル名に書き換える
-    （--link は出力フォルダに今の版の相手ファイルがあるときだけ。相手が無ければ今の表示のまま）
+    （--link は出力フォルダに相手ファイルがあるときだけ。相手が無ければ今の表示のまま）
+    決まった名前なので、相手アプリを改訂してもこのリンクは変わらない。<title> を変えるとファイル名が変わるので、
+    そのときは全アプリを --all で作り直し、院内の旧名ファイルを片付ける
   - 外部ファイルを読む箇所が残っていれば警告する
   - <slug>/src/karte_hook.py があれば hook(html, app) を呼ぶ（アプリ独自の内蔵処理。例：byomei の文字認識）
 """
@@ -35,10 +40,22 @@ def all_slugs():
                   if d not in SKIP and os.path.isfile(os.path.join(ROOT, d, "index.html")))
 
 
+# ファイル名に版を付けるか（既定は付けない＝決まった名前）
+VER_NAME = os.environ.get("KARTE_VER_NAME") == "1"
+
+
+def title_of(html):
+    return re.search(r"<title>(.*?)</title>", html, re.S).group(1).strip()
+
+
+def ver_of(html):
+    m = VER_RE.search(html)
+    return m.group(1) if m else ""
+
+
 def out_name(html):
-    title = re.search(r"<title>(.*?)</title>", html, re.S).group(1).strip()
-    ver = VER_RE.search(html)
-    return re.sub(r'[\\/:*?"<>|]', "_", title) + ("_" + ver.group(1) if ver else "") + ".html"
+    ver = ver_of(html) if VER_NAME else ""
+    return re.sub(r'[\\/:*?"<>|]', "_", title_of(html)) + ("_" + ver if ver else "") + ".html"
 
 
 def name_of(slug):
@@ -144,7 +161,7 @@ def build(slug, outdir, links=None):
     os.makedirs(outdir, exist_ok=True)
     out = os.path.join(outdir, fname)
     open(out, "w", encoding="utf-8").write(html)
-    print("wrote", out, len(html), "bytes")
+    print("wrote", out, len(html), "bytes", ver_of(html) or "（版の表示なし）")
     if warn:
         print("  注意：外部ファイルを参照している箇所があります（単体では読めない可能性）：", ", ".join(warn))
     return out
@@ -153,6 +170,15 @@ def build(slug, outdir, links=None):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    if "--ver" in flags:
+        VER_NAME = True
+    # 決まった名前は <title> から作るので、<title> が同じアプリが2つあると上書きし合う。先に止める
+    seen = {}
+    for s_ in all_slugs():
+        seen.setdefault(name_of(s_), []).append(s_)
+    dup = {k: v for k, v in seen.items() if len(v) > 1}
+    if dup:
+        sys.exit("同じファイル名になるアプリがあります（<title> を変えてください）：" + "、".join("%s=%s" % (k, "・".join(v)) for k, v in dup.items()))
     if "--all" in flags:
         outdir = args[0] if args else os.path.join(ROOT, "karte-dist")
         lk = link_map()
