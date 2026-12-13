@@ -92,7 +92,7 @@ var css='.wsq-hit{outline:3px solid #E0A800!important;outline-offset:3px;border-
 +'.wsq-hit.wsq-out{outline-color:transparent!important}'
 +'#wsqNote{position:fixed;left:8px;right:8px;top:calc(var(--wb-h,env(safe-area-inset-top,0px)) + 6px);z-index:2147482998;max-width:560px;margin:0 auto;box-sizing:border-box;'
 +'display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;border:1.5px solid #E0A800;background:#FFF8E1;color:#4A3A00;'
-+'font:14px/1.45 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .4s}'
++'font:16px/1.45 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:opacity .4s}'
 +'#wsqNote .t{flex:1 1 auto;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
 +'#wsqNote b{font-weight:700}'
 +'#wsqNote button{flex:none;width:44px;height:44px;margin:-6px -2px -6px 0;border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer}'

@@ -48,9 +48,9 @@ var css=':root{--wb-sa:env(safe-area-inset-top,0px);--wb-h:calc('+BH+'px + var(-
 +'font:700 13.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}'
 +'#wbList .ch{font-size:20px;line-height:1;margin-top:-2px}'
 +'#wbBar #wcQrBtn,#wbBar #wcClrBtn{position:relative!important;top:auto!important;right:auto!important;left:auto!important;margin:0!important;box-shadow:none!important;height:34px;min-height:34px;box-sizing:border-box;flex:none;white-space:nowrap}'
-/* 押せる範囲：見た目は34pxのまま、::before を上下に5px広げて44px（帯の高さは変えない） */
+/* 押せる範囲：見た目は34pxのまま、::before を上下に6px広げて46px（帯の高さは変えない） */
 +'#wbList{position:relative}'
-+'#wbList::before,#wbBar #wcQrBtn::before,#wbBar #wcClrBtn::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;bottom:-5px}'
++'#wbList::before,#wbBar #wcQrBtn::before,#wbBar #wcClrBtn::before{content:"";position:absolute;left:-2px;right:-2px;top:-6px;bottom:-6px}'
 +'@media (prefers-color-scheme: dark){#wbBar{background:#1A1F23;border-bottom-color:#2E363C;color:#D5DEE5}#wbList{background:#1F2427;color:#D5DEE5;border-color:#6F808D}}'
 +'@media print{#wbBar{display:none!important}}';
 
