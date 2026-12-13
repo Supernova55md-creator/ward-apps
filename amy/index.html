@@ -464,10 +464,10 @@ function appLink(slug,name){return FILE&&!(window.KARTE_LINKS||{})[slug]?`${esc(
 const KC={};
 function setKC(k,spec,hint){KC[k]=spec;const b=$("#"+k+"-kcb");b.disabled=!spec;$("#"+k+"-kct").textContent=spec?"評価・方針の定型文をコピー":(hint||"");}
 const strip=h=>String(h).replace(/<span class="st v">照合<\/span>/g,"").replace(/<span class="st">未照合<\/span>/g,"（未照合）").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
-/* カルテ用コピー：薬は 一般名（商品名）。長い行（40字超）は括弧の補足を外し、まだ長ければ最初の「。」「／」まで（未照合は残す） */
+/* カルテ用コピー：薬は 一般名（商品名）。長い行（44字超）は括弧の補足を外し、まだ長ければ最初の「。」「／」まで（未照合は残す）。{t:"…"} は縮めない（薬名の行） */
 const KC_BRAND=true;
 const kb=k=>{const x=DR[k];return KC_BRAND?x.g+"（"+x.b.replace(/(配合皮下注|皮下注|点滴静注|カプセル|錠).*$/,"")+"）":x.g;};
-function kcS(h){let t=strip(h);if(t.length<=40)return t;const uv=t.includes("（未照合）");
+function kcS(h){if(h&&typeof h==="object")return strip(h.t);let t=strip(h);if(t.length<=44)return t;const uv=t.includes("（未照合）");
   let u=t;for(let i=0;i<3;i++)u=u.replace(/（(?!未照合）)[^（）]*）/g,"");u=u.replace(/\s+/g," ").trim();
   if(u.length>44){const m=u.search(/[。／]/);if(m>0)u=u.slice(0,m)+(uv&&!u.slice(0,m).includes("（未照合）")?"（未照合）":"");}
   return u;}
@@ -590,7 +590,7 @@ function rOrg(){
   el.innerHTML=V(cls,pill,esc(big),body);
   const oev=[fap?st[0]:null,nac&&nac.st?"心臓の病期（NAC 分類）：Stage "+nac.st+UV:null].filter(Boolean);
   const eye=E.length&&T!=="attrwt";
-  const opl=base?["神経所見（FAP stage・PND score・NIS）、神経伝導検査、起立試験","心電図・Holter・心エコー・NT-proBNP・トロポニン"+(T==="al"?"":"、骨シンチ（未検なら）"),"尿蛋白・eGFR"+(eye?"、眼科":"")+(T==="al"?"、血液内科で遊離軽鎖・Mayo 病期":"")]
+  const opl=base?["神経所見（FAP stage・PND・NIS）、神経伝導検査、起立試験","心電図・Holter・心エコー・NT-proBNP・トロポニン","尿蛋白・eGFR"+(eye?"、眼科":"")+(T==="al"?"、血液内科で遊離軽鎖・Mayo 病期":"、骨シンチ（未検なら）")]
     :["FAP stage・PND score を6か月ごと、神経伝導検査を年1回"+UV,"心電図・心エコー・NT-proBNP・トロポニンを6〜12か月ごと"+UV,"尿蛋白・eGFR"+(eye?"、眼科を年1回":"")+(T==="al"?"、血液内科で治療効果の判定":"")+UV];
   setKC("org",{subject:(T==="caa"?"脳アミロイド血管症":"アミロイドーシス")+"：臓器評価（"+TN[T]+"・"+(base?"初回評価":"経過観察")+"）",ev:oev,plan:opl});
 }
@@ -654,8 +654,9 @@ function rTx(){
   el.innerHTML=V(ok.length?"ok":"warn",TN[d.type]+"・"+[r.pn?"ニューロパチー":null,r.cm?"心筋症":null].filter(Boolean).join("＋"),esc(top.length?"候補："+top.join("／"):"国内承認の疾患修飾薬なし"),ul(pts)+'<div class="pre">'+ul(sea.map(esc))+'</div>'+refl(["jgl","isa","jcs","jcsdmt"]));
   L.innerHTML=r.list.length?'<div class="card"><h2>候補の一覧（国内承認薬）</h2><p class="mut">並べ方：候補 → 条件つき → 適応外。PN＝ニューロパチー、CM＝心筋症の適応。</p>'+r.list.map(x=>drugCard(x[0],x[1],x[2])).join("")+refl(["vyn","pmda","bey","amv","onp"])+'</div>':"";
   const tl=(ok.length?ok:cd).map(x=>kb(x[0])),tpl=[];
-  if(tl.length)tpl.push("候補："+tl.slice(0,2).join("、"));
-  if(tl.length>2)tpl.push("候補："+tl.slice(2,4).join("、")+(tl.length>4?" ほか"+(tl.length-4)+"剤":""));
+  const cl=ok.length?"候補：":"候補（条件つき）：";
+  if(tl.length)tpl.push({t:cl+tl.slice(0,2).join("、")});
+  if(tl.length>2)tpl.push({t:cl+tl.slice(2,4).join("、")+(tl.length>4?" ほか"+(tl.length-4)+"剤":"")});
   const tev=["病態："+[r.pn?"ニューロパチー":null,r.cm?"心筋症":null].filter(Boolean).join("・")+(d.fap?"、FAP stage "+d.fap:"")+(d.nyha?"、NYHA "+(d.nyha==="iv"?"Ⅳ":"Ⅰ〜Ⅲ"):""),
     d.cur&&d.cur!=="none"?"今の治療："+{stab:"TTR安定化薬",sil:"TTRサイレンサー",lt:"肝移植後"}[d.cur]:null,p.preg==="preg"?"妊娠中":null].filter(Boolean);
   setKC("tx",{subject:"アミロイドーシス：治療（"+TN[d.type]+"）",ev:tev,
@@ -749,7 +750,7 @@ function rSup(){
   const body='<div class="pre"><b>制度</b>'+ul(sys)+'</div><div class="pre"><b>遺伝</b>'+ul(gen)+'</div><div class="pre"><b>検査の予定</b>'+ul(lab)+'</div>'+refl(["nan","nank","mhlw","jgl"]);
   el.innerHTML=V(T==="attrv"&&d.fam==="y"?"warn":"info",TN[T],esc(T==="caa"?"支援：指定難病の対象外。障害・介護の制度と血圧管理":"指定難病28で医療費助成を申請"+(T==="attrv"?"・遺伝カウンセリングへ":"")),body);
   const sev=[T!=="caa"&&d.tx?"治療："+({none:"疾患修飾薬なし",stab:"TTR安定化薬",sil:"TTRサイレンサー",al:"AL の化学療法"}[d.tx]):null,T==="attrv"&&d.fam==="y"?"血縁者が相談・検査を希望":null].filter(Boolean);
-  const slab=T==="caa"?"CAA：血圧の管理、認知機能の経過":{stab:"TTR安定化薬：妊娠可能なら避妊（タファミジスは中止後1か月まで）",sil:"TTRサイレンサー：開始前と経過で血清ビタミンA、夜盲などの眼症状",al:"AL の化学療法：開始前に HBV、ダラツムマブ（ダラキューロ）投与前に輸血部へ連絡"+UV}[d.tx]||"神経：6か月ごとに FAP stage・PND・体重、年1回 神経伝導検査"+UV;
+  const slab=T==="caa"?"CAA：血圧の管理、認知機能の経過":{stab:"TTR安定化薬：妊娠可能なら避妊（タファミジスは中止後1か月まで）",sil:"TTRサイレンサー：開始前と経過で血清ビタミンA、夜盲などの眼症状",al:"AL：開始前に HBV、ダラツムマブ（ダラキューロ）投与前に輸血部へ連絡"+UV}[d.tx]||"神経：6か月ごとに FAP stage・PND・体重、年1回 神経伝導検査"+UV;
   const sgen=T==="attrv"?gen[d.fam==="y"?2:1]:gen[0];
   setKC("sup",{subject:(T==="caa"?"脳アミロイド血管症":"アミロイドーシス")+"：支援と検査予定"+(T==="caa"?"":"（"+TN[T]+"）"),ev:sev,plan:kcN(sev,[sys[0],sgen,slab])});
 }
