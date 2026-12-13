@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="二次予防ナビ">
 <title>脳卒中二次予防ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11c","抗血栓薬ナビへのリンクの名前をそろえる"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
 <style>
 :root{
   --accent:#4338ca; --accent-ink:#fff; --accent-soft:#eceafd;
@@ -359,7 +360,7 @@ textarea{font-size:16px}
     <tr><td>慢性期の高リスク例（主幹動脈狭窄・危険因子2つ以上）</td><td>シロスタゾール併用を長期に</td><td>CSPS.com</td></tr>
   </table></div>
   <p class="lead" style="margin:8px 0 0">アスピリン＋クロピドグレルを長く続けると再発は減らず出血が増える（MATCH・SPS3）。開始の判断（重症度・時間）は抗血栓薬ナビへ。</p>
-  <a class="xl" href="../atn/">抗血栓薬ナビ（DAPT・DOAC開始日）</a>
+  <a class="xl" href="../atn/">抗血栓薬ナビ（DAPT・DOAC・周術期）</a>
 </section>
 <section class="card">
   <h2>DOACの用量（心房細動）</h2>
@@ -401,6 +402,7 @@ textarea{font-size:16px}
 </div>
 </main>
 <div id="toast" role="status"></div>
+<script src="../karte-copy.js"></script>
 <script>
 var DICT=__DICT__;
 </script>
@@ -914,10 +916,8 @@ function copyText(short){
   L.push("（脳卒中二次予防ナビ "+APP_VER+" による補助判定）");
   return L.join("\n");
 }
-function copyStr(t){
-  function done(){toast("コピーしました");}
-  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fb();});}else fb();
-  function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(e){toast("コピーできませんでした");}document.body.removeChild(a);}
+function copyStr(t,btn){
+  WardCopy.copy(t,{button:btn});
 }
 
 /* ===================== 薬の手入力 ===================== */
@@ -1007,8 +1007,8 @@ document.addEventListener("click",function(e){
   if(t.dataset.del!=null){S.meds.splice(+t.dataset.del,1);render();return;}
   if(t.dataset.add!=null){var d=SUG[+t.dataset.add];if(d&&addMed(d,null)){$("mq").value="";$("msug").innerHTML="";render();toast(d[0]+"を足しました");}return;}
   if(t.dataset.dom!=null){var el=$("dom"+t.dataset.dom);if(el)el.scrollIntoView({block:"start",behavior:"smooth"});return;}
-  if(t.id==="copyBtn"){copyStr(copyText(false));return;}
-  if(t.id==="copyShort"){copyStr(copyText(true));return;}
+  if(t.id==="copyBtn"){copyStr(copyText(false),t);return;}
+  if(t.id==="copyShort"){copyStr(copyText(true),t);return;}
   if(t.id==="parseBtn"){runParse($("txt").value);return;}
   if(t.id==="txtClr"){$("txt").value="";$("hitCard").hidden=true;PARSED=null;return;}
   if(t.id==="applyBtn"){apply();return;}

@@ -11,7 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="抗血栓薬ナビ">
-<title>抗血栓薬ナビ（脳卒中二次予防）</title>
+<title>抗血栓薬ナビ（DAPT・DOAC・周術期）</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-11c","名前を「抗血栓薬ナビ（DAPT・DOAC・周術期）」に"]]</script>
 <style>
 :root{
   /* 抗血栓＝藍紫。DAPT（橙）・抗凝固（青）で薬効群を色分け。縦1カラム、上部タブで4場面を切替 */
@@ -227,9 +228,9 @@ button.go{font-size:16px;min-height:44px}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>抗血栓薬ナビ</h1><small>脳卒中二次予防</small></div>
+  <div class="brand"><h1>抗血栓薬ナビ</h1><small>DAPT・DOAC・周術期</small></div>
   <nav class="tabs" role="tablist" aria-label="場面">
-    <a class="tablink" href="../rpt/">rt-PA<br>血栓回収↗</a>
+    <a class="tablink" href="../rpt/" title="再開通療法 適応チェッカー" aria-label="再開通療法 適応チェッカー">rt-PA<br>血栓回収↗</a>
     <button type="button" role="tab" data-v="dapt" aria-selected="true">DAPT</button>
     <button type="button" role="tab" data-v="doac" aria-selected="false">DOAC<br>開始</button>
     <button type="button" role="tab" data-v="peri" aria-selected="false">周術期</button>
@@ -404,7 +405,7 @@ button.go{font-size:16px;min-height:44px}
 
 <script src="../karte-copy.js"></script>
 <script>
-const APP_VER="ver2_2026-12-11b";
+const APP_VER="ver2_2026-12-11c";
 try{document.getElementById("appVer").textContent=APP_VER;}catch(e){}
 /* カルテ用コピーの薬名：「一般名（商品名）」。false で一般名だけ */
 const KC_BRAND=true;

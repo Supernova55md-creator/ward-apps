@@ -47,7 +47,10 @@ var css=':root{--wb-sa:env(safe-area-inset-top,0px);--wb-h:calc('+BH+'px + var(-
 +'#wbList{display:inline-flex;align-items:center;gap:2px;height:34px;box-sizing:border-box;padding:0 12px 0 8px;border-radius:999px;border:1.5px solid #9AA8B4;background:#fff;color:#2B3A48;'
 +'font:700 13.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}'
 +'#wbList .ch{font-size:20px;line-height:1;margin-top:-2px}'
-+'#wbBar #wcQrBtn,#wbBar #wcClrBtn{position:static!important;top:auto!important;right:auto!important;left:auto!important;margin:0!important;box-shadow:none!important;height:34px;min-height:34px;box-sizing:border-box;flex:none;white-space:nowrap}'
++'#wbBar #wcQrBtn,#wbBar #wcClrBtn{position:relative!important;top:auto!important;right:auto!important;left:auto!important;margin:0!important;box-shadow:none!important;height:34px;min-height:34px;box-sizing:border-box;flex:none;white-space:nowrap}'
+/* 押せる範囲：見た目は34pxのまま、::before を上下に5px広げて44px（帯の高さは変えない） */
++'#wbList{position:relative}'
++'#wbList::before,#wbBar #wcQrBtn::before,#wbBar #wcClrBtn::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;bottom:-5px}'
 +'@media (prefers-color-scheme: dark){#wbBar{background:#1A1F23;border-bottom-color:#2E363C;color:#D5DEE5}#wbList{background:#1F2427;color:#D5DEE5;border-color:#6F808D}}'
 +'@media print{#wbBar{display:none!important}}';
 

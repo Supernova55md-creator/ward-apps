@@ -12,6 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>アミロイドーシスナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11c","リンクの名前と表記（用語）をそろえる"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -387,7 +388,7 @@ table.tb td:first-child{font-weight:700}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-11c";
 const KEY="amy-v1";
 const FILE=location.protocol==="file:";
 const $=s=>document.querySelector(s);
@@ -430,7 +431,7 @@ const DR={
  aco:{g:"アコラミジス塩酸塩",b:"ビヨントラ錠400mg",cls:"安定化薬",pn:0,cm:1,
   dose:"心筋症：1回800 mg（2錠）を1日2回",ver:"v",
   ind:"トランスサイレチン型心アミロイドーシス（野生型及び変異型）",
-  cau:"NYHA Ⅳ度・肝移植後の患者では有効性・安全性が確立していない。ニューロパチーの適応はない"},
+  cau:"NYHA Ⅳ・肝移植後の患者では有効性・安全性が確立していない。ニューロパチーの適応はない"},
  vut:{g:"ブトリシランナトリウム",b:"アムヴトラ皮下注25mgシリンジ",cls:"サイレンサー（siRNA）",pn:1,cm:1,
   dose:"25 mgを3か月に1回皮下注",ver:"v",
   ind:"①トランスサイレチン型家族性アミロイドポリニューロパチー ②トランスサイレチン型心アミロイドーシス（野生型及び変異型、2025年6月追加）",
@@ -597,7 +598,7 @@ function txEval(d,p){
       if(pn&&!okPn&&T==="attrv")why.push("ニューロパチーの適応はない");
       if(okPn&&d.fap==="3"){rk="cd";why.push("FAP stage 3 では効果の根拠が乏しい"+UV);}
       if(okPn&&!cm&&d.fap==="2"&&x.cls==="安定化薬")why.push("海外では：歩行に補助が要る段階ではサイレンサーを優先する考え");
-      if(okCm&&d.nyha==="iv"){rk="cd";why.push(k==="aco"?"NYHA Ⅳ度では有効性・安全性が確立していない（電子添文）":"NYHA Ⅳ度では効果の根拠が乏しい"+UV);}
+      if(okCm&&d.nyha==="iv"){rk="cd";why.push(k==="aco"?"NYHA Ⅳでは有効性・安全性が確立していない（電子添文）":"NYHA Ⅳでは効果の根拠が乏しい"+UV);}
       if(k==="aco"&&d.cur==="lt"){rk="cd";why.push("肝移植後の有効性・安全性は確立していない（電子添文）");}
       if(okCm)why.push("心筋症への導入は日本循環器学会の認定施設・医師で");
       if(k==="taf20"&&pn&&cm)why.push("両方あるときの用量は電子添文・循環器と確認（ニューロパチー 20 mg・心筋症 80 mg）");
@@ -636,7 +637,7 @@ function rTx(){
   pts.push("安定化薬とサイレンサーの併用の上乗せ効果は確立していない"+UV);
   if(r.list.some(x=>DR[x[0]].cls.startsWith("サイレンサー")&&x[1]!=="ng"))pts.push("サイレンサーを使うなら<b>ビタミンAの補充</b>（推奨量。パチシランは1日約2,500 IU、超えない"+VV+"）");
   if(d.type==="attrv")pts.push("<b>肝移植</b>：ATTRv（特に早期発症型）で行われてきたが、疾患修飾薬が出てからは位置づけが小さい。移植後も心・眼・中枢の病変が進むことがある"+UV);
-  if(p.preg==="preg"||p.preg==="lact")pts.push("妊娠・授乳中："+appLink("preg","妊娠・授乳ナビ")+"で薬ごとに確認");
+  if(p.preg==="preg"||p.preg==="lact")pts.push("妊娠・授乳中："+appLink("preg","妊娠・授乳と神経疾患薬ナビ")+"で薬ごとに確認");
   const sea=["海外では（ISA 2026）：タファミジス・ブトリシランはニューロパチーと心筋症の両方、パチシラン・エプロンテルセン・ジフルニサルはニューロパチーだけ、アコラミジスは心筋症だけの位置づけ。エプロンテルセン・ジフルニサルは国内では候補にしない"];
   el.innerHTML=V(ok.length?"ok":"warn",TN[d.type]+"・"+[r.pn?"ニューロパチー":null,r.cm?"心筋症":null].filter(Boolean).join("＋"),esc(top.length?"候補："+top.join("／"):"国内承認の疾患修飾薬なし"),ul(pts)+'<div class="pre">'+ul(sea.map(esc))+'</div>'+refl(["jgl","isa","jcs","jcsdmt"]));
   L.innerHTML=r.list.length?'<div class="card"><h2>候補の一覧（国内承認薬）</h2><p class="mut">並べ方：候補 → 条件つき → 適応外。PN＝ニューロパチー、CM＝心筋症の適応。</p>'+r.list.map(x=>drugCard(x[0],x[1],x[2])).join("")+refl(["vyn","pmda","bey","amv","onp"])+'</div>':"";
@@ -720,9 +721,9 @@ function rSup(){
   } else if(T==="attrwt")gen.push("ATTRwt は遺伝しない（TTR遺伝子に病的変異がないことを確認しておく）");
   else if(T==="al")gen.push("AL は遺伝しない");
   else gen.push("孤発性 CAA の遺伝カウンセリングは通常不要。若年・家族歴があれば遺伝性 CAA（APP 変異など）を考え、遺伝の専門外来へ");
-  if(d.tx==="stab")lab.push("TTR安定化薬：決まった血液検査の予定は少ない。心筋症は循環器の予定で（心エコー・NT-proBNP）。妊娠可能なら避妊（タファミジスは中止後1か月まで、"+appLink("preg","妊娠・授乳ナビ")+"）");
+  if(d.tx==="stab")lab.push("TTR安定化薬：決まった血液検査の予定は少ない。心筋症は循環器の予定で（心エコー・NT-proBNP）。妊娠可能なら避妊（タファミジスは中止後1か月まで、"+appLink("preg","妊娠・授乳と神経疾患薬ナビ")+"）");
   if(d.tx==="sil")lab.push("TTRサイレンサー：開始前と経過で血清ビタミンA（補充の確認）、夜盲などの眼症状を問う。パチシランは毎回の前投薬と Infusion reaction の観察"+VV+"、ブトリシランは注射部位反応");
-  if(d.tx==="al")lab.push("AL の化学療法：開始前に HBV（HBs抗原・HBc抗体・HBs抗体）、ダラツムマブ投与前に輸血部へ連絡（不規則抗体の検査に干渉）、ボルテゾミブで帯状疱疹の予防・末梢神経障害の悪化に注意"+UV+"。予定は "+appLink("scr","治療開始前スクリーニング"));
+  if(d.tx==="al")lab.push("AL の化学療法：開始前に HBV（HBs抗原・HBc抗体・HBs抗体）、ダラツムマブ投与前に輸血部へ連絡（不規則抗体の検査に干渉）、ボルテゾミブで帯状疱疹の予防・末梢神経障害の悪化に注意"+UV+"。予定は "+appLink("scr","治療開始前スクリーニング・定期検査ナビ"));
   if(T!=="caa"){lab.push("神経：6か月ごとに FAP stage・PND・体重、年1回 神経伝導検査"+UV);lab.push("心臓：6〜12か月ごとに心電図・心エコー・NT-proBNP・トロポニン"+UV);if(T==="attrv")lab.push("眼科：年1回"+UV);lab.push("腎：尿蛋白・eGFR");}
   else lab.push("CAA：血圧の管理、認知機能の経過。抗Aβ抗体薬を考えるときは MRI（SWI・T2*）を先に");
   const body='<div class="pre"><b>制度</b>'+ul(sys)+'</div><div class="pre"><b>遺伝</b>'+ul(gen)+'</div><div class="pre"><b>検査の予定</b>'+ul(lab)+'</div>'+refl(["nan","nank","mhlw","jgl"]);

@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="紹介状">
 <title>紹介状アシスト</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11d","コピーを電子カルテ向けの共通部品に"]]</script>
+<script src="../karte-copy.js"></script>
 <style>
 :root{
   /* 紹介状アシスト＝藍 */
@@ -327,7 +329,7 @@ nav.tabs button{font-size:13px}
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-11d";
 const MODE=(location.protocol==="file:")?"karte":"pwa";
 const DKEY="shokai-draft-v1", SKEY="shokai-set-v1";
 const $=id=>document.getElementById(id);
@@ -955,11 +957,8 @@ function onChange(k){
 $("out").addEventListener("input",()=>{outDirty=true;$("dirty").classList.add("on");$("cnt").textContent=$("out").value.length+"字";});
 $("regen").addEventListener("click",()=>{outDirty=false;update();toast("入力から作り直しました");});
 $("abbr").addEventListener("change",()=>update());
-$("copy").addEventListener("click",async()=>{
-  const t=$("out").value;let ok=false;
-  try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}
-  if(!ok){try{const ta=$("out");ta.focus();ta.select();ok=document.execCommand("copy");ta.setSelectionRange(0,0);}catch(e){}}
-  toast(ok?"コピーしました。カルテの自由記載欄に貼ってください":"コピーできませんでした。文面を選んでコピーしてください");
+$("copy").addEventListener("click",()=>{
+  WardCopy.copy($("out").value,{done:"コピーしました。カルテの自由記載欄に貼ってください"});
 });
 $("jump").addEventListener("click",()=>$("outCard").scrollIntoView({behavior:"smooth"}));
 $("setReset").addEventListener("click",()=>{SET=Object.assign({},SDEF);saveSet();document.querySelectorAll("[data-s]:not(.chips)").forEach(el=>el.value=SET[el.dataset.s]);syncChips();update();toast("初期値に戻しました");});

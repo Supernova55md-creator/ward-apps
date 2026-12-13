@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MMTナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
+<script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#6B4FA0">
 <link rel="icon" href="icon-192.png">
@@ -319,7 +321,7 @@ nav.tabs button{font-size:13px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 /* 分布パターンの判定。g(id,side) はグレード数値（未入力は null）。本書の臨床的事項・コラムに基づく */
 const PATTERNS=(function(){
   const S=[["R","右"],["L","左"]];
@@ -625,7 +627,7 @@ function renderTxt(){
   const pats=patterns(); if(pats.length) t+="\n\n分布："+pats.map(p=>p.replace(/<[^>]+>/g,"")).join(" / ");
   $("#txtOut").value=ids.length?t:"";
 }
-$("#copyTxt").addEventListener("click",async()=>{renderTxt();const v=$("#txtOut").value;if(!v){toast("記録がありません");return;}try{await navigator.clipboard.writeText(v);toast("コピーしました");}catch(e){$("#txtOut").select();document.execCommand&&document.execCommand("copy");toast("コピーしました");}});
+$("#copyTxt").addEventListener("click",async()=>{renderTxt();const v=$("#txtOut").value;if(!v){toast("記録がありません");return;}WardCopy.copy(v,{button:$("#copyTxt")});});
 
 /* ---------- 5 総論 ---------- */
 function renderGen(){

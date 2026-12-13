@@ -42,6 +42,7 @@
 - 場面名・見出し・薬を足したり変えたりしたら、node tools/search_index.js <slug> で中身検索の索引（search-index.json）を作り直す。
 - アイコン（icon-192.png・icon-512.png・apple-touch-icon.png）を差し替えたら、VERSION に加えて sw.js の ICON_REV も上げる（上げないと更新時に前の版のアイコンを写して使う）。
 - 共通ファイル（入口 index.html・manifest.webmanifest・sw.js・README.md・profile.js・share.js・bar.js・blocks/wc-sum.html・tools/karte.py）は、書く直前に main の最新を取り直し、必要な行だけ足す。別のセッションが同時に直していることが多い。
+- 公開の前に python3 tools/link_check.py（アプリ間リンクの先と名前、wc-log）を回し、エラーを0にする。
 - 公開は main への push。反映後に公開版の表示と sw.js の版を確かめる。
 
 ## 6. カルテ端末版（毎回同時に作る）

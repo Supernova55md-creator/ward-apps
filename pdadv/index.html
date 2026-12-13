@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PD助言">
 <title>PD生活アドバイスナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11d","コピーを電子カルテ向けの共通部品に"]]</script>
+<script src="../karte-copy.js"></script>
 <style>
 :root{
   --accent:#0f766e; --accent-ink:#fff; --accent-soft:#e3f4f1;
@@ -287,7 +289,7 @@ nav.bottom{gap:4px}
 
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-11d";
 const LS="pdadv-v1";
 document.getElementById("appVer").textContent=APP_VER;
 function $(s,r){return (r||document).querySelector(s);}
@@ -885,7 +887,7 @@ function buildMemo(){
   L.push("生活指導の用紙を渡して説明"+(inc.length?"（"+inc.join("・")+"）":"（毎日の基本）"));
   $("#memo").textContent=L.join("\n");
 }
-$("#copyMemo").addEventListener("click",async()=>{const t=$("#memo").textContent;try{await navigator.clipboard.writeText(t);toast("コピーしました");}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("コピーしました");}catch(e2){toast("コピーできませんでした");}ta.remove();}});
+$("#copyMemo").addEventListener("click",()=>{WardCopy.copy($("#memo").textContent,{button:$("#copyMemo")});});
 
 /* ---------- 印刷 ---------- */
 function buildPrint(preview){

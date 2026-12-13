@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="自律神経ナビ">
 <title>自律神経症状ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
+<script src="../karte-copy.js"></script>
 <style>
 :root{
   /* 自律神経＝深いティール。便秘・排尿・起立性低血圧を1本で */
@@ -526,7 +528,7 @@ table.tb th{font-size:13px}
 <script>
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 var KEY="ans-v1";
 try{document.getElementById("appVer").textContent=APP_VER;}catch(e){}
 var FILE=location.protocol==="file:";
@@ -965,12 +967,7 @@ function copyText(){
   L.push("（自律神経症状ナビ "+APP_VER+" による補助判定）");
   return L.join("\n");
 }
-function copyStr(s){
-  function ok(){toast("コピーしました");}
-  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(s).then(ok,fb);return;}}catch(e){}
-  fb();
-  function fb(){var t=document.createElement("textarea");t.value=s;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");ok();}catch(e){toast("コピーできませんでした");}t.remove();}
-}
+function copyStr(s,btn){WardCopy.copy(s,{button:btn});}
 
 /* ---------- イベント ---------- */
 document.addEventListener("click",function(e){
@@ -988,7 +985,7 @@ document.addEventListener("click",function(e){
   if(t.id==="tPrint"){document.querySelectorAll('[data-pane="t"] details').forEach(function(d){d.open=true;});setTimeout(function(){window.print();},100);return;}
   if(t.id==="xNone"){S.x.d=[];render();return;}
   if(t.id==="oClr"){["s1","d1","h1","s2","d2","h2"].forEach(function(k){S.o[k]="";});render();return;}
-  if(t.id==="copyAll"){copyStr(copyText());return;}
+  if(t.id==="copyAll"){copyStr(copyText(),t);return;}
   if(t.id==="forceUpdate"){toast("最新版を確認しています…");
     (function(){var p=Promise.resolve();try{if("serviceWorker" in navigator)p=navigator.serviceWorker.getRegistration("../").then(function(r){if(r)return r.update();}).catch(function(){});}catch(x){}
       p.then(function(){return fetch(location.href,{cache:"reload"});}).then(function(){setTimeout(function(){location.reload();},800);},function(){toast("通信できないため更新を確認できません");});})();return;}

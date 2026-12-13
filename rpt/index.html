@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="再開通ナビ">
 <title>再開通療法 適応チェッカー（rt-PA・血栓回収）</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11c","コピーのボタン名を「カルテ用にコピー」に、NIHSS評価へのリンク名を直す"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
 <style>
 :root{
   /* 再開通＝深紅。IVT（青）・EVT（緑）で治療を色分け。縦1カラム、上部タブで4画面 */
@@ -237,7 +237,7 @@ textarea.out{font-size:16px}
   <div class="grid">
     <label class="f"><span>年齢</span><input type="number" id="age" inputmode="numeric" min="0" max="110"></label>
     <label class="f"><span>発症前 mRS</span><select id="mrs"><option value="">未入力</option><option value="0">0 症状なし</option><option value="1">1 症状はあるが障害なし</option><option value="2">2 軽度の障害</option><option value="3">3 中等度の障害（歩行は介助不要）</option><option value="4">4 中等度〜重度（歩行に介助）</option><option value="5">5 重度（寝たきり）</option></select></label>
-    <label class="f"><span>NIHSS <a href="../nih/" style="font-size:12px">評価アプリ</a></span><input type="number" id="nihss" inputmode="numeric" min="0" max="42"></label>
+    <label class="f"><span>NIHSS <a href="../nih/" style="font-size:12px">NIHSS評価へ</a></span><input type="number" id="nihss" inputmode="numeric" min="0" max="42"></label>
     <label class="f"><span>体重（kg）</span><input type="number" id="wt" data-wp="weight" inputmode="decimal" min="20" max="200" step="0.5"></label>
   </div>
   <label class="chk hidden" id="disWrap"><input type="checkbox" id="disabling"><span>NIHSS 5以下だが<b>機能障害性の症状</b>がある（失語、半盲、無視、歩行・起立不能、上肢挙上不能など、このまま残ると日常生活に支障）</span></label>
@@ -301,7 +301,7 @@ textarea.out{font-size:16px}
   <section class="card">
     <h2>カルテ用サマリー</h2>
     <textarea class="out" id="note" readonly></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="btnCopy">コピー</button><button type="button" class="btn" data-go="eff">効果とリスクを見る</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" id="btnCopy">カルテ用にコピー</button><button type="button" class="btn" data-go="eff">効果とリスクを見る</button></div>
   </section>
   <section class="card fine">
     <p>判定は日本脳卒中学会『脳卒中治療ガイドライン2021［改訂2025］』『静注血栓溶解（rt-PA）療法 適正治療指針 第三版（2023年9月追補）』と主要RCTの適格基準に基づく目安です。推奨度は推奨文の表現（勧められる＝A、妥当＝B、考慮しても良い＝C）に対応させています。最終判断は施設のプロトコルと担当医の判断で行ってください。</p>
@@ -345,7 +345,7 @@ textarea.out{font-size:16px}
 <script src="../karte-copy.js"></script>
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-11c";
 const $=id=>document.getElementById(id);
 const KEY="rpt-nav-v1";
 const PM=id=>"https://pubmed.ncbi.nlm.nih.gov/"+id+"/";

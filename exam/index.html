@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>神経診察チェック</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
+<script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1F7A8C">
 <link rel="icon" href="icon-192.png">
@@ -303,7 +305,7 @@ nav.tabs button{font-size:13px;min-height:44px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 (function(){
 "use strict";
 var KEY="neuroExam.v1", OKEY="neuroExam.opt.v1", LKEY="lesionNavi.v1";
@@ -689,11 +691,7 @@ function show(v){
   window.scrollTo(0,0);
 }
 function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on");},1800);}
-function copyText(txt){
-  function fb(){var ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.top="-1000px";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);toast(ok?"コピーしました":"コピーできませんでした。長押しで選択してください");}
-  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(function(){toast("コピーしました");},fb);return;}}catch(e){}
-  fb();
-}
+function copyText(txt,btn){WardCopy.copy(txt,{button:btn});}
 
 $("secs").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
@@ -736,7 +734,7 @@ $("btnNext").addEventListener("click",function(){
   show("v-exam");var d=$("sec-"+it.g);d.open=true;st.open[it.g]=1;save();
   var el=$("it-"+it.id);setTimeout(function(){el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");},60);
 });
-document.addEventListener("click",function(e){var b=e.target.closest("button[data-copy]");if(!b)return;var id=b.getAttribute("data-copy");copyText(id==="outTxt"?$("outTxt").value:$(id).textContent);});
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-copy]");if(!b)return;var id=b.getAttribute("data-copy");copyText(id==="outTxt"?$("outTxt").value:$(id).textContent,b);});
 $("btnRegen").addEventListener("click",function(){buildChart();toast("入力から作り直しました");});
 $("optAb").addEventListener("change",function(){opt.ab=this.checked;saveOpt();buildChart();});
 $("optUn").addEventListener("change",function(){opt.un=this.checked;saveOpt();buildChart();});

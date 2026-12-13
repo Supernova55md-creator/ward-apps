@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="肢体不自由ナビ">
 <title>肢体不自由 等級判定ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11d","コピーを電子カルテ向けの共通部品に"]]</script>
+<script src="../karte-copy.js"></script>
 <style>
 :root{
   --accent:#35506b; --accent-ink:#fff; --accent-soft:#e6edf4;
@@ -582,7 +584,7 @@ details>summary{min-height:44px}
 <div id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11c";
+const APP_VER="ver1_2026-12-11d";
 const KEY="shi-nav-v1";
 const $=id=>document.getElementById(id);
 const IDX={1:18,2:11,3:7,4:4,5:2,6:1,7:0.5};
@@ -1013,15 +1015,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(b.dataset.s){S.jside=b.dataset.s;renderAll();return}
  const tri=b.closest("[data-adl]");if(tri){const id=tri.dataset.adl;S.adl=S.adl||{};S.adl[id]=S.adl[id]===b.dataset.v?"":b.dataset.v;renderAll();return}
  if(b.id==="adlAllO"){ADL.forEach(a=>{if(!S.adl[a[0]])S.adl[a[0]]="○"});renderAll();toast("未入力の項目を○にしました");return}
- if(b.dataset.cp!=null){const x=window._s1[+b.dataset.cp];copy(x[1]);return}
+ if(b.dataset.cp!=null){const x=window._s1[+b.dataset.cp];copy(x[1],b);return}
  if(b.id==="forceUpdate"){(async()=>{toast("最新版を確認しています…");
   try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(x){}
   try{await fetch(location.href,{cache:"reload"});}catch(x){toast("通信できないため更新を確認できません");return;}
   setTimeout(()=>location.reload(),800);})();return}
- if(b.id==="copyAll"||b.dataset.act==="copyAll"){copy(window._s1.map(x=>"【"+x[0]+"】\n"+x[1]).join("\n\n"));return}
+ if(b.id==="copyAll"||b.dataset.act==="copyAll"){copy(window._s1.map(x=>"【"+x[0]+"】\n"+x[1]).join("\n\n"),b);return}
 });
-function copy(t){const done=()=>toast("コピーしました");if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,()=>fb())}else fb();
- function fb(){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("コピーできませんでした")}ta.remove()}}
+function copy(t,btn){WardCopy.copy(t,{button:btn})}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2600)}
 
 /* ---------- 写真から読み込み（claude.ai 版のみ。PWA では非表示） ---------- */

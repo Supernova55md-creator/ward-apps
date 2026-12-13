@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="経管栄養">
 <title>経管栄養 漸増指示</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に、ボタン名を「カルテ用にコピー」に"]]</script>
+<script src="../karte-copy.js"></script>
 <style>
 :root{
   /* 経管栄養＝琥珀 */
@@ -287,7 +289,7 @@ table.tl td small{font-size:13px}
   <section class="card" id="outCard">
     <h2>6. カルテ用の指示文</h2>
     <div class="rowbtn">
-      <button type="button" class="btn pri" id="copyBtn">コピー</button>
+      <button type="button" class="btn pri" id="copyBtn">カルテ用にコピー</button>
       <label class="chk" style="padding:0"><input type="checkbox" id="compact" data-s><span>短く（表だけ）</span></label>
     </div>
     <textarea id="out" rows="18" spellcheck="false"></textarea>
@@ -405,7 +407,7 @@ table.tl td small{font-size:13px}
 <div class="toast" id="toast" role="status"></div>
 <script>
 const MODE="pwa";
-const APP_VER="ver1_2026-12-11a";
+const APP_VER="ver1_2026-12-11b";
 const $=id=>document.getElementById(id);
 const KEY="tf-nav-v1", SKEY=(MODE==="pwa"?"tf-nav-set-v1":"tf-karte-set-v1");
 const PRODS=[
@@ -682,12 +684,7 @@ $("prod").addEventListener("change",()=>{const p=prodById($("prod").value);SET.p
 // --- 開始量で段階数の既定 ---
 document.querySelectorAll('input[name="st"]').forEach(e=>e.addEventListener("change",()=>{const m={q:"4",t:"3",h:"2",k10:"4",k5:"5"};if(m[e.value])$("nlv").value=m[e.value];}));
 // --- コピー ---
-$("copyBtn").addEventListener("click",()=>{
-  const t=$("out").value;
-  const done=()=>toast("コピーしました。カルテに貼り付けてください");
-  const fb=()=>{const ta=$("out");ta.focus();ta.select();try{ta.setSelectionRange(0,t.length);}catch(e){}let ok=false;try{ok=document.execCommand("copy");}catch(e){}ok?done():toast("自動でコピーできません。選択した状態でCtrl+Cしてください");};
-  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb();}catch(e){fb();}
-});
+WardCopy.bind($("copyBtn"),()=>$("out").value);
 $("out").addEventListener("input",()=>{outDirty=true;});
 // --- 保存（PWAのみ入力を保存） ---
 function save(){

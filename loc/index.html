@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>神経病巣局在ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
+<script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#D48A00">
 <link rel="icon" href="icon-192.png">
@@ -328,7 +330,7 @@ details.dict>div[style*="font-size:13px"],details.dict span[style*="font-size:11
 </div></nav>
 
 <script>
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-11c";
 (function(){
 "use strict";
 /* ---------------- 出典 ---------------- */
@@ -1247,10 +1249,7 @@ document.addEventListener("click",function(e){
 });
 (function(){var b=$("ddCopy");if(!b)return;b.addEventListener("click",function(){
   var t=$("ddTxt").value;if(!t)return;
-  function done(ok){$("ddMsg").textContent=ok?"コピーしました":"コピーできませんでした";setTimeout(function(){$("ddMsg").textContent="";},2000);}
-  function fb(){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.top="-1000px";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}ta.remove();done(ok);}
-  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){done(true);},fb);return;}}catch(e){}
-  fb();});})();
+  WardCopy.copy(t,{button:b,status:$("ddMsg")});});})();
 
 /* ---------------- 初期化 ---------------- */
 /* 神経学的検査チャート（院内アプリ）からの所見の受け取り：#import=<base64url JSON {f,m,sg}>。ハッシュはサーバーに送られない */

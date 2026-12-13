@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="脳炎鑑別ナビ">
 <title>自己免疫性脳炎・脳症 鑑別ナビ</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-11c","コピーのボタン名を「カルテ用にコピー（irAE）」に、表記をそろえる（か月）"]]</script>
 <style>
 /* Same base as 脂質異常症治療ナビ. Violet = neuroimmunology. */
 :root{
@@ -247,7 +248,7 @@ table.qt th{color:var(--muted);font-size:12px}
     <div class="chks" id="irConcBox"></div>
   </div>
     <div id="irArea"></div>
-    <div class="kc"><button type="button" class="kc-btn" id="ir-kcb" disabled>irAE としてコピー</button><span class="kc-t" id="ir-kct"></span></div>
+    <div class="kc"><button type="button" class="kc-btn" id="ir-kcb" disabled>カルテ用にコピー（irAE）</button><span class="kc-t" id="ir-kct"></span></div>
   </div>
 
   <h2 class="sec">結果を入れる</h2>
@@ -255,7 +256,7 @@ table.qt th{color:var(--muted);font-size:12px}
   <div class="card">
     <h2>経過と中核症状</h2>
     <div class="chks">
-      <label class="chk"><input type="checkbox" data-k="subacute"><span>3カ月未満で急速に進行<em>Graus：subacute onset（rapid progression of less than 3 months）</em></span></label>
+      <label class="chk"><input type="checkbox" data-k="subacute"><span>3か月未満で急速に進行<em>Graus：subacute onset（rapid progression of less than 3 months）</em></span></label>
       <label class="chk"><input type="checkbox" data-k="wm"><span>作業記憶障害（短期記憶の喪失）</span></label>
       <label class="chk"><input type="checkbox" data-k="loc"><span>意識レベル低下・嗜眠</span></label>
       <label class="chk"><input type="checkbox" data-k="pers"><span>人格変化</span></label>
@@ -335,7 +336,7 @@ table.qt th{color:var(--muted);font-size:12px}
     <div class="chks" style="margin-top:10px">
       <label class="chk"><input type="checkbox" data-k="excl"><span>他の原因を合理的に除外した<em>感染（HSV・VZV・ほか）、代謝・中毒、てんかん重積、腫瘍浸潤、血管炎、プリオン病など。「資料」の mimics 参照</em></span></label>
       <label class="chk"><input type="checkbox" data-k="exclDef"><span>ビッカースタッフ脳幹脳炎・ADEMの基準を満たさない</span></label>
-      <label class="chk"><input type="checkbox" data-k="immuno6"><span>発症6カ月以内に免疫療法を開始（予定を含む）<em>RITE2の項目</em></span><span class="pt">+2</span></label>
+      <label class="chk"><input type="checkbox" data-k="immuno6"><span>発症6か月以内に免疫療法を開始（予定を含む）<em>RITE2の項目</em></span><span class="pt">+2</span></label>
     </div>
   </div>
 
@@ -372,7 +373,7 @@ table.qt th{color:var(--muted);font-size:12px}
       <li><b>LGI1</b>：FBDS（1日に10〜360回）、低Na血症、発作期徐脈、立毛発作。FBDSの段階で治療すると認知障害への進展を防げる可能性。</li>
       <li><b>CASPR2</b>：ニューロミオトニア・疼痛・自律神経障害（モルヴァン症候群）。男性、胸腺腫。</li>
       <li><b>橋本脳症</b>：抗NAE抗体は特異度約90%・感度約50%の目安。MRI異常は少なく（約38%）、脳波の徐波化（約80%）・SPECT血流低下（約76%）が多い。小脳失調型（眼振が少ない）、CJD類似型、辺縁系脳炎型あり。PSL 10〜15mmへの減量時に再発が多い（米田）。</li>
-      <li><b>傍腫瘍性</b>：細胞内抗原抗体（Hu, Yo, Ma2など）は腫瘍随伴率が高く免疫療法の反応が乏しい。初回検索で腫瘍がなければ3〜6カ月後に再検し、以後6カ月ごとに4年（河内／EFNS）。</li>
+      <li><b>傍腫瘍性</b>：細胞内抗原抗体（Hu, Yo, Ma2など）は腫瘍随伴率が高く免疫療法の反応が乏しい。初回検索で腫瘍がなければ3〜6か月後に再検し、以後6か月ごとに4年（河内／EFNS）。</li>
       <li><b>ICI</b>：神経・筋irAEは1〜2%。MG・筋炎・心筋炎は同時発症しうるのでCK・トロポニン・心電図を確認（鈴木）。</li>
     </ul>
   </div>
@@ -422,7 +423,7 @@ table.qt th{color:var(--muted);font-size:12px}
 
 <script src="../karte-copy.js"></script>
 <script>
-var APP_VER="ver2_2026-12-11b";
+var APP_VER="ver2_2026-12-11c";
 (function(){
 "use strict";
 var KEY="aeNav.v1";
@@ -584,7 +585,7 @@ function graus(s){
   // Possible AE
   var pSupp=[["新規の局所CNS所見",s.focal],["説明できない痙攣",s.seizure],["髄液細胞数 >5/μL",s.csfCell],["MRIが脳炎を示唆",mriSug]];
   var pItems=[
-    {t:"3カ月未満の急速進行",y:!!s.subacute},
+    {t:"3か月未満の急速進行",y:!!s.subacute},
     {t:"作業記憶障害・意識変容・精神症状のいずれか",y:!!core},
     {t:"次の1つ以上："+pSupp.map(function(x){return x[0];}).join("／"),y:pSupp.some(function(x){return x[1];})},
     {t:"他の原因を合理的に除外",y:!!s.excl}
@@ -621,7 +622,7 @@ function graus(s){
   var labN=!!(s.eegAbn||s.eegTemp||s.csfCell||s.ocb);
   var pathA=ng>=4&&labN, pathB=ng>=3&&s.teratoma;
   var nItems=[
-    {t:"急速発症（3カ月未満）",y:!!s.subacute},
+    {t:"急速発症（3か月未満）",y:!!s.subacute},
     {t:"6症状群のうち "+ng+" 群（4群以上＋検査1つ、または3群＋奇形腫）",y:pathA||pathB},
     {t:"異常脳波 または 髄液細胞増多/OCB",y:labN||pathB},
     {t:"他の原因を合理的に除外",y:!!s.excl}
@@ -635,7 +636,7 @@ function graus(s){
   // seronegative probable
   var snSupp=[mriSug,!!(s.csfCell||s.ocb),!!s.biopsy].filter(Boolean).length;
   var snItems=[
-    {t:"3カ月未満の作業記憶障害・意識変容・精神症状",y:!!(s.subacute&&core)},
+    {t:"3か月未満の作業記憶障害・意識変容・精神症状",y:!!(s.subacute&&core)},
     {t:"典型的LE・ビッカースタッフ脳幹脳炎・ADEMを除外",y:!leMet&&!!s.exclDef},
     {t:"血清・髄液で既知の抗体が陰性",y:s.ab==="neg"},
     {t:"MRI異常／髄液（細胞増多・OCB・IgG index）／生検の炎症 のうち2つ以上（現在 "+snSupp+"）",y:snSupp>=2},
@@ -685,7 +686,7 @@ function ape2(s){
   ];
   var a=it.reduce(function(t,x){return t+(x[2]?x[1]:0);},0);
   var memb=s.ab==="nmdar"||s.ab==="surface";
-  var r2=[["発症6カ月以内に免疫療法開始",2,!!s.immuno6],["神経細胞膜抗体の検出",2,memb]];
+  var r2=[["発症6か月以内に免疫療法開始",2,!!s.immuno6],["神経細胞膜抗体の検出",2,memb]];
   var r=a+r2.reduce(function(t,x){return t+(x[2]?x[1]:0);},0);
   var flags=[];
   if(s.prodrome&&s.cancer5)flags.push("前駆症状は悪性腫瘍があるため加点していません。");
@@ -715,7 +716,7 @@ function advice(s,G){
   if(!s.excl)adv.push({c:"",h:"除外が未完了",b:"Graus基準はどの段階でも「他の原因の合理的除外」が必要。HSV PCRの結果まではアシクロビル併用を。"});
   if(G.possible.met&&!G.le.met&&!G.nmdarProb.met&&!G.nmdarDef.met&&s.ab==="")adv.push({c:"info",h:"Possible AE：抗体提出と一次治療の検討",b:"下の「提出する抗体」で病型に合う抗体を血清・髄液のペアで提出。感染を除外できれば結果を待たずに一次治療（メチルプレドニゾロン〈ソル・メドロール〉パルス、IVIg〈献血ヴェノグロブリンIH など〉、血漿交換）を検討。"});
   if(G.le.met||G.nmdarProb.met||G.nmdarDef.met)adv.push({c:"ok",h:"免疫療法の開始を優先",b:"抗体の種類が確定する前でも一次治療（メチルプレドニゾロン〈ソル・メドロール〉パルス、IVIg〈献血ヴェノグロブリンIH など〉、血漿交換）を開始してよい段階。腫瘍検索を並行（NMDARなら卵巣奇形腫、LEなら肺・胸腺・精巣）。"});
-  if(s.ab==="onco")adv.push({c:"crit2",h:"細胞内抗原抗体陽性",b:"高リスク抗体（Hu, Ma2, CV2など）は腫瘍随伴率が高い。腫瘍治療を最優先し、初回陰性なら3〜6カ月後に再検索。免疫療法の反応は乏しいことが多い。"});
+  if(s.ab==="onco")adv.push({c:"crit2",h:"細胞内抗原抗体陽性",b:"高リスク抗体（Hu, Ma2, CV2など）は腫瘍随伴率が高い。腫瘍治療を最優先し、初回陰性なら3〜6か月後に再検索。免疫療法の反応は乏しいことが多い。"});
   if(s.ici)adv.push({c:"info",h:"ICI使用中",b:"下の irAE で除外と同時irAEを確認。APE2は悪性腫瘍の項目で加点されるため、ICI患者での判別能は検証されていない。"});
   if(s.ab===""&&s.mri===""&&!s.csfCell&&!s.csfProt)adv.push({c:"",h:"MRI・髄液・脳波が未入力",b:"判定にはMRI（FLAIR・DWI・造影）、髄液（細胞数・蛋白・OCB・IgG index）、脳波が必要。"});
   return adv;
@@ -777,7 +778,7 @@ function renderGraus(s,G){
   h.push('<p style="margin:0 0 6px"><span class="pill '+(G.cls?"met":"no")+'">'+esc(G.level)+'</span>'+(isProv(s)?'<span class="prov">'+PROV+'</span>':'')+'</p>');
   [G.possible,G.le,G.nmdarProb,G.nmdarDef,G.sero,G.he].forEach(function(c){h.push(critHTML(c));});
   h.push('<details><summary>抗NMDAR 6症状群の内訳</summary><ul class="plain">'+G.nmdarProb.groups.map(function(x){return '<li>'+(x[1]?"✓ ":"・ ")+esc(x[0])+'</li>';}).join("")+'</ul><p class="hint">16歳未満は症状群の数の解釈に注意（原典）。奇形腫ありなら3群で probable。</p></details>');
-  h.push('<details><summary>ビッカースタッフ脳幹脳炎・ADEM（本アプリは判定しない）</summary><p><b>BBE（probable）</b>：4週以内に発症し12週以内にピーク、意識低下または腱反射亢進と、両側外眼筋麻痺・運動失調、他疾患の除外。抗GQ1b IgG陽性なら外眼筋麻痺が不完全でも definite。</p><p><b>ADEM</b>：初回の多巣性CNS事象で脳症を伴い、急性期MRIで1〜2cm超の境界不明瞭な白質病変を主体とする。発症3カ月以降に新病変なし。抗MOG抗体を測定。</p></details>');
+  h.push('<details><summary>ビッカースタッフ脳幹脳炎・ADEM（本アプリは判定しない）</summary><p><b>BBE（probable）</b>：4週以内に発症し12週以内にピーク、意識低下または腱反射亢進と、両側外眼筋麻痺・運動失調、他疾患の除外。抗GQ1b IgG陽性なら外眼筋麻痺が不完全でも definite。</p><p><b>ADEM</b>：初回の多巣性CNS事象で脳症を伴い、急性期MRIで1〜2cm超の境界不明瞭な白質病変を主体とする。発症3か月以降に新病変なし。抗MOG抗体を測定。</p></details>');
   h.push('<p class="src">出典：Graus F, et al. Lancet Neurol 2016;15:391-404（Panel 1–6）</p>');
   $("grausArea").innerHTML=h.join("");
 }
@@ -803,7 +804,7 @@ function renderIr(s){
   if(infl.length)h.push('<div class="alert info"><b>CNS炎症の客観的裏付けあり：'+esc(infl.join("・"))+'</b>除外が完了していれば、ICI関連脳炎として確度が高い（Guidon 2021の確実度分類の考え方。正式な判定は原典の各項目で）。</div>');
   else h.push('<div class="alert"><b>炎症の客観的裏付けなし</b>MRI・髄液・抗体がすべて陰性なら確度は低い（possible相当）。脳症の他原因を再検討。</div>');
   if(s.iciWk!=null){
-    if(s.iciWk<=12)h.push('<p class="hint">ICI開始 '+s.iciWk+' 週：神経irAEの多くが出る時期（開始後数カ月以内）。</p>');
+    if(s.iciWk<=12)h.push('<p class="hint">ICI開始 '+s.iciWk+' 週：神経irAEの多くが出る時期（開始後数か月以内）。</p>');
     else h.push('<p class="hint">ICI開始 '+s.iciWk+' 週：遅発例や中止後の発症もあるため時期だけで否定しない。</p>');
   }
   if(s.ici==="combo")h.push('<p class="hint">抗PD-1＋抗CTLA-4の併用は単剤より神経irAEが多い。</p>');
@@ -900,7 +901,7 @@ function renderAb(s){
   block("細胞内抗原抗体",intra,"免疫組織化学とイムノブロット（ラインブロット）の両方で確認。ラインブロットの弱い単独陽性は偽陽性がある。");
   block("その他・鑑別用",oth,"");
   h.push(baseCard());
-  if(intra.some(function(k){return RISK_HI.indexOf(k)>=0;}))h.push('<div class="alert"><b>腫瘍検索</b>胸腹骨盤CT → 陰性なら全身FDG-PET。女性は経腟超音波・骨盤MRI・マンモグラフィ、若年男性は精巣超音波。初回陰性なら3〜6カ月後、以後6カ月ごとに4年。</div>');
+  if(intra.some(function(k){return RISK_HI.indexOf(k)>=0;}))h.push('<div class="alert"><b>腫瘍検索</b>胸腹骨盤CT → 陰性なら全身FDG-PET。女性は経腟超音波・骨盤MRI・マンモグラフィ、若年男性は精巣超音波。初回陰性なら3〜6か月後、以後6か月ごとに4年。</div>');
   h.push('<p class="src">出典：Graus 2016 Table 1、Graus 2021（PNS-Care の抗体リスク分類）、BRAIN and NERVE 70(4) 特集。測定先・保険適用は院内の運用に従う</p></div>');
   $("abArea").innerHTML=h.join("");
 }

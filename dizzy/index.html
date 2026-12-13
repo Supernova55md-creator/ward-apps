@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="めまい・失神ナビ">
 <title>めまい・失神ナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11b","リンクの名前と表記（用語）をそろえる"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 /* 基調色：深い青緑（めまい・失神）。prion と同じ形（下部タブ・場面→最小入力→結論固定→カルテ用コピー） */
@@ -165,7 +166,7 @@ svg.fig .lb3.er{fill:var(--warn)}
       <tr><td>HINTS＋</td><td>新たな片側の難聴を加える（AICA 梗塞）。中枢病変に対し HINTS 感度96.8%・特異度98.5%、HINTS＋ 感度99.2%・特異度97.0%（Newman-Toker 2013）<span class="st v">照合済</span></td></tr>
       <tr><td>急性めまい：眼振なし</td><td>HINTS は使えない。<b>歩行・体幹の不安定さ</b>で判断（支えなしで歩けない・立っていられない→中枢を疑う）<span class="st v">照合済</span>（GRACE-3、Carmona 2016）</td></tr>
       <tr><td>画像</td><td>脳卒中を見つける目的の頭部CTは勧めない。MRI は HINTS が中枢か判断に迷う例の確認に。発症48時間以内の拡散強調画像は12〜14%で偽陰性 <span class="st v">照合済</span></td></tr>
-      <tr><td>BPPV</td><td>後半規管型は Dix-Hallpike で回旋性＋上眼瞼向きの眼振、外側半規管型は仰臥位の左右頭位で水平性の方向交代性眼振（向地性・背地性）<span class="st v">照合済</span>。治療は頭位治療（耳石置換法）を強く推奨、治療後の体位制限は不要 <span class="st v">照合済</span>（国内 BPPV 診療GL 2023・海外 AAO-HNS 2017）</td></tr>
+      <tr><td>BPPV</td><td>後半規管型は Dix-Hallpike で回旋性＋上眼瞼向きの眼振、外側半規管型は仰臥位の左右頭位で水平性の方向交代性眼振（向地性・背地性）<span class="st v">照合済</span>。治療は頭位治療（耳石置換法）を強く推奨、治療後の体位制限は不要 <span class="st v">照合済</span>（国内GL 2023・海外 AAO-HNS 2017）</td></tr>
       <tr><td>失神</td><td>まず本当に失神か（てんかん・低血糖・転倒・脳卒中と区別）。心原性の危険サインがあれば点数に関係なく精査・入院。なければ Canadian Syncope Risk Score（16歳以上・発症24時間以内・救急外来で原因不明）で30日の重篤なできごとの危険度 <span class="st v">照合済</span>（項目と閾値。点数は <span class="st off">未照合</span>）</td></tr>
     </table></div>
   </div>
@@ -369,7 +370,7 @@ svg.fig .lb3.er{fill:var(--warn)}
       <li>後半規管型は Dix-Hallpike（座位→仰臥位、頭を45°回し約20°後屈）で回旋性・上眼瞼向きの眼振で診断し、頭位治療を行う（強い推奨）。治療後の体位制限はしない（強い推奨）<span class="st v">照合済</span></li>
       <li>Dix-Hallpike で水平性または眼振なしなら仰臥位の左右頭位（supine roll test）で外側半規管型を調べる <span class="st v">照合済</span></li>
       <li>典型例に画像・前庭機能検査をルーチンにしない。前庭抑制薬（抗ヒスタミン薬・ベンゾジアゼピン）をルーチンに使わない。1か月以内に再評価 <span class="st v">照合済</span></li>
-      <li>外側半規管型（向地性）：barbecue（Lempert）法 69.1%、Gufoni 法 60.9%、偽手技 35.4%（初日・最大2回）<span class="st v">照合済</span>（Kim 2012）</li>
+      <li>外側半規管型（向地性）：Lempert法（barbecue法） 69.1%、Gufoni 法 60.9%、偽手技 35.4%（初日・最大2回）<span class="st v">照合済</span>（Kim 2012）</li>
       <li>外側半規管型（背地性）：Gufoni 法（患側を下にして横になり、頭を上へ回す）73.1%、頭振り法 62.3%、偽手技 34.7% <span class="st v">照合済</span>（Kim 2012）</li>
     </ul>
     <p class="calc">患側の決め方（向地性は眼振が強い側、背地性は弱い側）と、各手技の保持時間は <span class="st off">未照合</span>。</p>
@@ -425,7 +426,7 @@ svg.fig .lb3.er{fill:var(--warn)}
   <div class="card">
     <h2>このアプリについて</h2>
     <p style="margin:0">場面を選び、少しの入力で結論を上に出す。入力はこの端末にだけ保存し、送信しない。患者の氏名・IDは入力しない。診療判断の補助であり、最終判断は診察と原典で行う。手技の図は自作の模式図。</p>
-    <p style="margin-top:10px">関連：<a class="xl" href="../er/">ER業務支援ナビ</a>　<a class="xl" href="../ans/">自律神経ナビ（起立性低血圧）</a>　<a class="xl" href="../aed/">抗てんかん薬ナビ</a>　<a class="xl" href="../rpt/">再開通療法適応チェッカー</a></p>
+    <p style="margin-top:10px">関連：<a class="xl" href="../er/">ER業務支援ナビ</a>　<a class="xl" href="../ans/">自律神経症状ナビ（起立性低血圧）</a>　<a class="xl" href="../aed/">抗てんかん薬ナビ</a>　<a class="xl" href="../rpt/">再開通療法適応チェッカー</a></p>
     <p style="margin-top:10px">アプリの版：<b id="appVer"></b>　<button type="button" class="btn" id="forceUpdate">最新版に更新</button></p>
   </div>
 </section>
@@ -441,7 +442,7 @@ svg.fig .lb3.er{fill:var(--warn)}
 </div></nav>
 
 <script>
-var APP_VER="ver1_2026-12-11a";
+var APP_VER="ver1_2026-12-11b";
 (function(){
 "use strict";
 var KEY="dizzy-v1";
@@ -580,7 +581,7 @@ function renderAvs(){
   if(!r){el.innerHTML=wait("経過を選ぶと出ます。");setKC("avs",null,"経過を選ぶとコピーできます");return;}
   if(r.wait){el.innerHTML=wait(r.wait);setKC("avs",null,"入力が足りません");return;}
   if(p.at&&p.at!=="none"&&r.cls==="crit")r.plan.push("抗血栓薬内服中：出血の除外に頭部CTを先に "+OFF);
-  el.innerHTML=box(r.cls,r.pill,esc(r.big),ul(r.why)+(r.plan.length?'<div style="margin-top:6px"><b>方針</b>'+ul(r.plan)+'</div>':'')+(r.cls==="crit"?'<div class="row-btn"><a class="btn xl" href="../rpt/">再開通療法適応チェッカー</a><a class="btn xl" href="../nih/">NIHSS</a></div>':''))
+  el.innerHTML=box(r.cls,r.pill,esc(r.big),ul(r.why)+(r.plan.length?'<div style="margin-top:6px"><b>方針</b>'+ul(r.plan)+'</div>':'')+(r.cls==="crit"?'<div class="row-btn"><a class="btn xl" href="../rpt/">再開通療法適応チェッカー</a><a class="btn xl" href="../nih/">NIHSS評価</a></div>':''))
     +(r.pill==="頭位めまい"?'<div class="row-btn"><button type="button" class="btn" data-go="v-bppv">頭位めまいへ</button></div>':'');
   var ev=["経過："+({cont:"持続するめまい（急性前庭症候群）",pos:"頭位で誘発される短いめまい",spon:"誘因のない反復性めまい"}[a.course]),
     [a.nys?NYS[a.nys]:null,hn&&a.hit?HIT[a.hit]:null,a.skew?("斜偏倚"+{y:"あり",n:"なし",u:"未施行"}[a.skew]):null,a.hear?("新たな難聴"+{y:"あり",n:"なし",u:"未確認"}[a.hear]):null,a.gait?GAIT[a.gait]:null].filter(Boolean).join("、"),
@@ -691,7 +692,7 @@ function renderBp(){
       fg.innerHTML=manHTML("epley",b.side);}
     else if(b.type==="geo"){cls="ok";pill="外側半規管型・向地性";big=sd+"外側半規管型（向地性） → Lempert 法（"+hd+"へ回す）か Gufoni 法（"+hd+"を下に）";
       why.push("仰臥位の左右頭位で水平性・向地性の方向交代性眼振、"+sd+"下で強い "+OK+"（型）／患側の決め方 "+OFF);
-      plan.push("Lempert（barbecue）法：健側（"+hd+"）の耳の方へ90°ずつ回す。または Gufoni 法 "+OK+"（Kim 2012：どちらも偽手技より有効）");
+      plan.push("Lempert法（barbecue法）：健側（"+hd+"）の耳の方へ90°ずつ回す。または Gufoni 法 "+OK+"（Kim 2012：どちらも偽手技より有効）");
       fg.innerHTML=manHTML("lempert",b.side)+manHTML("gufoniG",b.side);}
     else{cls="ok";pill="外側半規管型・背地性";big=sd+"外側半規管型（背地性） → Gufoni 法（"+sd+"を下に、頭を天井へ）";
       why.push("仰臥位の左右頭位で水平性・背地性の方向交代性眼振、"+sd+"下で弱い "+OK+"（型）／患側の決め方 "+OFF);
@@ -707,7 +708,7 @@ function renderBp(){
   if(lim.length){plan.push("手技の事情（"+lim.map(function(k){return {neck:"頸部後屈できない",back:"体を動かしにくい",fall:"転倒の危険"}[k];}).join("・")+"）：ティルトテーブル・介助者2人で行う、または経過観察と転倒予防の説明 "+OFF);
     if(lim.indexOf("fall")>=0)plan.push("BPPV は転倒の危険と関係する。安全と再発について説明する "+OK+"（AAO-HNS 2017）");}
   el.innerHTML=box(cls,pill,esc(big),ul(why)+'<div style="margin-top:6px"><b>方針</b>'+ul(plan)+'</div>');
-  var ev=["頭位眼振："+({pc:"Dix-Hallpike で回旋性・上眼瞼向き",geo:"仰臥位頭位で水平性・向地性",apo:"仰臥位頭位で水平性・背地性",none:"眼振みえず",atyp:"非典型（下眼瞼向き・持続など）"}[b.type])+(needSide&&b.side?"（患側 "+(b.side==="R"?"右":"左")+"）":""),"判定："+big];
+  var ev=["頭位眼振："+({pc:"Dix-Hallpike で回旋性・上眼瞼向き",geo:"仰臥位頭位で水平性・向地性",apo:"仰臥位頭位で水平性・背地性",none:"眼振は見えない",atyp:"非典型（下眼瞼向き・持続など）"}[b.type])+(needSide&&b.side?"（患側 "+(b.side==="R"?"右":"左")+"）":""),"判定："+big];
   if(red.length)ev.push("所見："+red.map(function(k){return redTxt[k];}).join("・"));
   setKC("bp",{subject:"頭位めまい（BPPV）",ev:ev,plan:plan.map(strip)});
 }
@@ -768,7 +769,7 @@ function renderSyn(){
   plan.push("12誘導心電図と起立時の血圧（臥位→立位）は全例 "+OFF);
   plan.push("運転は再発の危険と原因が分かるまで控えるよう説明し、記録する "+OFF);
   if(p.age==="ge75")plan.push("高齢：降圧薬・利尿薬・α遮断薬など薬剤性の起立性低血圧を見直す "+OFF);
-  el.innerHTML=box(cls,pill,esc(big),ul(why)+'<div style="margin-top:6px"><b>方針</b>'+ul(plan)+'</div><div class="row-btn"><a class="btn xl" href="../ans/">自律神経ナビ（起立性低血圧）</a></div>');
+  el.innerHTML=box(cls,pill,esc(big),ul(why)+'<div style="margin-top:6px"><b>方針</b>'+ul(plan)+'</div><div class="row-btn"><a class="btn xl" href="../ans/">自律神経症状ナビ（起立性低血圧）</a></div>');
   var ev=["失神（一過性意識消失、自然に速やかに回復）",red.length?"危険サイン："+red.map(function(k){return RED[k];}).join("・"):"危険サインなし"];
   if(!c.miss.filter(function(x){return x!=="トロポニン";}).length)ev.push(csLine+"（"+(c.items.join("、")||"該当なし")+"）"+(c.miss.length?"、トロポニン未測定":""));
   ev.push("判定："+big);

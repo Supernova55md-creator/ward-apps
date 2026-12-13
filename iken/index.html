@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="意見書自立度">
 <title>主治医意見書 自立度判定</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
+<script src="../karte-copy.js"></script>
 <style>
 :root{
   --accent:#c2410c; --accent-ink:#fff; --accent-soft:#fdeee6;
@@ -183,7 +185,7 @@ details.help>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 <div id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver1_2026-12-11c";
 var KEY="iken-nav-v2";
 var S={tab:"j",d:"",n:""};
 var F={d1:"",n1:"",n2:"",n3:""};
@@ -302,9 +304,7 @@ document.addEventListener("click",function(e){
   if(t.id==="copyBtn"){
     var d=D[S.d],n=N[S.n];
     var txt="障害高齢者の日常生活自立度（寝たきり度）："+(d?d.rk:"未判定")+"\n認知症高齢者の日常生活自立度："+(n?n.rk:"未判定");
-    var done=function(){toast("コピーしました");};
-    var fb=function(){try{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done();}catch(x){toast("コピーできませんでした");}};
-    try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(done,fb);else fb();}catch(err){fb();}
+    WardCopy.copy(txt,{button:t});
     return;}
   if(t.id==="forceUpdate"){toast("最新版を確認しています…");
     (function(){var p=Promise.resolve();

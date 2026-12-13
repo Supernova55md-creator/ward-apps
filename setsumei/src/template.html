@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <!--WARD_HEAD-->
 <title>神経疾患 説明用紙</title>
+<script type="application/json" id="wc-log">[["ver3_2026-12-11j","説明用紙の表記をそろえる（担当医・いらいら・じんましんなど）"]]</script>
 <style>
 :root{--c:#2f6b5e;--c2:#e6f1ee;--bg:#f4f6f5;--fg:#1d2422;--mut:#5d6965;--line:#d5ddda;--card:#fff;--warn:#b3261e}
 @media (prefers-color-scheme:dark){:root{--c:#5fb3a0;--c2:#1f3330;--bg:#121615;--fg:#e4ebe8;--mut:#9aa8a3;--line:#33403c;--card:#1a201e}}
@@ -106,7 +107,7 @@ details.opt>summary{padding:10px 14px;cursor:pointer;font-weight:700}
 .tool label.pich{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;min-height:44px}
 .sheet ul{margin:0 0 4px;padding-left:1.4em}
 .sheet li{margin:1px 0}
-/* この患者での注意（患者プロファイルの腎・肝・妊娠授乳から、添付文書の要点の該当行を出す） */
+/* この患者さんで注意すること（患者プロファイルの腎・肝・妊娠授乳から、添付文書の要点の該当行を出す） */
 .sh-pt{border:1.5px dashed #b06a00;border-radius:4px;padding:5px 10px;margin:10px 0 6px;break-inside:avoid;page-break-inside:avoid}
 .sh-pt .bt{font-weight:700;color:#8a5200}
 .sh-pt ul{margin:2px 0}
@@ -200,7 +201,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <button class="btn" id="addBtn">この内容で印刷リストに追加</button>
   <button class="btn" id="cpTxt" disabled title="用紙の全文を文字だけでコピー（電子カルテ向け）">カルテに貼る（文字）</button>
   <button class="btn" id="cpWord" disabled title="見出し・太字・箇条書き・表を保ったままコピー（Word 向け）">Wordに貼る（書式付き）</button>
-  <label class="pich" id="ptWrap" hidden><input type="checkbox" id="oPT"> この患者での注意を印刷・コピーに入れる</label>
+  <label class="pich" id="ptWrap" hidden><input type="checkbox" id="oPT"> この患者さんで注意することを印刷・コピーに入れる</label>
   <label class="pich" id="piWrap" hidden><input type="checkbox" id="oPI" checked> 添付文書の要点を印刷・コピーに入れる</label>
   <button class="btn" id="resetBtn">元の文面に戻す</button>
   <span class="note" id="editNote"></span>
@@ -231,7 +232,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <script>
 (function(){
 "use strict";
-var APP_VER="ver3_2026-12-11i";
+var APP_VER="ver3_2026-12-11j";
 var VERSION=APP_VER;
 var K="pis-v1-";
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);if(v===null)localStorage.removeItem(K+k);else localStorage.setItem(K+k,v);}catch(e){return null;}}
@@ -352,7 +353,7 @@ function piBlock(p){
  p.g.forEach(function(g){h+='<h3 class="pih">'+esc(g[0])+'</h3>'+block(g[1]);});
  return h+'<p class="pisrc">'+esc(p.src)+'</p></details>';
 }
-// この患者での注意：患者プロファイル（../profile.js）の腎・肝・妊娠授乳に当てはまる行を、添付文書の要点（d.pis）から1行ずつ抜き出す
+// この患者さんで注意すること：患者プロファイル（../profile.js）の腎・肝・妊娠授乳に当てはまる行を、添付文書の要点（d.pis）から1行ずつ抜き出す
 // 腎・肝は「警告・用量・禁忌」の欄、妊娠・授乳は「妊娠・授乳」の欄から。該当が無ければその旨（電子添文の9.2／9.3項で確認）
 var PT_REN={"30-59":"eGFR 30〜59","15-29":"eGFR 15〜29","lt15":"eGFR 15未満・透析"},PT_LIV={"cpB":"Child-Pugh B","cpC":"Child-Pugh C"};
 function wpP(){try{return window.WardProfile?WardProfile.get():null;}catch(e){return null;}}
