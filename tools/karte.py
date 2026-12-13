@@ -15,6 +15,9 @@
   - ../profile.js をインライン化（患者プロファイルの帯はそのまま動く。保存先はその端末のブラウザ）
   - ../karte-copy.js（共通のカルテ用コピー WardCopy）を読んでいればインライン化
   - ../share.js（QR）と ../bar.js（上端の帯・一覧ボタン）を外す（カルテ端末では公開URLのQRと一覧は不要）
+  - ただし bar.js の後半「広い画面で左右2列」（data-wide="side"）だけは内蔵する。条件は公開版の
+    「指で操作・幅700px以上・高さ600px以上」から、カルテ端末用に「幅700px以上」（マウスでも、高さは問わない）に置き換える。
+    アプリ本体の CSS にある同じ条件（@media）も同じく置き換える
   - アイコンを data URI にする（ファイル1つで完結させる）
   - service worker の登録は file:// では元のガードで動かないので、そのまま残す
   - <slug>/data.enc（暗号化データ：lab・ext）があれば、暗号化したまま埋め込み、fetch("data.enc") をその中身で返す
@@ -32,6 +35,10 @@ from urllib.parse import quote
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # カルテ端末版を作らないもの：study（家族用）、mac（Mac の画面で一覧を並べる入口用）
 SKIP = {"study", "mac"}
+# 広い画面で左右2列にする条件：公開版（bar.js・各アプリの @media）→ カルテ端末版
+WIDE_MQ = "screen and (min-width:700px) and (min-height:600px) and (pointer:coarse)"
+KARTE_WIDE_MQ = "screen and (min-width:700px)"
+WIDE_START = "/* 広い画面（折りたたみ端末を開いた内側"
 VER_RE = re.compile(r'\bAPP_?VER\s*=\s*["\'](ver[0-9.]+_\d{4}-\d{2}-\d{2}[a-z]?)["\']')
 
 
@@ -102,6 +109,16 @@ document.addEventListener("DOMContentLoaded",function(){var r=document.getElemen
 </script>"""
 
 
+def wide_js():
+    js = open(os.path.join(ROOT, "bar.js"), encoding="utf-8").read()
+    i = js.find(WIDE_START)
+    assert i >= 0 and js.count(WIDE_MQ) == 1, "bar.js の「広い画面」の部分か条件が見つかりません（karte.py の WIDE_START・WIDE_MQ を合わせる）"
+    js = js[i:].replace(WIDE_MQ, KARTE_WIDE_MQ)
+    js = re.sub(r"</(script)", r"<\\/\1", js, flags=re.I)
+    return ("<script>\n/* inlined: bar.js の「広い画面で左右2列」だけ。カルテ端末版の条件は幅700px以上（マウスでも）。tools/karte.py が追加 */\n"
+            + js + "\n</script>\n")
+
+
 def build(slug, outdir, links=None):
     app = os.path.join(ROOT, slug)
     html = open(os.path.join(app, "index.html"), encoding="utf-8").read()
@@ -135,7 +152,11 @@ def build(slug, outdir, links=None):
     html = re.sub(r'<script src="\.\./profile\.js"[^>]*></script>', lambda m: inline_js("profile.js"), html)
     html = re.sub(r'<script src="\.\./karte-copy\.js"[^>]*></script>', lambda m: inline_js("karte-copy.js"), html)
     html = re.sub(r'<script src="\.\./share\.js"[^>]*></script>\s*', "", html)
-    html = re.sub(r'<script src="\.\./bar\.js"[^>]*></script>\s*', "", html)
+    # bar.js は外し、後半の「広い画面で左右2列」だけをカルテ端末用の条件で内蔵する（2列を使うアプリだけ）
+    uses_wide = 'data-wide="side"' in html or WIDE_MQ in html or "wb-wide" in html
+    html = html.replace(WIDE_MQ, KARTE_WIDE_MQ)
+    html = re.sub(r'<script src="\.\./bar\.js"[^>]*></script>\s*',
+                  lambda m: wide_js() if uses_wide else "", html)
 
     ic = os.path.join(app, "icon-192.png")
     if os.path.exists(ic):
