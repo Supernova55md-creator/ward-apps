@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>髄液所見 鑑別トレーニング</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で問題と解説を左右に並べる"]]</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0F766E">
 <link rel="icon" href="icon-192.png">
@@ -233,6 +234,7 @@ ul.nx,.tx,.tx>b,p.rng{font-size:16px}
     <p class="hint">応用では、抗菌薬前投与の細菌性、早期に多核球優位のウイルス性、結核とクリプトコックス、traumatic tapの補正などが出ます。基準値は答えたあとに表示します。</p>
   </details>
   <div id="qArea"></div>
+  <div id="exArea" data-wide="side"></div>
 </section>
 
 <section class="view" id="v-a" aria-label="早見表">
@@ -615,7 +617,7 @@ var SOURCES=[
 <script>
 (function(){
 "use strict";
-var APP_VER="ver1_2026-12-11a";
+var APP_VER="ver2_2026-12-13a";
 var KEY="csf-v1",VER=APP_VER;
 var tById={};T.forEach(function(t){tById[t.id]=t;});
 function rnd(n){return Math.floor(Math.random()*n);}
@@ -772,6 +774,7 @@ function clinBox(q){
 
 /* ── 出題画面 ── */
 var qArea=document.getElementById("qArea");
+var exArea=document.getElementById("exArea");
 function lvDots(n){return "●●●".slice(0,n)+"○○○".slice(0,3-n);}
 var MODEL={mix:"混合",inf:"感染症のみ",non:"非感染性のみ"};
 function renderQ(){
@@ -779,6 +782,7 @@ function renderQ(){
   if(!q){
     var c=pool().length;
     qArea.innerHTML='<div class="card"><h2>はじめる</h2><p class="hint" style="font-size:14px">出題範囲：'+MODEL[st.set.mode]+'・'+c+'パターン。髄液所見と臨床情報を読み、診断を選んでください。答えると、決め手になった所見（表で色付け）、基準値、次に出す検査を解説します。数値は毎回作り直します。</p><div class="nav"><button class="btn primary" type="button" id="goQ"'+(c?'':' disabled')+'>問題を出す</button></div></div>';
+    exArea.innerHTML="";
     var g=document.getElementById("goQ");if(g)g.onclick=function(){newQ();};
     return;
   }
@@ -798,8 +802,8 @@ function renderQ(){
   }
   if(!q.ans)h+='<div class="nav"><button class="btn sm" type="button" id="hintBtn"'+(q.hint?' disabled':'')+'>ヒント（感染／非感染）</button><button class="btn sm" type="button" id="giveBtn">わからない（解説へ）</button><button class="btn sm" type="button" id="skipBtn">別の問題</button></div>';
   h+='</div>';
-  if(q.ans)h+=explain(q);
   qArea.innerHTML=h;
+  exArea.innerHTML=q.ans?explain(q):"";
   var b;
   if((b=document.getElementById("revBtn")))b.onclick=function(){q.reveal=true;save();renderQ();};
   if((b=document.getElementById("hintBtn")))b.onclick=function(){q.hint=true;save();renderQ();};

@@ -312,6 +312,12 @@ function bounds(){ // 上に固定された帯・見出しと、下に固定さ�
     else{var t=parseFloat(cs.top),b=parseFloat(cs.bottom);
       if(!isNaN(t))top=Math.max(top,t+r.height);else if(!isNaN(b))bot=Math.max(bot,b+r.height);}
   }
+  // 左右の並びの下にページの続き（注意書き・タブの余白）があると、最下部で右列が押し上げられて見出しに隠れる。その分も下の余白に数える
+  hosts.forEach(function(h){
+    var row=h.querySelector(":scope>.wb-wcols");if(!row||!row.getClientRects().length)return;
+    var tail=document.body.getBoundingClientRect().bottom-row.getBoundingClientRect().bottom;
+    if(tail>bot&&tail<vh/2)bot=tail;
+  });
   var st=document.documentElement.style;
   st.setProperty("--wb-wt",Math.round(top)+"px");st.setProperty("--wb-wb",Math.round(bot)+"px");
 }

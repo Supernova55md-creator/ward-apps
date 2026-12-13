@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>脳卒中トレーニング</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で問題と解説を左右に並べる"]]</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#9D174D">
 <link rel="icon" href="icon-192.png">
@@ -148,6 +149,12 @@ details.site>summary span{font-size:16px}
 .disc{font-size:13px;color:var(--muted);margin:8px 0 0}
 .toast{font-size:16px}
 .foot{font-size:13px}
+/* 解答後：問題（左）と解説（右）を別の箱に分ける。狭い画面では1枚の箱に見えるようにつなぐ */
+.card.qj{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0;margin-bottom:0}
+.card.ej{border-top:0;border-top-left-radius:0;border-top-right-radius:0;padding-top:12px}
+.card.ej>.result:first-child{margin-top:0}
+html.wb-wide .card.qj{border-bottom:1px solid var(--line);border-radius:var(--r);padding-bottom:12px;margin-bottom:12px}
+html.wb-wide .card.ej{border-top:1px solid var(--line);border-radius:var(--r)}
 </style>
 </head>
 <body>
@@ -172,6 +179,7 @@ details.site>summary span{font-size:16px}
     <p class="hint" id="setHint"></p>
   </details>
   <div id="qArea"></div>
+  <div id="exArea" data-wide="side"></div>
 </section>
 
 <section class="view" id="v-a" aria-label="一覧">

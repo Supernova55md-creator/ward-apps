@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>脳波パターン判読トレーニング</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で問題と解説を左右に並べる"]]</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0F766E">
 <link rel="icon" href="icon-192.png">
@@ -282,6 +283,7 @@ details.site>.nav{margin-bottom:8px}
     <p class="hint">波形は毎回プログラムで作る模式波形です（部位・左右・周波数・振幅・出る時刻が変わります）。実際の脳波や成書の図は使っていません。</p>
   </details>
   <div id="qArea"></div>
+  <div id="exArea" data-wide="side"></div>
 </section>
 <section class="view" id="v-a" aria-label="パターン一覧">
   <div class="card">
@@ -917,7 +919,7 @@ var PATS=[
 <script>
 (function(){
 "use strict";
-var APP_VER="ver1_2026-12-11a";
+var APP_VER="ver2_2026-12-13a";
 var KEY="eeg-v1",DSKEY="eeg-disp";
 var byId={};PATS.forEach(function(p){byId[p.id]=p;});
 function rnd(n){return Math.floor(Math.random()*n);}
@@ -1102,9 +1104,11 @@ function newQ(pid,seed,x){var id=pid||pick();if(!id){st.cur=null;save();renderQ(
   st.cur={pid:id,seed:seed,x:!!x,o:m.o,cl:m.cl,sens:P.sens||10,a1:null,a2:null,done:false,hint:false,reveal:!st.set.hide,no:st.cnt+1};
   CUR.q=[];OFFS.q=0;save();renderQ();try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}}
 var qArea=document.getElementById("qArea");
+var exArea=document.getElementById("exArea");
 function renderQ(){var q=st.cur;
   if(!q){var c=PATS.filter(inSet).length;
     qArea.innerHTML='<div class="card"><h2>はじめる</h2><p class="hint" style="font-size:14px">出題範囲：'+c+'パターン。模式波形（毎回プログラムで作る10秒の脳波）を見て、①所見名と②臨床的な意味を選びます。答えると、見分ける決め手と紛らわしいものを解説します。</p><div class="nav"><button class="btn primary" type="button" id="goQ"'+(c?'':' disabled')+'>問題を出す</button></div>'+(c?'':'<p class="hint">出題範囲が空です。設定でモードを選んでください。</p>')+'</div>';
+    exArea.innerHTML="";
     var gq=document.getElementById("goQ");if(gq)gq.onclick=function(){newQ();};return;}
   var P=byId[q.pid],B=build(q.pid,q.seed,q.x),info=B.info;
   var h='<div class="card"><div class="qhead"><span>第'+q.no+'問</span><span class="lv" title="難易度">'+lvDots(P.lvl)+'</span>'+((q.hint||q.done)?'<span class="regtag">'+esc(GRPN[P.grp])+'</span>':'')+'</div>';
@@ -1120,9 +1124,9 @@ function renderQ(){var q=st.cur;
       return '<button type="button" class="opt'+cls+'" data-a2="'+m+'"'+(q.done?' disabled':'')+'><span class="n">'+MEAN[m].s+'</span><span><b>'+esc(MEAN[m].t)+'</b><small>'+esc(MEAN[m].d)+'</small></span></button>';}).join("")+'</div>';}
   if(!q.done)h+='<div class="nav"><button class="btn sm" type="button" id="hintBtn"'+(q.hint?' disabled':'')+'>ヒント（注目部位）</button><button class="btn sm" type="button" id="giveBtn">わからない（解説へ）</button><button class="btn sm" type="button" id="skipBtn">別の問題</button></div>';
   h+='</div>';
-  if(q.done)h+=explain(q,P,info);
   var old=document.getElementById("trQ"),sl=old?old.scrollLeft:0;
   qArea.innerHTML=h;
+  exArea.innerHTML=q.done?explain(q,P,info):"";
   var b;
   if((b=document.getElementById("revBtn")))b.onclick=function(){q.reveal=true;save();renderQ();};
   if((b=document.getElementById("hintBtn")))b.onclick=function(){q.hint=true;save();renderQ();};

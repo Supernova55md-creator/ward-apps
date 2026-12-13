@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NCS・針筋電図 判読トレーニング</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で問題と解説を左右に並べる"]]</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0F766E">
 <link rel="icon" href="icon-192.png">
@@ -260,6 +261,7 @@ table.dt th,table.dt small,table.dt tr.fw td,table.ref th,.legend,.uv{font-size:
     <p class="hint">数値は毎回ランダムに作ります（年齢・身長・異常の程度・どの神経に出るかが変わります）。「針筋電図のみ」ではNCSが正常の疾患などを中心に出します。</p>
   </details>
   <div id="qArea"></div>
+  <div id="exArea" data-wide="side"></div>
 </section>
 
 <section class="view" id="v-a" aria-label="基準・出典">
@@ -283,7 +285,7 @@ table.dt th,table.dt small,table.dt tr.fw td,table.ref th,.legend,.uv{font-size:
 <script>
 (function(){
 "use strict";
-var APP_VER="ver1_2026-12-11a";
+var APP_VER="ver2_2026-12-13a";
 var KEY="ncs-v1",VER=APP_VER;
 
 /* ── 病態・疾患 ── */
@@ -1064,7 +1066,7 @@ var WTXT={
 };
 
 /* ── 出題画面 ── */
-var qArea=document.getElementById("qArea");
+var qArea=document.getElementById("qArea"),exArea=document.getElementById("exArea");
 function lvDots(n){return "●●●".slice(0,n)+"○○○".slice(0,3-n);}
 var MODEL={both:"NCS＋針筋電図",ncs:"NCSのみ",emg:"針筋電図のみ"};
 function renderQ(){
@@ -1072,6 +1074,7 @@ function renderQ(){
   if(!q){
     var c=pool().length;
     qArea.innerHTML='<div class="card"><h2>はじめる</h2><p class="hint" style="font-size:14px">出題範囲：'+c+'疾患（'+MODEL[st.set.mode]+'）。検査の数値を読み、①病態と②疾患を選んでください。答えると、どの数値が異常か（色）と、その読み方を解説します。</p><div class="nav"><button class="btn primary" type="button" id="goQ"'+(c?'':' disabled')+'>問題を出す</button></div>'+(c?'':'<p class="hint">この検査モードで出せる疾患がありません。設定で疾患を選んでください。</p>')+'</div>';
+    exArea.innerHTML="";
     var g=document.getElementById("goQ");if(g)g.onclick=function(){newQ();};
     return;
   }
@@ -1096,8 +1099,8 @@ function renderQ(){
   h+='<p class="ask">② 最も考えられる疾患は？</p><div class="grp">'+DK.map(function(k){return pickBtn("d",k,D[k],q);}).join("")+'</div>';
   if(!q.ans)h+='<div class="nav"><button class="btn primary" type="button" id="subBtn"'+(q.pk.p&&q.pk.d?'':' disabled')+'>答え合わせ</button><button class="btn sm" type="button" id="giveBtn">わからない（解説へ）</button><button class="btn sm" type="button" id="skipBtn">別の問題</button></div>';
   h+='</div>';
-  if(q.ans)h+=explain(q,J);
   qArea.innerHTML=h;
+  exArea.innerHTML=q.ans?explain(q,J):"";
   drawPanels(q);
   var tdl=qArea.querySelector("details.tbl");if(tdl&&!q.ans)tdl.ontoggle=function(){st.set.tblOpen=tdl.open;save();};
   Array.prototype.forEach.call(qArea.querySelectorAll(".pick"),function(b){b.onclick=function(){if(q.ans)return;q.pk[b.getAttribute("data-g")]=b.getAttribute("data-k");save();renderQ();};});

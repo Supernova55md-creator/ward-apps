@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>神経局在トレーニング</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で問題と解説を左右に並べる"]]</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0F766E">
 <link rel="icon" href="icon-192.png">
@@ -218,6 +219,7 @@ details.site>summary span{font-size:16px}
     <p class="hint" id="setHint"></p>
   </details>
   <div id="qArea"></div>
+  <div id="exArea" data-wide="side"></div>
 </section>
 
 <section class="view" id="v-a" aria-label="一覧">
@@ -1585,7 +1587,7 @@ const ESITES=[
 <script>
 (function(){
 "use strict";
-var APP_VER="ver1_2026-12-11a";
+var APP_VER="ver2_2026-12-13a";
 var KEY="ltr-v1";
 var SIDE={L:"左",R:"右"};
 function opp(x){return x==="L"?"R":"L";}
@@ -1762,13 +1764,14 @@ function figure(s,side){
 }
 
 /* ── 出題画面 ── */
-var qArea=document.getElementById("qArea");
+var qArea=document.getElementById("qArea"),exArea=document.getElementById("exArea");
 function lvDots(n){return "●●●".slice(0,n)+"○○○".slice(0,3-n);}
 function renderQ(){
   var m=M(),q=G("cur");
   if(!q){
     var c=pool().length;
     qArea.innerHTML='<div class="card"><h2>はじめる（'+esc(m.title)+'モード）</h2><p class="hint" style="font-size:14px">出題範囲：'+c+m.unit+'。'+esc(m.hint)+'</p><div class="nav"><button class="btn primary" type="button" id="goQ"'+(c?'':' disabled')+'>問題を出す</button></div>'+(c?'':'<p class="hint">出題範囲が空です。設定で系統を選んでください。</p>')+'</div>';
+    exArea.innerHTML="";
     var g=document.getElementById("goQ");if(g)g.onclick=function(){newQ();};
     return;
   }
@@ -1798,8 +1801,8 @@ function renderQ(){
     h+='<div class="nav"><button class="btn sm" type="button" id="hintBtn"'+(q.hint?' disabled':'')+'>ヒント（系統）</button><button class="btn sm" type="button" id="giveBtn">わからない（解説へ）</button><button class="btn sm" type="button" id="skipBtn">別の問題</button></div>';
   }
   h+='</div>';
-  if(done)h+=explain(q);
   qArea.innerHTML=h;
+  exArea.innerHTML=done?explain(q):"";
   var b;
   if((b=document.getElementById("revBtn")))b.onclick=function(){q.reveal=true;save();renderQ();};
   if((b=document.getElementById("hintBtn")))b.onclick=function(){q.hint=true;save();renderQ();};
@@ -1831,7 +1834,7 @@ function answerType(t){
   record(q.ans.ok&&tok,{v:q.ans.ok,t:tok});
   save();renderQ();renderTop();scrollEx();
 }
-function scrollEx(){setTimeout(function(){var e=document.getElementById("exCard");if(e)try{e.scrollIntoView({behavior:"smooth",block:"start"});}catch(x){}},60);}
+function scrollEx(){setTimeout(function(){var e=document.getElementById("exCard"),w=e&&e.closest&&e.closest(".wb-wr");if(w){w.scrollTop=0;return;}if(e)try{e.scrollIntoView({behavior:"smooth",block:"start"});}catch(x){}},60);}
 function explain(q){
   var m=M(),s=m.by[q.id],F=allF(s),side=q.side,h='<div class="card ex" id="exCard">';
   var okAll=m.two?(q.ans.ok&&q.tans===s.type):q.ans.ok;

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>末梢神経局在トレーニング</title>
+<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で問題と解説を左右に並べる"]]</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0F766E">
 <link rel="icon" href="icon-192.png">
@@ -236,6 +237,7 @@ table.mm tr.kn td{font-size:13px}
     <p class="hint">所見は部位ごとの障害パターンから毎回組み立てます（左右・筋力の程度・提示する筋・感覚障害の有無が変わります）。</p>
   </details>
   <div id="qArea"></div>
+  <div id="exArea" data-wide="side"></div>
 </section>
 
 <section class="view" id="v-a" aria-label="部位一覧">
@@ -785,7 +787,7 @@ var PAIRS=[
 <script>
 (function(){
 "use strict";
-var APP_VER="ver1_2026-12-11a";
+var APP_VER="ver2_2026-12-13a";
 var KEY="pnt-v1";
 var byId={};LES.forEach(function(s){byId[s.id]=s;});
 var MUSI={};["up","lo"].forEach(function(l){MUS[l].forEach(function(m,i){MUSI[m[0]]={id:m[0],n:m[1],a:m[2],nv:m[3],r:m[4],p:m[5],limb:l,i:i};});});
@@ -942,7 +944,7 @@ function bodySvg(limb,side,regs){
 }
 
 /* ── 出題画面 ── */
-var qArea=document.getElementById("qArea");
+var qArea=document.getElementById("qArea"),exArea=document.getElementById("exArea");
 function lvTxt(l){return l===1?"典型":"応用";}
 function gChip(g){return '<span class="gr g'+g+'">'+g+'</span>';}
 var RLAB=["正常（2+）","低下（1+）","消失（0）"];
@@ -951,6 +953,7 @@ function renderQ(){
   if(!q){
     var c=candidates().length;
     qArea.innerHTML='<div class="card"><h2>はじめる</h2><p class="hint" style="font-size:14px">出題範囲：'+c+'部位。「筋」「感覚」「反射」のタブで所見を見て、病変部位を選んでください。答えると、その部位に決まる理由、ほかの選択肢との違い、NCS・針筋電図の要点を解説します。</p><div class="nav"><button class="btn primary" type="button" id="goQ"'+(c?'':' disabled')+'>問題を出す</button></div>'+(c?'':'<p class="hint">出題範囲が空です。設定を見直してください。</p>')+'</div>';
+    exArea.innerHTML="";
     var g=document.getElementById("goQ");if(g)g.onclick=function(){newQ();};
     return;
   }
@@ -977,8 +980,8 @@ function renderQ(){
     h+='<div class="nav"><button class="btn sm" type="button" id="hintBtn"'+(q.hint?' disabled':'')+'>ヒント（筋の支配を表示）</button><button class="btn sm" type="button" id="giveBtn">わからない（解説へ）</button><button class="btn sm" type="button" id="skipBtn">別の問題</button></div>';
   }
   h+='</div>';
-  if(q.ans)h+=explain(q);
   qArea.innerHTML=h;
+  exArea.innerHTML=q.ans?explain(q):"";
   bindQ(q);
 }
 function findings(q){

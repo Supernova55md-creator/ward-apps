@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver2_2026-12-13a";
 var KEY="str-v1";
 var $=function(id){return document.getElementById(id);};
 var st={st:{},hist:[],cnt:0,ok:0,streak:0,set:{cats:Object.keys(CATS),lv:3,img:false,hide:false,weak:true},cur:null};
@@ -55,12 +55,12 @@ function figHTML(q,after){
 function hasMarks(sp){var ps=sp.panels||[sp];return ps.some(function(p){return p.lab||p.mark;});}
 
 function renderQ(){
-  var a=$("qArea");
+  var a=$("qArea"),ex=$("exArea");ex.innerHTML="";
   if(!st.cur||!QMAP[st.cur.id])newQ();
   if(!st.cur){a.innerHTML='<div class="card empty">出題できる問題がありません。「出題範囲・設定」で範囲を選んでください。</div>';return;}
   var q=QMAP[st.cur.id],c=st.cur,done=c.ans!==null;
   var r=st.st[q.id];
-  var h='<div class="card"><div class="qhead"><span class="lv">'+"★★★".slice(0,q.lv)+"☆☆☆".slice(0,3-q.lv)+'</span>'+(r?'<span>この問題 '+r[1]+'/'+r[0]+'</span>':'<span>はじめて</span>')+'<span class="regtag">'+CATS[q.c]+'</span></div>';
+  var h='<div class="card'+(done?' qj':'')+'"><div class="qhead"><span class="lv">'+"★★★".slice(0,q.lv)+"☆☆☆".slice(0,3-q.lv)+'</span>'+(r?'<span>この問題 '+r[1]+'/'+r[0]+'</span>':'<span>はじめて</span>')+'<span class="regtag">'+CATS[q.c]+'</span></div>';
   h+='<p class="stem">'+esc(q.s)+'</p>'+figHTML(q,done);
   h+='<p class="ask">'+esc(q.q)+'</p>';
   if(!c.show&&!done){h+='<button type="button" class="btn primary" id="showOpt">選択肢を見る</button>';}
@@ -69,16 +69,19 @@ function renderQ(){
       if(done){if(oi===0)cls=" ok";else if(oi===c.ans)cls=" ng";}
       return'<button type="button" class="opt'+cls+'" data-i="'+oi+'"'+(done?" disabled":"")+'><span class="n">'+(n+1)+'</span><span>'+esc(o[0])+(done&&(oi===0||oi===c.ans)&&o[1]?'<span class="why">'+esc(o[1])+'</span>':"")+'</span></button>';}).join("")+'</div>';
   }
+  h+='</div>';
+  var e="";
   if(done){
-    var ok=c.ans===0;
+    var ok=c.ans===0,h0=h;h="";
     h+='<div class="result '+(ok?"ok":"ng")+'">'+(ok?"正解":"不正解（正解は緑の選択肢）")+'</div>';
     h+='<p class="exp">'+esc(q.e)+'</p>';
     if(q.k&&q.k.length)h+='<ul class="kp">'+q.k.map(function(x){return"<li>"+esc(x)+"</li>";}).join("")+'</ul>';
     if(q.r&&q.r.length)h+='<div class="refs">出典：'+q.r.map(refLink).join("")+'</div>';
     h+='<div class="next"><button type="button" class="btn primary" id="nextQ">次の問題</button>'+(c.ans!==0?'<button type="button" class="btn" id="retryQ">もう一度解く</button>':"")+'</div>';
+    e='<div class="card ej">'+h+'</div>';h=h0;
   }
-  h+='</div>';
   a.innerHTML=h;
+  ex.innerHTML=e;
   if($("showOpt"))$("showOpt").onclick=function(){c.show=true;save();renderQ();};
   Array.prototype.forEach.call(a.querySelectorAll(".opt:not([disabled])"),function(b){b.onclick=function(){answer(+b.getAttribute("data-i"));};});
   if($("nextQ"))$("nextQ").onclick=function(){newQ();renderQ();window.scrollTo(0,0);};
