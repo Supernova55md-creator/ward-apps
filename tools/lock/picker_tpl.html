@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>__APP__（図入り）パスワード付きファイルの作成</title>
+<style>
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;background:#F5F4F8;color:#1E1B2B}
+.box{max-width:580px;margin:40px auto;background:#fff;border:1px solid #E1DDEA;border-radius:14px;padding:22px 24px}
+h1{font-size:19px;margin:0 0 8px;color:#4B3478}
+p,li{font-size:14px;line-height:1.7}
+label{display:block;font-size:13px;color:#5E5A6E;margin-top:12px}
+input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:10px;border:1px solid #CFC8DD;border-radius:9px}
+input[type=file]{font-size:14px}
+button{font:inherit;font-size:15px;font-weight:700;margin-top:16px;padding:11px 18px;border:0;border-radius:9px;background:#6B4FA0;color:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+#msg,#fmsg{font-size:14px;margin-top:8px;white-space:pre-wrap}
+code{background:#F1EEF7;padding:1px 5px;border-radius:4px}
+</style></head><body>
+<div class="box">
+<h1>__APP__（図入り）を作る</h1>
+<p>手元の図ファイル（<code>__JSON__</code>）を内蔵した__APP__を、パスワードで暗号化した1つのHTMLにします。このページには図は入っていません。図ファイルとパスワードはこのパソコンの中だけで使い、どこにも送りません。</p>
+<ul>
+<li>アプリの版：__VER__。広い画面（幅700px以上、マウスでも）では左右2列で表示します。</li>
+<li>パスワードは12文字以上。忘れると開けません（作り直しはこのページでできます）。</li>
+<li>保存先は使う人が選びます。ファイル名は <code>__FNAME__</code> にしてください。</li>
+</ul>
+<label>1. 図ファイルを選ぶ<input type="file" id="fj" accept=".json,application/json"></label>
+<div id="fmsg" role="status"></div>
+<label>2. パスワード<input type="password" id="p1" autocomplete="new-password"></label>
+<label>もう一度<input type="password" id="p2" autocomplete="new-password"></label>
+<button id="go">作成して保存</button>
+<div id="msg" role="status"></div>
+</div>
+<script>
+const FNAME="__FNAME__",VAR="__VAR__",KIND="__KIND__";
+const APPHTML=__APPHTML__;
+const LOADER=__LOADER__;
+const b64=u8=>{let s="";const C=0x8000;for(let i=0;i<u8.length;i+=C)s+=String.fromCharCode.apply(null,u8.subarray(i,i+C));return btoa(s);};
+const msg=t=>document.getElementById("msg").textContent=t;
+let FIGS=null;
+document.getElementById("fj").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0],fm=document.getElementById("fmsg");FIGS=null;fm.textContent="";
+  if(!f)return;
+  try{
+    const t=await f.text(),o=JSON.parse(t);
+    if(!o||o.kind!==KIND||!o.figs){fm.textContent="この図ファイルは使えません（"+KIND+" の図ファイルを選んでください）。";return;}
+    if(/<\/script/i.test(t)){fm.textContent="この図ファイルは使えません（中に script の終わりの印があります）。";return;}
+    FIGS=t;fm.textContent="読み込みました：図 "+Object.keys(o.figs).length+" 枚（"+(f.size/1048576).toFixed(1)+"MB）";
+  }catch(x){fm.textContent="読み込めませんでした："+(x&&x.message||x);}
+});
+document.getElementById("go").addEventListener("click",async()=>{
+  const p1=document.getElementById("p1").value,p2=document.getElementById("p2").value;
+  if(!FIGS){msg("先に図ファイルを選んでください。");return;}
+  if(p1.length<12){msg("パスワードは12文字以上にしてください。");return;}
+  if(p1!==p2){msg("2回の入力が一致しません。");return;}
+  if(!window.CompressionStream||!crypto.subtle){msg("このブラウザでは作れません（Safari 16.4 以降か Chrome で開いてください）。");return;}
+  const go=document.getElementById("go");go.disabled=true;msg("暗号化しています…（数秒）");
+  try{
+    const i=APPHTML.indexOf("</head>");if(i<0)throw new Error("アプリのHTMLが想定と違います");
+    const html=APPHTML.slice(0,i)+"<script>window."+VAR+"="+FIGS+";<\/script>\n"+APPHTML.slice(i);
+    const gz=new Uint8Array(await new Response(new Blob([html]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(p1),"PBKDF2",false,["deriveKey"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt"]);
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,gz));
+    const out=LOADER.replace("__SALT__",b64(salt)).replace("__IV__",b64(iv)).replace("__CT__",b64(ct));
+    const blob=new Blob([out],{type:"text/html"});
+    document.getElementById("p1").value="";document.getElementById("p2").value="";
+    if(window.showSaveFilePicker){
+      try{const h=await showSaveFilePicker({suggestedName:FNAME,types:[{description:"HTML",accept:{"text/html":[".html"]}}]});const w=await h.createWritable();await w.write(blob);await w.close();msg("保存しました（"+(blob.size/1048576).toFixed(1)+"MB）。開いて、パスワードで図が出ることを確かめてください。");go.disabled=false;return;}
+      catch(e){if(e&&e.name==="AbortError"){msg("保存を取り消しました。");go.disabled=false;return;}}
+    }
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=FNAME;document.body.appendChild(a);a.click();
+    msg("ダウンロードしました（"+(blob.size/1048576).toFixed(1)+"MB）。ダウンロードフォルダから、使う人が決めた保存先に移してください。");go.disabled=false;
+  }catch(e){msg("作成できませんでした："+(e&&e.message||e));go.disabled=false;}
+});
+</script>
+</body></html>
