@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>神経病巣局在ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-14a","入力した所見の一覧（押すと外す）、候補タブにカルテ用コピー、第1候補を先に、検索で運動・感覚の表も出す"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#D48A00">
@@ -214,6 +214,14 @@ table.sg .mb{font-size:16px}
 textarea{font-size:16px!important}
 .disc{font-size:13px;color:var(--muted);margin:8px 0 0}
 .ver{font-size:13px;color:var(--muted);margin:8px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* 入力した所見・使い方（ver1_2026-12-14a） */
+.selchips{display:flex;flex-wrap:wrap;gap:6px}
+.selchip{font:inherit;font-size:15px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:4px 6px 4px 12px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-align:left;line-height:1.35}
+.selchip .x{flex:none;width:26px;height:26px;border-radius:50%;background:var(--surface);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.selneg{border-color:var(--line);background:var(--bg);color:var(--muted)}
+details.howto{margin-top:8px}
+details.howto>summary{cursor:pointer;font-size:14px;color:var(--accent-strong);font-weight:700;min-height:32px;display:flex;align-items:center}
+.cpyrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 details.dict>div[style*="font-size:13px"],details.dict span[style*="font-size:11px"]{font-size:16px!important}
 </style>
 </head>
@@ -238,9 +246,12 @@ details.dict>div[style*="font-size:13px"],details.dict span[style*="font-size:11
         <option value="">例を読み込む…</option>
       </select>
     </div>
-    <p class="hint" style="margin-top:8px"><a href="../exam/">神経診察チェック</a>で診察しながら入力し、カルテ文を作ってからここへ送ることもできます。候補が出たら「鑑別」タブで経過を選ぶと、鑑別とアセスメント文が出ます。</p>
+    <details class="howto"><summary>使い方</summary>
+    <p class="hint" style="margin-top:4px"><a href="../exam/">神経診察チェック</a>で診察しながら入力し、カルテ文を作ってからここへ送ることもできます。候補が出たら「鑑別」タブで経過を選ぶと、鑑別とアセスメント文が出ます。</p>
     <p class="hint">神経診察の順（高次脳→脳神経→運動→反射→感覚→協調）に並べています。左右のある所見は「<b>症状が出ている側</b>」で入力（眼の偏位は眼が向いている側、注視麻痺は向けない側、舌は偏る側、半盲・無視は欠損側）。もう一度押すと解除。</p>
+    </details>
   </div>
+  <div class="card" id="selCard"><h2>入力した所見 <span class="cnt" id="selN"></span></h2><div id="selList"></div></div>
   <div class="card" id="liveCard" data-wide="side"><h2>いまの候補</h2><div id="live"></div></div>
   <div id="groups"></div>
   <div class="card">
@@ -263,7 +274,7 @@ details.dict>div[style*="font-size:13px"],details.dict span[style*="font-size:11
   <div id="ddOut" data-wide="side"></div>
   <div class="card" data-wide="side"><h2>アセスメント（カルテ用）</h2>
     <textarea id="ddTxt" spellcheck="false" aria-label="アセスメント文" style="width:100%;min-height:220px;font:inherit;font-size:14px;line-height:1.6;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"></textarea>
-    <div class="row-btn" style="margin-top:8px"><button class="btn primary" type="button" id="ddCopy">コピー</button><span class="hint" id="ddMsg" style="margin-left:8px"></span></div>
+    <div class="row-btn" style="margin-top:8px"><button class="btn primary" type="button" id="ddCopy">カルテ用にコピー</button><span class="hint" id="ddMsg" style="margin-left:8px"></span></div>
     <p class="hint">所見の要約・局在・経過・鑑別・検査計画を並べた下書きです。手で直してから貼ってください（直した内容は保存されません）。鑑別は一般的な疾患群の目安で、網羅的ではありません。</p>
   </div>
 </section>
@@ -330,7 +341,7 @@ details.dict>div[style*="font-size:13px"],details.dict span[style*="font-size:11
 </div></nav>
 
 <script>
-const APP_VER="ver1_2026-12-13a";
+const APP_VER="ver1_2026-12-14a";
 (function(){
 "use strict";
 /* ---------------- 出典 ---------------- */
@@ -876,6 +887,7 @@ function syncInput(){
   });
   $("domSel").value=st.dom;
   $("sumN").textContent=Object.keys(E).length;
+  renderSel();
 }
 
 /* ---------------- 判定ロジック ---------------- */
@@ -944,9 +956,43 @@ function compute(){
   }
   renderRes(res);
   renderLive(res);
-  LASTRES=res; renderDdx();
+  LASTRES=res; renderDdx(); renderSel();
 }
 /* 次に確認したい所見（上位候補の不足中核所見） */
+/* 入力した所見の一覧（押すと外す）。表示だけで、判定は変えない */
+var DERIVED_M=["hemi_fa","hemi_leg","hemi_eq","hemi_nf","mono_arm","mono_leg","para","tetra"];
+function renderSel(){
+  var ks=Object.keys(E), h="";
+  ks.forEach(function(k){h+='<button type="button" class="selchip" data-unsel="'+k+'" aria-label="'+esc(flab(k,E[k]))+'を外す">'+esc(flab(k,E[k]))+'<span class="x" aria-hidden="true">×</span></button>';});
+  Object.keys(st.neg).forEach(function(k){h+='<button type="button" class="selchip selneg" data-unneg="'+k+'" aria-label="'+esc(FM[k]?FM[k].t:k)+'のなしを外す">なし：'+esc(FM[k]?FM[k].t:k)+'<span class="x" aria-hidden="true">×</span></button>';});
+  $("selList").innerHTML=h?'<div class="selchips">'+h+'</div><p class="hint">押すと外れます。</p>':'';
+  $("selCard").hidden=!h;
+  var n=$("selN");n.textContent=ks.length;n.classList.toggle("on",ks.length>0);
+}
+function sidesOf(v){return v==="B"||v==="Y"?["R","L"]:(v==="R"||v==="L")?[v]:[];}
+function unselect(k){
+  if(st.f[k]){delete st.f[k];return;}
+  var v=E[k];
+  if(k==="face_umn"){sidesOf(v).forEach(function(S){st.m[S].f=0;});return;}
+  if(DERIVED_M.indexOf(k)>=0){
+    if(k==="para"){st.m.R.l=st.m.L.l=0;}
+    else if(k==="tetra"){st.m=m0();}
+    else sidesOf(v).forEach(function(S){var g=st.m[S];if(k==="mono_arm")g.a=0;else if(k==="mono_leg")g.l=0;else{g.a=0;g.l=0;g.f=0;}});
+    return;
+  }
+  if(k==="s_hemi"||k==="s_spth"||k==="s_dors"){sidesOf(v).forEach(function(S){st.sg[S]={a:0,t:0,l:0,mod:"all"};});}
+}
+/* 候補タブのカルテ用の文（鑑別タブの【所見の要約】【局在】と同じ書き方） */
+function locText(){
+  var t=[], ft=findingsText(), T=topLevels();
+  if(ft)t.push("【所見の要約】"+ft);
+  var ng=Object.keys(st.neg).map(function(k){return FM[k]?FM[k].t:k;});
+  if(ng.length)t.push("【なしと確認】"+ng.join("、"));
+  if(T.cands.length){
+    t.push("【局在】"+candName(T.cands[0])+"（"+LV[T.cands[0].c.lv]+"）を第一に考える。"+(T.cands.length>1?"次点："+T.cands.slice(1).map(function(r){return candName(r);}).join("、")+"。":"")+(T.cands[0].cov<0.6?"単一病巣では説明しきれず、多発・びまん性病変も考慮。":""));
+  }
+  return t.length?"#局在診断\n"+t.join("\n"):"";
+}
 function nextChecks(res){
   var chk={}, order=[];
   res.slice(0,5).forEach(function(r){r.missing.forEach(function(m){
@@ -996,16 +1042,18 @@ function renderRes(res){
   if(top.cov<0.6){
     h+='<div class="alert"><b>単一病巣では説明しきれない可能性</b>第1候補でも入力所見の'+Math.round(top.cov*100)+'%しか説明できません。多発病変（多発梗塞・MS/NMOSD・転移・髄膜病変）、びまん性病変、陳旧性所見の混在を考えてください。</div>';
   }
-  // レベル別
+  // カルテ用コピー（結論の近く）→ 第1〜3候補 → 次に確認したい所見 → 4位以下 → レベル診断
+  h+='<div class="card cpyrow"><button type="button" class="btn primary" id="resCopy">カルテ用にコピー</button><span class="hint" id="resMsg" style="margin:0">所見の要約と局在の上位3つ</span></div>';
   var lvBest={};res.forEach(function(r){if(!lvBest[r.c.lv]||lvBest[r.c.lv]<r.score)lvBest[r.c.lv]=r.score;});
-  h+='<div class="card"><h2>レベル診断（各レベルの最高点）</h2>';
+  var lvH='<div class="card"><h2>レベル診断（各レベルの最高点）</h2>';
   LVO.filter(function(l){return lvBest[l];}).sort(function(a,b){return lvBest[b]-lvBest[a];}).forEach(function(l){
-    h+='<div class="lvbar"><span>'+LV[l]+'</span><span class="tr"><span class="fl" style="width:'+Math.min(100,lvBest[l])+'%;display:block"></span></span><span class="n">'+lvBest[l]+'</span></div>';
+    lvH+='<div class="lvbar"><span>'+LV[l]+'</span><span class="tr"><span class="fl" style="width:'+Math.min(100,lvBest[l])+'%;display:block"></span></span><span class="n">'+lvBest[l]+'</span></div>';
   });
-  h+='</div>';
+  lvH+='</div>';
   var nc=nextChecks(res);
-  if(nc.length) h+='<div class="card"><h2>次に確認したい所見</h2>'+chkHTML(nc,8)+negHTML()+'</div>';
+  var ncH=nc.length?'<div class="card"><h2>次に確認したい所見</h2>'+chkHTML(nc,8)+negHTML()+'</div>':'';
   res.slice(0,12).forEach(function(r,i){
+    if(i===3&&ncH){h+=ncH;ncH="";}
     var c=r.c;
     h+='<div class="cand'+(i===0?" top1":"")+'"><div class="chead"><span class="rank">'+(i+1)+'</span><div class="ctitle"><h3>'+esc(candName(r))+'</h3>'+(c.syn?'<div class="sy">'+esc(c.syn)+'</div>':'')+'</div><div class="sc">'+r.score+'<small>説明'+Math.round(r.cov*100)+'%・一致'+Math.round(r.fit*100)+'%</small></div></div>';
     h+='<div class="meta"><span class="chip lv">'+LV[c.lv]+'</span><span class="chip">'+esc(c.vas)+'</span></div>';
@@ -1022,7 +1070,9 @@ function renderRes(res){
     h+=srcLine(c.ref);
     h+='</div>';
   });
+  h+=ncH;
   if(res.length>12) h+='<p class="hint" style="text-align:center">ほか '+(res.length-12)+' 件は低スコアのため省略</p>';
+  h+=lvH;
   $("resWrap").innerHTML=h;
 }
 function srcLine(refs){
@@ -1251,6 +1301,10 @@ document.addEventListener("click",function(e){
   var t=$("ddTxt").value;if(!t)return;
   WardCopy.copy(t,{button:b,status:$("ddMsg")});});})();
 
+$("resWrap").addEventListener("click",function(e){var b=e.target.closest("#resCopy");if(!b)return;var t=locText();if(!t)return;WardCopy.copy(t,{button:b,status:$("resMsg")});});
+/* 入力した所見の一覧：押すと外す（なしと確認の解除は既存の data-unneg が受け持つ） */
+$("selList").addEventListener("click",function(e){var b=e.target.closest("button[data-unsel]");if(!b)return;unselect(b.getAttribute("data-unsel"));save();syncInput();compute();});
+
 /* ---------------- 初期化 ---------------- */
 /* 神経学的検査チャート（院内アプリ）からの所見の受け取り：#import=<base64url JSON {f,m,sg}>。ハッシュはサーバーに送られない */
 function importFromHash(){var mm=location.hash.match(/^#import=([A-Za-z0-9_\-]+)/);if(!mm)return false;
@@ -1287,12 +1341,22 @@ document.addEventListener("click",function(e){
 });
 function jump(el){ if(!el)return; setTimeout(function(){el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");},50); }
 $("domSel").addEventListener("change",function(){st.dom=this.value;save();compute();});
-$("q").addEventListener("input",function(){
-  var q=this.value.trim().toLowerCase();
+/* 運動・感覚の表も検索で出す（表の中の所見名＋よく使う言い方） */
+var GRIDKW={mgrid:"運動 麻痺 筋力低下 脱力 顔 上肢 下肢 上肢優位 下肢優位 "+F.filter(function(f){return f.g==="mot"&&f.hid;}).map(function(f){return f.t;}).join(" "),
+  sgrid:"感覚 感覚障害 しびれ 全感覚 温痛覚 痛覚 温度覚 深部覚 位置覚 振動覚 半身 解離性 顔 上肢 体幹 下肢 "+F.filter(function(f){return f.g==="sen"&&f.hid;}).map(function(f){return f.t;}).join(" ")};
+function doSearch(){
+  var q=$("q").value.trim().toLowerCase();
   document.querySelectorAll(".frow").forEach(function(r){r.style.display=(!q||r.getAttribute("data-t").toLowerCase().indexOf(q)>=0)?"":"none";});
   document.querySelectorAll(".subg").forEach(function(g){var any=Array.prototype.some.call(g.querySelectorAll(".frow"),function(r){return r.style.display!=="none";});g.style.display=any?"":"none";});
-  ["mgrid","sgrid"].forEach(function(id){var g=$(id); if(g) g.style.display=q?"none":"";});
-  document.querySelectorAll("details.grp").forEach(function(d){var any=Array.prototype.some.call(d.querySelectorAll(".frow"),function(r){return r.style.display!=="none";});d.style.display=(any||!q)?"":"none";if(q&&any)d.open=true;});
+  ["mgrid","sgrid"].forEach(function(id){var g=$(id); if(g) g.style.display=(!q||GRIDKW[id].toLowerCase().indexOf(q)>=0)?"":"none";});
+  document.querySelectorAll("details.grp").forEach(function(d){var any=Array.prototype.some.call(d.querySelectorAll(".frow,.mgrid"),function(r){return r.style.display!=="none";});d.style.display=(any||!q)?"":"none";if(q&&any)d.open=true;});
+}
+$("q").addEventListener("input",doSearch);
+/* 検索中に所見を選んだら検索語を消して全体に戻し、検索欄の所へ戻る（次の検索をすぐ打てる） */
+$("groups").addEventListener("click",function(e){
+  if(!$("q").value)return;
+  var b=e.target.closest(".frow button[data-v]");if(!b)return;
+  setTimeout(function(){$("q").value="";doSearch();var c=$("q").closest(".card"),hd=document.querySelector("header.top");window.scrollTo(0,Math.max(0,window.scrollY+c.getBoundingClientRect().top-(hd?hd.getBoundingClientRect().bottom:0)-8));},0);
 });
 $("btnSave").addEventListener("click",function(){
   if(!Object.keys(E).length)return;
