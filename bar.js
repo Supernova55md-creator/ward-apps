@@ -246,15 +246,28 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 
 /* 広い画面（折りたたみ端末を開いた内側・iPad を横）：入力を左、結論・カルテ用コピー・結果を右に並べる
-   - 指で操作する画面で幅 700px 以上・高さ 600px 以上のときだけ（閉じた外側・iPhone・パソコン・Mac・カルテ端末は今のまま）。
+   - 指で操作する画面で幅 700px 以上・高さ 600px 以上のときだけ（閉じた外側・iPhone・パソコンのブラウザは今のまま。カルテ端末版は karte.py が条件を置き換え、Mac版は下記）。
    - アプリ側は右に置きたい要素に data-wide="side" を付けるだけ（その要素の親が「場面」になる）。印のないアプリは何もしない。
    - 場面の子要素を左右の入れ物へ移し、条件を外れたら元の順番に戻す（要素そのものを動かすので id・イベントは元のまま）。
-   - 本のように半開きのとき（horizontal-viewport-segments: 2、Chrome 138 以降）は、折り目で左右を分ける。 */
+   - 本のように半開きのとき（horizontal-viewport-segments: 2、Chrome 138 以降）は、折り目で左右を分ける。
+   - Mac版（mac/、html に data-ward-mac）の枠の中で開いたときだけは、枠の幅 700px 以上（マウスでも）で2列にする。
+     アプリ独自の「開いた折りたたみ画面」用の @media（pointer:coarse 付き）も、Mac版の枠の中では同じ条件に読み替える。 */
 (function(){
 "use strict";
 var framed=true;try{framed=window.self!==window.top;}catch(e){}
-if(framed||window.__wcWide||!window.matchMedia)return;window.__wcWide=1;
-var MQ=window.matchMedia("screen and (min-width:700px) and (min-height:600px) and (pointer:coarse)");
+var mac=false;if(framed){try{mac=window.parent.document.documentElement.hasAttribute("data-ward-mac");}catch(e){}}
+if((framed&&!mac)||window.__wcWide||!window.matchMedia)return;window.__wcWide=1;
+var MQ=window.matchMedia(mac?"screen and (min-width:700px)":"screen and (min-width:700px) and (min-height:600px) and (pointer:coarse)");
+function macCss(){ // Mac版の枠の中：アプリ独自の折りたたみ画面用 @media を「幅700px以上」に読み替える
+  function walk(rules){
+    if(!rules)return;
+    for(var i=0;i<rules.length;i++){var r=rules[i];
+      if(r.media&&r.cssRules){var t=r.media.mediaText;
+        if(/pointer\s*:\s*coarse/i.test(t)&&/min-width\s*:\s*700px/i.test(t))r.media.mediaText="screen and (min-width: 700px)";
+        walk(r.cssRules);}}
+  }
+  for(var j=0;j<document.styleSheets.length;j++){try{walk(document.styleSheets[j].cssRules);}catch(e){}}
+}
 var css='html.wb-wide main,html.wb-wide body>.app,html.wb-wide header.top .brand,html.wb-wide nav.tabs{max-width:1160px!important}'
 +'.wb-wcols{display:flex;align-items:flex-start;gap:16px;width:100%}'
 +'.wb-wl,.wb-wr{flex:1 1 0;min-width:0}'
@@ -342,6 +355,7 @@ function apply(){
   try{window.dispatchEvent(new Event("resize"));}catch(e){}
 }
 function init(){
+  if(mac)macCss();
   if(!setup())return;
   apply();
   if(MQ.addEventListener)MQ.addEventListener("change",apply);else if(MQ.addListener)MQ.addListener(apply);
