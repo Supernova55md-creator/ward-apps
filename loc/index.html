@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>神経病巣局在ナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-14a","入力した所見の一覧（押すと外す）、候補タブにカルテ用コピー、第1候補を先に、検索で運動・感覚の表も出す"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-14b","開いた折りたたみ画面とカルテ端末では、候補タブも左に候補・右にカルテ用コピーとレベル診断の2列に"],["ver1_2026-12-14a","入力した所見の一覧（押すと外す）、候補タブにカルテ用コピー、第1候補を先に、検索で運動・感覚の表も出す"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#D48A00">
@@ -265,6 +265,7 @@ details.dict>div[style*="font-size:13px"],details.dict span[style*="font-size:11
 <!-- ============ 候補 ============ -->
 <section class="view" id="v-result" aria-label="病巣候補">
   <div id="resWrap"></div>
+  <div id="resSide" data-wide="side"></div>
 </section>
 
 <!-- ============ 鑑別・アセスメント ============ -->
@@ -341,7 +342,7 @@ details.dict>div[style*="font-size:13px"],details.dict span[style*="font-size:11
 </div></nav>
 
 <script>
-const APP_VER="ver1_2026-12-14a";
+const APP_VER="ver1_2026-12-14b";
 (function(){
 "use strict";
 /* ---------------- 出典 ---------------- */
@@ -1035,15 +1036,19 @@ function candName(r){
 function renderRes(res){
   var n=Object.keys(E).length;
   $("sumTop").textContent=res.length?candName(res[0]):"—";
+  // 広い画面（2列）では、候補を左、カルテ用コピー・次に確認したい所見・レベル診断を右（#resSide）に置く
+  var wide=document.documentElement.classList.contains("wb-wide");RES_WIDE=wide;
+  $("resSide").innerHTML="";
   if(!n){$("resWrap").innerHTML='<div class="empty">「所見」タブで所見を入力すると、ここに病巣の候補が出ます。</div>';return;}
   if(!res.length){$("resWrap").innerHTML='<div class="empty">登録された病巣パターンに当てはまる候補がありません。所見の左右や組み合わせを見直してください。</div>';return;}
-  var h="";
+  var h="",side="";
   var top=res[0];
   if(top.cov<0.6){
     h+='<div class="alert"><b>単一病巣では説明しきれない可能性</b>第1候補でも入力所見の'+Math.round(top.cov*100)+'%しか説明できません。多発病変（多発梗塞・MS/NMOSD・転移・髄膜病変）、びまん性病変、陳旧性所見の混在を考えてください。</div>';
   }
   // カルテ用コピー（結論の近く）→ 第1〜3候補 → 次に確認したい所見 → 4位以下 → レベル診断
-  h+='<div class="card cpyrow"><button type="button" class="btn primary" id="resCopy">カルテ用にコピー</button><span class="hint" id="resMsg" style="margin:0">所見の要約と局在の上位3つ</span></div>';
+  var cpH='<div class="card cpyrow"><button type="button" class="btn primary" id="resCopy">カルテ用にコピー</button><span class="hint" id="resMsg" style="margin:0">所見の要約と局在の上位3つ</span></div>';
+  if(wide)side+=cpH;else h+=cpH;
   var lvBest={};res.forEach(function(r){if(!lvBest[r.c.lv]||lvBest[r.c.lv]<r.score)lvBest[r.c.lv]=r.score;});
   var lvH='<div class="card"><h2>レベル診断（各レベルの最高点）</h2>';
   LVO.filter(function(l){return lvBest[l];}).sort(function(a,b){return lvBest[b]-lvBest[a];}).forEach(function(l){
@@ -1052,6 +1057,7 @@ function renderRes(res){
   lvH+='</div>';
   var nc=nextChecks(res);
   var ncH=nc.length?'<div class="card"><h2>次に確認したい所見</h2>'+chkHTML(nc,8)+negHTML()+'</div>':'';
+  if(wide){side+=ncH;ncH="";}
   res.slice(0,12).forEach(function(r,i){
     if(i===3&&ncH){h+=ncH;ncH="";}
     var c=r.c;
@@ -1072,9 +1078,13 @@ function renderRes(res){
   });
   h+=ncH;
   if(res.length>12) h+='<p class="hint" style="text-align:center">ほか '+(res.length-12)+' 件は低スコアのため省略</p>';
-  h+=lvH;
+  if(wide)side+=lvH;else h+=lvH;
   $("resWrap").innerHTML=h;
+  $("resSide").innerHTML=side;
 }
+var RES_WIDE=null;
+// 2列⇔1列が切り替わったら（bar.js が切り替え後に resize を送る）候補タブを並べ直す
+window.addEventListener("resize",function(){if(RES_WIDE===null||!LASTRES)return;if(document.documentElement.classList.contains("wb-wide")!==RES_WIDE)renderRes(LASTRES);});
 function srcLine(refs){
   if(!refs||!refs.length) return "";
   return '<div class="src">出典：'+refs.map(function(k){var r=REF[k];var short=r.t.split(".")[0]+(r.t.indexOf("et al")>0?"":"")+"";
@@ -1301,7 +1311,7 @@ document.addEventListener("click",function(e){
   var t=$("ddTxt").value;if(!t)return;
   WardCopy.copy(t,{button:b,status:$("ddMsg")});});})();
 
-$("resWrap").addEventListener("click",function(e){var b=e.target.closest("#resCopy");if(!b)return;var t=locText();if(!t)return;WardCopy.copy(t,{button:b,status:$("resMsg")});});
+$("v-result").addEventListener("click",function(e){var b=e.target.closest("#resCopy");if(!b)return;var t=locText();if(!t)return;WardCopy.copy(t,{button:b,status:$("resMsg")});});
 /* 入力した所見の一覧：押すと外す（なしと確認の解除は既存の data-unneg が受け持つ） */
 $("selList").addEventListener("click",function(e){var b=e.target.closest("button[data-unsel]");if(!b)return;unselect(b.getAttribute("data-unsel"));save();syncInput();compute();});
 
