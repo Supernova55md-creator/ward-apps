@@ -101,7 +101,7 @@ h2:first-child{margin-top:0}
     <div>公開版：<span id="vSrv">確認中</span><br>この端末：<span id="vLoc">—</span><br>DXナビ：<span id="vDx">確認中</span></div>
     <div id="upd" role="status"></div><div id="upd2" role="status" style="color:var(--c);font-weight:700"></div><div id="addMsg" role="status" style="color:var(--c);font-weight:700"></div>
     <button type="button" id="bUpd">最新版に更新</button><button type="button" id="bDate">更新日を取り直す</button>
-    <div>入口の版：ver1_2026-12-14a</div>
+    <div>入口の版：ver1_2026-12-14b</div>
   </div>
 </aside>
 <main>
@@ -444,7 +444,8 @@ h2:first-child{margin-top:0}
   $("bTheme").addEventListener("click",function(){theme=THEMES[(THEMES.indexOf(theme)+1)%3];put("ward-mac-theme",theme);applyTheme();});
   try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme);}catch(e){}
   applyTheme();
-  var wSel=$("wSel");wSel.value=get("ward-mac-width","w-mid");
+  var wSel=$("wSel");wSel.value=get("ward-mac-width","w-full");
+  if(get("ward-mac-wv",0)<2){put("ward-mac-wv",2);wSel.value="w-full";} // 2026-12-14b：左右2列のアプリが窓いっぱいに広がるよう、既定を「全幅」に（1列のアプリは各アプリの幅のまま中央）
   function applyW(){document.body.classList.remove("w-phone","w-mid","w-full");document.body.classList.add(wSel.value);put("ward-mac-width",wSel.value);}
   wSel.addEventListener("change",applyW);applyW();
   split=!!get("ward-mac-split",false);

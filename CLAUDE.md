@@ -47,7 +47,7 @@
 
 ## 6. カルテ端末版（毎回同時に作る）
 - どのアプリも、直したら院内共有フォルダ用の単体HTMLを同じ版で作る：python3 tools/karte.py <slug> <出力先>（出力は版を付けない決まった名前 <title>.html〈2026-12-14〜。改訂しても名前が変わらず、院内では上書きするだけでリンクを直さずに済む。従来の <title>_<APP_VER>.html は --ver〉、出力先の既定は ./karte-dist）。版は画面の版表示（APP_VER）で確かめる。<title> を変えるとファイル名が変わるので、変えるときは --all で全アプリを作り直す。手で別に直さない。カルテ端末だけの処理は <slug>/src/karte_hook.py の hook(html, app) に書く（例：byomei）。外部ファイルを読む箇所は karte.py が警告するので、一緒に持ち込むか、その機能を使わない。
-- 広い画面の左右2列（bar.js 後半、data-wide="side"）は、karte.py がその部分だけをカルテ端末版に内蔵し、条件を「幅700px以上（マウスでも）」に置き換える（各アプリの同じ @media も置き換える）。bar.js の2列の条件や冒頭の注記を変えるときは karte.py の WIDE_MQ・WIDE_START も合わせる（WIDE_MQ の文字列は bar.js に1回だけ）。Mac版（mac/、html の data-ward-mac）の枠の中で開いたアプリも、bar.js が枠の幅700px以上（マウスでも）で2列にし、アプリ独自の pointer:coarse 付き @media も同じ条件に読み替える。
+- 広い画面の左右2列（bar.js 後半、data-wide="side"）は、karte.py がその部分だけをカルテ端末版に内蔵し、条件を「幅700px以上（マウスでも）」に置き換える（各アプリの同じ @media も置き換える）。bar.js の2列の条件や冒頭の注記を変えるときは karte.py の WIDE_MQ・WIDE_START も合わせる（WIDE_MQ の文字列は bar.js に1回だけ）。Mac版（mac/、html の data-ward-mac）の枠の中で開いたアプリも、bar.js が枠の幅700px以上（マウスでも）で2列にし、アプリ独自の pointer:coarse 付き @media も同じ条件に読み替える。Mac版の枠の中とカルテ端末版（file://）では、2列のときアプリの幅の上限 1160px を外して窓いっぱいに広げる（html に wb-roomy。公開版を直接開いたときは 1160px のまま）。
 - file:// で開き、pageerror がないこと、主な機能が動くこと、横長の画面で崩れないことを確かめる。
 - 院内申請（USB持ち込み）：院内申請の手順はリポジトリの外の指示書に書く。
 - 院内の情報を含むアプリ（院内内線 ext・外注検査 lab など）は、カルテ端末版でも平文にしない（暗号化データ方式のまま）。家族用のアプリ（study）はカルテ端末版を作らない。

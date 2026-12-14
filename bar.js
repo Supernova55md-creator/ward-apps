@@ -251,7 +251,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    - 場面の子要素を左右の入れ物へ移し、条件を外れたら元の順番に戻す（要素そのものを動かすので id・イベントは元のまま）。
    - 本のように半開きのとき（horizontal-viewport-segments: 2、Chrome 138 以降）は、折り目で左右を分ける。
    - Mac版（mac/、html に data-ward-mac）の枠の中で開いたときだけは、枠の幅 700px 以上（マウスでも）で2列にする。
-     アプリ独自の「開いた折りたたみ画面」用の @media（pointer:coarse 付き）も、Mac版の枠の中では同じ条件に読み替える。 */
+     アプリ独自の「開いた折りたたみ画面」用の @media（pointer:coarse 付き）も、Mac版の枠の中では同じ条件に読み替える。
+   - Mac版の枠の中とカルテ端末版（file:// で開く）では、2列のときアプリの幅の上限（1160px）を外して窓の幅いっぱいに広げる（html に wb-roomy）。
+     公開版をスマホ・Fold・iPad で直接開いたときは上限 1160px のまま。 */
 (function(){
 "use strict";
 var framed=true;try{framed=window.self!==window.top;}catch(e){}
@@ -268,7 +270,9 @@ function macCss(){ // Mac版の枠の中：アプリ独自の折りたたみ画�
   }
   for(var j=0;j<document.styleSheets.length;j++){try{walk(document.styleSheets[j].cssRules);}catch(e){}}
 }
+var roomy=mac||location.protocol==="file:";
 var css='html.wb-wide main,html.wb-wide body>.app,html.wb-wide header.top .brand,html.wb-wide nav.tabs{max-width:1160px!important}'
++'html.wb-wide.wb-roomy main,html.wb-wide.wb-roomy body>.app,html.wb-wide.wb-roomy header.top .brand,html.wb-wide.wb-roomy nav.tabs{max-width:none!important}'
 +'.wb-wcols{display:flex;align-items:flex-start;gap:16px;width:100%}'
 +'.wb-wl,.wb-wr{flex:1 1 0;min-width:0}'
 +'@media (horizontal-viewport-segments:2){'
@@ -349,6 +353,7 @@ function apply(){
   on=want;
   var y=window.scrollY;
   document.documentElement.classList.toggle("wb-wide",on);
+  if(roomy)document.documentElement.classList.add("wb-roomy");
   hosts.forEach(on?split:join);
   if(on){edge();empties();bounds();}
   window.scrollTo(0,y);
