@@ -3,6 +3,7 @@
 
   解読:   python3 labdata.py decrypt <data.enc> <out.json>      （パスフレーズは環境変数 LAB_PASS）
   暗号化: python3 labdata.py encrypt <in.json> <data.enc>       （既存 data.enc の salt を引き継ぐ）
+  埋め込み: python3 labdata.py embed <in.json> <lab/index.html>  （パスなし版。2026-12-16〜。パスフレーズ不要）
 
 salt を変えないので、端末に記憶された鍵のまま新しい data.enc を自動で取り込める
 （アプリ起動時の autoUpd）。IV は毎回ランダム。形式は AES-256-GCM／PBKDF2-SHA256 60万回。
@@ -18,7 +19,24 @@ def key(pw, salt, it):
     return PBKDF2HMAC(hashes.SHA256(), 32, salt, it).derive(pw.encode())
 
 
+def embed(src, html):
+    """平文の検査データを index.html の <script type="application/json" id="labdata"> に入れる。"""
+    import re
+    payload = json.load(open(src, encoding="utf-8"))
+    assert isinstance(payload.get("rows"), list) and payload["rows"], "rows がない"
+    payload["rows"] = [{k: v for k, v in r.items() if not k.startswith("_")} for r in payload["rows"]]
+    js = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    s = open(html, encoding="utf-8").read()
+    pat = re.compile(r'(<script type="application/json" id="labdata">)(.*?)(</script>)', re.S)
+    assert len(pat.findall(s)) == 1, "labdata の場所が見つからない"
+    s = pat.sub(lambda m: m.group(1) + js + m.group(3), s)
+    open(html, "w", encoding="utf-8").write(s)
+    print(f"{len(payload['rows'])} 項目を埋め込みました")
+
+
 def main():
+    if len(sys.argv) == 4 and sys.argv[1] == "embed":
+        return embed(sys.argv[2], sys.argv[3])
     pw = os.environ.get("LAB_PASS")
     if not pw or len(sys.argv) != 4:
         sys.exit(__doc__)

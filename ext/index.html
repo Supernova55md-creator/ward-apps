@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="院内内線">
 <title>院内内線</title>
+<script type="application/json" id="wc-log">[["ver3_2026-12-16a","パスフレーズの代わりに鍵ファイル（ext-key.json）で開けるようにした。記憶して開ける端末で「鍵ファイル方式に切り替える」を押すと、今のデータを鍵ファイルで暗号化し直す"]]</script>
 <style>
 :root{
   --accent:#4338ca;--accent-ink:#fff;--accent-soft:#eceafd;
@@ -139,6 +140,15 @@ textarea{font-size:16px}
         <div class="row"><button type="submit" class="btn pri" id="impGo">取り込む</button><button type="button" class="btn hide" id="impCancel">やめる</button></div>
         <p class="pmHint">パスフレーズは端末のパスワード管理（iPhone「パスワード」・Googleパスワードマネージャー）に「病棟ナビ 院内内線」として保存できます。新しい端末では入力欄をタップすると候補に出ます。</p>
       </form>
+      <div id="impKey" class="hide">
+        <p>このデータは鍵ファイルで開きます。保存先（Dropbox・ファイルアプリなど）の <b>ext-key.json</b> を選んでください。</p>
+        <div class="row">
+          <label class="btn pri" for="keyIn1" style="display:inline-flex;align-items:center">鍵ファイルを選ぶ</label>
+          <input type="file" id="keyIn1" accept=".json,application/json,application/octet-stream" class="hide">
+          <button type="button" class="btn hide" id="impCancel2">やめる</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="rem3" checked>この端末で記憶する（次回から鍵ファイル不要）</label>
+      </div>
       <div class="err" id="impErr" role="alert"></div>
     </div>
   </section>
@@ -155,6 +165,14 @@ textarea{font-size:16px}
       <div class="row"><button type="submit" class="btn pri" id="unlockGo">開く</button></div>
       <p class="pmHint">保存したパスフレーズは、入力欄をタップすると候補に出ます（「病棟ナビ 院内内線」）。</p>
       </form>
+      <div id="lockKey" class="hide">
+        <p>鍵ファイル（ext-key.json）を選ぶと開きます。</p>
+        <div class="row">
+          <label class="btn pri" for="keyIn2" style="display:inline-flex;align-items:center">鍵ファイルを選ぶ</label>
+          <input type="file" id="keyIn2" accept=".json,application/json,application/octet-stream" class="hide">
+        </div>
+        <label class="chk"><input type="checkbox" id="rem4" checked>この端末で記憶する</label>
+      </div>
       <div class="err" id="lockErr" role="alert"></div>
     </div>
   </section>
@@ -177,6 +195,15 @@ textarea{font-size:16px}
       <div class="row"><button type="button" class="btn dg" id="wipeBtn">この端末のデータを全部消す</button></div>
       <small class="note">端末を手放すとき・人に貸すときは「全部消す」を使ってください。</small>
     </div>
+    <div class="card" id="convCard">
+      <h2>鍵ファイル方式に切り替える</h2>
+      <p>この端末で開いている内線データを、パスフレーズの代わりに鍵ファイルで開く形に暗号化し直します。<b>ext-data.enc</b>（データ）と <b>ext-key.json</b>（鍵）の2つを作り、1つずつ保存します。前のパスフレーズは要りません。この端末はこのまま使えます。</p>
+      <div class="row"><button type="button" class="btn pri" id="convBtn">今のデータで2つのファイルを作る</button></div>
+      <div class="row hide" id="convSave"></div>
+      <div class="err" id="cErr" role="alert"></div>
+      <div class="okm" id="cOk"></div>
+      <small class="note">鍵ファイルは公開の場所や院内の共有フォルダに置かず、自分の保存先（Dropbox など）に置いてください。鍵ファイルを持つ人は誰でも開けます。</small>
+    </div>
     <div class="card">
       <h2>データファイルを作る（管理用）</h2>
       <p>1行目に見出し（部署, 名称, かな, 内線, PHS, ランク, 場所, 備考）を置いた表を、Excel からコピーして貼り付けてください。タブ区切り・カンマ区切りのどちらでも読めます。</p>
@@ -185,11 +212,14 @@ textarea{font-size:16px}
       <input type="text" class="w" id="bTitle" placeholder="例：院内内線表">
       <label class="f" for="bDate">版の日付</label>
       <input type="text" class="w" id="bDate" placeholder="例：2026-11">
-      <label class="f" for="bp1">パスフレーズ（12文字以上。長い文にすると安全）</label>
-      <input type="password" id="bp1" autocomplete="new-password">
-      <label class="f" for="bp2">もう一度</label>
-      <input type="password" id="bp2" autocomplete="new-password">
+      <p>鍵：今の鍵ファイル（ext-key.json）を選ぶと同じ鍵で暗号化し、記憶した端末は「新しいデータに更新」で鍵なしに取り込めます。選ばなければ新しい鍵ファイルも作ります（各端末で鍵の取り込み直しが要ります）。</p>
+      <div class="row">
+        <label class="btn" for="keyIn3" style="display:inline-flex;align-items:center">今の鍵ファイルを選ぶ（任意）</label>
+        <input type="file" id="keyIn3" accept=".json,application/json,application/octet-stream" class="hide">
+        <span id="bKeyName" style="font-size:16px;color:var(--muted)"></span>
+      </div>
       <div class="row"><button type="button" class="btn pri" id="buildBtn">暗号化ファイルを作る</button></div>
+      <div class="row hide" id="buildSave"></div>
       <div class="err" id="bErr" role="alert"></div>
       <div class="okm" id="bOk"></div>
     </div>
@@ -205,7 +235,7 @@ textarea{font-size:16px}
 
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-13a";
+const APP_VER="ver3_2026-12-16a";
 const $=id=>document.getElementById(id);
 const ITER=600000;
 const FIELDS=[["d","部署"],["n","名称"],["k","かな"],["t","内線"],["p","PHS"],["r","ランク"],["f","場所"],["m","備考"]];
@@ -234,8 +264,43 @@ async function decryptWith(key,enc){
   return obj;
 }
 function checkEnc(enc){
-  if(!enc||enc.v!==1||enc.kdf!=="PBKDF2-SHA256"||!enc.salt||!enc.iv||!enc.ct)throw new Error("このファイルは内線データではありません");
+  const ok=enc&&enc.v===1&&enc.iv&&enc.ct&&((enc.kdf==="PBKDF2-SHA256"&&enc.salt)||(enc.kdf==="AES-KEY"&&enc.kid));
+  if(!ok)throw new Error("このファイルは内線データではありません");
   return enc;
+}
+/* 鍵ファイル方式（2026-12-16〜）：ext-key.json {v:1,app:"ext",kind:"key",kid,k(256bit, base64)}。暗号文は {v:1,app:"ext",kdf:"AES-KEY",kid,iv,ct} */
+const isKeyEnc=enc=>!!enc&&enc.kdf==="AES-KEY";
+async function kidOf(raw){const h=new Uint8Array(await crypto.subtle.digest("SHA-256",raw));return Array.from(h.slice(0,6),b=>b.toString(16).padStart(2,"0")).join("");}
+async function readKeyFile(f){
+  let o;try{o=JSON.parse(await f.text());}catch(e){throw new Error("鍵ファイルが読めません");}
+  if(!o||o.app!=="ext"||o.kind!=="key"||!o.k)throw new Error("院内内線の鍵ファイル（ext-key.json）ではありません");
+  const raw=b64d(o.k);if(raw.length!==32)throw new Error("鍵ファイルが壊れています");
+  if(await kidOf(raw)!==o.kid)throw new Error("鍵ファイルが壊れています");
+  return {raw,kid:o.kid};
+}
+async function unlockKey(enc,kf,remember){
+  if(kf.kid!==enc.kid)throw new Error("この鍵ファイルはこのデータの鍵ではありません（別の鍵ファイルを選んでください）");
+  const key=await crypto.subtle.importKey("raw",kf.raw,"AES-GCM",false,["decrypt"]);
+  let obj;try{obj=await decryptWith(key,enc);}catch(e){throw new Error("この鍵ファイルでは開けません");}
+  if(remember)await kvSet("key",key);else await kvDel("key");
+  return obj;
+}
+async function newKeyFile(){const raw=crypto.getRandomValues(new Uint8Array(32));return {raw,kid:await kidOf(raw)};}
+async function sealWithKey(payload,kf){
+  const key=await crypto.subtle.importKey("raw",kf.raw,"AES-GCM",false,["encrypt"]);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(payload)));
+  return {v:1,app:"ext",kdf:"AES-KEY",kid:kf.kid,iv:b64e(iv),ct:b64e(ct)};
+}
+const keyFileJSON=kf=>JSON.stringify({v:1,app:"ext",kind:"key",kid:kf.kid,k:b64e(kf.raw),note:"病棟ナビ 院内内線の鍵。公開の場所・院内の共有フォルダに置かない"});
+function offerSave(box,list){ /* list: [[名前, 文字列], …]。共有シートは押した直後でないと開かないため1つずつボタンにする */
+  const el=$(box);el.innerHTML="";el.classList.remove("hide");
+  list.forEach(([n,t])=>{const btn=document.createElement("button");btn.type="button";btn.className="btn pri";btn.textContent=n+" を保存";
+    btn.addEventListener("click",async()=>{const f=new File([new Blob([t],{type:"application/octet-stream"})],n,{type:"application/octet-stream"});
+      let done=false;if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});done=true;}catch(e){if(e&&e.name==="AbortError")return;}}
+      if(!done){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+      btn.textContent=n+" を保存しました（もう一度）";});
+    el.appendChild(btn);});
 }
 async function unlock(enc,pass,remember){
   const key=await deriveKey(pass,b64d(enc.salt),enc.it||ITER,["decrypt"]);
@@ -340,8 +405,8 @@ let qt;$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(()=>{
 
 /* ---------- 取り込み ---------- */
 function startImport(updating){
-  pending=null;$("impPass").classList.add("hide");$("impErr").textContent="";$("fileName").textContent="";$("pass1").value="";
-  $("impCancel").classList.toggle("hide",!updating);
+  pending=null;$("impPass").classList.add("hide");$("impKey").classList.add("hide");$("impErr").textContent="";$("fileName").textContent="";$("pass1").value="";
+  $("impCancel").classList.toggle("hide",!updating);$("impCancel2").classList.toggle("hide",!updating);
   show("vImport");
   // ward-apps に data.enc が置いてあるときだけ「ダウンロード」を出す
   $("dlRow").classList.add("hide");
@@ -350,8 +415,21 @@ function startImport(updating){
 function gotEnc(enc,label){
   try{pending=checkEnc(enc);}catch(e){$("impErr").textContent=e.message;return;}
   $("fileName").textContent=label;$("impErr").textContent="";
-  $("impPass").classList.remove("hide");$("pass1").focus();
+  if(isKeyEnc(pending)){$("impPass").classList.add("hide");$("impKey").classList.remove("hide");tryStoredKey();return;}
+  $("impKey").classList.add("hide");$("impPass").classList.remove("hide");$("pass1").focus();
 }
+/* 更新のとき：記憶した鍵で開ければ鍵ファイルなしで取り込む */
+async function tryStoredKey(){
+  const enc=pending;const key=await kvGet("key").catch(()=>null);if(!key||!enc)return;
+  try{const obj=await decryptWith(key,enc);await kvSet("blob",enc);pending=null;toast("取り込みました（"+obj.rows.length+"件）");prep(obj);}catch(e){}
+}
+async function importWithKeyFile(f){
+  if(!pending)return;$("impErr").textContent="確認しています…";
+  try{const kf=await readKeyFile(f);const obj=await unlockKey(pending,kf,$("rem3").checked);await kvSet("blob",pending);pending=null;toast("取り込みました（"+obj.rows.length+"件）");$("impErr").textContent="";prep(obj);}
+  catch(e){$("impErr").textContent=e.message;}
+}
+$("keyIn1").addEventListener("change",async()=>{const f=$("keyIn1").files[0];$("keyIn1").value="";if(f)await importWithKeyFile(f);});
+$("impCancel2").addEventListener("click",()=>{DATA?show("vMain"):boot();});
 $("dlBtn").addEventListener("click",async()=>{
   $("impErr").textContent="";
   try{const r=await fetch("data.enc",{cache:"no-cache"});if(!r.ok)throw 0;gotEnc(await r.json(),"ダウンロードしました");}
@@ -372,6 +450,11 @@ $("impGo").addEventListener("click",async()=>{
 $("impCancel").addEventListener("click",()=>{DATA?show("vMain"):boot();});
 
 /* ---------- ロック解除 ---------- */
+$("keyIn2").addEventListener("change",async()=>{
+  const f=$("keyIn2").files[0];$("keyIn2").value="";if(!f)return;$("lockErr").textContent="確認しています…";
+  try{const enc=await kvGet("blob");const kf=await readKeyFile(f);const obj=await unlockKey(enc,kf,$("rem4").checked);$("lockErr").textContent="";prep(obj);}
+  catch(e){$("lockErr").textContent=e.message;}
+});
 $("unlockGo").addEventListener("click",async()=>{
   const b=$("unlockGo");b.disabled=true;$("lockErr").textContent="確認しています…";
   try{const enc=await kvGet("blob");const pw=$("pass2").value;const obj=await unlock(enc,pw,$("rem2").checked);if(window.pmStore)pmStore(pw);$("pass2").value="";$("lockErr").textContent="";prep(obj);}
@@ -383,7 +466,9 @@ $("unlockGo").addEventListener("click",async()=>{
 /* ---------- 設定 ---------- */
 $("setBtn").addEventListener("click",async()=>{
   const key=await kvGet("key").catch(()=>null);
-  $("setInfo").textContent=DATA?`${DATA.title||"内線データ"}　${DATA.updated||""}　${DATA.rows.length}件。パスフレーズは${key?"この端末に記憶しています":"記憶していません（起動のたびに入力）"}。`:"";
+  const blob=await kvGet("blob").catch(()=>null),kk=isKeyEnc(blob);
+  $("setInfo").textContent=DATA?`${DATA.title||"内線データ"}　${DATA.updated||""}　${DATA.rows.length}件。${kk?"鍵ファイル方式。鍵は":"パスフレーズは"}${key?"この端末に記憶しています":"記憶していません（起動のたびに"+(kk?"鍵ファイルを選ぶ":"入力")+"）"}。`:"";
+  $("convCard").classList.toggle("hide",!DATA||kk);
   show("vSet");
 });
 $("backBtn").addEventListener("click",()=>show("vMain"));
@@ -397,7 +482,26 @@ $("wipeBtn").addEventListener("click",async()=>{
   DATA=null;$("res").innerHTML="";$("q").value="";$("hdrMeta").textContent="";toast("消しました");boot();
 });
 
+/* ---------- 鍵ファイル方式に切り替える（今開いているデータから） ---------- */
+$("convBtn").addEventListener("click",async()=>{
+  $("cErr").textContent="";$("cOk").textContent="";
+  if(!DATA){$("cErr").textContent="先にデータを開いてください";return;}
+  const b=$("convBtn");b.disabled=true;
+  try{
+    const payload={title:DATA.title,updated:DATA.updated,rows:DATA.rows.map(r=>{const o={};Object.keys(r).forEach(k=>{if(k.charAt(0)!=="_")o[k]=r[k];});return o;})};
+    const kf=await newKeyFile();const enc=await sealWithKey(payload,kf);
+    const k2=await crypto.subtle.importKey("raw",kf.raw,"AES-GCM",false,["decrypt"]);
+    const obj=await decryptWith(k2,enc); /* 作ったファイルが開けることを確かめる */
+    offerSave("convSave",[["ext-data.enc",JSON.stringify(enc)],["ext-key.json",keyFileJSON(kf)]]);
+    $("cOk").textContent=obj.rows.length+"件を暗号化しました。下の2つのボタンで1つずつ保存してください（同じフォルダでよい）。";
+  }catch(e){$("cErr").textContent="作成できませんでした："+e.message;}
+  finally{b.disabled=false;}
+});
+
 /* ---------- データファイルを作る ---------- */
+let BKEY=null;
+$("keyIn3").addEventListener("change",async()=>{const f=$("keyIn3").files[0];$("keyIn3").value="";if(!f)return;$("bErr").textContent="";
+  try{BKEY=await readKeyFile(f);$("bKeyName").textContent="今の鍵を使います（"+f.name+"）";}catch(e){BKEY=null;$("bKeyName").textContent="";$("bErr").textContent=e.message;}});
 function parseTable(txt){
   txt=txt.replace(/^﻿/,"").replace(/\r\n?/g,"\n").trim();if(!txt)return [];
   const delim=txt.split("\n")[0].includes("\t")?"\t":",";
@@ -419,22 +523,13 @@ $("buildBtn").addEventListener("click",async()=>{
   if(map.n==null&&map.d==null){$("bErr").textContent="見出しに「部署」か「名称」が必要です";return;}
   if(map.t==null&&map.p==null){$("bErr").textContent="見出しに「内線」か「PHS」が必要です";return;}
   const rows=t.slice(1).map(c=>{const r={};Object.entries(map).forEach(([k,i])=>{const v=(c[i]||"").trim();if(v)r[k]=k==="t"||k==="p"||k==="r"?v.normalize("NFKC").toUpperCase():v;});if(r.p&&!r.t&&map.r==null)r.c="phs";return r;}).filter(r=>(r.n||r.d)&&(r.t||r.p));
-  const p1=$("bp1").value,p2=$("bp2").value;
-  if(p1.length<12){$("bErr").textContent="パスフレーズは12文字以上にしてください";return;}
-  if(p1!==p2){$("bErr").textContent="2つのパスフレーズが一致しません";return;}
   const b=$("buildBtn");b.disabled=true;
   try{
-    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-    const key=await deriveKey(p1,salt,ITER,["encrypt"]);
+    const isNew=!BKEY,kf=BKEY||await newKeyFile();
     const payload={title:$("bTitle").value.trim()||"院内内線表",updated:$("bDate").value.trim(),rows};
-    const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(payload)));
-    const enc={v:1,kdf:"PBKDF2-SHA256",it:ITER,salt:b64e(salt),iv:b64e(iv),ct:b64e(ct)};
-    const blob=new Blob([JSON.stringify(enc)],{type:"application/octet-stream"});
-    const file=new File([blob],"ext-data.enc",{type:"application/octet-stream"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]}).catch(()=>{});}
-    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ext-data.enc";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
-    $("bOk").textContent=rows.length+"件を暗号化しました（ext-data.enc）。";
-    $("bp1").value="";$("bp2").value="";
+    const enc=await sealWithKey(payload,kf);
+    offerSave("buildSave",isNew?[["ext-data.enc",JSON.stringify(enc)],["ext-key.json",keyFileJSON(kf)]]:[["ext-data.enc",JSON.stringify(enc)]]);
+    $("bOk").textContent=rows.length+"件を暗号化しました（ext-data.enc"+(isNew?"・新しい鍵 ext-key.json":"・今の鍵")+"）。";
   }catch(e){$("bErr").textContent="作成できませんでした："+e.message;}
   finally{b.disabled=false;}
 });
@@ -447,6 +542,7 @@ async function boot(){
   try{enc=await kvGet("blob");key=await kvGet("key");}catch(e){}
   if(!enc){startImport(false);return;}
   if(key){try{prep(await decryptWith(key,enc));return;}catch(e){await kvDel("key").catch(()=>{});}}
+  const kk=isKeyEnc(enc);$("lockForm").classList.toggle("hide",kk);$("lockKey").classList.toggle("hide",!kk);
   $("lockErr").textContent="";show("vLock");
 }
 boot();

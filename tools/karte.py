@@ -136,8 +136,11 @@ def build(slug, outdir, links=None):
     embedded = False
     if os.path.exists(enc_p) and re.search(r'fetch\(\s*["\']data\.enc["\']', html):
         enc = json.load(open(enc_p, encoding="utf-8"))
-        assert set(enc) <= {"v", "app", "kdf", "it", "salt", "iv", "ct"} and enc.get("ct") and enc.get("kdf") == "PBKDF2-SHA256", \
-            "data.enc が暗号化データの形ではありません（平文を埋め込まないため中止）"
+        # パスフレーズ方式（PBKDF2-SHA256）か鍵ファイル方式（AES-KEY：鍵は別ファイルで、ここには入れない）だけ通す
+        ok_pw = set(enc) <= {"v", "app", "kdf", "it", "salt", "iv", "ct"} and enc.get("kdf") == "PBKDF2-SHA256" and enc.get("salt")
+        ok_key = set(enc) <= {"v", "app", "kdf", "kid", "iv", "ct"} and enc.get("kdf") == "AES-KEY" and enc.get("kid")
+        assert enc.get("ct") and enc.get("iv") and (ok_pw or ok_key), \
+            "data.enc が暗号化データの形ではありません（平文や鍵を埋め込まないため中止）"
         js = json.dumps(enc, ensure_ascii=True, separators=(",", ":")).replace("</", "<\\/")
         html = html.replace("</title>", "</title>\n" + ENC_JS % js, 1)
         embedded = True

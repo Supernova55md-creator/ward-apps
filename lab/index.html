@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="外注検査">
 <title>外注・研究検査ナビ</title>
+<script type="application/json" id="wc-log">[["ver3_2026-12-16a","パスフレーズなしで開ける形に変える準備。記憶して開ける端末で「データを書き出す」を押すと、検査データを lab-data.json に保存できる"]]</script>
 <style>
 :root{
   --accent:#0f766e;--accent-ink:#fff;--accent-soft:#e3f3f1;
@@ -207,6 +208,7 @@ header h1 small{font-size:13px}
         <button type="button" class="btn" id="updBtn">新しいデータに更新</button>
         <button type="button" class="btn" id="lockBtn">記憶を消してロック</button>
       </div>
+      <div class="row" id="expRow"><button type="button" class="btn" id="expBtn">データを書き出す（lab-data.json）</button></div>
       <div class="row"><button type="button" class="btn dg" id="wipeBtn">この端末のデータを全部消す</button></div>
     </div>
     <div class="card">
@@ -216,17 +218,20 @@ header h1 small{font-size:13px}
   </section>
 </main>
 <div id="toast" role="status"></div>
+<!-- 検査データ（パスなし版）。tools/labdata.py embed で入れる。空ならこれまでどおり data.enc を取り込む -->
+<script type="application/json" id="labdata">null</script>
 
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-13a";
+const APP_VER="ver3_2026-12-16a";
 const $=id=>document.getElementById(id);
 const LS_Q="lab-q",LS_FAV="lab-fav",LS_TAB="lab-tab",LS_F="lab-filter",LS_SIG="lab-sig";
 const SRCBASE="https://sites.google.com/kuhp.kyoto-u.ac.jp/gaichukensa/";
 const QUICK=[["自己免疫性脳炎","脳炎"],["末梢神経","ニューロパチー"],["重症筋無力症","重症筋無力症"],["筋疾患","ミオパチー"],["運動ニューロン","運動ニューロン"],["小脳失調","失調"],["認知症・CJD","認知症"],["パーキンソニズム","パーキンソニズム"],["不随意運動","不随意運動"],["白質病変","白質"],["欠乏症","欠乏"],["感染症","感染症"]];
 const CATS=["自己抗体","遺伝子","髄液","代謝・ビタミン","感染症","病理・組織","薬物濃度","その他血液"];
 const TYPES=[["ins","保険"],["self","保険外・自費"],["res","研究"]];
-let TAB="all",FILT={c:"",t:""},DATA=null,pending=null;
+let TAB="all",FILT={c:"",t:""},DATA=null,pending=null,EMB=null;
+try{EMB=JSON.parse(document.getElementById("labdata").textContent);if(!EMB||!Array.isArray(EMB.rows))EMB=null;}catch(_){EMB=null;}
 try{TAB=localStorage.getItem(LS_TAB)||"all";if(!["all","fav","info"].includes(TAB))TAB="all";FILT=Object.assign(FILT,JSON.parse(localStorage.getItem(LS_F)||"{}"));}catch(_){}
 
 /* IndexedDB */
@@ -365,8 +370,18 @@ async function infoView(){
   let s={};try{s=JSON.parse(localStorage.getItem(LS_SIG)||"{}");}catch(_){}
   $("sigOrg").value=s.org||"";$("sigName").value=s.name||"";$("sigCt").value=s.ct||"";
   const key=await kvGet("key").catch(()=>null);
-  $("setInfo").textContent=DATA?`${DATA.rows.length}項目（${DATA.updated||""}取得）。パスフレーズは${key?"この端末に記憶しています":"記憶していません"}。`:"";
+  $("setInfo").textContent=!DATA?"":EMB?`${DATA.rows.length}項目（${DATA.updated||""}取得）。データはアプリに入っているので、パスフレーズも取り込みも要りません。アプリの更新でデータも新しくなります。`:`${DATA.rows.length}項目（${DATA.updated||""}取得）。パスフレーズは${key?"この端末に記憶しています":"記憶していません"}。`;
+  ["updBtn","lockBtn"].forEach(id=>$(id).classList.toggle("hide",EMB));$("expRow").classList.toggle("hide",!DATA||EMB);
 }
+/* パスなし版へ移すため、開いている検査データを平文 JSON で書き出す（中身は京大病院の公開ページ由来） */
+$("expBtn").addEventListener("click",async()=>{
+  if(!DATA)return;
+  const out={};Object.keys(DATA).forEach(k=>{if(k!=="rows")out[k]=DATA[k];});
+  out.rows=DATA.rows.map(r=>{const o={};Object.keys(r).forEach(k=>{if(k.charAt(0)!=="_")o[k]=r[k];});return o;});
+  const f=new File([JSON.stringify(out)],"lab-data.json",{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return;}catch(e){if(e&&e.name==="AbortError")return;}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+});
 ["sigOrg","sigName","sigCt"].forEach(id=>$(id).addEventListener("input",()=>{try{localStorage.setItem(LS_SIG,JSON.stringify({org:$("sigOrg").value.trim(),name:$("sigName").value.trim(),ct:$("sigCt").value.trim()}));}catch(_){}}));
 $("updBtn").addEventListener("click",()=>startImport(true));
 $("lockBtn").addEventListener("click",async()=>{await kvDel("key");DATA=null;$("res").innerHTML="";$("hdrMeta").textContent="";toast("ロックしました");boot();});
@@ -416,6 +431,7 @@ async function autoUpd(enc,key){
   }catch(e){}
 }
 async function boot(){
+  if(EMB){try{$("q").value=localStorage.getItem(LS_Q)||"";}catch(_){}prep(EMB);return;}
   if(!window.crypto||!crypto.subtle){show("vImport");$("impErr").textContent="この環境では暗号機能が使えません（https で開いてください）";return;}
   try{$("q").value=localStorage.getItem(LS_Q)||"";}catch(_){}
   let enc=null,key=null;try{enc=await kvGet("blob");key=await kvGet("key");}catch(e){}

@@ -2,7 +2,7 @@
 
 平文の入手先（上から順に使う。どちらも無ければ暗号文のまま＝パスフレーズ入力で表示）：
   1. 環境変数 SCORE_QTEXT … 平文 JSON のパス（リポジトリの外に置いたもの）
-  2. 環境変数 SCORE_PASS  … index.html に埋め込んだ暗号文をビルド時に復号する
+  2. 環境変数 SCORE_PASS か SCORE_KEYFILE（鍵ファイル方式、2026-12-16〜）… index.html に埋め込んだ暗号文をビルド時に復号する
 出力（karte-dist/ など）は平文を含むので、公開リポジトリにコミットしない（karte-dist/ は .gitignore 済み）。
 """
 import importlib.util, json, os, sys
@@ -16,13 +16,21 @@ def hook(html, app):
     if qp:
         plain = st.normalize(json.load(open(qp, encoding="utf-8")), os.path.dirname(os.path.abspath(qp)))  # 雛形の形（items が並び）でもよい
         src = "SCORE_QTEXT"
-    elif os.environ.get("SCORE_PASS"):
+    elif os.environ.get("SCORE_PASS") or os.environ.get("SCORE_KEYFILE"):
         enc = st.read_enc(html)
         if not enc:
             print("  score：暗号文が埋め込まれていないため、設問の全文なしで作ります")
             return html
-        plain = st.decrypt(enc, os.environ["SCORE_PASS"])
-        src = "SCORE_PASS で復号"
+        if enc.get("kdf") == "AES-KEY":
+            import base64
+            from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+            raw, kid = st.load_keyfile(os.environ["SCORE_KEYFILE"])
+            assert kid == enc["kid"], "鍵ファイルが今の暗号文の鍵ではありません"
+            plain = json.loads(AESGCM(raw).decrypt(base64.b64decode(enc["iv"]), base64.b64decode(enc["ct"]), None))
+            src = "SCORE_KEYFILE で復号"
+        else:
+            plain = st.decrypt(enc, os.environ["SCORE_PASS"])
+            src = "SCORE_PASS で復号"
     if plain is None:
         print("  score：SCORE_QTEXT・SCORE_PASS が無いため、設問文は暗号文のまま（開いてパスフレーズで表示）")
         return html
