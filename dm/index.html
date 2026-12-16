@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="糖尿病ナビ">
 <meta name="theme-color" content="#0b5cad">
 <title>糖尿病治療ナビ（病棟用）</title>
-<script type="application/json" id="wc-log">[["ver3_2026-12-13a","開いた折りたたみ画面で入力の右に結果を出す"],["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
+<script type="application/json" id="wc-log">[["ver4_2026-12-16a","院内版に、Ubie の検査値を貼り付けて入力欄を埋める機能を追加（貼った文字は保存しない）"],["ver3_2026-12-13a","開いた折りたたみ画面で入力の右に結果を出す"],["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
 <style>
 :root{
   --blue:#0b5cad; --blue-d:#073f78; --blue-l:#e8f1fb; --blue-m:#cfe2f7;
@@ -266,6 +266,7 @@ html.wb-wide #runBtn,html.wb-wide #rsBack{display:none}
 <section id="v-input" class="view">
   <div class="scbar"><button type="button" class="back" data-go="v-home">‹ 場面</button><b id="scTitle"></b></div>
   <div id="scLead" class="hint" style="margin:-4px 0 10px"></div>
+  <div id="labHost"></div>
   <div class="card"><div class="body" id="scMain"></div></div>
   <details class="card" id="scOpt"><summary><span>その他の項目（任意）<small id="optCnt"></small></span></summary><div class="body" id="scOptBody"></div></details>
   <div class="btns">
@@ -505,6 +506,7 @@ html.wb-wide #runBtn,html.wb-wide #rsBack{display:none}
 <div class="toast" id="toast"></div>
 
 <script src="../karte-copy.js"></script>
+<script src="../lab-import.js" defer></script>
 <script>
 (function(){
 "use strict";
@@ -1065,7 +1067,7 @@ function render(p,o){
 }
 
 /* ---------- 場面（入力欄の出し分け・結果の要約・カルテ文） ---------- */
-const APP_VER="ver3_2026-12-13a";
+const APP_VER="ver4_2026-12-16a";
 var APPVER=APP_VER;
 var SKEY="dmWardNavi.scene.v1";
 var SCENES={
@@ -1797,6 +1799,26 @@ $("scOptBody").addEventListener("input", optCount);
 (function(){ var sc=null; try{ sc=localStorage.getItem(SKEY); }catch(e){} setScene(SCENES[sc]?sc:"a", true); if(!SCENES[sc]) curScene=null; show("v-home"); })();
 $("clrBtn").addEventListener("click", clearAll);
 renderTable(); renderRefs();
+
+/* ---------- 検査値の貼り付け（../lab-import.js。院内版だけ表示。入力欄に値を入れるだけで判定は変えない） ---------- */
+document.addEventListener("DOMContentLoaded",function(){
+  if(!window.WardLab||!WardLab.mount) return;
+  WardLab.mount({host:document.getElementById("labHost"),onApplied:function(){ liveCalc(); save(); optCount(); wideRun(); },map:{fields:[
+    {k:"age",label:"年齢",unit:"歳",to:function(o){return [["#age",o.num]];}},
+    {k:"sex",label:"性別",to:function(o){return [['input[name="sex"][value="'+o.txt+'"]',true]];}},
+    {k:"ht",label:"身長",unit:"cm",to:function(o){return [["#ht",o.num]];}},
+    {k:"wt",label:"体重",unit:"kg",to:function(o){return [["#wt",o.num]];}},
+    {k:"a1c",label:"HbA1c",unit:"%",to:function(o){return [["#a1c",o.num]];}},
+    {k:"bgmax",label:"24時間の最高血糖",unit:"mg/dL",to:function(o){return [["#bg",o.num]];}},
+    {k:"bg180",label:"血糖180以上が2回以上",to:function(o){return [["#bg180x2",o.txt==="yes"]];}},
+    {k:"bg70",label:"血糖70未満",to:function(o){return [["#hypoNow",o.txt==="yes"]];}},
+    {k:"egfr",label:"eGFR",unit:"",to:function(o){return [["#egfr",o.num]];}},
+    {k:"cr",label:"血清Cr",unit:"mg/dL",to:function(o){return [["#cr",o.num]];}},
+    {k:"cpr",label:"空腹時CPR",unit:"ng/mL",to:function(o){return [["#cpr",o.num]];}},
+    {k:"cprbg",label:"CPR同時血糖",unit:"mg/dL",to:function(o){return [["#cprbg",o.num]];}},
+    {k:"instdd",label:"インスリン1日総量",unit:"単位",to:function(o){return [["#instdd",o.num]];}}
+  ],meds:{met:['.med[value="met"]',"メトホルミン"],dpp4:['.med[value="dpp4"]',"DPP-4阻害薬"],sglt2:['.med[value="sglt2"]',"SGLT2阻害薬"],glp1:['.med[value="glp1"]',"GLP-1受容体作動薬"],tirz:['.med[value="tirz"]',"チルゼパチド"],su:['.med[value="su"]',"SU薬"],glinide:['.med[value="glinide"]',"グリニド薬"],agi:['.med[value="agi"]',"α-グルコシダーゼ阻害薬"],tzd:['.med[value="tzd"]',"ピオグリタゾン"],imeg:['.med[value="imeg"]',"イメグリミン"],ins:['.med[value="ins"]',"インスリン"]}}});
+});
 })();
 </script>
 <!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->

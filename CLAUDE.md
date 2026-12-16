@@ -24,6 +24,7 @@
   - QR：../share.js を defer で読み込む（body の閉じタグ直前、profile.js の後）。
   - 上端の帯：../bar.js を defer で読み込む（share.js の後の1行だけ）。「‹ 一覧」・QR・入力クリアを1本の帯に並べ、場面タブ（role="tab"）の戻る操作も受け持つ。アプリ側で一覧リンクや戻る処理を作らない。service worker 登録部分に更新の知らせは置かない（知らせは一覧だけ）。
   - カルテ用コピー：../karte-copy.js（WardCopy.copy／bind／build。プレーンテキスト化・記号の置き換え・Windows は CRLF・コピーできない端末では選択済みの欄）を本体スクリプトより前で読み込み、結論の近くに「カルテ用にコピー」ボタンを置く（使い方は karte-copy.js 冒頭と README）。アプリごとにコピー部品を作らない。
+  - 検査値の貼り付け：../lab-import.js（WardLab。Ubie テンプレート 23 の ward-v1 形式を読む。院内版だけ表示、貼った文字は保存しない）。アプリごとに読み取り部品を作らない。
 - 版表示 verN_YYYY-MM-DDx と「最新版に更新」ボタンを総論・出典タブに置く。
 - 更新内容の1行：<title> の直後に <script type="application/json" id="wc-log">[["verN_YYYY-MM-DDx","変更点1行"],…]</script>（新しい順、先頭＝APP_VER）。版を上げたら先頭に1件足す（表示は ../scene.js。bar.js が読み込むのでアプリ側に読み込みは書かない）。
 - 前回の続きから開く・検索からの移動（#wq=）は scene.js が場面タブ（role="tab"）で行う。場面の切り替えは role="tab"・aria-selected で表す。

@@ -14,6 +14,7 @@
 やること:
   - ../profile.js をインライン化（患者プロファイルの帯はそのまま動く。保存先はその端末のブラウザ）
   - ../karte-copy.js（共通のカルテ用コピー WardCopy）を読んでいればインライン化
+  - ../lab-import.js（検査値の貼り付け WardLab）を読んでいればインライン化
   - ../share.js（QR）と ../bar.js（上端の帯・一覧ボタン）を外す（カルテ端末では公開URLのQRと一覧は不要）
   - ただし bar.js の後半「広い画面で左右2列」（data-wide="side"）だけは内蔵する。条件は公開版の
     「指で操作・幅700px以上・高さ600px以上」から、カルテ端末用に「幅700px以上」（マウスでも、高さは問わない）に置き換える。
@@ -154,6 +155,7 @@ def build(slug, outdir, links=None):
 
     html = re.sub(r'<script src="\.\./profile\.js"[^>]*></script>', lambda m: inline_js("profile.js"), html)
     html = re.sub(r'<script src="\.\./karte-copy\.js"[^>]*></script>', lambda m: inline_js("karte-copy.js"), html)
+    html = re.sub(r'<script src="\.\./lab-import\.js"[^>]*></script>', lambda m: inline_js("lab-import.js"), html)
     html = re.sub(r'<script src="\.\./share\.js"[^>]*></script>\s*', "", html)
     # bar.js は外し、後半の「広い画面で左右2列」だけをカルテ端末用の条件で内蔵する（2列を使うアプリだけ）
     uses_wide = 'data-wide="side"' in html or WIDE_MQ in html or "wb-wide" in html

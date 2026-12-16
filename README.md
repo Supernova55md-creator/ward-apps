@@ -16,6 +16,7 @@ ward-apps/
 ├─ find.js               … 入口・mac/ の「アプリの中（薬・病名・場面）」検索。search-index.json を読む
 ├─ search-index.json     … 中身検索の索引（tools/search_index.js で作る静的JSON。手で直さない）
 ├─ karte-copy.js         … 共通のカルテ用コピー（WardCopy.copy/bind/build/plain。プレーンテキスト化、「コピーしました」表示、Windows は改行 CRLF、電子カルテ〈CP932〉で化けやすい記号の置き換え、自動でコピーできない端末では文を選択した欄を出す。送信しない。使うアプリは <head> で <script src="../karte-copy.js"></script>〈本体より前〉。tools/karte.py がカルテ端末版にインライン化。2026-12-10 に htn の karte.js・lipid の copy.js を統合。使用中：判定ナビの多く（aed・amy・atn・dm・enc・er・htn・imm・lipid・ms・na・nih・pd・prion・ren・setsumei、2026-12-11 に ha・inf・kampo・dementia・scr・preg・ssp・rpt を追加））
+├─ lab-import.js         … 共通の検査値の貼り付け（WardLab。Ubie テンプレート 23 の ward-v1 形式を読み、確認表を見てから dm・htn・lipid の入力欄に入れる。院内版だけ表示、貼った文字は保存しない。確認は node tools/lab_import_check.js）
 ├─ profile.js            … 共通の患者プロファイル（年齢区分・性別・体重・腎・肝・妊娠授乳・抗血栓。ヘッダー直下の帯、12時間で「別の患者ですか？」。各アプリは <script src="../profile.js" defer></script> と data-wp 属性で連動）
 ├─ blocks/wc-sum.html    … 結果の固定表示（判定の要約をヘッダー下に固定）の流用用ブロック。各アプリの </body> 前、wc-clear の前に貼り、SRC と HOST だけ書き換える
 ├─ dm/                   … 糖尿病治療ナビ

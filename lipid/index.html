@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>脂質異常症治療ナビ</title>
+<script type="application/json" id="wc-log">[["ver4_2026-12-16a","院内版に、Ubie の検査値を貼り付けて入力欄を埋める機能を追加（貼った文字は保存しない）"]]</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#D48A00">
 <link rel="icon" href="icon-192.png" sizes="192x192">
@@ -249,6 +250,7 @@ html.wb-wide body:has(#v-input.active) #wcSum{display:none!important}
     <button class="btn" id="btnScene" type="button">場面を変える</button>
     <button class="btn primary" id="btnGoTop" type="button">結果 →</button>
   </div>
+  <div id="labHost"></div>
   <div id="formHost"></div>
   <div class="card">
     <div class="row-btn">
@@ -431,11 +433,12 @@ html.wb-wide body:has(#v-input.active) #wcSum{display:none!important}
 </nav>
 
 <script src="../karte-copy.js"></script>
+<script src="../lab-import.js" defer></script>
 <script>
 (function(){
 "use strict";
 var KEY="lipidNavi.v2";
-var APP_VER="ver3_2026-12-13a";
+var APP_VER="ver4_2026-12-16a";
 try{localStorage.removeItem("lipidNavi.v1");}catch(e){}
 var NUM=["age","sbp","egfr","ldlMax","tc","tg","hdl","ldl","lpa","ck","ckUln","alt","altUln"];
 var CHK=["cad","acs","recurrent","pad","ich","dm","dmMicro","igt","ckd","smoke","fh","xan","famhx","eze","bemp","pcsk9","mg","cyclo","cyp","warf","anticoag","preg","dysph"];
@@ -1131,6 +1134,28 @@ $("egfr").addEventListener("change",function(){var g=$("egfr").value;if(g===""||
 (function(){var sv=load()||{};write(Object.assign(blank(),sv));if(sv.scene&&SCENES[sv.scene]){scene=sv.scene;build();}})();
 render();
 $("appVer").textContent=APP_VER;
+
+/* ---------- 検査値の貼り付け（../lab-import.js。院内版だけ表示。入力欄に値を入れるだけで判定は変えない） ---------- */
+document.addEventListener("DOMContentLoaded",function(){
+  if(!window.WardLab||!WardLab.mount) return;
+  WardLab.mount({host:document.getElementById("labHost"),onApplied:render,map:{fields:[
+    {k:"age",label:"年齢",unit:"歳",to:function(o){return [["#age",o.num]];}},
+    {k:"sex",label:"性別",to:function(o){return [["#sex",o.txt.toUpperCase()]];}},
+    {k:"bp",label:"血圧（収縮期だけ入れる）",unit:"mmHg",to:function(o){return [["#sbp",o.num]];}},
+    {k:"egfr",label:"eGFR",unit:"",to:function(o){return [["#egfr",o.num]];}},
+    {k:"ldl",label:"LDL-C",unit:"mg/dL",to:function(o){return [["#ldl",o.num]];}},
+    {k:"tg",label:"TG",unit:"mg/dL",to:function(o){return [["#tg",o.num]];}},
+    {k:"hdl",label:"HDL-C",unit:"mg/dL",to:function(o){return [["#hdl",o.num]];}},
+    {k:"tc",label:"TC",unit:"mg/dL",to:function(o){return [["#tc",o.num]];}},
+    {k:"fast",label:"採血条件",to:function(o){return [["#fasting",o.txt]];}},
+    {k:"lpa",label:"Lp(a)",unit:"mg/dL",to:function(o){return [["#lpa",o.num]];}},
+    {k:"ck",label:"CK",unit:"U/L",to:function(o){return [["#ck",o.num]];}},
+    {k:"ckuln",label:"CK基準上限",unit:"U/L",to:function(o){return [["#ckUln",o.num]];}},
+    {k:"alt",label:"ALT",unit:"U/L",to:function(o){return [["#alt",o.num]];}},
+    {k:"altuln",label:"ALT基準上限",unit:"U/L",to:function(o){return [["#altUln",o.num]];}}
+  ],statin:"#statin",ask:"「強いCYP3A4阻害薬」に入れるかは手で選んでください",
+  meds:{eze:["#eze","エゼチミブ"],bemp:["#bemp","ベムペド酸"],pcsk9:["#pcsk9","PCSK9阻害薬"],cyclo:["#cyclo","シクロスポリン"],cyp:["#cyp","強いCYP3A4阻害薬"],warf:["#warf","ワルファリン"]}}});
+});
 $("forceUpdate").addEventListener("click",async()=>{const b=$("forceUpdate");b.textContent="最新版を確認しています…";
   try{if("serviceWorker" in navigator){const rg=await navigator.serviceWorker.getRegistration("../");if(rg)await rg.update();}}catch(x){}
   try{await fetch(location.href,{cache:"reload"});}catch(x){b.textContent="通信できないため更新を確認できません";return;}

@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="高血圧治療ナビ">
 <title>高血圧治療ナビ</title>
+<script type="application/json" id="wc-log">[["ver4_2026-12-16a","院内版に、Ubie の検査値を貼り付けて入力欄を埋める機能を追加（貼った文字は保存しない）"]]</script>
 <style>
 :root{
   /* 高血圧＝赤。白地に深紅を主色、背景は赤みを帯びたごく淡いグレー。縦スクロール1カラム、下部に判定バー */
@@ -276,6 +277,7 @@ html.wb-wide #resDock .in{justify-content:flex-end}
 <!-- ============ 2. 入力 ============ -->
 <div class="view" id="vInput" hidden>
 <div class="vhead"><button type="button" class="back" data-go="home">← 場面</button><h2 id="inTitle"></h2></div>
+<div id="labHost"></div>
 <form id="f" autocomplete="off" onsubmit="return false">
   <div class="hidden">
     <input type="radio" name="mode" value="admit" checked>
@@ -551,6 +553,7 @@ html.wb-wide #resDock .in{justify-content:flex-end}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="../karte-copy.js"></script>
+<script src="../lab-import.js" defer></script>
 <script>
 /* ======================= 出典 ======================= */
 const REFS = {
@@ -587,7 +590,7 @@ const CLS = {
 
 
 /* ======================= 入力の読み取り（場面 → 今の判定ロジックの scene に対応づけ） ======================= */
-const APP_VER='ver3_2026-12-13a';
+const APP_VER='ver4_2026-12-16a';
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const num = id => { const v = parseFloat($('#'+id).value); return isNaN(v) ? null : v; };
@@ -1339,6 +1342,23 @@ try{ const dr=JSON.parse(localStorage.getItem('htnnavi.draft')||'null'); if(dr &
 renderSaved();
 try{ history.replaceState({htnView:'home'}, ''); }catch(e){}
 show('home', false);
+
+/* ---------- 検査値の貼り付け（../lab-import.js。院内版だけ表示。入力欄に値を入れるだけで判定は変えない） ---------- */
+document.addEventListener("DOMContentLoaded",function(){
+  if(!window.WardLab||!WardLab.mount) return;
+  WardLab.mount({host:document.getElementById("labHost"),onApplied:render,map:{fields:[
+    {k:"bp",label:"血圧",unit:"mmHg",to:function(o){return [["#sbp",o.num],["#dbp",o.num2]];}},
+    {k:"hr",label:"脈拍",unit:"/分",to:function(o){return [["#hr",o.num]];}},
+    {k:"hbp",label:"家庭血圧",unit:"mmHg",to:function(o){return [["#hsbp",o.num],["#hdbp",o.num2]];}},
+    {k:"egfr",label:"eGFR",unit:"",to:function(o){return [["#egfr",o.num]];}},
+    {k:"k",label:"血清K",unit:"mEq/L",to:function(o){return [["#k",o.num]];}},
+    {k:"age",label:"年齢",unit:"歳",to:function(o){return [["#pAge",o.num<65?"lt65":o.num<75?"65-74":"ge75"]];},show:function(o){return o.num<65?"65未満":o.num<75?"65〜74":"75以上";}},
+    {k:"sex",label:"性別",to:function(o){return [["#pSex",o.txt]];}},
+    {k:"uacr",label:"尿アルブミン/Cr比",unit:"mg/gCr",note:"尿蛋白区分は手で選んでください"},
+    {k:"upcr",label:"尿蛋白/Cr比",unit:"g/gCr",note:"尿蛋白区分は手で選んでください"}
+  ],medsAlso:[['input[name="preMed"][value="yes"]',true]],
+  meds:{CCB:['#meds input[value="CCB"]',"Ca拮抗薬"],ARB:['#meds input[value="ARB"]',"ARB"],ACEI:['#meds input[value="ACEI"]',"ACE阻害薬"],THZ:['#meds input[value="THZ"]',"サイアザイド系"],BB:['#meds input[value="BB"]',"β遮断薬"],ARNI:['#meds input[value="ARNI"]',"ARNI"],MRA:['#meds input[value="MRA"]',"MR拮抗薬"],LOOP:['#meds input[value="LOOP"]',"ループ利尿薬"],ALPHA:['#meds input[value="ALPHA"]',"α遮断薬"]}}});
+});
 
 /* ======================= PWA：service worker ======================= */
 (function(){
