@@ -51,7 +51,7 @@
 - 広い画面の左右2列（bar.js 後半、data-wide="side"）は、karte.py がその部分だけをカルテ端末版に内蔵し、条件を「幅700px以上（マウスでも）」に置き換える（各アプリの同じ @media も置き換える）。bar.js の2列の条件や冒頭の注記を変えるときは karte.py の WIDE_MQ・WIDE_START も合わせる（WIDE_MQ の文字列は bar.js に1回だけ）。Mac版（mac/、html の data-ward-mac）の枠の中で開いたアプリも、bar.js が枠の幅700px以上（マウスでも）で2列にし、アプリ独自の pointer:coarse 付き @media も同じ条件に読み替える。Mac版の枠の中とカルテ端末版（file://）では、2列のときアプリの幅の上限 1160px を外して窓いっぱいに広げる（html に wb-roomy。公開版を直接開いたときは 1160px のまま）。
 - file:// で開き、pageerror がないこと、主な機能が動くこと、横長の画面で崩れないことを確かめる。
 - 院内申請（USB持ち込み）：院内申請の手順はリポジトリの外の指示書に書く。
-- 院内の情報を含むアプリ（院内内線 ext など）は、カルテ端末版でも平文にしない（暗号化データ方式のまま）。ext は 2026-12-16 から鍵ファイル方式（ext-key.json）も使える。鍵ファイルはリポジトリ・院内申請の一式に入れない。外注検査 lab は 2026-12-16 本人の決定でパスなし（データを index.html に平文で埋め込む）に移す。家族用のアプリ（study）はカルテ端末版を作らない。
+- 院内の情報を含むアプリ（院内内線 ext など）は、カルテ端末版でも平文にしない（暗号化データ方式のまま）。ext は 2026-12-16 から鍵ファイル方式（ext-key.json）も使える。鍵ファイルはリポジトリ・院内申請の一式に入れない。外注検査 lab は 2026-12-16 本人の決定でパスなし（データを index.html に平文で埋め込み、lab/data.enc は削除済み。公開ページの内容だけで院内の情報は入れない）。家族用のアプリ（study）はカルテ端末版を作らない。
 - 権利のある尺度の設問文（score）は、公開版は暗号文だけ（score/tools/scoretext.py で埋め込む）、カルテ端末版は SCORE_QTEXT=<リポジトリ外の平文.json> または SCORE_PASS で karte.py を回して平文で内蔵する（score/src/karte_hook.py）。平文 JSON・平文入りの出力・パスフレーズはコミットしない（手順は README「score について」）。設問文は本人が正式な用紙から雛形（score/src/qtext-template_4.json：MMSE・MoCA-J・PDQ-8・ESS・PDSS-2）をリポジトリの外で埋め、本人の Mac で `SCORE_PASS='…' python3 score/tools/scoretext.py encrypt <埋めた.json>` で暗号化して埋め込む。Claude は設問文をネットから探して写さない・雛形に本文を入れない・パスフレーズを求めない。2026-12-16 から公開版の暗号化は鍵ファイル方式（SCORE_KEYFILE、score-key.json）が既定。鍵ファイルはコミットしない。
 
 ## 7. 確認
