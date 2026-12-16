@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3a5683">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="抗Aβ管理表">
+<title>抗Aβ抗体薬 管理表</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-16a","新規作成（公開版は規定の早見表と出典だけ）"]]</script>
+<style>
+:root{
+  --accent:#3a5683; --accent-ink:#fff; --accent-soft:#e9eef6;
+  --bg:#f5f6f9; --surface:#fff; --ink:#1b212b; --muted:#59626f; --line:#dbe0e8;
+  --ok:#1f7a4d; --ok-soft:#e5f4ec; --warn:#8a5200; --warn-soft:#fdf1dc; --crit:#b3122e; --crit-soft:#fde4e7; --info:#2b5b9a; --info-soft:#e7eef8;
+  --na:#5f666d; --na-soft:#eeeff1;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --accent:#9db8e6; --accent-ink:#12203a; --accent-soft:#22304a;
+  --bg:#111419; --surface:#1a1f27; --ink:#e9edf3; --muted:#aab3c0; --line:#323a46;
+  --ok:#5fd39a; --ok-soft:#173326; --warn:#f2b85b; --warn-soft:#3a2a12; --crit:#ff8091; --crit-soft:#3d1a21; --info:#8db7f2; --info-soft:#18263a;
+  --na:#b3b8bb; --na-soft:#2a2d2f; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header.top{background:var(--accent);color:var(--accent-ink);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left));position:sticky;top:0;z-index:10}
+header.top .brand{max-width:760px;margin:0 auto}
+header.top h1{font-size:19px;margin:0;line-height:1.3}
+header.top small{font-size:13px;opacity:.92}
+header.top #wcSum{max-width:760px;margin-left:auto;margin-right:auto}
+nav.tabs{max-width:760px;margin:8px auto 0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+nav.tabs button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:8px;padding:7px 2px;background:rgba(255,255,255,.18);color:inherit;min-height:44px;cursor:pointer;line-height:1.2}
+nav.tabs button[aria-selected="true"]{background:var(--accent-ink);color:var(--accent)}
+@media (prefers-color-scheme: dark){nav.tabs button{background:rgba(0,0,0,.2)}}
+main{max-width:760px;margin:0 auto;padding:12px calc(12px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left))}
+[hidden]{display:none!important}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+h2{font-size:17px;margin:0 0 6px;line-height:1.4}
+h3{font-size:16px;margin:12px 0 4px}
+p{margin:6px 0}
+.mu{color:var(--muted)}
+.sm{font-size:14px}
+textarea{width:100%;min-height:180px;font-family:var(--font);font-size:16px;line-height:1.5;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.btn{font:inherit;font-size:16px;font-weight:700;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:10px;padding:8px 16px;min-height:44px;cursor:pointer}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.verdict{border-radius:12px;padding:12px 14px;margin:0 0 12px;border:1px solid var(--line);border-left:6px solid var(--na);background:var(--surface)}
+.verdict.ok{border-left-color:var(--ok)}.verdict.warn{border-left-color:var(--warn)}.verdict.crit{border-left-color:var(--crit)}
+.verdict .pill{display:inline-block;font-size:14px;font-weight:700;padding:1px 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.verdict .big{display:block;font-weight:700;font-size:18px;line-height:1.5;margin:6px 0}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 0}
+dl.kv dt{color:var(--muted);font-weight:600}
+dl.kv dd{margin:0}
+ul.al{list-style:none;margin:10px 0 0;padding:0}
+ul.al li{padding:6px 10px;margin:0 0 6px;border-radius:8px;border-left:4px solid var(--warn);background:var(--warn-soft)}
+ul.al li.crit{border-left-color:var(--crit);background:var(--crit-soft)}
+ul.al li.info{border-left-color:var(--info);background:var(--info-soft)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:14px;color:var(--muted);font-weight:600;padding:5px 6px;border-bottom:2px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+td.d{white-space:nowrap}
+.st{display:inline-block;font-size:14px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--na-soft);color:var(--na)}
+.st.ok{background:var(--ok-soft);color:var(--ok)}.st.next{background:var(--warn-soft);color:var(--warn)}.st.over{background:var(--crit-soft);color:var(--crit)}.st.plan{background:var(--info-soft);color:var(--info)}
+tr.hl td{background:var(--accent-soft)}
+table.ref{min-width:640px}
+table.ref th:first-child,table.ref td:first-child{width:7.5em;font-weight:600}
+@media (max-width:520px){
+  table.mt thead{display:none}
+  table.mt tr{display:grid;grid-template-columns:1fr 1fr;padding:8px 6px;border-bottom:1px solid var(--line)}
+  table.mt td{border:0;padding:1px 0;background:none!important}
+  table.mt td:first-child,table.mt td:last-child{grid-column:1/-1}
+  table.mt td:first-child{font-weight:700}
+  table.mt td:first-child br,table.mt td:last-child br{display:none}
+  table.mt td:first-child .sm{margin-left:6px}
+  table.mt td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted)}
+  table.mt tr.hl{background:var(--accent-soft)}
+}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--info)}
+pre.raw{white-space:pre-wrap;word-break:break-all;font:15px/1.5 var(--font);margin:2px 0;padding:6px 8px;background:var(--na-soft);border-radius:6px}
+.src{padding-left:1.4em;margin:4px 0}
+.src li{margin:0 0 8px}
+a{color:var(--info);word-break:break-all}
+.vf{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 6px;background:var(--ok-soft);color:var(--ok)}
+.vf.no{background:var(--warn-soft);color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:50}
+#toast.on{opacity:.95}
+@media print{nav.tabs,.btns{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>抗Aβ抗体薬 管理表</h1><small>レカネマブ・ドナネマブの投与とMRIの時期</small></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+<script src="../karte-copy.js"></script>
+<script>
+"use strict";
+const APP_VER="ver1_2026-12-16a";
+/* 貼り付け欄と結果は院内版だけ。公開版は false のまま（院内版を作るときに src/karte_hook.py が切り替える） */
+const KARTE=false;
+const CHECKED="2026-12-16";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ===== 規定（添付文書・最適使用推進ガイドライン。出典は「出典」の場面） ===== */
+const REG={
+  iv:{name:"レカネマブ点滴",short:"点滴",brand:"レケンビ",step:14,req:[5,7,14],rec:[3],anchor:14},
+  sc:{name:"レカネマブ皮下注",short:"皮下注",brand:"レケンビ",step:7,req:[9,13,27],rec:[5],anchor:27},
+  don:{name:"ドナネマブ",short:"ドナネマブ",brand:"ケサンラ",step:28,req:[2,3,4,7],rec:[],anchor:7}
+};
+const donDose=n=>n===1?350:n===2?700:n===3?1050:1400;
+const mgTxt=n=>n.toLocaleString("en-US")+" mg";
+
+/* ===== 日付（YYYY-MM-DD の文字列で持つ） ===== */
+const p2=n=>(n<10?"0":"")+n;
+const iso=(y,m,d)=>{const t=new Date(Date.UTC(y,m-1,d));return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d?y+"-"+p2(m)+"-"+p2(d):null;};
+const ms=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+const addDays=(s,n)=>new Date(ms(s)+n*864e5).toISOString().slice(0,10);
+const diff=(a,b)=>Math.round((ms(b)-ms(a))/864e5);
+function addMonths(s,n){
+  const t=+s.slice(0,4)*12+(+s.slice(5,7)-1)+n,y=Math.floor(t/12),m=t%12;
+  return iso(y,m+1,Math.min(+s.slice(8,10),new Date(Date.UTC(y,m+1,0)).getUTCDate()));
+}
+const todayISO=()=>{const t=new Date();return iso(t.getFullYear(),t.getMonth()+1,t.getDate());};
+const byDate=(a,b)=>a.date<b.date?-1:a.date>b.date?1:0;
+function pdate(s){
+  s=String(s||"").trim().replace(/\s*\([日月火水木金土]\)\s*$/,"");
+  let m=s.match(/^(\d{4})\s*[-\/.年]\s*(\d{1,2})\s*[-\/.月]\s*(\d{1,2})\s*日?$/);
+  if(m)return iso(+m[1],+m[2],+m[3]);
+  m=s.match(/^(?:R|令和)\s*(\d{1,2}|元)\s*[-\/.年]\s*(\d{1,2})\s*[-\/.月]\s*(\d{1,2})\s*日?$/i);
+  if(m)return iso(2018+(m[1]==="元"?1:+m[1]),+m[2],+m[3]);
+  return null;
+}
+
+/* ===== 読み取り ===== */
+function product(t){
+  const d=/ドナネマブ|ケサンラ/.test(t),l=/レカネマブ|レケンビ/.test(t),sc=/皮下/.test(t),iv=/点滴|静注/.test(t);
+  if((d&&l)||(sc&&iv))return null;
+  if(d)return sc?null:"don";
+  if(l)return sc?"sc":"iv";
+  return sc?"sc":null;
+}
+const KEYMAP={};
+["薬剤","開始前MRI","投与","MRI","MRI予約","ARIA","認知機能","アミロイドPET","APOE","体重","抗血栓薬","イベント"].forEach(k=>KEYMAP[k]=k);
+function parse(text,today){
+  const r={any:false,prod:null,pre:[],doses:[],mri:[],resv:[],aria:[],cog:[],pet:[],apoe:null,wt:[],anti:null,ev:[],bad:[],notes:[]};
+  const lines=String(text||"").replace(/\r\n?/g,"\n").split("\n");
+  const heads=lines.map((l,i)=>/抗Aβ管理データ/.test(l.normalize("NFKC"))?i:-1).filter(i=>i>=0);
+  if(heads.length>1)r.notes.push({t:"【抗Aβ管理データ】が"+heads.length+"件ある。最初の1件だけ読んだ（1人分ずつ貼る）",c:"crit"});
+  let started=heads.length>0;
+  for(let i=started?heads[0]+1:0;i<lines.length;i++){
+    if(heads.includes(i))break;
+    const raw=lines[i].trim();
+    const s=raw.normalize("NFKC").replace(/\*\*|`/g,"").replace(/^[\s#>*・•\-]+(?=\S)/,"").trim();
+    if(!s)continue;
+    if(/【ここまで】|【AI生成/.test(s)||/^[─━―—_=-]{5,}/.test(raw))break;
+    const bad=why=>r.bad.push({raw,why});
+    const c=s.indexOf(":"),key=c>0?KEYMAP[s.slice(0,c).replace(/\s/g,"").toUpperCase()]:null;
+    if(!key){if(started)bad("決まったキーではない");continue;}
+    started=true;r.any=true;
+    const val=s.slice(c+1).trim(),f=val.split("|").map(x=>x.trim());
+    if(/^(記載なし|不明|未記載|-|)$/.test(val)&&key!=="薬剤"&&key!=="投与")continue;
+    if(key==="薬剤"){const p=product(val);if(p)r.prod=p;else bad("薬剤を決められない");continue;}
+    if(key==="APOE"){r.apoe=val;continue;}
+    if(key==="抗血栓薬"){r.anti=(!r.anti||r.anti==="なし")?val:val==="なし"?r.anti:r.anti+"、"+val;continue;}
+    const d=pdate(f[0]);
+    if(!d){bad(/\d\s*[-\/.年]\s*\d/.test(f[0])&&!/kg|mg/i.test(f[0])?"日付を読めない（計算に使わない）":"日付がない（計算に使わない）");continue;}
+    if(d>today&&key!=="MRI予約"){bad("今日より後の日付（計算に使わない）");continue;}
+    const rest=f.slice(1),txt=rest.filter(Boolean).join("、");
+    if(key==="投与"){
+      const o={date:d,given:null,mg:null,dose:"",prod:null};let ng=false;
+      rest.forEach(x=>{
+        if(!x)return;let m;
+        if((m=x.match(/^第?\s*(\d+)\s*回目?$/))&&+m[1]>0)o.given=+m[1];
+        else if(/^[?]\s*(回目?)?$/.test(x)||/^(回目|記載なし|不明)$/.test(x))return;
+        else if(/mg/i.test(x)){o.dose=x;m=x.replace(/,/g,"").match(/(\d+(?:\.\d+)?)\s*mg(?!\s*\/)/i);if(m)o.mg=+m[1];}
+        else{const p=product(x);if(p)o.prod=p;else ng=true;}
+      });
+      if(ng)bad("一部の項目を読めない（日付は計算に使った）");
+      r.doses.push(o);
+    }
+    else if(key==="開始前MRI")r.pre.push({date:d,txt});
+    else if(key==="MRI"){
+      const o={date:d,e:"",h:"",txt:""};
+      rest.forEach(x=>{let m;if((m=x.match(/^ARIA-?E\s*:\s*(.*)$/i)))o.e=m[1];else if((m=x.match(/^ARIA-?H\s*:\s*(.*)$/i)))o.h=m[1];else if(x)o.txt+=(o.txt?"、":"")+x;});
+      r.mri.push(o);
+    }
+    else if(key==="MRI予約")r.resv.push(d);
+    else if(key==="ARIA"){
+      const t=rest.join("|"),a=rest[3]!==undefined?rest[3]:t,o={date:d,types:[],sev:null,sym:null,act:null};
+      if(/ARIA-?E/i.test(t))o.types.push("E");if(/ARIA-?H/i.test(t))o.types.push("H");if(/脳出血/.test(t))o.types.push("B");
+      if(/中等度/.test(t))o.sev=2;else if(/重度(?!記載)/.test(t)&&!/重症度記載なし/.test(t))o.sev=3;else if(/軽度/.test(t))o.sev=1;
+      if(/症状なし|無症候/.test(t))o.sym=false;else if(/症状あり|症候性/.test(t))o.sym=true;
+      if(/中止/.test(a))o.act="中止";else if(/中断/.test(a))o.act="中断";else if(/継続/.test(a))o.act="継続";
+      if(o.types.length)r.aria.push(o);else bad("ARIA-E／ARIA-H／脳出血のどれか分からない");
+    }
+    else if(key==="認知機能"){
+      const t=rest.join(" "),a=t.match(/MMSE\D{0,4}(\d{1,2})/i),b=t.match(/CDR\D{0,8}(\d(?:\.\d)?)/i);
+      if(a||b)r.cog.push({date:d,mmse:a?a[1]:null,cdr:b?b[1]:null});else bad("点数を読めない");
+    }
+    else if(key==="アミロイドPET")r.pet.push({date:d,txt});
+    else if(key==="体重"){const m=rest.join(" ").match(/(\d+(?:\.\d+)?)\s*kg/i);if(m&&+m[1]>=20&&+m[1]<=250)r.wt.push({date:d,kg:+m[1]});else bad("体重を読めない");}
+    else if(key==="イベント")r.ev.push({date:d,txt});
+  }
+  ["pre","doses","mri","aria","cog","pet","wt","ev"].forEach(k=>r[k].sort(byDate));
+  r.resv.sort();
+  return r;
+}
+
+/* ===== ARIA の再検査の目安（添付文書「ARIA発現後のMRIモニタリング」） ===== */
+function ariaRe(a,type,fam){
+  const w=(x,y,t)=>({from:addMonths(a.date,x),to:addMonths(a.date,y),txt:t});
+  const un={txt:"重症度・症状・投与の扱いの記載が足りず、目安を選べない（早見表を参照）"};
+  if(type==="B")return fam==="don"?{txt:"1 cmを超える脳出血は、臨床評価に基づき適宜MRI"}:w(2,4,"1 cmを超える脳出血は、発現の約2〜4か月後にMRI。安定しなければ追加");
+  const full="発現の約2〜4か月後にMRI。"+(type==="E"?"消失しなければ追加":"安定しなければ追加");
+  if(a.sev>=2||a.sym===true)return w(2,4,full);
+  if(a.sev!==1||a.sym!==false)return un;
+  if(type==="H")return {txt:"添付文書に再検査時期の記載なし（軽度・無症候）"};
+  if(a.act==="継続")return w(1,2,"発現の約1〜2か月後にMRIを考慮");
+  if(a.act==="中断")return w(2,4,full);
+  return un;
+}
+const TYPE={E:"ARIA-E",H:"ARIA-H",B:"脳出血"},SEV={1:"軽度",2:"中等度",3:"重度"};
+const ariaTxt=a=>a.types.map(t=>TYPE[t]).join("・")+" "+[a.sev?SEV[a.sev]:"重症度記載なし",a.sym===true?"症状あり":a.sym===false?"症状なし":"症状の記載なし",a.act||"投与の扱いの記載なし"].join("・");
+
+/* ===== 計算 ===== */
+function compute(d,today){
+  const o={today,al:[],rows:[],ms:[],lack:[],aria:[],resv:[]},al=(t,c)=>o.al.push({t,c:c||"warn"});
+  d.notes.forEach(n=>al(n.t,n.c));
+  /* 投与行を製剤ごとに分けて番号を付ける */
+  const ser={iv:[],sc:[],don:[]},mixed=d.doses.some(x=>x.prod&&d.prod&&x.prod!==d.prod);
+  let noProd=0;
+  d.doses.forEach(x=>{
+    const p=x.prod||d.prod;if(!x.prod&&mixed)noProd++;if(!p)return;
+    if(ser[p].some(y=>y.date===x.date)){al(x.date+" の投与行が重複している。1回として数えた");return;}
+    ser[p].push(Object.assign({},x,{p}));
+  });
+  if(noProd)al("切り替え例なのに、薬剤の書かれていない投与行が"+noProd+"件ある（今の薬剤として数えた）");
+  const all=ser.iv.concat(ser.sc,ser.don).sort(byDate),cur=d.prod||(all.length?all[all.length-1].p:null);
+  if(!cur){o.err="薬剤を読めない。「薬剤：」の行を確かめる";return o;}
+  const R=REG[cur];o.cur=cur;o.R=R;o.ser=ser;
+  if(all.length&&all[all.length-1].p!==cur)al("「薬剤」の行（"+R.name+"）と最後の投与行（"+REG[all[all.length-1].p].name+"）が違う","crit");
+  Object.keys(ser).forEach(p=>{
+    const s=ser[p];s.forEach((x,i)=>x.cnt=i+1);
+    const ng=s.filter(x=>x.given!=null&&x.given!==x.cnt);
+    s.forEach(x=>{x.by=x.given==null;x.n=x.by?(ng.length?null:x.cnt):x.given;});
+    if(ng.length)al(REG[p].name+"：カルテの回数と、投与行を数えた番号が食い違う（"+ng[0].date+" カルテ"+ng[0].given+"回目／数えると"+ng[0].cnt+"回目）。投与行の抜けを確かめる","crit");
+    if(s.some(x=>x.by&&x.n!=null))al(REG[p].name+"：回数の書かれていない投与がある。回数はアプリが数えた（数えた番号）","info");
+  });
+  const S=ser[cur],last=S[S.length-1]||null,N=last?last.n:0;
+  o.last=last;o.N=N;
+  if(!last)al("今の薬剤の投与行がない");
+  /* 開始日 */
+  const fam=cur==="don"?ser.don:ser.iv.concat(ser.sc).sort(byDate),first=fam[0]||null;
+  o.start=first&&first.n===1?first.date:null;
+  o.curStart=S[0]&&S[0].n===1?S[0].date:null;
+  if(first&&!o.start)al("1回目の投与行がないため、開始日と節目を計算できない");
+  /* 切り替え */
+  const lec=ser.iv.length>0&&ser.sc.length>0;
+  o.sw=cur!=="don"&&(lec||d.ev.some(e=>/切り?替/.test(e.txt)));
+  if(o.sw)al("切り替え例のMRI時期と回数の数え方は添付文書・ガイドラインに記載なし（未照合）。"+(cur==="sc"?"皮下注の回数は皮下注の開始から数えて表示":"点滴の回数は点滴の投与行で表示"));
+  if(ser.don.length&&(ser.iv.length||ser.sc.length))al("レカネマブとドナネマブの両方の投与行がある。薬剤をまたぐ切り替えの回数・MRI時期は未照合");
+  if(lec)for(let i=1;i<fam.length;i++){const g=diff(fam[i-1].date,fam[i].date);if(fam[i].p!==fam[i-1].p&&g<7)al("点滴と皮下注の間が"+g+"日（"+fam[i-1].date+"→"+fam[i].date+"）。添付文書は1週間あける","crit");}
+  /* 中断・中止の記録が最終投与以後にあり、再開の記録がなければ、次回は計算しない */
+  const stop=d.ev.filter(e=>/中断|中止|休薬/.test(e.txt)&&!/せず|しない|再開/.test(e.txt)).map(e=>({date:e.date,t:/中止/.test(e.txt)?"中止":"中断"}))
+    .concat(d.aria.filter(a=>a.act==="中断"||a.act==="中止").map(a=>({date:a.date,t:a.act}))).sort(byDate).pop();
+  if(stop&&last&&stop.date>=last.date&&!d.ev.some(e=>/再開/.test(e.txt)&&e.date>=stop.date))o.stop=stop;
+  /* 次回投与 */
+  const w=d.wt[d.wt.length-1]||null;o.wt=w;
+  if(last){
+    o.nextN=N==null?null:N+1;
+    if(cur==="iv"){if(w){o.dose=Math.round(w.kg*100)/10+" mg";o.doseNote="10 mg/kg、体重"+w.kg+" kg";}else o.doseNote="用量は体重が必要";}
+    else if(cur==="sc")o.dose="500 mg";
+    else if(N==null)o.doseNote="回数が決まらず用量を出せない";
+    else o.dose=mgTxt(donDose(N+1));
+    if(o.stop)al(o.stop.date+" に"+o.stop.t+"の記録がある。次回投与日と、投与回で決まるMRIの期限は計算しない","crit");
+    else{o.next=addDays(last.date,R.step);if(o.next<today)al("次回投与の予定日 "+o.next+" を"+diff(o.next,today)+"日過ぎている","crit");}
+    if(cur==="don"&&last.mg!=null&&N!=null&&last.mg!==donDose(N))al("最終投与（"+N+"回目）の記録の用量 "+mgTxt(last.mg)+" は規定の "+mgTxt(donDose(N))+" と違う。次回用量を確かめる","crit");
+  }
+  /* MRI の表 */
+  const mri=Array.from(new Set(d.mri.concat(d.pre).map(x=>x.date))).sort(),lastM=mri[mri.length-1]||null;
+  o.lastM=lastM;
+  if(o.start){
+    const p=mri.filter(x=>x<=o.start).pop();
+    if(p&&p>=addMonths(o.start,-12))o.rows.push({k:"開始前",due:o.start,done:p,s:"ok",req:true,past:true});
+    else o.rows.push({k:"開始前",due:o.start,s:"over",req:true,past:true,txt:p?"1年より前（"+p+"）":"1年以内の記録なし"});
+  }else{
+    const p=d.pre[d.pre.length-1];
+    o.rows.push({k:"開始前",done:p?p.date:null,s:"unk",txt:p?"開始日が不明で判定できない":"記録なし"});
+  }
+  const at={};S.forEach(x=>{if(x.n!=null&&!(x.n in at))at[x.n]=x.date;});
+  let nextSet=false;
+  if(last)R.req.concat(R.rec).sort((a,b)=>a-b).forEach(n=>{
+    const req=R.req.includes(n),row={k:n+"回目の投与前",n,req};let h;
+    o.rows.push(row);
+    if(N==null){row.s="unk";row.txt="回数が決まらず判定できない";return;}
+    if(n<=N){
+      row.due=at[n]||null;row.past=true;
+      if(!at[n]||!at[n-1]){row.s="unk";row.txt="投与行が足りず判定できない";return;}
+      h=mri.filter(x=>x>at[n-1]&&x<=at[n]).pop();
+      if(h){row.s="ok";row.done=h;}else row.s=req?"over":"rec";
+      return;
+    }
+    if(!o.stop)row.due=addDays(last.date,R.step*(n-N));
+    if(n-1===N&&(h=mri.filter(x=>x>last.date).pop())){row.s="ok";row.done=h;return;}
+    if(o.stop){row.s="unk";row.txt=o.stop.t+"の記録があり期限を計算しない";return;}
+    if(!req){row.s="rec";return;}
+    row.s=row.due<today?"over":nextSet?"plan":"next";nextSet=true;
+  });
+  /* 以後6か月に1回：最後に撮ったMRIから6か月（2026-12-16 本人決定） */
+  if(last&&N!=null){
+    const ar=o.rows.find(x=>x.n===R.anchor),row={k:"以後 6か月に1回",req:true,six:true};
+    if((N>=R.anchor||ar.s==="ok")&&lastM){row.due=addMonths(lastM,6);row.s=row.due<today?"over":nextSet?"plan":"next";row.note="最後のMRI "+lastM+" から";}
+    else{row.s="unk";row.txt=R.anchor+"回目前のMRIのあと、最後のMRIから6か月";}
+    o.rows.push(row);
+  }
+  o.nextM=o.rows.filter(x=>!x.past&&x.due&&(x.s==="next"||x.s==="over")).sort((a,b)=>a.due<b.due?-1:1)[0]||null;
+  o.rows.filter(x=>x.s==="over").forEach(x=>al(x.past?"MRI："+x.k+"の記録がない"+(x.txt?"："+x.txt:""):"MRI："+x.k+"の期限 "+x.due+" を過ぎている","crit"));
+  const rv=d.resv.filter(x=>!lastM||x>lastM);o.resv=rv.filter(x=>x>=today);
+  rv.filter(x=>x<today).forEach(x=>al("MRI予約 "+x+" を過ぎたが、実施の記録がない"));
+  if(o.nextM&&o.resv.length){o.nextM.resv=o.resv[0];if(o.resv[0]>o.nextM.due)al("MRI予約 "+o.resv[0]+" が期限 "+o.nextM.due+" より後","crit");}
+  if(lec&&cur==="sc"&&lastM)o.iv6={due:addMonths(lastM,6),from:lastM};
+  /* ARIA */
+  o.aria=d.aria.map(a=>({a,re:a.types.map(t=>{
+    const r=ariaRe(a,t,cur);r.type=t;
+    if(r.from){
+      r.done=mri.find(x=>x>=r.from)||null;
+      if(!r.done)al(TYPE[t]+"（"+a.date+"）の再検査MRIの目安 "+r.from+"〜"+r.to+(today>r.to?"を過ぎた。記録なし":""),today>r.to?"crit":"warn");
+    }
+    return r;})}));
+  d.mri.forEach(m=>[["E",m.e],["H",m.h]].forEach(v=>{
+    if(/軽度|中等度|重度|あり/.test(v[1])&&!d.aria.some(a=>a.types.includes(v[0])&&a.date<=addDays(m.date,14)))al(m.date+" のMRIに ARIA-"+v[0]+"（"+v[1]+"）とあるが、ARIAの行がない");}));
+  /* 節目 */
+  o.cog=d.cog[d.cog.length-1]||null;
+  if(o.start){
+    for(let k=6;k<=120;k+=6){
+      const dt=addMonths(o.start,k),t=["認知機能評価（MMSE・CDR）"];
+      if(cur==="don"&&k===12)t.push("アミロイドPETの目安");
+      if(k===18)t.push(cur==="don"?"原則完了":"継続の要否を判断");
+      if(k<=18||dt>=today)o.ms.push({k,dt,t:t.join("／"),past:dt<today});
+      if(k>=18&&dt>=today)break;
+    }
+    o.nextEv=o.ms.find(x=>!x.past)||null;
+    const e18=addMonths(o.start,18);
+    if(e18<today)al("開始から18か月（"+e18+"）を過ぎている。"+(cur==="don"?"原則完了の時期":"継続の要否を判断する時期"));
+  }
+  /* 注意 */
+  o.blood=d.anti&&!/^(なし|無し|無|服用なし|内服なし)$/.test(d.anti)?d.anti:null;
+  if(o.blood)al("抗血栓薬あり（"+o.blood+"）：ARIAに伴う出血に注意");
+  if(d.apoe&&/4\s*\/\s*[εɛe]?\s*4/i.test(d.apoe))al("ε4ホモ接合：ARIAの頻度・重症度が高い");
+  /* 不足 */
+  d.doses.forEach(x=>{if(x.mg==null)o.lack.push(x.date+" の投与："+(x.dose?"mg の記載なし（「"+x.dose+"」と記載）":"用量の記載なし"));});
+  if(!d.pre.length)o.lack.push("開始前MRIの行がない");
+  if(cur==="iv"&&!w)o.lack.push("測定日つきの体重がない（次回用量に必要）");
+  if(!o.cog)o.lack.push("認知機能（MMSE・CDR）の行がない");
+  if(!d.apoe)o.lack.push("APOEの記載がない");
+  if(d.anti==null)o.lack.push("抗血栓薬の記載がない");
+  return o;
+}
+
+/* ===== 表示 ===== */
+const nTxt=x=>x.n==null?"回数不明":x.n+"回"+(x.by?"（数えた番号）":"");
+const nextMTxt=m=>m.six?"6か月に1回（"+m.due+" まで）":m.n+"回目投与前（"+m.due+" 予定まで）";
+const cogTxt=c=>c?c.date+" "+[c.mmse!=null?"MMSE "+c.mmse:"",c.cdr!=null?"CDR "+c.cdr:""].filter(Boolean).join("、"):"記録なし";
+function nextTxt(o){
+  if(!o.last)return "投与行なし";
+  if(o.stop)return o.stop.date+" "+o.stop.t+"の記録あり（次回は計算しない）";
+  return "次回"+(o.nextN?o.nextN+"回目 ":" ")+o.next+" 予定"+(o.dose?" "+o.dose:"")+(o.doseNote?"（"+o.doseNote+"）":"");
+}
+function statusHTML(x,t){
+  const rv=x.resv?"<br>予約あり "+x.resv:"",note=x.note?'<br><span class="sm mu">'+esc(x.note)+"</span>":"";
+  if(x.s==="ok")return '<span class="st ok">実施済</span>';
+  if(x.s==="next")return '<span class="st next">次に必要</span> 期限まで'+diff(t,x.due)+"日"+note+rv;
+  if(x.s==="over")return '<span class="st over">期限切れ</span> '+esc(x.txt||(x.past?"この期間の記録なし":""))+note+rv;
+  if(x.s==="plan")return '<span class="st plan">この先</span>'+note;
+  if(x.s==="rec")return '<span class="st">望ましい・未実施</span>';
+  return '<span class="st">判定なし</span> '+esc(x.txt||"");
+}
+function render(d,o){
+  const v=$("verdict"),ng=!d.any||!!o.err;
+  $("copyRow").hidden=ng;
+  if(ng){
+    v.className="verdict crit";$("res").innerHTML="";
+    v.innerHTML='<span class="big">'+esc(d.any?o.err:"読める行がない。Ubieの出力（【抗Aβ管理データ v1】から【ここまで】）を貼る")+"</span>";
+  }else{
+    const R=o.R,has=c=>o.al.some(a=>a.c===c),nm=o.nextM;
+    v.className="verdict "+(has("crit")?"crit":has("warn")?"warn":"ok");
+    let h='<span class="pill">'+esc(R.short+(o.last?(o.N==null?" 回数不明":o.N+"回"):""))+'</span><span class="big">'+esc((!o.last?"投与行なし":o.stop?o.stop.t+"の記録あり":"次回 "+o.next+" "+(o.dose||"用量は下記"))+"／MRI "+(nm?nm.due+"まで"+(nm.s==="over"?" 期限切れ":"")+"（"+(nm.six?"6か月に1回":nm.n+"回目前")+"）":"期限を計算できない"))+'</span><dl class="kv">';
+    const kv=(a,b)=>{h+="<dt>"+a+"</dt><dd>"+b+"</dd>";};
+    kv("薬剤",esc(R.name+"（"+R.brand+"）"));
+    kv("開始日",o.start?o.start+(o.curStart&&o.curStart!==o.start?"（今の製剤は "+o.curStart+" から）":""):"不明");
+    if(o.last){
+      kv("投与",nTxt(o.last)+"（最終 "+o.last.date+"）");
+      kv("次回",esc(nextTxt(o).replace(/^次回/,""))+(o.wt&&o.cur==="iv"&&!o.stop?'<br><span class="sm mu">体重は '+o.wt.date+" 測定</span>":"")+(o.stop?"":'<br><span class="sm mu">目安。実際の予約は外来で決める</span>'));
+    }
+    kv("次のMRI",nm?"<b>"+esc(nextMTxt(nm))+"</b>"+(nm.resv?"、予約あり "+nm.resv:""):"計算できない");
+    h+="</dl>";
+    const rank={crit:0,warn:1,info:2};
+    if(o.al.length)h+='<ul class="al">'+o.al.slice().sort((a,b)=>rank[a.c]-rank[b.c]).map(a=>'<li class="'+a.c+'">'+esc(a.t)+"</li>").join("")+"</ul>";
+    v.innerHTML=h;
+    let s='<section class="card"><h2>MRI</h2><div class="tw"><table class="mt"><thead><tr><th>時期</th><th>投与日・期限</th><th>実施日</th><th>状態</th></tr></thead><tbody>'
+      +o.rows.map(x=>"<tr"+(x===nm?' class="hl"':"")+"><td>"+esc(x.k)+(x.req===false?'<br><span class="sm mu">望ましい</span>':"")+'</td><td class="d" data-l="投与日・期限">'+(x.due||"－")+'</td><td class="d" data-l="実施日">'+(x.done||"－")+"</td><td>"+statusHTML(x,o.today)+"</td></tr>").join("")+"</tbody></table></div>";
+    if(o.iv6)s+="<p>点滴の規定（6か月に1回）で数えた場合：最後のMRI "+o.iv6.from+" から6か月で <b>"+o.iv6.due+'</b> <span class="vf no">切り替え例は未照合</span></p>';
+    if(o.resv.length)s+="<p>MRI予約："+o.resv.join("、")+"</p>";
+    s+="<details><summary>MRIの記録（"+(d.mri.length+d.pre.length)+"件）</summary><ul>"+d.pre.map(m=>"<li>"+m.date+" 開始前 "+esc(m.txt)+"</li>").join("")+d.mri.map(m=>"<li>"+m.date+" "+esc(["ARIA-E "+(m.e||"記載なし"),"ARIA-H "+(m.h||"記載なし"),m.txt].filter(Boolean).join("、"))+"</li>").join("")+"</ul></details></section>";
+    s+='<section class="card"><h2>ARIA</h2>'+(o.aria.length?o.aria.map(x=>"<p><b>"+x.a.date+" "+esc(ariaTxt(x.a))+"</b></p>"+x.re.map(r=>"<p>"+(x.re.length>1?TYPE[r.type]+"の":"")+"再検査の目安："+(r.from?"<b>"+r.from+"〜"+r.to+"</b>　":"")+esc(r.txt)+(r.done?'　<span class="st ok">'+r.done+" 実施</span>":"")+"</p>").join("")).join(""):"<p>ARIAの行なし</p>")
+      +'<p class="sm">継続・中断・中止の判定はここでは行わない。判定は<a href="../dementia/#abeta">認知症外来ナビ</a>（抗Aβ抗体薬タブ）で。</p></section>';
+    s+='<section class="card"><h2>節目</h2>'+(o.ms.length?'<div class="tw"><table><thead><tr><th>開始から</th><th>予定日</th><th>内容</th></tr></thead><tbody>'+o.ms.map(x=>"<tr"+(x===o.nextEv?' class="hl"':"")+"><td>"+x.k+'か月</td><td class="d">'+x.dt+(x.past?'<br><span class="sm mu">過ぎた</span>':"")+"</td><td>"+esc(x.t)+"</td></tr>").join("")+"</tbody></table></div>":"<p>開始日が不明で計算できない</p>")
+      +"<p>最終評価："+esc(cogTxt(o.cog))+"</p>"+(d.pet.length?"<p>アミロイドPET："+d.pet.map(p=>esc(p.date+" "+p.txt)).join("、")+"</p>":"")+"</section>";
+    $("res").innerHTML=s;
+  }
+  let l="";
+  if(d.bad.length)l+='<section class="card"><h2>読めなかった行</h2>'+d.bad.map(b=>'<pre class="raw">'+esc(b.raw)+'</pre><p class="sm mu">'+esc(b.why)+"</p>").join("")+"</section>";
+  if(o.lack.length)l+='<section class="card"><h2>不足している記録</h2><ul>'+o.lack.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul></section>";
+  if(o.ser)l+='<section class="card"><h2>読み取った投与</h2><div class="tw"><table><thead><tr><th>投与日</th><th>回数</th><th>用量</th></tr></thead><tbody>'+["iv","sc","don"].map(p=>o.ser[p].map(x=>'<tr><td class="d">'+x.date+"</td><td>"+nTxt(x).replace("回","回目").replace("回目数","回数")+(o.sw?'<br><span class="sm mu">'+REG[p].name+"</span>":"")+"</td><td>"+esc(x.dose||"記載なし")+"</td></tr>").join("")).join("")+'</tbody></table></div><p class="sm mu">APOE '+esc(d.apoe||"記載なし")+"、抗血栓薬 "+esc(d.anti||"記載なし")+"</p></section>";
+  $("out").innerHTML=l;
+}
+function karteText(d,o){
+  const R=o.R,L=["【抗Aβ抗体薬 管理】"+R.name+"（"+R.brand+"、"+(o.start?o.start+"開始":"開始日不明")+"）"];
+  if(o.last)L.push("・投与："+nTxt(o.last)+"（最終 "+o.last.date+"）、"+nextTxt(o));
+  const done=o.rows.filter(x=>x.s==="ok"||(x.s==="over"&&x.past)).map(x=>x.k.replace("の投与前","前")+(x.s==="ok"?" "+x.done+" 済":" 記録なし"));
+  if(o.lastM&&!o.rows.some(x=>x.done===o.lastM))done.push("最終 "+o.lastM);
+  L.push("・MRI："+(done.join("、")||"記録なし"));
+  L.push("・次のMRI："+(o.nextM?nextMTxt(o.nextM)+(o.nextM.s==="over"?" 期限切れ":"")+(o.nextM.resv?"、予約 "+o.nextM.resv:""):"計算できず"));
+  if(o.sw)L.push("・点滴と皮下注の切り替え例：MRI時期と回数の数え方は添付文書・ガイドラインに記載なし");
+  if(o.aria.length)o.aria.forEach(x=>L.push("・ARIA："+x.a.date+" "+ariaTxt(x.a)+"。再検査の目安："+x.re.map(r=>(x.re.length>1?TYPE[r.type]+" ":"")+(r.from?r.from+"〜"+r.to+(r.done?"（"+r.done+" 実施）":""):r.txt)).join("、")));
+  else L.push("・ARIA：記録なし");
+  if(o.blood)L.push("・抗血栓薬："+o.blood);
+  if(o.nextEv)L.push("・次の評価："+o.nextEv.k+"か月評価 "+o.nextEv.dt+" 頃（最終 "+cogTxt(o.cog)+"）");
+  return L.join("\n");
+}
+
+/* ===== 早見表・出典（公開版にも出す） ===== */
+const SRC=[
+  ["レケンビ点滴静注 添付文書 2026年11月改訂（第7版）","https://www.kegg.jp/medicus-bin/japic_med?japic_code=00071040"],
+  ["レケンビ皮下注250mgペン 添付文書 2026年11月改訂（第2版）","https://www.kegg.jp/medicus-bin/japic_med?japic_code=00072221"],
+  ["ケサンラ点滴静注液 添付文書 2026年8月改訂（第6版）","https://www.kegg.jp/medicus-bin/japic_med?japic_code=00071554"],
+  ["最適使用推進ガイドライン レカネマブ（2026年11月改訂）","https://www.pmda.go.jp/files/000283505.pdf"],
+  ["最適使用推進ガイドライン ドナネマブ（2026年11月改訂）","https://www.pmda.go.jp/files/000283504.pdf"]
+];
+const sr=(...k)=>' <span class="sm mu">['+k.join(",")+"]</span>";
+const tbl=(hd,rows)=>'<div class="tw"><table class="ref"><thead><tr>'+hd.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+const LINK='<a href="../dementia/#abeta">認知症外来ナビ</a>';
+function refHTML(){
+  return '<section class="card"><h2>用法とMRIの時期</h2><p class="sm mu">［数字］は出典の番号。照合日 '+CHECKED+"</p>"+tbl(["","レカネマブ点滴<br>（レケンビ点滴静注）","レカネマブ皮下注<br>（レケンビ皮下注250mgペン）","ドナネマブ<br>（ケサンラ点滴静注液）"],[
+    ["用法・用量","10 mg/kg を2週に1回"+sr(1),"500 mg を週1回"+sr(2),"350 → 700 → 1,050 → 以後 1,400 mg を4週ごと"+sr(3)],
+    ["開始前のMRI","1年以内"+sr(1),"1年以内"+sr(2),"1年以内"+sr(3)],
+    ["投与前のMRI","5・7・14回目の前"+sr(1),"9・13・27回目の前"+sr(2),"2・3・4・7回目の前"+sr(3)],
+    ["望ましいMRI","3回目の前"+sr(1),"5回目の前"+sr(2),"－"],
+    ["以後のMRI","14回目以降、6か月に1回"+sr(4),"27回目以降、6か月に1回"+sr(4),"7回目以降、6か月に1回"+sr(5)],
+    ["切り替え","皮下注の最終投与から1週間あける"+sr(1),"点滴の最終投与から1週間あける"+sr(2),"－"],
+    ["評価","6か月ごとに MMSE・CDR"+sr(1,4),"6か月ごとに MMSE・CDR"+sr(2,4),"6か月ごとに認知機能・臨床症状"+sr(3)],
+    ["節目","原則18か月。継続の要否を判断"+sr(4),"原則18か月。継続の要否を判断"+sr(4),"12か月を目安にアミロイドPET。原則18か月で完了"+sr(3,5)]
+  ])+'<p><span class="vf no">未照合</span> 点滴と皮下注を切り替えた例のMRI時期と回数の数え方（添付文書・ガイドラインに記載なし）</p></section>'
+  +'<section class="card"><h2>ARIA発現後の再検査MRI</h2><p class="sm mu">継続・中断・中止の判定は'+LINK+"（抗Aβ抗体薬タブ）で。照合日 "+CHECKED+"</p>"+tbl(["","レカネマブ（レケンビ 点滴・皮下注）"+sr(1,2),"ドナネマブ（ケサンラ）"+sr(3)],[
+    ["ARIA-E<br>軽度","無症候で継続：約1〜2か月後にMRIを考慮<br>無症候で中断、または症候性：約2〜4か月後にMRI","同左"],
+    ["ARIA-E<br>中等度・重度","約2〜4か月後にMRI。消失しなければ追加","同左"],
+    ["ARIA-H<br>軽度","症候性：約2〜4か月後にMRI。安定しなければ追加<br>無症候：再検査時期の記載なし","同左"],
+    ["ARIA-H<br>中等度・重度","約2〜4か月後にMRI。安定しなければ追加","同左"],
+    ["1 cmを超える脳出血","画像安定まで中断し、中止を含め検討<br>約2〜4か月後にMRI。安定しなければ追加","中止<br>MRIは臨床評価に基づき適宜"]
+  ])+'</section><p class="sm">診療の補助。最終判断は診察と原典で行う。</p>';
+}
+function srcHTML(){
+  return '<section class="card"><h2>出典</h2><ol class="src">'+SRC.map(k=>"<li>"+k[0]+' <span class="vf">照合済み '+CHECKED+'</span><br><a href="'+k[1]+'" target="_blank" rel="noopener">'+k[1]+"</a></li>").join("")+'</ol><p><span class="vf no">未照合</span> 点滴と皮下注の切り替え例のMRI時期と回数の数え方</p>'
+  +'<h3>数え方</h3><ul class="src"><li>「n回目の投与前」のMRI：(n－1)回目の投与日の翌日から、n回目の投与日（当日を含む）まで。</li><li>「以後6か月に1回」の期限：最後に撮ったMRIから6か月。</li><li>次回投与日：最終投与日に投与間隔を足した目安。</li></ul>'
+  +'<p>診療の補助。最終判断は診察と原典で行う。</p></section><section class="card"><h2>版</h2><p>'+APP_VER+'</p><div class="btns"><button type="button" class="btn" id="forceUpdate">最新版に更新</button></div></section>';
+}
+
+/* ===== 画面を組み立てる ===== */
+function pasteHTML(){
+  return '<section class="card"><h2>Ubieの出力を貼る</h2><p class="sm">「21_抗Aβ管理_取り込み」の出力を1人分貼る。<b>保存しません。閉じると消えます。</b></p>'
+  +'<textarea id="src" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Ubieの出力" placeholder="【抗Aβ管理データ v1】から【ここまで】まで"></textarea>'
+  +'<div class="btns"><button type="button" class="btn pri" id="go">読み取る</button></div></section>'
+  +'<div data-wide="side" id="verdict" class="verdict" hidden></div>'
+  +'<div data-wide="side" id="copyRow" class="btns" style="margin:0 0 12px" hidden><button type="button" class="btn pri" id="copyBtn">カルテ用にコピー</button></div>'
+  +'<div data-wide="side" id="res"></div><div id="out"></div>'
+  +'<p class="sm">診療の補助。投与日とMRIの日付はカルテで確かめる。最終判断は診察と原典で行う。</p>';
+}
+const VIEWS=(KARTE?[["m","管理表",pasteHTML]]:[]).concat([["r","早見表",refHTML],["s","出典",srcHTML]]);
+$("tabs").innerHTML=VIEWS.map((v,i)=>'<button type="button" role="tab" data-v="'+v[0]+'" aria-selected="'+(i===0)+'">'+v[1]+"</button>").join("");
+$("main").innerHTML=(KARTE?"":'<p class="card"><b>貼り付けて使う管理表は、院内版（カルテ端末）専用です。</b></p>')+VIEWS.map((v,i)=>'<div id="v-'+v[0]+'"'+(i?" hidden":"")+">"+v[2]()+"</div>").join("");
+$("tabs").addEventListener("click",e=>{
+  const b=e.target.closest("[role=tab]");if(!b)return;
+  $("tabs").querySelectorAll("[role=tab]").forEach(x=>x.setAttribute("aria-selected",x===b));
+  VIEWS.forEach(v=>{$("v-"+v[0]).hidden=v[0]!==b.dataset.v;});window.scrollTo(0,0);
+});
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2500);}
+$("forceUpdate").addEventListener("click",async()=>{toast("最新版を確認しています…");try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(e){}try{await fetch(location.href,{cache:"reload"});}catch(e){toast("通信できないため更新を確認できません");return;}setTimeout(()=>location.reload(),800);});
+if(KARTE){
+  let cur=null;
+  const run=()=>{
+    const t=$("src").value,blank=!t.trim();
+    $("verdict").hidden=blank;
+    if(blank){cur=null;$("copyRow").hidden=true;["verdict","res","out"].forEach(i=>{$(i).innerHTML="";});return;}
+    const day=todayISO(),d=parse(t,day),o=compute(d,day);cur={d,o};render(d,o);
+  };
+  $("go").addEventListener("click",()=>{run();if(cur)$("verdict").scrollIntoView({block:"center"});});
+  $("src").addEventListener("input",run);
+  WardCopy.bind($("copyBtn"),()=>cur&&cur.o.R?karteText(cur.d,cur.o):"");
+}
+</script>
+<script>
+(function(){
+  try{
+    var h=location.hostname;
+    var secure = location.protocol==='https:' || h==='localhost' || h==='127.0.0.1';
+    var onClaude = /(^|\.)claude\.ai$/.test(h) || /claudeusercontent|claude\.site/.test(h) || !!window.claude;
+    if(!('serviceWorker' in navigator) || !secure || onClaude) return;
+    navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+<!-- wc-sum:start（病棟アプリ共通の結果の固定表示。編集時はこのブロックごと差し替える。書き換えるのは SRC と HOST だけ） -->
+<style>
+#wcSum{display:none;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 10px;min-height:34px;border:0;border-left:5px solid #6B7A86;border-radius:8px;background:#FFFFFF;color:#1B2428;font:700 13.5px/1.35 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#wcSum.on{display:flex}
+#wcSum .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wcSum .p{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#6B7A86;color:#fff}
+#wcSum .g{flex:none;font-size:12px;color:#6B7A86;font-weight:500}
+#wcSum.ok{border-left-color:#1F7A4D;background:#E9F6EF}#wcSum.ok .p{background:#1F7A4D}
+#wcSum.warn{border-left-color:#B7791F;background:#FFF5E0}#wcSum.warn .p{background:#B7791F}
+#wcSum.crit{border-left-color:#B42318;background:#FDECEA}#wcSum.crit .p{background:#B42318}
+#wcSum.info{border-left-color:#1E5FA8;background:#EAF2FB}#wcSum.info .p{background:#1E5FA8}
+@media (prefers-color-scheme: dark){
+  #wcSum{background:#1F2427;color:#ECEFF0}#wcSum .g{color:#A9B3B6}
+  #wcSum.ok{background:#12301F}#wcSum.warn{background:#3A2C0C}#wcSum.crit{background:#3A1512}#wcSum.info{background:#122A45}
+}
+@media print{#wcSum{display:none!important}}
+</style>
+<script>
+(function(){
+  /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
+  var SRC=[".verdict"];
+  /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
+  var HOST="header.top";
+  var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");
+  if(!h||document.getElementById("wcSum"))return;
+  var b=document.createElement("button");b.type="button";b.id="wcSum";b.setAttribute("aria-live","polite");
+  b.innerHTML='<span class="p"></span><span class="t"></span><span class="g">▼</span>';
+  h.appendChild(b);
+  var manual=null,cur=null,last="";
+  function vis(e){return !!(e&&e.getClientRects().length)&&!e.closest("[hidden]");}
+  function tone(e){var c=" "+(e.className||"")+" ";
+    if(/ (crit|red|danger|ng|bad) /.test(c))return"crit";if(/ (warn|caution|yellow|amber) /.test(c))return"warn";
+    if(/ (ok|green|safe|good) /.test(c))return"ok";if(/ (info|blue) /.test(c))return"info";return"";}
+  function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),a=[],x;while((x=w.nextNode()))a.push(x.nodeValue);return a.join(" ");}
+  function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+  function pick(){
+    for(var i=0;i<SRC.length;i++){var l=document.querySelectorAll(SRC[i]);
+      for(var j=0;j<l.length;j++)if(vis(l[j])&&!b.contains(l[j]))return l[j];}
+    return null;
+  }
+  function draw(){
+    var t="",p="",tn="",e=null;
+    if(manual){t=manual.text;p=manual.pill||"";tn=manual.tone||"";}
+    else{e=pick();if(e){var bg=e.querySelector(".big"),pl=e.querySelector(".pill");
+      t=clean(txt(bg||e));if(t.length>120)t=t.slice(0,118)+"…";p=clean(pl?pl.textContent:"");tn=tone(e);}}
+    cur=e;var key=t+"|"+p+"|"+tn;if(key===last)return;last=key;
+    if(!t){b.className="";return;}
+    b.className="on "+tn;b.querySelector(".t").textContent=t;
+    var pe=b.querySelector(".p");pe.textContent=p;pe.style.display=p?"":"none";
+    b.querySelector(".g").style.display=e?"":"none";
+  }
+  var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;draw();});}
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(!b.contains(ms[i].target)){sched();return;}}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","aria-selected"]});}catch(e){}
+  document.addEventListener("input",sched,true);document.addEventListener("change",sched,true);document.addEventListener("click",function(){setTimeout(sched,0);},true);
+  b.addEventListener("click",function(){if(!cur)return;try{cur.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){cur.scrollIntoView();}});
+  /* アプリ側から直接指定するとき：wcSum.set("文", {tone:"crit", pill:"レッド"})、自動に戻す：wcSum.set(null) */
+  window.wcSum={set:function(t,o){manual=t?{text:String(t),tone:o&&o.tone,pill:o&&o.pill}:null;last="";draw();},refresh:function(){last="";draw();}};
+  draw();
+})();
+</script>
+<!-- wc-sum:end -->
+<!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->
+<style>
+#wcClrBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);z-index:2147483000;display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:8px 11px;min-height:34px;border-radius:999px;border:1.5px solid #D9534F;background:#FFFFFF;color:#B42318;box-shadow:0 1px 5px rgba(0,0,0,.18);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wcClrBtn svg{width:14px;height:14px}
+#wcClrDlg{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:24px}
+#wcClrDlg.on{display:flex}
+#wcClrDlg .bx{background:#FFFFFF;color:#1B2428;border-radius:14px;max-width:340px;width:100%;padding:18px 16px 14px;font:15px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#wcClrDlg .bx b{display:block;font-size:16px;margin-bottom:4px}
+#wcClrDlg .bx p{margin:0 0 14px;font-size:13.5px;color:#5B666B}
+#wcClrDlg .rw{display:flex;gap:8px;justify-content:flex-end}
+#wcClrDlg button{font:inherit;font-size:15px;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #D0D7DA;background:#FFFFFF;color:#1B2428}
+#wcClrDlg button.dg{background:#B42318;border-color:#B42318;color:#FFFFFF;font-weight:700}
+@media (prefers-color-scheme: dark){
+  #wcClrBtn{background:#1F2427;color:#FF8A80;border-color:#FF8A80}
+  #wcClrDlg .bx{background:#1F2427;color:#ECEFF0}
+  #wcClrDlg .bx p{color:#A9B3B6}
+  #wcClrDlg button{background:#2A3034;color:#ECEFF0;border-color:#3A4246}
+  #wcClrDlg button.dg{background:#D9534F;border-color:#D9534F;color:#fff}
+}
+[data-wc-pad]{padding-right:calc(108px + env(safe-area-inset-right))!important;box-sizing:border-box}
+@media (max-width:430px){[data-wc-hs] small{display:none!important}[data-wc-hs] h1{white-space:normal!important;line-height:1.3}}
+@media print{#wcClrBtn,#wcClrDlg{display:none!important}}
+</style>
+<button type="button" id="wcClrBtn" aria-label="入力をすべてクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>入力クリア</button>
+<div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
+<script>
+(function(){
+  var KEYS=[];
+  try{document.querySelectorAll("header.top .brand").forEach(function(e){e.setAttribute("data-wc-pad","");if(false)e.setAttribute("data-wc-hs","");});}catch(e){}
+  var btn=document.getElementById("wcClrBtn"),dlg=document.getElementById("wcClrDlg");
+  function close(){dlg.classList.remove("on");}
+  btn.addEventListener("click",function(){dlg.classList.add("on");document.getElementById("wcClrNo").focus();});
+  document.getElementById("wcClrNo").addEventListener("click",close);
+  dlg.addEventListener("click",function(e){if(e.target===dlg)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  document.getElementById("wcClrYes").addEventListener("click",function(){
+    try{
+      var ls=window.localStorage,orig=ls.setItem.bind(ls);
+      var names=[];
+      KEYS.forEach(function(k){try{
+        if(typeof k==="string"){ls.removeItem(k);names.push(k);return;}
+        /* 保存した記録・ケースなど keep に挙げた項目は残し、入力だけ消す */
+        var o=null;try{o=JSON.parse(ls.getItem(k.k)||"null");}catch(e){}
+        var n={};if(o&&k.keep)k.keep.forEach(function(f){if(f in o)n[f]=o[f];});
+        if(Object.keys(n).length)orig(k.k,JSON.stringify(n));else ls.removeItem(k.k);
+        names.push(k.k);
+      }catch(e){}});
+      /* 再読み込み前の自動保存で書き戻されないように止める */
+      Storage.prototype.setItem=function(k,v){if(this===ls&&names.indexOf(k)>=0)return;return orig(k,v);};
+    }catch(e){}
+    try{Array.prototype.forEach.call(document.querySelectorAll("input,select,textarea"),function(el){
+      if(el.closest&&el.closest("#wcClrDlg"))return;
+      if(el.type==="checkbox"||el.type==="radio")el.checked=el.defaultChecked;
+      else if(el.tagName==="SELECT")el.selectedIndex=Math.max(0,Array.prototype.findIndex.call(el.options,function(o){return o.defaultSelected;}));
+      else if(el.type!=="button"&&el.type!=="submit"&&el.type!=="hidden"&&el.type!=="file")el.value=el.defaultValue;
+    });}catch(e){}
+    try{window.scrollTo(0,0);}catch(e){}
+    location.reload();
+  });
+})();
+</script>
+<!-- wc-clear:end -->
+<script>/* 公開版は入力がないので、入力クリアも出さない */if(!KARTE)["wcClrBtn","wcClrDlg"].forEach(function(i){var e=document.getElementById(i);if(e)e.remove();});</script>
+<script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
+</body>
+</html>

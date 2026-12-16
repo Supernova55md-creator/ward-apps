@@ -24,6 +24,7 @@ ward-apps/
 │  ├─ sw.js              … オフライン用（更新時は VERSION を変える）
 │  ├─ icon-192.png / icon-512.png / apple-touch-icon.png
 ├─ dementia/             … 認知症外来ナビ
+├─ abeta/                … 抗Aβ抗体薬 管理表（院内版専用。公開版は規定の早見表と出典だけ。入口・manifest・sw.js・索引には載せない）
 ├─ enc/                  … 自己免疫性脳炎・脳症 鑑別ナビ（Graus 2016・APE2/RITE2・irAE・提出抗体）
 ├─ prion/               … プリオン病ナビ（場面：診断〈急速進行性認知症・4症候・MRI DWI・髄液 RT-QuIC/14-3-3・脳波 PSD から孤発性CJDの確実例・ほぼ確実例・疑い例を海外の基準〈Hermann 2021〉の構成で判定、次の検査と治療できる鑑別〈enc へ〉〉・病型〈PRNP・家族歴・硬膜移植・医原性・変異型〉・感染対策〈患者×場面：ハイリスク手技・内視鏡・髄液・病棟・剖検・届出〉・支援〈告知・指定難病・介護保険・在宅と緩和、年齢は profile.js〉＋資料。国内の基準は原典の照合後に載せる。照合前の項目は「未照合」と表示。wc-sum・wc-clear・karte-copy.js・bar.js・share.js）
 ├─ dizzy/               … めまい・失神ナビ（場面：急性めまい〈HINTS＋＝頭位インパルス・眼振・斜偏倚・聴力と、体幹失調〈Carmona の grade〉で中枢を疑う判定〉、頭位めまい〈BPPV の型〈後半規管・外側向地性・背地性・非典型〉と患側から Epley・Lempert・Gufoni の手順を自作SVGの模式図で〉、失神〈本当に失神か・危険サイン・Canadian Syncope Risk Score〈点数は未照合〉で帰宅か入院か〉＋資料。国内（日本めまい平衡医学会・JCS/JHRS 2022）と海外（GRACE-3・AAO-HNS・ESC・ACC/AHA/HRS）を分け、要旨で照合したものに照合済、ほかは未照合の印。profile.js・karte-copy.js・wc-sum・wc-clear・bar.js・share.js。er の「めまい」「失神」から #avs・#bppv・#syn でリンク）
