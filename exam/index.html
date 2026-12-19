@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>神経診察チェック</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-19a","カルテ文を1項目1行・脳神経の番号付き・異常の行を太字下線・末尾にまとめ"],["ver1_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1F7A8C">
@@ -240,7 +240,7 @@ nav.tabs button{font-size:13px;min-height:44px}
       <button class="btn primary" type="button" data-copy="outTxt">全文をコピー</button>
       <button class="btn" type="button" id="btnRegen">入力から作り直す</button>
     </div>
-    <p class="hint">この欄は手で直せます（直した内容は保存されません。診察タブで入力を変えると作り直されます）。電子カルテに貼るときの文字化けを避けるため、記号は半角の - + / と ± だけを使い、Barré などのアクセント記号は外して出力します。</p>
+    <p class="hint">区分ごとに1項目1行で並べ、最後に「神経所見のまとめ」を付けます。「全文をコピー」では異常の行を太字・下線にした書式付きでコピーします（書式が使えない欄には文字だけで入ります）。この欄は手で直せます（直した内容は保存されず、直したときは文字だけでコピーします。診察タブで入力を変えると作り直されます）。電子カルテに貼るときの文字化けを避けるため、記号は半角の - + / と ± だけを使い、Barré などのアクセント記号は外して出力します。</p>
   </div>
 </section>
 
@@ -305,7 +305,7 @@ nav.tabs button{font-size:13px;min-height:44px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const APP_VER="ver1_2026-12-11b";
+const APP_VER="ver2_2026-12-19a";
 (function(){
 "use strict";
 var KEY="neuroExam.v1", OKEY="neuroExam.opt.v1", LKEY="lesionNavi.v1";
@@ -606,28 +606,72 @@ function itemText(it){ /* {t:本文, ab:異常か, sum:[要約]} */
   var t5=withMemo(a5,m)||(it.t+" 異常あり");
   return {t:t5,ab:true,sum:a5.length?a5:[it.t+"の異常"+(m?"（"+m.trim()+"）":"")]};
 }
+/* 2026-12-19 本人の決定：区分見出しの下に1項目1行（「・」）、脳神経は行頭に番号、構音は【構音】として脳神経の後ろ、
+   MMTは上肢・下肢の2行、異常の行は太字＋下線（書式付きコピー）、最後に「神経所見のまとめ」。各項目の文言は itemText のまま */
+var CNNO={cn2:"II",pupil:"II・III",eom:"III・IV・VI",cn5:"V",cn7:"VII",cn8:"VIII",cn910:"IX・X",cn11:"XI",cn12:"XII"};
+var JOINK={lang:"hbf",negl:"hbf",prax:"hbf",tone:"mot",atro:"mot"}; /* 正常なら1行に並べる短い項目 */
+var chartOut={txt:"",html:"",ab:false};
+function mmtRows(abOnly){ /* MMT：肢ごとに1行。全部5なら「上肢 5/5：筋名、…」、5以外があれば診察した筋をすべて数字付きで */
+  var rows=[];
+  [["a","上肢"],["l","下肢"]].forEach(function(L){
+    var ms=MUS.filter(function(mu){var x=st.mm[mu[0]]||{};return mu[3]===L[0]&&(x.R||x.L);});
+    if(!ms.length)return;
+    var all5=ms.every(function(mu){var x=st.mm[mu[0]];return x.R==="5"&&x.L==="5";});
+    var ab=ms.some(function(mu){var x=st.mm[mu[0]];return (x.R&&x.R!=="5")||(x.L&&x.L!=="5");});
+    if(abOnly&&!ab)return;
+    var t=all5?L[1]+" 5/5："+ms.map(function(mu){return mu[1];}).join("、")
+              :L[1]+"："+ms.map(function(mu){var x=st.mm[mu[0]];return mu[1]+" "+(x.R||"未")+"/"+(x.L||"未");}).join("、");
+    rows.push({t:t,ab:ab,sub:1});
+  });
+  return rows;
+}
 function buildChart(){
-  var lines=[],sum=[],un=[],anyN=false,anyDone=false;
-  SECS.forEach(function(g){
-    var parts=[];
-    IT.filter(function(it){return it.g===g[0];}).forEach(function(it){
+  var out=[],sum=[],un=[],anyN=false,anyDone=false;
+  var secs=[];SECS.forEach(function(g){secs.push(g);if(g[0]==="cn")secs.push(["spch","構音"]);});
+  secs.forEach(function(g){
+    var rows=[],joined={};
+    IT.filter(function(it){return g[0]==="spch"?it.id==="spch":(it.g===g[0]&&it.id!=="spch");}).forEach(function(it){
       var s=stat(it),r=itemText(it);
       if(!it.opt&&(!s||s==="x")){un.push(it.t+(s==="x"?"（未施行）":""));return;}
       if(s&&s!=="x")anyDone=true;
       if(!r.t)return;
       sum=sum.concat(r.sum);
-      if(opt.ab){ if(r.ab||it.id==="consc"||r.info) parts.push(r.t); else anyN=true; }
-      else parts.push(r.t);
+      var keep=!opt.ab||r.ab||it.id==="consc"||r.info;
+      if(!keep){anyN=true;return;}
+      if(it.ty==="mmt"){
+        var mr=mmtRows(opt.ab),m=(V(it.id).m||"").trim();
+        rows.push({t:"MMT（右/左）",ab:false});
+        if(m&&mr.length)mr[mr.length-1].t+="（"+m+"）";else if(m)rows[rows.length-1].t+="（"+m+"）";
+        rows=rows.concat(mr);return;
+      }
+      var t=r.t;
+      if(it.ty==="dtr")t=t.replace("腱反射（右/左）：","腱反射（右/左）");
+      if(CNNO[it.id])t=CNNO[it.id]+" "+t;
+      var jk=JOINK[it.id];
+      if(jk&&!r.ab){if(joined[jk]){joined[jk].t+="、"+t;return;}var row={t:t,ab:false};joined[jk]=row;rows.push(row);return;}
+      rows.push({t:t,ab:!!r.ab});
     });
-    if(parts.length) lines.push("【"+g[1]+"】"+parts.join("。")+"。");
+    if(rows.length){out.push({t:"【"+g[1]+"】",h:1});out=out.concat(rows);}
   });
-  if(opt.ab&&anyN) lines.push("上記以外の評価項目に異常なし。");
-  var nt=nihTxt(); if(nt){ lines.unshift(nt.line); sum.unshift(nt.sum); anyDone=true; }
-  if(opt.un&&un.length) lines.push("（未評価："+un.join("、")+"）");
+  if(opt.ab&&anyN) out.push({t:"上記以外の評価項目に異常なし。",h:1});
+  var nt=nihTxt(); if(nt){ out.unshift({t:nt.line,h:1}); sum.unshift(nt.sum); anyDone=true; }
+  if(opt.un&&un.length) out.push({t:"（未評価："+un.join("、")+"）",h:1});
   /* 電子カルテ（Shift_JIS）で化けないよう、アクセント付き文字は外す */
   function sj(t){return t.replace(/[éè]/g,"e").replace(/[áà]/g,"a").replace(/ö/g,"o").replace(/ü/g,"u");}
-  $("outTxt").value=lines.length?sj("神経学的所見\n"+lines.join("\n")):"";
+  if(out.length&&anyDone){out.push({t:"",h:1});out.push({t:"神経所見のまとめ",h:1});out.push({t:sum.length?sum.join("、"):"明らかな異常なし",h:1});}
+  function line(r){return r.h?r.t:(r.sub?"　":"・")+r.t;}
+  var hasAb=out.some(function(r){return r.ab;});
+  var txt=out.length?sj("神経学的所見\n"+out.map(line).join("\n")):"";
+  var html=out.length?'<div>'+["神経学的所見"].concat(out.map(function(r){var e=esc(sj(line(r)));return r.ab?'<b style="font-weight:bold"><u style="text-decoration:underline">'+e+'</u></b>':e;})).join("<br>")+'</div>':"";
+  chartOut={txt:txt,html:html,ab:hasAb};
+  $("outTxt").value=txt;
   $("outSum").textContent=sum.length?sj("神経学的所見："+sum.join("、")):(anyDone?"神経学的所見：明らかな異常なし":"（まだ入力がありません）");
+}
+/* 全文コピー：作ったままなら異常の行を太字＋下線にした書式付き（文字だけの版も同時に）。手で直したら文字だけ */
+function copyChart(btn){
+  var v=$("outTxt").value;
+  if(chartOut.ab&&v===chartOut.txt)WardCopy.rich(chartOut.html,v,{button:btn});
+  else WardCopy.copy(v,{button:btn});
 }
 
 /* ---------------- 局在ナビへの変換 ---------------- */
@@ -734,7 +778,7 @@ $("btnNext").addEventListener("click",function(){
   show("v-exam");var d=$("sec-"+it.g);d.open=true;st.open[it.g]=1;save();
   var el=$("it-"+it.id);setTimeout(function(){el.scrollIntoView({block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");},60);
 });
-document.addEventListener("click",function(e){var b=e.target.closest("button[data-copy]");if(!b)return;var id=b.getAttribute("data-copy");copyText(id==="outTxt"?$("outTxt").value:$(id).textContent,b);});
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-copy]");if(!b)return;var id=b.getAttribute("data-copy");if(id==="outTxt")copyChart(b);else copyText($(id).textContent,b);});
 $("btnRegen").addEventListener("click",function(){buildChart();toast("入力から作り直しました");});
 $("optAb").addEventListener("change",function(){opt.ab=this.checked;saveOpt();buildChart();});
 $("optUn").addEventListener("change",function(){opt.un=this.checked;saveOpt();buildChart();});
