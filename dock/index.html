@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="人間ドックナビ">
 <title>人間ドックナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
+<script type="application/json" id="wc-log">[["ver1_2026-12-21b","結果票・カルテのスクリーンショットや貼り付けた文字から値を読み取り、確認してから入力欄に入れる"],["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
 <style>
 :root{
   /* 人間ドック＝青緑。結果の色：ok緑・warn琥珀・crit赤・info青 */
@@ -150,6 +150,18 @@ details.grp>summary .st.ab{color:var(--warn)}
 .ptv .ft,.prt .ft{font-size:.88em;margin-top:12px;border-top:1px solid currentColor;padding-top:4px}
 .ptv .tag,.prt .tag{font-weight:700}
 #print{display:none}
+/* 画像・文字からの読み取り */
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+details.more{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}
+details.more>summary{cursor:pointer;font-size:16px;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
+.hit{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.hit th{font-size:13px;color:var(--muted);font-weight:600;text-align:left;padding:2px 3px;border-bottom:1px solid var(--line)}
+.hit td{padding:3px 3px;border-bottom:1px solid var(--line);vertical-align:middle}
+.hit td.nm{font-weight:600;line-height:1.3}
+.hit input[type=text]{width:100%;min-width:3.6em;font:inherit;font-size:16px;padding:6px 5px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-align:right}
+.hit input[type=checkbox]{width:22px;height:22px}
+.hit label.ck{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 /* 総論・出典 */
 .ref ol,.ref ul{padding-left:20px;margin:6px 0}
 .ref li{margin:4px 0;font-size:16px;line-height:1.5;word-break:break-word}
@@ -199,6 +211,40 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
       <button type="button" class="btn" id="goPt">受診者向けの説明</button>
     </div>
     <p class="sm mu" style="margin-top:6px">区分は A 異常なし／B 軽度異常／C 要再検査・生活改善／D 要精密検査・治療／E 治療中。判定タブで1項目ずつ変えられます。</p>
+  </div>
+
+  <div class="card" id="ocrCard">
+    <h2>画像・文字から読み取る</h2>
+    <p class="sm">結果票やカルテ画面のスクリーンショットを、この端末の中で文字認識する（処方アシストと同じ部品、外部に送らない。初回だけ準備に約10MB）。氏名・ID・生年月日らしい行は捨て、画像と読み取った文字は保存しない。<b>数値は読み違えることがあるので、入れる前に必ず確認する。</b></p>
+    <div class="btns">
+      <label class="btn pri" for="img" style="display:inline-flex;align-items:center">画像を選ぶ</label>
+      <input type="file" id="img" accept="image/*" hidden>
+      <button type="button" class="btn" id="prepOcr">読み取りの準備</button>
+    </div>
+    <div id="ocrStat" class="sm mu" style="margin-top:6px"></div>
+    <div class="prog" id="ocrProg" hidden><i></i></div>
+    <details class="more" id="txtMore">
+      <summary>文字を貼り付けて読み取る</summary>
+      <label class="fld" style="margin-top:4px"><b>カルテの検査結果などの文字</b><textarea id="otxt" placeholder="ここに貼り付け"></textarea></label>
+      <div class="btns" style="margin-top:0"><button type="button" class="btn" id="oParse">読み取る</button><button type="button" class="btn" id="oClr">消す</button></div>
+    </details>
+  </div>
+  <div class="card" id="ocrNo" hidden>
+    <h2>画像の読み取り</h2>
+    <p class="sm">この版では画像の読み取りは使えない。カルテの文字を選んでコピーし、下の「文字を貼り付けて読み取る」に貼る。</p>
+    <label class="fld"><b>カルテの検査結果などの文字</b><textarea id="otxt2" placeholder="ここに貼り付け"></textarea></label>
+    <div class="btns" style="margin-top:0"><button type="button" class="btn" id="oParse2">読み取る</button></div>
+  </div>
+  <div class="card" id="hitCard" hidden>
+    <h2>読み取った値を確認</h2>
+    <p class="sm mu" id="hitNote"></p>
+    <div style="overflow-x:auto"><table class="hit" id="hitTab"></table></div>
+    <p class="sm" id="missNote"></p>
+    <button type="button" class="tg" id="hitPrev" aria-pressed="true"><span class="bx"></span>前回・前々回の列も入れる</button>
+    <div class="btns">
+      <button type="button" class="btn pri" id="hitApply">確認した値を入力欄に入れる</button>
+      <button type="button" class="btn" id="hitCancel">やめる</button>
+    </div>
   </div>
 
   <div class="card">
@@ -274,6 +320,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
       <li>学会の判定区分表は PDF を直接取得できず、Web 上の読み取り結果を複数回照らし合わせた。読み取りが一致したものを照合済、一致しないものを未照合とした。</li>
       <li>胸部X線・上部消化管・腎超音波・心電図・眼底・内科診察の区分は所見ごとの目安（暫定）。学会の判定マニュアルとは照合していない。</li>
       <li>治療中の分野（高血圧・脂質異常症・糖尿病・高尿酸血症）は E とし、値の区分は参考として並べる。</li>
+      <li>画像・文字からの読み取り：行の先頭の項目名で項目を決め、後ろの数値を今回・前回・前々回の順に入れる（基準値欄は外す）。空欄の列があると前回・前々回がずれる。0 を 6・9 と読み違えることがあるため、入れる前に確認画面で必ず見直す。視力・眼圧・眼底・所見は読み取らない。文字認識は Tesseract.js（Apache License 2.0、処方アシストと同じ部品）。</li>
     </ul>
   </div>
   <div class="card ref">
@@ -312,9 +359,10 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 </nav>
 <div id="toast" role="status"></div>
 
+<!--karte-ocr-->
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-21a";
+const APP_VER="ver1_2026-12-21b";
 const KEY="dock-nav-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1020,6 +1068,163 @@ function loadDemo(){
   $("age").value=st.age;save();renderAll(true);toast("架空例を入れました（実在の受診者ではありません）");
 }
 
+/* ---------- 画像・文字からの読み取り ----------
+   文字認識は処方アシスト（byomei/ocr/、Tesseract.js）の部品を共用し、二次予防ナビ（ssp）と同じ読み込み方。
+   画像はこの端末の中で処理し、外部に送らない。読み取った文字・画像は保存しない。
+   カルテ端末版は tools/karte.py が dock/src/karte_hook.py で部品をこのファイルに内蔵する（通信なしで動く）。 */
+var OCR_FILES=["../byomei/ocr/tesseract.min.js","../byomei/ocr/worker.min.js","../byomei/ocr/tesseract-core-lstm.wasm.js","../byomei/ocr/tesseract-core-simd-lstm.wasm.js","../byomei/ocr/jpn.traineddata.gz"];
+var OCR_CACHE="ocrdata-jpn-v1";
+var EMB=!!document.getElementById("ocr-core");
+var FILE=location.protocol==="file:";
+var canOCR=(EMB||/^https?:$/.test(location.protocol))&&typeof Worker!=="undefined"&&typeof WebAssembly!=="undefined"&&typeof Blob!=="undefined";
+function ocrStat(m,p){$("ocrStat").textContent=m||"";var pg=$("ocrProg");if(p==null){pg.hidden=true;}else{pg.hidden=false;pg.firstChild.style.width=Math.round(p*100)+"%";}}
+function baseURL(f){return new URL(f,location.href).href;}
+function cacheOcr(){if(EMB||!("caches" in window))return Promise.resolve(false);
+  return caches.open(OCR_CACHE).then(function(c){return Promise.all(OCR_FILES.map(function(f){var u=baseURL(f);return c.match(u).then(function(hit){if(hit)return true;return fetch(u,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(f);return c.put(u,r);});});}));});}
+function loadTess(){if(window.Tesseract||EMB)return Promise.resolve();return new Promise(function(ok,ng){var s=document.createElement("script");s.src=OCR_FILES[0];s.onload=ok;s.onerror=function(){ng(new Error("load"));};document.head.appendChild(s);});}
+var ocrWorker=null;
+function ocrLog(m){if(m.status==="recognizing text")ocrStat("読み取り中…",m.progress);else if(m.status)ocrStat("準備中："+m.status,m.progress||0);}
+function setPsm(w){return Promise.resolve(w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"})).then(function(){return w;},function(){return w;});}
+function getWorker(){if(ocrWorker)return Promise.resolve(ocrWorker);
+  if(EMB)return loadTess().then(function(){
+    var t=function(id){return document.getElementById(id).textContent;};
+    var pre="var __JPN=\""+t("ocr-jpn").replace(/\s+/g,"")+"\";\n"+
+      "(function(){var of=self.fetch;self.fetch=function(u,o){if(/traineddata/.test(String(u))){var b=atob(__JPN),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return Promise.resolve(new Response(a));}return of?of.apply(self,arguments):Promise.reject(new Error('offline'));};})();\n";
+    var src=t("ocr-core")+"\n;self.TesseractCore=TesseractCore;\n"+pre+t("ocr-worker");
+    var url=URL.createObjectURL(new Blob([src],{type:"application/javascript"}));
+    return Tesseract.createWorker("jpn",1,{workerPath:url,workerBlobURL:false,corePath:"embedded.js",langPath:"https://embedded.invalid/ocr",gzip:true,cacheMethod:"none",logger:ocrLog});
+  }).then(setPsm).then(function(w){ocrWorker=w;return w;});
+  return loadTess().then(function(){return Tesseract.createWorker("jpn",1,{workerPath:baseURL("../byomei/ocr/worker.min.js"),corePath:baseURL("../byomei/ocr/"),langPath:baseURL("../byomei/ocr/"),workerBlobURL:false,gzip:true,logger:ocrLog});}).then(setPsm).then(function(w){ocrWorker=w;return w;});}
+/* 画像の下ごしらえ：拡大・灰色化・（暗い画面なら）反転のあと、表の罫線（長い横線・縦線）を白で消す（文字はそのまま） */
+function prepImage(file){return new Promise(function(ok,ng){var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,sc=1;if(w<1400)sc=Math.min(2.5,1400/w);if(w*sc>3000)sc=3000/w;
+    var cv=document.createElement("canvas");cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);var cx=cv.getContext("2d");cx.imageSmoothingQuality="high";cx.drawImage(im,0,0,cv.width,cv.height);
+    try{var W=cv.width,H=cv.height,id=cx.getImageData(0,0,W,H),a=id.data,n=W*H,g=new Float32Array(n),sum=0,i,x,y,s0;
+      for(i=0;i<n;i++){var v=0.299*a[i*4]+0.587*a[i*4+1]+0.114*a[i*4+2];g[i]=v;sum+=v;}
+      var inv=sum/n<110;if(inv){sum=0;for(i=0;i<n;i++){g[i]=255-g[i];sum+=g[i];}}
+      var th=sum/n*0.75,wipe=new Uint8Array(n),Lh=Math.max(60,Math.round(W*0.12)),Lv=Math.max(60,Math.round(H*0.06));
+      for(y=0;y<H;y++){x=0;while(x<W){if(g[y*W+x]<th){s0=x;while(x<W&&g[y*W+x]<th)x++;if(x-s0>Lh)for(var k=s0;k<x;k++)wipe[y*W+k]=1;}else x++;}}
+      for(x=0;x<W;x++){y=0;while(y<H){if(g[y*W+x]<th){s0=y;while(y<H&&g[y*W+x]<th)y++;if(y-s0>Lv)for(var k2=s0;k2<y;k2++)wipe[k2*W+x]=1;}else y++;}}
+      for(i=0;i<n;i++){var o=wipe[i]?255:g[i];a[i*4]=a[i*4+1]=a[i*4+2]=o;}
+      cx.putImageData(id,0,0);}catch(e){}
+    URL.revokeObjectURL(url);ok(cv);};
+  im.onerror=function(){URL.revokeObjectURL(url);ng(new Error("img"));};im.src=url;});}
+function cleanOcrText(text){text=String(text||"").replace(/[ \t]+/g," ").replace(/_/g," ");
+  for(var z=0;z<2;z++)text=text.replace(/([^\x00-\x7F]) (?=[^\x00-\x7F])/g,"$1");return text;}
+function runOCR(file){ocrStat("画像を準備しています…",0);var t0=Date.now();
+  prepImage(file).then(function(cv){return getWorker().then(function(w){return w.recognize(cv);});})
+  .then(function(r){var text=cleanOcrText(r&&r.data&&r.data.text);
+    ocrStat("読み取り完了（"+((Date.now()-t0)/1000).toFixed(1)+"秒）。下の確認画面で数値を必ず見直してください。",null);
+    showHits(parseDock(text));cacheOcr().catch(function(){});})
+  .catch(function(){ocrStat(navigator.onLine===false?"読み取りの準備ができていません。通信できるときに一度「読み取りの準備」を押してください。":"読み取りに失敗しました。文字の貼り付けを使ってください。",null);});}
+
+/* 文字から値を拾う。行の先頭の項目名で項目を決め、項目名の後ろの数値を 今回・前回・前々回 の順に入れる。
+   結果票の基準値（末尾の「30〜149」「50以下」「〜0.07」など）は先に外す。 */
+const OCR_ITEMS=[
+ ["sbp",/収縮期|最高血圧/],["dbp",/拡張期|最低血圧/],["bp2",/血圧/],
+ ["ht",/身長/],["wt",/体重/],["fat",/体脂肪/],["obes",/肥満度/],["waist",/腹囲/],
+ ["nhdl",/non\s*-?\s*HDL|ノンHDL/i],["hdl",/HDL/i],["ldl",/LDL/i],["tc",/総コレ|T-?CHO\b/i],["tg",/中性脂肪|(^|\s)TG(?![a-z])/i],
+ ["ua",/尿酸|(^|\s)UA\b/],["a1c",/A1c|Alc|AIc/i],["homa",/HOMA/i],["iri",/インスリン|インスリ|IRI/],["usug",/尿糖/],["fpg",/血糖|FPG|(^|\s)GLU/i],
+ ["crp",/CRP/i],
+ ["pvc",/%\s*肺活量/],["f1r",/1\s*秒率/],["pfev1",/%\s*1\s*秒量/],["lage",/肺年齢/],["skip",/肺活量|1\s*秒量/],
+ ["fobt",/便潜血/],
+ ["sed",/赤血球|白血球|円柱/,"sed"],
+ ["wbc",/白血球|WBC/i],["rbc",/赤血球|RBC/i],["hb",/血色素|ヘモグロビン|(^|\s)Hb\b|(^|\s)HGB/i],["hct",/ヘマトクリ|(^|\s)Ht\b|(^|\s)HCT/i],
+ ["mchc",/MCHC/i],["mch",/MCH/i],["mcv",/MCV/i],["plt",/血小板|PLT/i],
+ ["band",/桿状/],["seg",/分葉/],["eo",/好酸/],["baso",/好塩基/],["mono",/単球/],["lym",/リンパ/],
+ ["tp",/総.{0,1}白|総たんぱく|(^|\s)TP\b/],["alb",/アルブミン|(^|\s)ALB\b/i],["ag",/A\s*\/\s*G/i],["tbil",/ビリルビン|T-?BIL/i],
+ ["ast",/AST|GOT/i],["alt",/ALT|GPT/i],["alp",/ALP/i],["ld",/(^|\s)LDH?(?!L)|(^|\s)LD\s*\(/i],["ggt",/G\s*T\s*P|GGT|[γy]\s*-?\s*GT/i],["che",/コリンエステラ|ChE\b/i],["m2bp",/M2BP/i],
+ ["hbsab",/HBs\s*抗体/i],["hbsag",/HBs\s*抗原|HBs-?Ag/i],["hcv",/HCV/i],["rpr",/RPR/i],["tpla",/TPLA|TPHA/i],
+ ["pamy",/アミラーゼ\s*-?\s*P|膵アミラーゼ|P-?AMY/i],["amy",/アミラーゼ|AMY/i],
+ ["uph",/(^|\s)pH\b/i],["usg",/比重/],["uprot",/尿蛋白|尿.白(?!血)|尿たんぱく/],["uro",/ウロビリ/],["ublood",/尿潜血/],
+ ["egfr",/eGFR/i],["cr",/クレアチニン|(^|\s)CRE\b|(^|\s)Cr\b/i],["bun",/尿素窒素|BUN|(^|\s)UN\b/i],
+ ["na",/(^|\s)Na\b/],["k",/(^|\s)K(?=\s|\[|\(|$)/],["cl",/(^|\s)Cl\b|(^|\s)C1(?=\s|\[)/],["ca",/(^|\s)Ca\b/],["p",/(^|\s)P(?=\s|\[|\(|$)/]
+];
+/* 読み取った数値のありうる範囲（外れたら読み違い・矢印の読み違いとして捨てる） */
+const PLAUS={ht:[100,220],wt:[20,250],fat:[3,70],obes:[-60,150],waist:[40,180],sbp:[60,260],dbp:[30,160],tc:[50,500],tg:[10,3000],hdl:[10,200],ldl:[10,500],nhdl:[30,500],ua:[0.5,20],a1c:[3,20],fpg:[30,600],iri:[0.1,300],homa:[0.05,50],crp:[0,40],
+ pvc:[10,200],f1r:[20,100],pfev1:[10,200],lage:[10,120],wbc:[5,500],rbc:[100,800],hb:[3,25],hct:[10,70],mcv:[50,150],mch:[15,50],mchc:[25,45],plt:[1,150],band:[0,100],seg:[0,100],eo:[0,100],baso:[0,100],mono:[0,100],lym:[0,100],
+ tp:[3,12],alb:[1,6.5],ag:[0.2,4],tbil:[0.1,30],ast:[3,3000],alt:[2,3000],alp:[10,3000],ld:[50,3000],ggt:[3,3000],che:[20,800],m2bp:[0.1,30],hbsab:[0,100000],amy:[5,3000],pamy:[2,2000],
+ uph:[4,9.5],usg:[1,1.06],na:[100,180],k:[1.5,9],cl:[70,140],ca:[4,16],p:[0.5,12],bun:[2,200],cr:[0.2,20],egfr:[2,200]};
+const OCR_NOT=["vr_b","vl_b","vr_c","vl_c","iopr","iopl","kwr","kwl","shr","shl","ssr","ssl","abo","rh","bmi"];
+function normLine(s){s=String(s).normalize("NFKC");
+  s=s.replace(/[−‐‑–—―]/g,"-").replace(/(^|[\s(])ー(?=\d)/g,"$1-").replace(/[〜～]/g,"~").replace(/_/g," ");
+  s=s.replace(/(\d)\s*[…‥ーへヘ~]+\s*(?=\d)/g,"$1~").replace(/[っつへヘ]\s*(?=\d+(\.\d+)?\s*$)/,"~");
+  s=s.replace(/\(\s*[っつづー一\-]+[^)\s]{0,2}\)?/g,"(-)");
+  return s.replace(/\s+/g," ").trim();}
+const JPCH=/[\u3040-\u30ff\u4e00-\u9fff]/;
+function qTok(s){const m=s.match(/\(\s*(-|±|\+|[2-4]\s*\+)\s*\)/g)||[];return m.map(x=>{x=x.replace(/[()\s]/g,"");return x==="-"?"−":x;});}
+function sedTok(s){const out=[];const re=/(\d+)\s*(?:個)?\s*未満|(\d+)\s*\/\s*(\d+)\s*-\s*(\d+)|(\d+)\s*-\s*(\d+)|(\d+)\s*(?=\/\s*H)/g;let m;
+  while((m=re.exec(s))){let hi;if(m[1]!=null){out.push("1未満");continue;}hi=+(m[4]||m[6]||m[7]);
+    out.push(hi<1?"1未満":hi<=4?"1-4":hi<=9?"5-9":hi<=19?"10-19":hi<=29?"20-29":"30以上");}
+  return out;}
+function stripStd(s){let prev;do{prev=s;
+  s=s.replace(/\s*\d+\.\d+\.\d+\s*$/,"").replace(/\s\d+(\.\d+)?-\s*\d+(\.\d+)?\s*$/,"").replace(/\s\d+(\.\d+)?-\s*$/,"")
+   .replace(/(^|\s)-?\d+(\.\d+)?%?~-?\d+(\.\d+)?%?\s*$/,"")
+   .replace(/\s*\d+(\.\d+)?\s*%?\s*(以下|以上|未満)\s*$/,"")
+   .replace(/\s*~\s*\d+(\.\d+)?\s*$/,"")
+   .replace(/\s*\d+(\.\d+)?\s*~\s*$/,"");}while(s!==prev);return s;}
+function parseDock(text){
+  const isForm=/検査の意味|前々回|前回/.test(text);
+  const out={},drop=[];let dropped=0;
+  String(text||"").split(/\r?\n/).forEach(raw=>{
+    let n=normLine(raw);if(!n)return;
+    if(/氏名|患者|生年月日|カルテ番号|受診者番号|I\s*D\s*[:：]|\d{6,}/.test(n)){dropped++;return;}
+    const head=n.slice(0,16);
+    let hit=null,pos=-1;
+    for(const [id,re,kind] of OCR_ITEMS){
+      if(kind==="sed"&&!/\/\s*H\s*P?\s*F/i.test(n))continue;
+      const m=re.exec(head);if(m){hit=kind==="sed"?(/赤血球/.test(head)?"srbc":/白血球/.test(head)?"swbc":"cast"):id;pos=m.index+m[0].length;break;}
+    }
+    if(!hit||hit==="skip")return;
+    let rest=n.slice(pos);
+    if(hit==="srbc"||hit==="swbc"){let t=sedTok(rest);if(isForm&&t.length>1)t=t.slice(0,-1);if(t.length)out[hit]=t.slice(0,3);return;}
+    if(hit==="cast"){const t=qTok(rest);if(t.length)out.cast=[t[0]==="−"?"なし":"その他の円柱"];return;}
+    if(hit==="fobt"){const t=qTok(rest);if(t.length){out.fobt1=[t[0],t[2]||"",t[4]||""];if(t[1])out.fobt2=[t[1],t[3]||"",t[5]||""];}return;}
+    const it=ITM[hit==="bp2"?"sbp":hit];
+    if(it&&it.q){let t=qTok(rest);if(hit==="uro")t=t.map(x=>x);
+      if(isForm&&t.length>1)t=t.slice(0,-1);
+      t=t.filter(x=>it.q.includes(x));if(t.length)out[hit]=t.slice(0,3);return;}
+    rest=rest.replace(/[\[［][^\]］」\s]{0,12}[\]］」〉)]?/g," ").replace(/\([^)]{0,12}[A-Za-z][^)]{0,12}\)/g," ");
+    rest=stripStd(rest);
+    const lj=(()=>{let k=-1,m;const re=/[\u3040-\u30ff\u4e00-\u9fff]{2,}/g;while((m=re.exec(rest)))k=m.index+m[0].length;return k;})();
+    rest=rest.slice(Math.max(0,lj)).replace(/[↑↓*＊]/g," ").replace(/(^|\s)[HL](?=\s|$)/g," ");
+    if(hit==="bp2"){const m=rest.match(/(\d{2,3})\s*\/\s*(\d{2,3})/g)||[];if(m.length){const p=m.map(x=>x.split("/").map(y=>y.trim()));out.sbp=p.map(x=>x[0]).slice(0,3);out.dbp=p.map(x=>x[1]).slice(0,3);}return;}
+    let nums=rest.split(/\s+/).map(t=>t.replace(/^[^\d\-.]+|[^\d.]+$/g,"")).filter(t=>/^-?\d+(\.\d+)?$/.test(t));
+    const pl=PLAUS[hit];if(pl)nums=nums.filter(t=>{const v=+t;return v>=pl[0]&&v<=pl[1];});
+    if(isForm&&nums.length>3)nums=nums.slice(0,3);
+    if(!nums.length)return;
+    out[hit]=nums.slice(0,3);
+  });
+  return {vals:out,dropped,isForm};
+}
+let HITS=null;
+function showHits(r){
+  HITS=r;const ids=IT.filter(i=>r.vals[i.id]).map(i=>i.id);
+  const hasPrev=ids.some(id=>r.vals[id].slice(1).some(x=>x!==""&&x!=null));
+  if(!ids.length){$("hitCard").hidden=false;$("hitTab").innerHTML="";$("hitNote").textContent="読み取れた項目がありませんでした。画像をはっきり写すか、文字の貼り付けを使ってください。";$("missNote").textContent="";$("hitApply").disabled=true;return;}
+  $("hitApply").disabled=false;
+  const cols=hasPrev?[0,1,2]:[0];
+  const th=`<tr><th>入れる</th><th>項目</th>${cols.map(c=>`<th>${["今回","前回","前々回"][c]}</th>`).join("")}</tr>`;
+  $("hitTab").innerHTML=th+ids.map(id=>{const it=ITM[id],v=r.vals[id];
+    return `<tr data-hid="${id}"><td><label class="ck"><input type="checkbox" checked aria-label="${esc(it.n)}を入れる"></label></td><td class="nm">${esc(it.n)}</td>${cols.map(c=>`<td><input type="text" inputmode="decimal" data-hc="${c}" value="${esc(v[c]||"")}" aria-label="${esc(it.n)}${["今回","前回","前々回"][c]}"></td>`).join("")}</tr>`;}).join("");
+  const miss=IT.filter(i=>!i.calc&&!OCR_NOT.includes(i.id)&&!r.vals[i.id]).map(i=>i.n);
+  $("hitNote").textContent=`${ids.length}項目を読み取りました。${r.dropped?"氏名・IDらしい行を"+r.dropped+"行捨てました。":""}値が空欄の列がある結果票では、前回・前々回の列がずれることがあります。`;
+  $("missNote").textContent=miss.length?`読み取れなかった項目（空欄のまま）：${miss.join("、")}。視力・眼圧・眼底・所見は画面で選んでください。`:"視力・眼圧・眼底・所見は画面で選んでください。";
+  $("hitPrev").hidden=!hasPrev;$("hitPrev").setAttribute("aria-pressed","true");
+  $("hitCard").hidden=false;try{$("hitCard").scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}
+}
+function applyHits(){
+  if(!HITS)return;const prev=$("hitPrev").getAttribute("aria-pressed")==="true"&&!$("hitPrev").hidden;let n=0,usedPrev=false;
+  document.querySelectorAll("#hitTab tr[data-hid]").forEach(tr=>{
+    if(!tr.querySelector("input[type=checkbox]").checked)return;const id=tr.dataset.hid;
+    if(!st.v[id])st.v[id]=["","",""];
+    tr.querySelectorAll("[data-hc]").forEach(inp=>{const c=+inp.dataset.hc;if(c>0&&!prev)return;const v=inp.value.trim();if(v===""&&c>0)return;st.v[id][c]=v;if(c>0&&v!=="")usedPrev=true;});
+    n++;});
+  if(usedPrev)st.tr=true;
+  HITS=null;$("hitCard").hidden=true;$("otxt").value="";if($("otxt2"))$("otxt2").value="";
+  save();renderAll(true);toast(n+"項目を入力欄に入れました。値を確かめてください");
+}
+
 /* ---------- 全体の再描画 ---------- */
 function renderAll(full){
   if(full)renderGroups();else paintInputs();
@@ -1064,6 +1269,21 @@ function bind(){
   WardCopy.bind($("kcPt"),ptPlain,{done:"文章をコピーしました"});
   $("goPt").addEventListener("click",()=>{setTab("pt");window.scrollTo({top:0});});
   document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{setTab(b.dataset.tab);window.scrollTo({top:0});}));
+  $("img").addEventListener("change",function(){const f=this.files&&this.files[0];this.value="";if(f)runOCR(f);});
+  $("prepOcr").addEventListener("click",()=>{ocrStat("読み取りの部品をダウンロードしています…",0.1);cacheOcr().then(()=>getWorker()).then(()=>ocrStat("準備できました。通信がなくても読み取れます。",null)).catch(()=>ocrStat("ダウンロードできませんでした。通信できるときにもう一度押してください。",null));});
+  $("oParse").addEventListener("click",()=>showHits(parseDock($("otxt").value)));
+  $("oClr").addEventListener("click",()=>{$("otxt").value="";$("hitCard").hidden=true;HITS=null;});
+  $("oParse2").addEventListener("click",()=>showHits(parseDock($("otxt2").value)));
+  $("hitApply").addEventListener("click",applyHits);
+  $("hitCancel").addEventListener("click",()=>{HITS=null;$("hitCard").hidden=true;});
+  $("hitPrev").addEventListener("click",function(){this.setAttribute("aria-pressed",this.getAttribute("aria-pressed")==="true"?"false":"true");});
+  $("ocrCard").addEventListener("dragover",e=>e.preventDefault());
+  $("ocrCard").addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&/^image\//.test(f.type)&&canOCR)runOCR(f);});
+  /* 画像を貼り付けたら文字認識（入力欄への文字の貼り付けはそのまま） */
+  document.addEventListener("paste",e=>{const cd=e.clipboardData;if(!cd||!canOCR)return;const tg=e.target;if(tg&&/^(INPUT|TEXTAREA)$/.test(tg.tagName))return;
+    const it=cd.items||[];for(let i=0;i<it.length;i++){if(it[i].type&&it[i].type.indexOf("image/")===0){const f=it[i].getAsFile();if(f){e.preventDefault();setTab("in");runOCR(f);}return;}}});
+  if(!canOCR){$("ocrCard").hidden=true;$("ocrNo").hidden=false;}
+  if(EMB){$("prepOcr").hidden=true;ocrStat("このファイルに文字認識の部品が入っています（通信なしで読み取れます）。初回の読み取りは準備に数秒かかります。",null);}
   $("forceUpdate").addEventListener("click",async()=>{toast("最新版を確認しています…");try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(e){}try{await fetch(location.href,{cache:"reload"});}catch(e){toast("通信できないため更新を確認できません");return;}setTimeout(()=>location.reload(),800);});
 }
 
