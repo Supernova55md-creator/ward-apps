@@ -497,6 +497,18 @@
       ]
     },
     {
+      "name": "人間ドックナビ",
+      "short_name": "人間ドックナビ",
+      "url": "dock/",
+      "icons": [
+        {
+          "src": "dock/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "指定難病・制度ナビ",
       "short_name": "難病・制度ナビ",
       "url": "nan/",

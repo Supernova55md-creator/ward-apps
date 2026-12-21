@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#256d85">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="人間ドックナビ">
+<title>人間ドックナビ</title>
+<script type="application/json" id="wc-log">[["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
+<style>
+:root{
+  /* 人間ドック＝青緑。結果の色：ok緑・warn琥珀・crit赤・info青 */
+  --accent:#256d85; --accent-ink:#fff; --accent-soft:#e6f1f5;
+  --bg:#f4f7f8; --surface:#fff; --ink:#1b2528; --muted:#5b686d; --line:#d9e3e6;
+  --ok:#1f7a4d; --ok-soft:#e5f4ec; --warn:#9b5d00; --warn-soft:#fdf1dc; --crit:#b3122e; --crit-soft:#fde4e7; --info:#2b5b9a; --info-soft:#e7eef8;
+  --na:#6a6f73; --na-soft:#efeeee;
+  --font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --num:ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --accent:#7fc4dc; --accent-ink:#0d2630; --accent-soft:#1d3640;
+  --bg:#121618; --surface:#1b2123; --ink:#e9eff1; --muted:#a7b4b8; --line:#33403f;
+  --ok:#5fd39a; --ok-soft:#173326; --warn:#f2b85b; --warn-soft:#3a2a12; --crit:#ff6b80; --crit-soft:#3d1a21; --info:#8db7f2; --info-soft:#18263a;
+  --na:#b3b8bb; --na-soft:#2a2d2f; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header.top{background:var(--accent);color:var(--accent-ink);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left));position:sticky;top:0;z-index:10}
+header.top .brand{max-width:760px;margin:0 auto}
+header.top h1{font-size:18px;margin:0;line-height:1.3}
+header.top small{font-size:13px;opacity:.92}
+header.top #wpBandWrap,header.top #wcSum{max-width:760px;margin-left:auto;margin-right:auto}
+main{max-width:760px;margin:0 auto;padding:12px calc(12px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left))}
+section[hidden]{display:none!important}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.card h2{font-size:17px;margin:0 0 8px}
+.card h3{font-size:16px;margin:12px 0 6px}
+.mu{color:var(--muted)}
+.sm{font-size:14px}
+p{margin:6px 0}
+.seg{display:grid;gap:6px}
+.seg.c2{grid-template-columns:repeat(2,1fr)}
+.seg.c3{grid-template-columns:repeat(3,1fr)}
+.seg.c4{grid-template-columns:repeat(4,1fr)}
+.seg label{display:block;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font-size:16px;font-weight:600;line-height:1.25;cursor:pointer}
+.seg input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.seg input:focus-visible+span{outline:2px solid var(--info);outline-offset:2px}
+.tg{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer;width:100%;text-align:left}
+.tg .bx{width:20px;height:20px;border-radius:5px;border:2px solid var(--muted);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.tg[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.tg[aria-pressed=true] .bx{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tg[aria-pressed=true] .bx::after{content:"✓"}
+.tgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fld{display:block;margin:0 0 8px}
+.fld>b{display:block;font-size:16px;margin:0 0 3px}
+.fld input,.fld select,.fld textarea{width:100%;font:inherit;font-size:17px;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:46px}
+.fld textarea{min-height:88px;font-size:16px}
+.btn{font:inherit;font-size:16px;font-weight:700;border-radius:10px;padding:9px 12px;min-height:44px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.kc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.kc-btn{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.kc-btn:disabled{opacity:.45;cursor:not-allowed}
+.kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
+/* 判定（wc-sum の元） */
+.verdict{border-radius:12px;padding:10px 12px;margin:4px 0 0;border-left:6px solid var(--na);background:var(--na-soft)}
+.verdict .big{display:block;font-weight:700;font-size:16px;line-height:1.45}
+.verdict .pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--na);color:#fff;margin-right:6px;vertical-align:1px}
+.verdict .sub{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.verdict.ok{border-left-color:var(--ok);background:var(--ok-soft)}.verdict.ok .pill{background:var(--ok)}
+.verdict.warn{border-left-color:var(--warn);background:var(--warn-soft)}.verdict.warn .pill{background:var(--warn)}
+.verdict.crit{border-left-color:var(--crit);background:var(--crit-soft)}.verdict.crit .pill{background:var(--crit)}
+.verdict.info{border-left-color:var(--info);background:var(--info-soft)}.verdict.info .pill{background:var(--info)}
+@media (prefers-color-scheme: dark){.verdict .pill{color:#111}}
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.cnt div{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;font-size:13px;color:var(--muted)}
+.cnt b{display:block;font-family:var(--num);font-size:22px;line-height:1.2;color:var(--ink)}
+.cnt .d b{color:var(--crit)}.cnt .c b{color:var(--warn)}.cnt .b b{color:var(--info)}
+/* 入力 */
+details.grp{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}
+details.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;font-weight:700;font-size:16px}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+details.grp[open]>summary::after{content:"▴"}
+details.grp>summary .st{font-size:13px;font-weight:600;color:var(--muted)}
+details.grp>summary .st.ab{color:var(--warn)}
+.gbody{padding:0 12px 10px}
+.ir{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.ir.tr{grid-template-columns:minmax(0,1fr) 84px 84px 84px}
+.ir .lb{font-size:16px;font-weight:600;line-height:1.3}
+.ir .lb small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.ir input,.ir select{width:100%;font:inherit;font-size:17px;padding:6px 6px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);min-height:44px;text-align:right}
+.ir select{text-align:left;padding:6px 4px}
+.ir input.calc{border-style:dashed;color:var(--muted)}
+.ir input.h,.ir select.h{border-color:var(--crit);background:var(--crit-soft)}
+.ir input.l,.ir select.l{border-color:var(--info);background:var(--info-soft)}
+.ir.hd{border-top:0;padding:0 0 2px}
+.ir.hd span{font-size:13px;color:var(--muted);text-align:center}
+.ir.tr .prev{opacity:.85}
+.fx{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.fx button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.fx button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.fx button .c{font-size:12px;font-weight:700;margin-left:4px;opacity:.75}
+.subh{font-size:15px;font-weight:700;margin:10px 0 2px}
+/* 判定一覧 */
+.jr{border-top:1px solid var(--line);padding:8px 0}
+.jr:first-child{border-top:0}
+.jr .l1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.jr .nm{font-weight:700;flex:1;min-width:8em}
+.jr .val{font-family:var(--num);font-size:17px;font-weight:700}
+.jr .l2{font-size:14px;color:var(--muted);margin-top:2px}
+.jr select{font:inherit;font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:4px 6px}
+.bdg{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--na-soft);color:var(--na)}
+.bdg.n{background:var(--ok-soft);color:var(--ok)}
+.bdg.h,.bdg.l{background:var(--warn-soft);color:var(--warn)}
+.cat{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;border-radius:8px;font-weight:800;font-size:15px;border:1.5px solid var(--line);color:var(--muted);padding:0 6px}
+.cat.A{border-color:var(--ok);color:var(--ok)}
+.cat.B{border-color:var(--info);color:var(--info)}
+.cat.C{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.cat.D{border-color:var(--crit);color:#fff;background:var(--crit)}
+.cat.E{border-color:var(--na);color:var(--na)}
+@media (prefers-color-scheme: dark){.cat.D{color:#111}}
+.vf{display:inline-block;font-size:13px;font-weight:700;padding:0 6px;border-radius:6px;vertical-align:1px}
+.vf.ok{background:var(--ok-soft);color:var(--ok)}
+.vf.un{background:var(--warn-soft);color:var(--warn)}
+.vf.prov{background:var(--info-soft);color:var(--info)}
+.vf.none{background:var(--na-soft);color:var(--na)}
+.vf.ov{background:var(--accent-soft);color:var(--accent)}
+.empty{padding:16px;text-align:center;color:var(--muted)}
+.note{font-size:14px;border-radius:10px;padding:7px 10px;margin:8px 0 0;background:var(--warn-soft);color:var(--ink);border-left:4px solid var(--warn)}
+.note.i{background:var(--info-soft);border-left-color:var(--info)}
+/* 受診者向けプレビュー */
+.ptv{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);font-size:16px;line-height:1.75}
+.ptv h1,.prt h1{font-size:20px;margin:0 0 6px;border-bottom:2px solid currentColor;padding-bottom:2px}
+.ptv h2,.prt h2{font-size:17px;margin:14px 0 4px}
+.ptv h3,.prt h3{font-size:16px;margin:12px 0 2px}
+.ptv ul,.prt ul{margin:2px 0 6px;padding-left:1.3em}
+.ptv .box,.prt .box{border:1.5px solid currentColor;border-radius:8px;padding:6px 10px;margin:6px 0}
+.ptv .v,.prt .v{font-size:.92em}
+.ptv .ft,.prt .ft{font-size:.88em;margin-top:12px;border-top:1px solid currentColor;padding-top:4px}
+.ptv .tag,.prt .tag{font-weight:700}
+#print{display:none}
+/* 総論・出典 */
+.ref ol,.ref ul{padding-left:20px;margin:6px 0}
+.ref li{margin:4px 0;font-size:16px;line-height:1.5;word-break:break-word}
+.ref a{color:var(--info)}
+table.qt{width:100%;border-collapse:collapse;font-size:14px}
+table.qt th{font-weight:600;text-align:left;color:var(--muted);font-size:13px;padding:4px 4px;border-bottom:1px solid var(--line)}
+table.qt td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+table.qt td:first-child{font-weight:600;white-space:nowrap}
+.qtw{overflow-x:auto}
+/* 下部タブ */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);column-gap:4px;padding:4px calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}
+nav.tabs button{font:inherit;font-size:13px;font-weight:600;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:54px;justify-content:center;cursor:pointer;border-radius:10px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-soft)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw}
+#toast.on{opacity:.95}
+.disc{font-size:13px;color:var(--muted);margin:4px 2px 12px}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;color:#000;padding:0}
+  header.top,main,nav.tabs,#toast{display:none!important}
+  #print{display:block;font-family:"Yu Gothic","Meiryo","Hiragino Sans",sans-serif;font-size:11.5pt;line-height:1.6;color:#000}
+  #print.large{font-size:13.5pt}
+  #print h2{break-after:avoid}
+  #print .gsec{break-inside:avoid}
+}
+</style>
+<script src="../karte-copy.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>人間ドックナビ</h1>
+    <small>結果票の基準値と学会の判定区分で判定、説明文とカルテ文</small>
+  </div>
+</header>
+
+<main>
+<!-- ============ 入力 ============ -->
+<section id="t-in" role="tabpanel" aria-label="入力">
+  <div class="card" data-wide="side">
+    <h2>総合判定</h2>
+    <div id="vAll" class="verdict"><span class="big"><span class="pill">未入力</span>値を入れると判定が出ます</span></div>
+    <div class="cnt" id="cnt"></div>
+    <div class="kc">
+      <button type="button" class="kc-btn" id="kcBtn" disabled>カルテ用にコピー</button>
+      <button type="button" class="btn" id="goPt">受診者向けの説明</button>
+    </div>
+    <p class="sm mu" style="margin-top:6px">区分は A 異常なし／B 軽度異常／C 要再検査・生活改善／D 要精密検査・治療／E 治療中。判定タブで1項目ずつ変えられます。</p>
+  </div>
+
+  <div class="card">
+    <h2>受診者</h2>
+    <div class="fld"><b>性別（男女で基準が変わる項目に使う）</b>
+      <div class="seg c2" role="radiogroup" aria-label="性別">
+        <label><input type="radio" name="sex" value="m" data-wp="sex" data-wp-v="m"><span>男性</span></label>
+        <label><input type="radio" name="sex" value="f" data-wp="sex" data-wp-v="f"><span>女性</span></label>
+      </div>
+    </div>
+    <label class="fld"><b>年齢（任意・eGFR の計算に使う）</b><input type="number" id="age" inputmode="numeric" min="18" max="110" step="1" placeholder="例 52"></label>
+    <div class="fld"><b>治療中（その分野は E 治療中にする）</b>
+      <div class="tgs">
+        <button type="button" class="tg" data-tx="bp" aria-pressed="false"><span class="bx"></span>高血圧</button>
+        <button type="button" class="tg" data-tx="lip" aria-pressed="false"><span class="bx"></span>脂質異常症</button>
+        <button type="button" class="tg" data-tx="dm" aria-pressed="false"><span class="bx"></span>糖尿病</button>
+        <button type="button" class="tg" data-tx="ua" aria-pressed="false"><span class="bx"></span>高尿酸血症</button>
+      </div>
+    </div>
+    <label class="fld"><b>C（要再検査）の再検時期</b>
+      <select id="rc">
+        <option value="1">1か月後</option>
+        <option value="3">3か月後</option>
+        <option value="6">6か月後</option>
+        <option value="12">1年後（次回の人間ドック）</option>
+      </select>
+    </label>
+    <p class="sm mu" style="margin:-2px 0 8px">画像・心電図・診察の C は1年後（次回）とする（学会の注記）。</p>
+    <button type="button" class="tg" id="trBtn" aria-pressed="false"><span class="bx"></span>前回・前々回も入れて推移を見る</button>
+    <div class="btns">
+      <button type="button" class="btn" id="demoBtn">架空例を入れる</button>
+    </div>
+  </div>
+
+  <div id="groups"></div>
+  <p class="disc">基準値は結果票（男性は結果票の写真がないため学会区分の A の範囲）。入力はこの端末の中にだけ保存し、外部に送らない。氏名・ID は入れない。診療判断の補助であり、最終判断は診察と原典で行う。</p>
+</section>
+
+<!-- ============ 判定 ============ -->
+<section id="t-res" role="tabpanel" aria-label="判定" hidden>
+  <div class="card">
+    <h2>項目ごとの判定</h2>
+    <button type="button" class="tg" id="onlyAb" aria-pressed="true"><span class="bx"></span>基準外・B以上の項目だけ</button>
+    <p class="sm mu" style="margin:6px 0 0">左が結果票の基準値での判定、右が学会の判定区分。<span class="vf ok">照合済</span>は学会の判定区分表（2026年4月1日改定）と照合、<span class="vf un">未照合</span>は区分の割り当てを確かめられていない、<span class="vf prov">暫定</span>は所見の目安（学会の判定マニュアルとは未照合）、<span class="vf none">区分なし</span>は学会区分が設定されていない項目。区分は「変更」で医師が決められる。</p>
+  </div>
+  <div id="resList"></div>
+</section>
+
+<!-- ============ 受診者へ ============ -->
+<section id="t-pt" role="tabpanel" aria-label="受診者へ" hidden>
+  <div class="card">
+    <h2>受診者向けの説明文</h2>
+    <label class="fld"><b>医師からのひとこと（任意・印刷に入る）</b><textarea id="cm" placeholder="例：体重を2kg減らすことを目標にしましょう"></textarea></label>
+    <button type="button" class="tg" id="bigBtn" aria-pressed="false"><span class="bx"></span>文字を大きくして印刷</button>
+    <div class="btns">
+      <button type="button" class="btn pri" id="printBtn">印刷する</button>
+      <button type="button" class="kc-btn" id="kcPt">文章をコピー</button>
+    </div>
+    <p class="sm mu" style="margin-top:6px">氏名は入らない。印刷した紙に手書きで記入する。</p>
+  </div>
+  <div class="ptv" id="ptView"></div>
+</section>
+
+<!-- ============ 総論・出典 ============ -->
+<section id="t-ref" role="tabpanel" aria-label="出典" hidden>
+  <div class="card ref">
+    <h2>判定の決まり</h2>
+    <ul>
+      <li>各項目は結果票の基準値で「基準内／高い／低い」を出す（結果票の矢印と同じ考え方）。</li>
+      <li>受診の勧めは日本人間ドック・予防医療学会の判定区分（2026年4月1日改定）を参考に A〜E を付ける。分野ごとに一番重い区分でまとめる。</li>
+      <li>血糖は空腹時血糖と HbA1c の組み合わせ、呼吸機能は1秒率・%1秒量・%肺活量の組み合わせで判定する。</li>
+      <li>視力は矯正視力があれば矯正視力、なければ裸眼視力で判定する（未照合）。</li>
+      <li>学会の判定区分表は PDF を直接取得できず、Web 上の読み取り結果を複数回照らし合わせた。読み取りが一致したものを照合済、一致しないものを未照合とした。</li>
+      <li>胸部X線・上部消化管・腎超音波・心電図・眼底・内科診察の区分は所見ごとの目安（暫定）。学会の判定マニュアルとは照合していない。</li>
+      <li>治療中の分野（高血圧・脂質異常症・糖尿病・高尿酸血症）は E とし、値の区分は参考として並べる。</li>
+    </ul>
+  </div>
+  <div class="card ref">
+    <h2>基準値と学会区分の早見表</h2>
+    <div class="qtw"><table class="qt" id="qtab"></table></div>
+  </div>
+  <div class="card ref">
+    <h2>未照合の数値</h2>
+    <ul id="unList"></ul>
+  </div>
+  <div class="card ref">
+    <h2>出典</h2>
+    <ol>
+      <li><a href="https://www.ningen-dock.jp/ningendock/wp-content/uploads/2026/02/2026hanteikijun.pdf" target="_blank" rel="noopener">日本人間ドック・予防医療学会 判定区分（2026年4月1日改定）</a></li>
+      <li><a href="https://www.ningen-dock.jp/inspection_blood/" target="_blank" rel="noopener">日本人間ドック・予防医療学会 血液検査（一般向けの説明と判定区分）</a></li>
+      <li><a href="https://www.ningen-dock.jp/public_method/" target="_blank" rel="noopener">日本人間ドック・予防医療学会 検査表の見方</a></li>
+      <li>各項目の基準値：使っている人間ドック結果票の基準値欄を書き写したもの（2026年12月、受診者の値は含まない）。</li>
+      <li>説明文の生活の助言は一般的な内容（高血圧治療ガイドライン2019・動脈硬化性疾患予防ガイドライン2022・高尿酸血症・痛風の治療ガイドライン第3版などの要点を自分の言葉でまとめたもの、数値は未照合）。</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>このアプリについて</h2>
+    <p class="sm">総合診察を担当する医師が使う。入力はこの端末の中にだけ保存し、外部に送らない。受診者の氏名・ID は入れない。診療判断の補助であり、最終判断は診察と原典で行う。</p>
+    <div class="btns" style="align-items:center"><span class="sm mu">アプリの版：<b id="appVer"></b></span><button type="button" class="btn" id="forceUpdate">最新版に更新</button></div>
+  </div>
+</section>
+</main>
+
+<div id="print"></div>
+
+<nav class="tabs" role="tablist" aria-label="画面">
+  <button type="button" role="tab" data-tab="in" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>入力</button>
+  <button type="button" role="tab" data-tab="res" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3"/><path d="M10 6h10M10 12h10M10 18h10"/></svg>判定</button>
+  <button type="button" role="tab" data-tab="pt" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>受診者へ</button>
+  <button type="button" role="tab" data-tab="ref" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg>総論・出典</button>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const APP_VER="ver1_2026-12-21a";
+const KEY="dock-nav-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const WP=()=>window.WardProfile||null;
+
+/* ---------- 学会区分の小道具 ---------- */
+const R=(c,vf)=>({c,vf:vf||"ok"});
+const A=R("A");
+const CATN={A:"異常なし",B:"軽度異常",C:"要再検査・生活改善",D:"要精密検査・治療",E:"治療中"};
+const CATS={A:"異常なし",B:"軽度異常",C:"要再検",D:"要精検・治療",E:"治療中"};
+const ORD={A:1,B:2,E:2.5,C:3,D:4};
+const VFN={ok:"照合済",un:"未照合",prov:"暫定",none:"区分なし",ov:"医師が変更"};
+
+/* 定性の選択肢 */
+const Q5=["","−","±","+","2+","3+"];
+const PN=["","−","+"];
+const SED=["","1未満","1-4","5-9","10-19","20-29","30以上"];
+const CAST=["","なし","硝子円柱","その他の円柱"];
+const KW=["","0","I","IIa","IIb","III","IV"];
+const SH=["","0","1","2","3","4"];
+const ABO=["","A","B","O","AB"];
+const RH=["","＋","−"];
+
+/* ---------- 項目（基準値は結果票、男性は学会区分の A の範囲） ----------
+   f: 結果票の基準 {min,max,lt(未満),txt}。fm/ff は男女別。q: 定性の正常値。soc(v,sex,S): 学会区分 */
+function socGlu(S){
+  const f=S("fpg"),a=S("a1c");
+  if(f!=null&&a!=null){
+    if(f<=53)return R("D");
+    if(f>=126&&a>=6.5)return R("D");
+    if(f>=70&&f<=99&&a<=5.5)return A;
+    if((f>=110&&f<=125)||(f>=126&&a<=6.4)||(f>=70&&f<=109&&a>=6.0)||(f>=54&&f<=69))return R("C","un");
+    return R("B","un");
+  }
+  if(f!=null){if(f<=53||f>=126)return R("D","un");if(f>=70&&f<=99)return A;return R("C","un");}
+  if(a!=null){if(a<=5.5)return A;if(a>=6.5)return R("D","un");return R("C","un");}
+  return null;
+}
+function socResp(S){
+  const r=S("f1r"),p=S("pfev1");
+  if(r==null)return null;
+  if(r>=70)return A;
+  if(p!=null&&p<80)return R("D","un");
+  return R("C","un");
+}
+function socVis(eye,kind){return function(v,sex,S){
+  if(kind==="b"&&S("v"+eye+"_c")!=null)return {c:null,vf:"none",nt:"矯正視力で判定"};
+  return v>=1.0?A:v>=0.7?R("B"):R("C","un");
+};}
+function socFun(v){
+  if(v==="0")return R("A","prov");
+  if(v==="I"||v==="1")return R("B","prov");
+  if(v==="IIa"||v==="IIb"||v==="2")return R("C","prov");
+  return R("D","prov");
+}
+const pos=v=>v==="+"?R("D"):A;
+const socIop=v=>v<=20?{c:"A",vf:"none"}:{c:"C",vf:"prov",nt:"学会区分なし。目安で C"};
+
+const IT=[
+ /* 身体計測 */
+ {id:"ht",g:"body",n:"身長",u:"cm",info:1},
+ {id:"wt",g:"body",n:"体重",u:"kg",info:1},
+ {id:"bmi",g:"body",n:"BMI",u:"",f:{min:18.5,max:24.9},calc:1,soc:v=>v>=18.5&&v<=24.9?A:R("C","un")},
+ {id:"fat",g:"body",n:"体脂肪率",u:"%",ff:{max:29.9},fm:null},
+ {id:"obes",g:"body",n:"肥満度",u:"%",dp:1,f:{min:-10.0,max:10.0},calc:1},
+ {id:"waist",g:"body",n:"腹囲",u:"cm",ff:{lt:90},fm:{lt:85},soc:(v,s)=>s==null?null:(v<(s==="m"?85:90)?A:R("C","un"))},
+ /* 血圧 */
+ {id:"sbp",g:"bp",n:"収縮期血圧",kn:"SBP",u:"mmHg",f:{lt:130},soc:v=>v<=129?A:v<=139?R("B"):v<=159?R("C"):R("D")},
+ {id:"dbp",g:"bp",n:"拡張期血圧",kn:"DBP",u:"mmHg",f:{lt:85},soc:v=>v<=84?A:v<=89?R("B"):v<=99?R("C"):R("D")},
+ /* 脂質 */
+ {id:"tc",g:"lip",n:"総コレステロール",kn:"TC",u:"mg/dL",info:1},
+ {id:"tg",g:"lip",n:"中性脂肪",kn:"TG",u:"mg/dL",f:{min:30,max:149},soc:v=>v<=29?R("D"):v<=149?A:v<=299?R("B"):v<=499?R("C"):R("D")},
+ {id:"hdl",g:"lip",n:"HDLコレステロール",kn:"HDL",u:"mg/dL",f:{min:40},soc:v=>v>=40?A:v>=30?R("C","un"):R("D")},
+ {id:"ldl",g:"lip",n:"LDLコレステロール",kn:"LDL",u:"mg/dL",f:{min:60,max:119},soc:v=>v<=59?R("D"):v<=119?A:v<=139?R("B"):v<=179?R("C"):R("D")},
+ {id:"nhdl",g:"lip",n:"non-HDLコレステロール",kn:"non-HDL",u:"mg/dL",f:{min:90,max:149},calc:1,soc:v=>v<=89?R("D"):v<=149?A:v<=169?R("B"):v<=209?R("C"):R("D")},
+ /* 尿酸 */
+ {id:"ua",g:"ua",n:"尿酸",kn:"UA",u:"mg/dL",dp:1,f:{min:2.1,max:7.0},soc:v=>v<=2.0?R("C"):v<=7.0?A:v<=7.9?R("B"):v<=8.9?R("C"):R("D")},
+ /* 糖代謝 */
+ {id:"a1c",g:"glu",n:"HbA1c（NGSP）",kn:"HbA1c",u:"%",dp:1,f:{max:5.5},soc:(v,s,S)=>socGlu(S)},
+ {id:"fpg",g:"glu",n:"空腹時血糖",kn:"FPG",u:"mg/dL",f:{max:99},soc:(v,s,S)=>socGlu(S)},
+ {id:"iri",g:"glu",n:"空腹時インスリン",kn:"IRI",u:"µU/mL",info:1},
+ {id:"homa",g:"glu",n:"HOMA指数（HOMA-IR）",kn:"HOMA-IR",u:"",info:1,calc:1},
+ /* 炎症 */
+ {id:"crp",g:"crp",n:"高感度CRP",kn:"hs-CRP",u:"mg/dL",dp:2,f:{max:0.07},soc:v=>v<=0.30?A:v<=0.99?R("B","un"):R("D")},
+ /* 呼吸機能 */
+ {id:"pvc",g:"lung",n:"%肺活量",kn:"%VC",u:"%",dp:1,f:{min:80.0},soc:v=>v>=80?A:R("C","un")},
+ {id:"f1r",g:"lung",n:"1秒率",kn:"FEV1%",u:"%",dp:1,f:{min:70.0},soc:(v,s,S)=>socResp(S)},
+ {id:"pfev1",g:"lung",n:"%1秒量",kn:"%FEV1",u:"%",dp:1,f:{min:80.0},soc:(v,s,S)=>{const r=socResp(S);return r?Object.assign({nt:"1秒率と合わせて判定"},r):{c:null,vf:"none",nt:"1秒率と合わせて判定"};}},
+ {id:"lage",g:"lung",n:"肺年齢",kn:"肺年齢",u:"歳",info:1},
+ /* 便潜血 */
+ {id:"fobt1",g:"fobt",n:"便潜血 1日目",u:"",q:PN,qn:["−"],soc:pos},
+ {id:"fobt2",g:"fobt",n:"便潜血 2日目",u:"",q:PN,qn:["−"],soc:pos},
+ /* 眼科 */
+ {id:"vr_b",dp:1,g:"eye",n:"裸眼視力 右",kn:"裸眼右",u:"",f:{min:1.0},soc:socVis("r","b")},
+ {id:"vl_b",dp:1,g:"eye",n:"裸眼視力 左",kn:"裸眼左",u:"",f:{min:1.0},soc:socVis("l","b")},
+ {id:"vr_c",dp:1,g:"eye",n:"矯正視力 右",kn:"矯正右",u:"",f:{min:1.0},soc:socVis("r","c")},
+ {id:"vl_c",dp:1,g:"eye",n:"矯正視力 左",kn:"矯正左",u:"",f:{min:1.0},soc:socVis("l","c")},
+ {id:"iopr",g:"eye",n:"眼圧 右",kn:"眼圧右",u:"mmHg",f:{max:20},soc:socIop},
+ {id:"iopl",g:"eye",n:"眼圧 左",kn:"眼圧左",u:"mmHg",f:{max:20},soc:socIop},
+ {id:"kwr",g:"eye",n:"眼底 KW 右",kn:"KW右",u:"",q:KW,qn:["0"],soc:socFun},
+ {id:"kwl",g:"eye",n:"眼底 KW 左",kn:"KW左",u:"",q:KW,qn:["0"],soc:socFun},
+ {id:"shr",g:"eye",n:"Scheie H 右",kn:"H右",u:"",q:SH,qn:["0"],soc:socFun},
+ {id:"shl",g:"eye",n:"Scheie H 左",kn:"H左",u:"",q:SH,qn:["0"],soc:socFun},
+ {id:"ssr",g:"eye",n:"Scheie S 右",kn:"S右",u:"",q:SH,qn:["0"],soc:socFun},
+ {id:"ssl",g:"eye",n:"Scheie S 左",kn:"S左",u:"",q:SH,qn:["0"],soc:socFun},
+ /* 血球 */
+ {id:"wbc",g:"blood",n:"白血球",kn:"WBC",u:"×10²/µL",f:{min:31,max:84},soc:v=>v<=30?R("D"):v<=84?A:v<=89?R("B"):v<=99?R("C"):R("D")},
+ {id:"rbc",g:"blood",n:"赤血球",kn:"RBC",u:"×10⁴/µL",info:1},
+ {id:"hb",g:"blood",n:"血色素（Hb）",kn:"Hb",u:"g/dL",ff:{min:12.1,max:14.5},fm:{min:13.1,max:16.3},
+  soc:(v,s)=>s==null?null:s==="m"?(v<=12.0?R("D"):v<=13.0?R("C"):v<=16.3?A:v<=18.0?R("B"):R("D")):(v<=11.0?R("D"):v<=12.0?R("C"):v<=14.5?A:v<=16.0?R("B"):R("D"))},
+ {id:"hct",g:"blood",n:"ヘマトクリット",kn:"Ht",u:"%",info:1},
+ {id:"mcv",g:"blood",n:"MCV",kn:"MCV",u:"fL",f:{min:80,max:100}},
+ {id:"mch",g:"blood",n:"MCH",kn:"MCH",u:"pg",f:{min:26,max:33}},
+ {id:"mchc",g:"blood",n:"MCHC",kn:"MCHC",u:"g/dL",f:{min:32,max:36}},
+ {id:"plt",g:"blood",n:"血小板",kn:"Plt",u:"×10⁴/µL",dp:1,f:{min:14.5,max:32.9},soc:v=>v<=9.9?R("D"):v<=12.2?R("C"):v<=14.4?R("B"):v<=32.9?A:v<=39.9?R("B"):R("D")},
+ {id:"band",g:"blood",n:"桿状核球",kn:"桿状核球",u:"%",dp:1,f:{min:2.0,max:5.0},sub:1},
+ {id:"seg",g:"blood",n:"分葉核球",kn:"分葉核球",u:"%",f:{min:40,max:70},sub:1},
+ {id:"eo",g:"blood",n:"好酸球",kn:"好酸球",u:"%",f:{min:0,max:7},sub:1},
+ {id:"baso",g:"blood",n:"好塩基球",kn:"好塩基球",u:"%",f:{min:0,max:2},sub:1},
+ {id:"mono",g:"blood",n:"単球",kn:"単球",u:"%",f:{min:2,max:12},sub:1},
+ {id:"lym",g:"blood",n:"リンパ球",kn:"リンパ球",u:"%",f:{min:15,max:40},sub:1},
+ {id:"abo",g:"blood",n:"血液型 ABO",u:"",q:ABO,info:1,sub:1},
+ {id:"rh",g:"blood",n:"血液型 Rh",u:"",q:RH,info:1,sub:1},
+ /* 肝機能 */
+ {id:"tp",g:"liver",n:"総蛋白",kn:"TP",u:"g/dL",dp:1,f:{min:6.5,max:7.9},soc:v=>v<=6.1?R("D"):v<=6.4?R("C"):v<=7.9?A:v<=8.3?R("B"):R("D")},
+ {id:"alb",g:"liver",n:"アルブミン",kn:"Alb",u:"g/dL",dp:1,f:{min:3.9},soc:v=>v>=3.9?A:v>=3.7?R("C","un"):R("D")},
+ {id:"ag",g:"liver",n:"A/G比",kn:"A/G",u:"",ftxt:"1.0〜1.89",f:{min:1.0,max:1.89}},
+ {id:"tbil",g:"liver",n:"総ビリルビン",kn:"T-Bil",u:"mg/dL",dp:1,f:{max:1.2},soc:()=>({c:null,vf:"none"})},
+ {id:"ast",g:"liver",n:"AST",kn:"AST",u:"U/L",f:{max:30},soc:v=>v<=30?A:v<=35?R("B"):v<=50?R("C"):R("D")},
+ {id:"alt",g:"liver",n:"ALT",kn:"ALT",u:"U/L",f:{max:30},soc:v=>v<=30?A:v<=40?R("B"):v<=50?R("C"):R("D")},
+ {id:"alp",g:"liver",n:"ALP（IFCC）",kn:"ALP",u:"U/L",f:{min:38,max:113},soc:()=>({c:null,vf:"none"})},
+ {id:"ld",g:"liver",n:"LD（IFCC）",kn:"LD",u:"U/L",f:{min:124,max:222}},
+ {id:"ggt",g:"liver",n:"γ-GTP",kn:"γ-GTP",u:"U/L",f:{max:50},soc:v=>v<=50?A:v<=80?R("B"):v<=100?R("C"):R("D")},
+ {id:"che",g:"liver",n:"コリンエステラーゼ",kn:"ChE",u:"U/L",f:{min:180,max:415}},
+ {id:"m2bp",g:"liver",n:"M2BPGi",kn:"M2BPGi",u:"COI",dp:2,f:{lt:0.84}},
+ /* 感染症 */
+ {id:"rpr",g:"inf",n:"RPR",kn:"RPR",u:"",q:PN,qn:["−"],soc:pos},
+ {id:"tpla",g:"inf",n:"TPLA",kn:"TPLA",u:"",q:PN,qn:["−"],soc:pos},
+ {id:"hbsag",g:"inf",n:"HBs抗原",kn:"HBs抗原",u:"",q:PN,qn:["−"],soc:pos},
+ {id:"hcv",g:"inf",n:"HCV抗体",kn:"HCV抗体",u:"",q:PN,qn:["−"],soc:pos},
+ {id:"hbsab",g:"inf",n:"HBs抗体",kn:"HBs抗体",u:"mIU/mL",info:1},
+ /* 膵 */
+ {id:"amy",g:"pan",n:"総アミラーゼ",kn:"AMY",u:"U/L",f:{min:40,max:130}},
+ {id:"pamy",g:"pan",n:"膵アミラーゼ",kn:"P-AMY",u:"U/L",f:{min:16,max:52}},
+ /* 尿 */
+ {id:"uph",g:"urine",n:"尿 pH",kn:"尿pH",u:"",f:{min:4.6,max:7.8}},
+ {id:"usg",g:"urine",n:"尿比重",kn:"尿比重",u:"",dp:3,f:{min:1.006,max:1.022}},
+ {id:"uprot",g:"urine",n:"尿蛋白",kn:"尿蛋白",u:"",q:Q5,qn:["−"],soc:(v,s,S)=>v==="−"?A:v==="±"?R("B"):v==="+"?((S("ublood")!=null&&S("ublood")!=="−")?R("D","un"):R("C")):R("D")},
+ {id:"usug",g:"urine",n:"尿糖",kn:"尿糖",u:"",q:Q5,qn:["−"],soc:v=>v==="−"?A:v==="±"?R("B","un"):R("C","un")},
+ {id:"uro",g:"urine",n:"ウロビリノーゲン",kn:"ウロビリノーゲン",u:"",q:Q5,qn:["±","−"]},
+ {id:"ublood",g:"urine",n:"尿潜血",kn:"尿潜血",u:"",q:Q5,qn:["−"],soc:v=>v==="−"?A:v==="±"?R("B"):v==="+"?R("C"):R("D")},
+ {id:"srbc",g:"urine",n:"沈渣 赤血球",kn:"沈渣RBC",u:"/HPF",q:SED,qn:["1未満"],soc:v=>(v==="1未満"||v==="1-4")?A:v==="5-9"?R("B","un"):R("D","un")},
+ {id:"swbc",g:"urine",n:"沈渣 白血球",kn:"沈渣WBC",u:"/HPF",q:SED,qn:["1未満"],soc:v=>(v==="1未満"||v==="1-4")?A:v==="5-9"?R("B","un"):R("C","un")},
+ {id:"cast",g:"urine",n:"沈渣 円柱",kn:"円柱",u:"",q:CAST,qn:["なし"],soc:v=>v==="なし"?A:v==="硝子円柱"?R("B","un"):R("D","un")},
+ /* 腎機能・電解質 */
+ {id:"na",g:"kid",n:"Na",kn:"Na",u:"mEq/L",f:{min:135,max:145}},
+ {id:"k",g:"kid",n:"K",kn:"K",u:"mEq/L",dp:1,f:{min:3.7,max:4.9}},
+ {id:"cl",g:"kid",n:"Cl",kn:"Cl",u:"mEq/L",f:{min:95,max:110}},
+ {id:"ca",g:"kid",n:"Ca",kn:"Ca",u:"mg/dL",info:1},
+ {id:"p",g:"kid",n:"P",kn:"P",u:"mg/dL",info:1},
+ {id:"bun",g:"kid",n:"尿素窒素",kn:"BUN",u:"mg/dL",dp:1,f:{min:8.0,max:21.0}},
+ {id:"cr",g:"kid",n:"クレアチニン",kn:"Cr",u:"mg/dL",dp:2,ff:{max:0.70},fm:{max:1.00},
+  soc:(v,s)=>s==null?null:s==="m"?(v<=1.00?A:v<=1.09?R("B"):v<=1.29?R("C"):R("D")):(v<=0.70?A:v<=0.79?R("B"):v<=0.99?R("C"):R("D"))},
+ {id:"egfr",g:"kid",n:"eGFR",kn:"eGFR",u:"mL/分/1.73m²",dp:0,f:{min:60},calc:1,soc:v=>v>=60?A:v>=45?R("C","un"):R("D")}
+];
+const ITM={};IT.forEach(i=>ITM[i.id]=i);
+
+/* ---------- 所見（選択式。区分は目安＝暫定） ---------- */
+const FX={
+ cxr:[
+  ["n","異常なし","A","異常はありませんでした。"],
+  ["old","陳旧性の炎症の跡","B","以前の炎症の跡と思われる影があります。心配のない変化です。"],
+  ["pl","胸膜の肥厚","B","肺を包む膜が少し厚くなっています。多くは以前の炎症の跡です。"],
+  ["ca","石灰化","B","小さな石灰化があります。多くは以前の炎症の跡です。"],
+  ["ao","大動脈の蛇行・突出","B","大動脈が少し曲がって見えます。年齢や血圧の影響による変化です。"],
+  ["sco","側弯","B","背骨が少し曲がっています。"],
+  ["ctr","心拡大","C","心臓の影がやや大きく見えます。"],
+  ["emp","肺気腫の疑い","C","肺気腫（タバコなどで肺が壊れる病気）が疑われます。"],
+  ["nod","結節影","D","肺に小さな影があります。CTで詳しく調べる必要があります。"],
+  ["mass","腫瘤影","D","肺に影があります。CTで詳しく調べる必要があります。"],
+  ["inf","浸潤影","D","肺炎などの影があります。早めの受診が必要です。"],
+  ["eff","胸水","D","胸に水がたまっている可能性があります。"],
+  ["hil","縦隔・肺門の異常","D","胸の中央部分（縦隔・肺門）に異常な影があります。"]
+ ],
+ ugi:[
+  ["n","異常なし","A","異常はありませんでした。"],
+  ["cg","慢性胃炎","B","慢性胃炎があります。"],
+  ["atr","萎縮性胃炎","C","胃の粘膜が薄くなる萎縮性胃炎があります。ピロリ菌の検査をおすすめします。"],
+  ["ree","逆流性食道炎","B","胃酸の逆流による食道の炎症があります。食後すぐに横にならない、食べすぎを控えるなどが大切です。"],
+  ["hh","食道裂孔ヘルニア","B","胃の一部が胸の側に入り込んでいます。胸やけがなければ心配いりません。"],
+  ["pol","胃ポリープ","B","胃にポリープがあります。多くは心配のないものです。"],
+  ["scar","潰瘍の跡（瘢痕）","B","以前の潰瘍の跡があります。"],
+  ["div","憩室","B","消化管のかべに小さなくぼみ（憩室）があります。"],
+  ["barr","バレット食道","C","食道の粘膜が胃の粘膜のように変化しています。定期的な内視鏡検査をおすすめします。"],
+  ["smt","粘膜下腫瘍","C","粘膜の下にこぶ（粘膜下腫瘍）があります。大きさの変化を確認する必要があります。"],
+  ["ulc","胃・十二指腸潰瘍","D","潰瘍があります。治療が必要です。"],
+  ["el","隆起性病変（要精検）","D","盛り上がった病変があります。胃カメラで詳しく調べる必要があります。"],
+  ["dep","陥凹性病変（要精検）","D","くぼんだ病変があります。胃カメラで詳しく調べる必要があります。"]
+ ],
+ pe:[
+  ["n","異常なし","A","異常はありませんでした。"],
+  ["mur","心雑音","C","心臓の音に雑音が聞こえました。心臓の超音波検査で確認することをおすすめします。"],
+  ["thy","甲状腺の腫れ","C","甲状腺が腫れています。血液検査や超音波検査での確認をおすすめします。"],
+  ["ln","頸部リンパ節の腫れ","C","首のリンパ節が腫れています。"],
+  ["ed","むくみ（下腿浮腫）","C","足にむくみがあります。"],
+  ["bs","呼吸音の異常","C","呼吸の音に異常が聞こえました。"],
+  ["ab","腹部のしこり","D","おなかにしこりを触れました。詳しい検査が必要です。"],
+  ["sk","皮膚の所見","B","皮膚に気になる所見があります。"]
+ ],
+ fun:[
+  ["n","異常なし","A","目の奥（眼底）に異常はありませんでした。"],
+  ["tig","豹紋状眼底・近視性の変化","B","近視などによる眼底の変化があります。"],
+  ["gl","視神経乳頭陥凹拡大（緑内障の疑い）","D","緑内障が疑われる変化があります。眼科で詳しい検査を受けてください。"],
+  ["dr","網膜の出血・白斑","D","網膜に出血などの変化があります。眼科で詳しい検査を受けてください。"],
+  ["mac","黄斑部の異常","D","ものを見る中心（黄斑）に変化があります。眼科で詳しい検査を受けてください。"],
+  ["rvo","網膜静脈閉塞の疑い","D","網膜の血管がつまった跡が疑われます。眼科で詳しい検査を受けてください。"]
+ ],
+ kus:[
+  ["n","異常なし","A","異常はありませんでした。"],
+  ["cy","腎嚢胞","B","腎臓に液体のたまった袋（嚢胞）があります。多くは心配のないものです。"],
+  ["st","腎結石","C","腎臓に結石があります。"],
+  ["aml","腎血管筋脂肪腫の疑い","C","腎臓に良性の腫瘍（血管筋脂肪腫）が疑われる影があります。大きさの確認が必要です。"],
+  ["at","腎萎縮","C","腎臓が小さくなっています。"],
+  ["hn","水腎症","D","尿の流れが悪く、腎臓が腫れています。詳しい検査が必要です。"],
+  ["mass","腎腫瘤","D","腎臓にかたまりがあります。CTなどで詳しく調べる必要があります。"]
+ ],
+ ecg:[
+  ["n","異常なし","A","異常はありませんでした。"],
+  ["sar","洞不整脈","A","呼吸に合わせた脈のゆれで、正常な変化です。"],
+  ["sbr","洞徐脈","B","脈がややゆっくりです。運動習慣のある方にもみられ、症状がなければ心配いりません。"],
+  ["stc","洞頻脈","B","脈がやや速めです。緊張などでもみられます。"],
+  ["apc","期外収縮（単発）","B","ときどき脈が飛ぶ（期外収縮）がみられます。単発で症状がなければ心配いりません。"],
+  ["pcf","期外収縮（頻発・連発）","C","脈が飛ぶ（期外収縮）が多くみられます。"],
+  ["irbbb","不完全右脚ブロック","B","心臓の電気の通り道の一部（右脚）に軽い遅れがあります。多くは心配のない変化です。"],
+  ["crbbb","完全右脚ブロック","B","心臓の電気の通り道の一部（右脚）に遅れがあります。それだけで心配することは少ない変化です。"],
+  ["lbbb","完全左脚ブロック","D","心臓の電気の通り道（左脚）に遅れがあります。心臓の病気が隠れていないか検査が必要です。"],
+  ["lad","左軸偏位","B","心臓の電気の向きが少し左に傾いています。"],
+  ["rad","右軸偏位","B","心臓の電気の向きが少し右に傾いています。"],
+  ["av1","1度房室ブロック","B","心房から心室へ電気が伝わる時間が少し長めです。"],
+  ["av2","2度以上の房室ブロック","D","心房から心室への電気の伝わりがときどき途切れています。"],
+  ["hv","左室高電位","B","心電図の波が高めです。体格の影響のこともあります。"],
+  ["lvh","左室肥大（ST-T変化を伴う）","C","心臓の筋肉が厚くなっている可能性があります。血圧の影響などで起こります。"],
+  ["stt","ST-T変化","C","心電図の波形に軽い変化があります。"],
+  ["q","異常Q波","D","心筋梗塞の跡などを疑う波形があります。"],
+  ["qt","QT延長","C","心臓の電気の回復にかかる時間が長めです。薬の影響などで起こることがあります。"],
+  ["wpw","WPW症候群","C","心臓に電気の通り道が余分にある状態です。動悸があれば受診してください。"],
+  ["af","心房細動","D","脈が不規則になる心房細動があります。脳梗塞の原因にもなるため、受診が必要です。"],
+  ["afl","心房粗動","D","心房粗動という不整脈があります。受診が必要です。"],
+  ["lv","低電位","B","心電図の波が低めです。体格の影響のこともあります。"]
+ ]
+};
+const FXG={cxr:"胸部X線",ugi:"上部消化管",pe:"内科診察",fun:"眼底所見",kus:"腎超音波",ecg:"心電図"};
+const FXUN={cxr:1,ugi:1,pe:1,fun:1,kus:1,ecg:1}; /* 画像・生理検査（C は1年後） */
+
+/* ---------- 分野 ---------- */
+const G=[
+ {id:"body",n:"身体計測",pn:"体格（肥満・やせ）",dept:"かかりつけ医（内科）"},
+ {id:"bp",n:"血圧",pn:"血圧",dept:"かかりつけ医（内科）",tx:"bp"},
+ {id:"lip",n:"脂質",pn:"脂質（コレステロール・中性脂肪）",dept:"かかりつけ医（内科）",tx:"lip"},
+ {id:"ua",n:"尿酸",pn:"尿酸",dept:"かかりつけ医（内科）",tx:"ua"},
+ {id:"glu",n:"糖代謝",pn:"血糖",dept:"内科（糖尿病内科）",tx:"dm"},
+ {id:"crp",n:"炎症",pn:"炎症の指標（CRP）",dept:"内科"},
+ {id:"lung",n:"呼吸機能",pn:"肺の機能",dept:"呼吸器内科"},
+ {id:"cxr",n:"胸部X線",pn:"胸部レントゲン",dept:"呼吸器内科",fx:1},
+ {id:"ugi",n:"上部消化管",pn:"胃・食道の検査",dept:"消化器内科",fx:1},
+ {id:"fobt",n:"便潜血",pn:"便潜血（大腸の検査）",dept:"消化器内科（大腸内視鏡検査）"},
+ {id:"pe",n:"内科診察",pn:"診察",dept:"内科",fx:1},
+ {id:"eye",n:"眼科",pn:"目の検査",dept:"眼科"},
+ {id:"fun",n:"眼底所見",pn:"眼底（目の奥）",dept:"眼科",fx:1},
+ {id:"blood",n:"血球",pn:"血液（貧血など）",dept:"内科（血液内科）"},
+ {id:"liver",n:"肝機能",pn:"肝臓",dept:"消化器内科"},
+ {id:"inf",n:"感染症",pn:"感染症の検査",dept:"内科"},
+ {id:"pan",n:"膵機能",pn:"膵臓",dept:"消化器内科"},
+ {id:"urine",n:"尿検査",pn:"尿",dept:"腎臓内科または泌尿器科"},
+ {id:"kid",n:"腎機能・電解質",pn:"腎臓の働き",dept:"腎臓内科"},
+ {id:"kus",n:"腎超音波",pn:"腎臓の超音波",dept:"泌尿器科",fx:1},
+ {id:"ecg",n:"心電図",pn:"心電図",dept:"循環器内科",fx:1}
+];
+const GM={};G.forEach(g=>GM[g.id]=g);
+const TXN={bp:"高血圧",lip:"脂質異常症",dm:"糖尿病",ua:"高尿酸血症"};
+
+/* ---------- 状態 ---------- */
+let st={v:{},age:"",tx:{},rc:"3",tr:false,ov:{},fx:{},ugim:"",cm:"",big:false,only:true,open:{body:1},tab:"in"};
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")st=Object.assign(st,o);}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function sex(){const p=WP()&&WP().get&&WP().get();if(p&&p.sex)return p.sex;const r=document.querySelector("input[name=sex]:checked");return r?r.value:null;}
+
+/* 値（列 0=今回 1=前回 2=前々回）。計算項目は空欄なら計算 */
+function raw(id,c){const a=st.v[id];return a&&a[c]!=null&&a[c]!==""?a[c]:null;}
+function numv(s){if(s==null)return null;const n=parseFloat(String(s).replace(/[^\d.\-]/g,""));return isFinite(n)?n:null;}
+function calcv(id,c){
+  const n=k=>numv(raw(k,c));
+  if(id==="bmi"){const h=n("ht"),w=n("wt");if(h&&w)return Math.round(w/Math.pow(h/100,2)*10)/10;}
+  if(id==="obes"){const h=n("ht"),w=n("wt");if(h&&w){const s=22*Math.pow(h/100,2);return Math.round((w-s)/s*1000)/10;}}
+  if(id==="nhdl"){const t=n("tc"),h=n("hdl");if(t!=null&&h!=null)return t-h;}
+  if(id==="homa"){const f=n("fpg"),i=n("iri");if(f!=null&&i!=null)return Math.round(f*i/405*100)/100;}
+  if(id==="egfr"&&c===0){const cr=n("cr"),a=numv(st.age),s=sex();if(cr&&a&&s){let e=194*Math.pow(cr,-1.094)*Math.pow(a,-0.287);if(s==="f")e*=0.739;return Math.round(e*10)/10;}}
+  return null;
+}
+function val(id,c){const it=ITM[id],r=raw(id,c);if(r!=null)return it.q?r:numv(r);if(it.calc)return calcv(id,c);return null;}
+function isCalc(id,c){return ITM[id].calc&&raw(id,c)==null&&calcv(id,c)!=null;}
+function fmt(id,v){if(v==null)return "";if(typeof v==="number"&&(id==="bmi"||id==="obes"||id==="egfr"))return v.toFixed(1);if(typeof v==="number"&&id==="homa")return v.toFixed(2);return String(v);}
+
+/* 結果票の基準 */
+function fstd(it,s){if(it.ff!==undefined||it.fm!==undefined){if(s==="m")return it.fm;if(s==="f")return it.ff;return undefined;}return it.f;}
+function stdTxt(f,u,it){if(!f)return "";if(it&&it.ftxt&&f===it.f)return it.ftxt;
+  const n=x=>(it&&it.dp!=null&&it.dp>0)?Number(x).toFixed(it.dp):String(x);
+  if(f.lt!=null)return n(f.lt)+"未満";
+  if(f.min!=null&&f.max!=null)return n(f.min)+"〜"+n(f.max);
+  if(f.min!=null)return n(f.min)+"以上";if(f.max!=null)return n(f.max)+"以下";return "";}
+function fj(it,v,s){
+  if(v==null||it.info)return null;
+  if(it.q){if(!it.qn)return null;return it.qn.includes(v)?"n":"h";}
+  const f=fstd(it,s);if(!f)return null;
+  if(f.lt!=null)return v<f.lt?"n":"h";
+  if(f.min!=null&&v<f.min)return "l";if(f.max!=null&&v>f.max)return "h";return "n";
+}
+const FJN={n:"基準内",h:"高い",l:"低い"};
+function fjTxt(it,j){if(!j)return "";if(it.q)return j==="n"?"基準内":"基準外";if(/^v[rl]_/.test(it.id)&&j==="l")return "低い";return FJN[j];}
+
+/* 学会区分（自動）と最終区分 */
+function S0(k){return val(k,0);}
+function socOf(it){
+  const v=val(it.id,0);if(v==null)return null;
+  if(!it.soc)return {c:null,vf:"none"};
+  const r=it.soc(v,sex(),S0);
+  if(!r)return {c:null,vf:"none",nt:"性別を選ぶと判定"};
+  return r;
+}
+function txOn(g){const gg=GM[g];return gg&&gg.tx&&st.tx[gg.tx];}
+function finalOf(it){
+  const v=val(it.id,0);if(v==null)return null;
+  const s=socOf(it),ov=st.ov[it.id];
+  let c=s?s.c:null,vf=s?s.vf:"none",auto=c;
+  if(c==null&&!it.info){const j=fj(it,v,sex());if(j==="n"){c="A";}else if(j){c="B";vf="none";}}
+  if(txOn(it.g)&&!it.info){c="E";}
+  if(ov){c=ov;vf="ov";}
+  return {c,vf,auto,s,j:fj(it,v,sex())};
+}
+/* 所見の区分 */
+function fxSel(g){return (st.fx[g]||[]).filter(k=>FX[g].some(x=>x[0]===k));}
+function fxOf(g){
+  const sel=fxSel(g);if(!sel.length)return null;
+  let c="A";sel.forEach(k=>{const x=FX[g].find(y=>y[0]===k);if(x&&ORD[x[2]]>ORD[c])c=x[2];});
+  const ov=st.ov["fx:"+g];
+  return {c:ov||c,auto:c,vf:ov?"ov":"prov",sel};
+}
+
+/* 分野ごとの集計 */
+function groupState(g){
+  const gg=GM[g];
+  if(gg.fx){const f=fxOf(g);if(!f)return null;return {c:f.c,items:[],fx:f};}
+  const its=IT.filter(i=>i.g===g&&val(i.id,0)!=null);
+  if(!its.length)return null;
+  let c=null;const ab=[];
+  its.forEach(it=>{const f=finalOf(it);if(!f||!f.c)return;
+    if(c==null||ORD[f.c]>ORD[c])c=f.c;
+    if(f.c!=="A")ab.push({it,f});});
+  return {c:c||"A",items:its,ab};
+}
+function allState(){
+  const out=[];G.forEach(g=>{const s=groupState(g.id);if(s)out.push({g,s});});return out;
+}
+
+/* ---------- 表示用の値の文字列 ---------- */
+function vstr(id,c){const r=raw(id,c);if(r!=null)return String(r);const v=val(id,c);if(v==null)return "";return fmt(id,v);}
+function trendStr(id){const a=vstr(id,2),b=vstr(id,1),n=vstr(id,0);const p=[a,b].filter(x=>x!=="");if(!p.length)return "";return (a!==""?a+"→":"")+(b!==""?b+"→":"")+n;}
+function prevStr(id){const b=vstr(id,1);return b!==""?b:"";}
+/* 分野のまとまり（血圧・血糖・便潜血などは1つにまとめて書く） */
+function unitsOf(g,ab){
+  const ids=ab.map(x=>x.it.id);const out=[];const used={};
+  const pair=(a,b,lb,u)=>{if(ids.includes(a)||ids.includes(b)){const va=vstr(a,0),vb=vstr(b,0);if(va===""&&vb==="")return;
+    const pa=vstr(a,1),pb=vstr(b,1);out.push({lb,v:(va||"−")+"/"+(vb||"−"),u,pv:(pa||pb)?(pa||"−")+"/"+(pb||"−"):"",c:worst([a,b])});used[a]=used[b]=1;}};
+  if(g==="bp")pair("sbp","dbp","血圧","mmHg");
+  if(g==="glu")pair("a1c","fpg","HbA1c/空腹時血糖","");
+  if(g==="fobt")pair("fobt1","fobt2","便潜血（2日法）","");
+  ab.forEach(x=>{const id=x.it.id;if(used[id])return;out.push({lb:x.it.kn||x.it.n,v:vstr(id,0),u:x.it.q?"":x.it.u,pv:prevStr(id),c:x.f.c,it:x.it});});
+  return out;
+}
+function worst(ids){let c="A";ids.forEach(i=>{const f=finalOf(ITM[i]);if(f&&f.c&&ORD[f.c]>ORD[c])c=f.c;});return c;}
+
+/* ---------- 入力画面 ---------- */
+function inputRow(it){
+  const cols=st.tr?[0,1,2]:[0];
+  const f=fstd(it,sex());
+  const sd=it.info?"":(it.q?(it.qn?it.qn[0]:""):stdTxt(f,it.u,it));
+  const lb=`<div class="lb">${esc(it.n)}${it.u?` <small>${esc(it.u)}${sd?"　基準 "+esc(sd):""}</small>`:(sd?`<small>基準 ${esc(sd)}</small>`:"")}</div>`;
+  const cells=cols.map(c=>{
+    const r=raw(it.id,c);const cls=(c>0?"prev ":"");
+    if(it.q){return `<select data-id="${it.id}" data-c="${c}" class="${cls}" aria-label="${esc(it.n)}${["今回","前回","前々回"][c]}">${it.q.map(o=>`<option value="${esc(o)}"${(r||"")===o?" selected":""}>${o===""?"—":esc(o)}</option>`).join("")}</select>`;}
+    const cv=isCalc(it.id,c)?calcv(it.id,c):null;
+    return `<input type="text" inputmode="decimal" data-id="${it.id}" data-c="${c}" class="${cls}${cv!=null?"calc":""}" value="${r!=null?esc(r):""}" placeholder="${cv!=null?esc(cv):""}" aria-label="${esc(it.n)}${["今回","前回","前々回"][c]}" autocomplete="off">`;
+  }).join("");
+  return `<div class="ir${st.tr?" tr":""}" data-row="${it.id}">${lb}${cells}</div>`;
+}
+function fxBlock(g){
+  const sel=fxSel(g);
+  let h="";
+  if(g==="ugi"){h+=`<div class="seg c3" role="radiogroup" aria-label="上部消化管の検査法" style="margin:6px 0">${[["xr","X線"],["es","胃カメラ"],["","未記入"]].map(o=>`<label><input type="radio" name="ugim" value="${o[0]}"${st.ugim===o[0]?" checked":""}><span>${o[1]}</span></label>`).join("")}</div>`;}
+  h+=`<div class="fx" data-fx="${g}">${FX[g].map(x=>`<button type="button" data-fk="${x[0]}" aria-pressed="${sel.includes(x[0])}">${esc(x[1])}<span class="c">${x[2]}</span></button>`).join("")}</div>`;
+  return h;
+}
+function grpStatus(g){
+  const s=groupState(g);if(!s)return {t:"未入力",ab:false};
+  return {t:s.c==="A"?"異常なし":s.c+" "+CATS[s.c],ab:s.c!=="A"};
+}
+function renderGroups(){
+  const host=$("groups");const h=[];
+  const hd=st.tr?`<div class="ir tr hd"><span></span><span>今回</span><span>前回</span><span>前々回</span></div>`:"";
+  const order=["body","bp","lip","ua","glu","crp","lung","cxr","ugi","fobt","pe","eye","fun","blood","liver","inf","pan","urine","kid","kus","ecg"];
+  order.forEach(g=>{
+    const gg=GM[g];const stt=grpStatus(g);
+    let body="";
+    if(gg.fx){body=fxBlock(g);}
+    else{
+      const its=IT.filter(i=>i.g===g&&!i.sub);const subs=IT.filter(i=>i.g===g&&i.sub);
+      body=hd+its.map(inputRow).join("");
+      if(subs.length)body+=`<div class="subh">白血球分画・血液型</div>`+subs.map(inputRow).join("");
+      if(g==="eye")body+=`<p class="sm mu" style="margin:4px 0 0">眼底所見は次の「眼底所見」で選ぶ。</p>`;
+    }
+    h.push(`<details class="grp" data-g="${g}"${st.open[g]?" open":""}><summary>${esc(gg.n)}<span class="st${stt.ab?" ab":""}" data-st="${g}">${esc(stt.t)}</span></summary><div class="gbody">${body}</div></details>`);
+  });
+  host.innerHTML=h.join("");
+  paintInputs();
+}
+function paintInputs(){
+  document.querySelectorAll("#groups [data-id]").forEach(el=>{
+    const it=ITM[el.dataset.id],c=+el.dataset.c;const v=val(it.id,c);
+    el.classList.remove("h","l");
+    const j=fj(it,v,sex());if(j==="h")el.classList.add("h");else if(j==="l")el.classList.add("l");
+    if(el.tagName==="INPUT"){const cv=isCalc(it.id,c)?calcv(it.id,c):null;el.placeholder=cv!=null?String(cv):"";el.classList.toggle("calc",cv!=null);}
+  });
+  G.forEach(g=>{const e=document.querySelector(`[data-st="${g.id}"]`);if(!e)return;const s=grpStatus(g.id);e.textContent=s.t;e.classList.toggle("ab",s.ab);});
+}
+
+/* ---------- 総合判定 ---------- */
+function summary(){
+  const all=allState();
+  const by={A:[],B:[],C:[],D:[],E:[]};
+  all.forEach(x=>by[x.s.c].push(x));
+  return {all,by};
+}
+function renderVerdict(){
+  const {all,by}=summary();const v=$("vAll");
+  const nm=a=>a.map(x=>x.g.n).join("、");
+  let cls="verdict",pill="未入力",big="値を入れると判定が出ます",sub="";
+  if(all.length){
+    if(by.D.length){cls+=" crit";pill="要精検・治療";big=`D ${by.D.length}分野：${nm(by.D)}`;}
+    else if(by.C.length){cls+=" warn";pill="要再検査";big=`C ${by.C.length}分野：${nm(by.C)}`;}
+    else if(by.B.length){cls+=" info";pill="軽度異常";big=`B ${by.B.length}分野：${nm(by.B)}`;}
+    else if(by.E.length&&!by.B.length){cls+=" info";pill="治療中あり";big=`E 治療中：${nm(by.E)}（ほかは異常なし）`;}
+    else{cls+=" ok";pill="異常なし";big="入力した項目はすべて異常なし";}
+    const rest=[];if(by.D.length&&by.C.length)rest.push(`C：${nm(by.C)}`);if((by.D.length||by.C.length)&&by.B.length)rest.push(`B：${nm(by.B)}`);if(by.E.length&&(by.D.length||by.C.length||by.B.length))rest.push(`E：${nm(by.E)}`);
+    sub=rest.join("　");
+  }
+  v.className=cls;v.innerHTML=`<span class="big"><span class="pill">${esc(pill)}</span>${esc(big)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}`;
+  $("cnt").innerHTML=all.length?`<div class="d"><b>${by.D.length}</b>D 要精検</div><div class="c"><b>${by.C.length}</b>C 要再検</div><div class="b"><b>${by.B.length}</b>B 軽度</div><div><b>${by.A.length}</b>A 異常なし</div>`:"";
+  $("kcBtn").disabled=!all.length;
+}
+
+/* ---------- 判定一覧 ---------- */
+function catSel(key,auto){
+  const cur=st.ov[key]||"";
+  return `<select data-ov="${esc(key)}" aria-label="区分を変更"><option value=""${cur===""?" selected":""}>変更（自動${auto?"："+auto:""}）</option>${["A","B","C","D","E"].map(c=>`<option value="${c}"${cur===c?" selected":""}>${c} ${CATS[c]}</option>`).join("")}</select>`;
+}
+function renderRes(){
+  const host=$("resList");const s=sex();const h=[];let any=false;
+  G.forEach(gg=>{
+    const g=gg.id;const rows=[];
+    if(gg.fx){
+      const f=fxOf(g);if(!f)return;any=true;
+      if(st.only&&f.c==="A")return;
+      const names=f.sel.map(k=>FX[g].find(x=>x[0]===k)[1]).join("、");
+      rows.push(`<div class="jr"><div class="l1"><span class="nm">${esc(gg.n)}${g==="ugi"&&st.ugim?`（${st.ugim==="es"?"胃カメラ":"X線"}）`:""}</span><span class="cat ${f.c}">${f.c}</span><span class="vf ${f.vf}">${VFN[f.vf]}</span></div><div class="l2">${esc(names)}</div><div style="margin-top:4px">${catSel("fx:"+g,f.auto)}</div></div>`);
+    }else{
+      IT.filter(i=>i.g===g).forEach(it=>{
+        const v=val(it.id,0);if(v==null)return;any=true;
+        const f=finalOf(it);const j=f.j;
+        if(st.only&&(!j||j==="n")&&(!f.c||f.c==="A"))return;
+        const sd=it.info?"":(it.q?(it.qn?it.qn[0]:""):stdTxt(fstd(it,s),it.u,it));
+        const tr=trendStr(it.id);
+        const socb=f.c?`<span class="cat ${f.c}">${f.c}</span><span class="vf ${f.vf}">${VFN[f.vf]}</span>`:`<span class="vf none">${esc((f.s&&f.s.nt)||"区分なし")}</span>`;
+        const extra=[];
+        if(f.s&&f.s.nt&&f.c)extra.push(f.s.nt);
+        if(f.vf==="ov"&&f.auto)extra.push("自動は "+f.auto);
+        if(txOn(it.g)&&!it.info&&f.auto&&f.vf!=="ov")extra.push("治療中のため E（値の区分は "+f.auto+"）");
+        if(isCalc(it.id,0))extra.push("計算値");
+        if(f.vf==="none"&&f.c==="B")extra.push("学会区分なし。結果票で基準外のため B として扱う");
+        rows.push(`<div class="jr"><div class="l1"><span class="nm">${esc(it.n)}</span><span class="val">${esc(vstr(it.id,0))}</span>${it.u&&!it.q?`<span class="sm mu">${esc(it.u)}</span>`:""}${j?`<span class="bdg ${j}">${esc(fjTxt(it,j))}</span>`:""}${it.info?"":socb}</div><div class="l2">${sd?"基準 "+esc(sd):""}${tr?"　推移 "+esc(tr):""}${extra.length?"　"+esc(extra.join("、")):""}</div>${it.info?"":`<div style="margin-top:4px">${catSel(it.id,f.auto||"")}</div>`}</div>`);
+      });
+    }
+    if(rows.length)h.push(`<div class="card"><h2>${esc(gg.n)}</h2>${rows.join("")}</div>`);
+  });
+  host.innerHTML=h.length?h.join(""):`<div class="card empty">${any?"基準外・B以上の項目はありません（上のボタンで全項目を表示）":"入力タブで値を入れると、ここに項目ごとの判定が出ます"}</div>`;
+}
+
+/* ---------- 受診者向けの説明 ---------- */
+function rcTxt(fx){if(fx)return "1年後（次回の人間ドック）";return {"1":"1か月後","3":"3か月後","6":"6か月後","12":"1年後（次回の人間ドック）"}[st.rc]||"3か月後";}
+function dirOf(id){const f=finalOf(ITM[id]);return f?f.j:null;}
+function ab(ids,g){return ids.filter(i=>{const f=finalOf(ITM[i]);return f&&f.c&&f.c!=="A";});}
+/* 分野ごとの意味と生活のポイント（一般的な内容。数値は未照合） */
+function ptText(g,s){
+  const M=[],V=[];const has=id=>{const f=finalOf(ITM[id]);return f&&f.c&&f.c!=="A";};const d=id=>dirOf(id);
+  if(g==="body"){
+    if((has("bmi")&&d("bmi")==="l")){M.push("やせ気味です。筋肉や骨の量が減りやすくなります。");V.push("3食をきちんととり、肉・魚・卵・大豆などのたんぱく質を毎食とる","軽い筋力運動を続ける");}
+    else{M.push("体重やおなか周りが基準より多めです。内臓脂肪がたまると、血圧・血糖・脂質の値が悪くなりやすくなります。");V.push("まず今の体重の3％を目安に減らす","間食・甘い飲み物・夜遅い食事を控える","1日の歩く時間を今より10分増やす");}
+  }
+  if(g==="bp"){M.push("血圧が高めです。高い状態が続くと、脳卒中・心臓病・腎臓病の原因になります。");V.push("塩分を控える（目標は1日6g未満）","家庭で朝と夜に血圧を測って記録する","お酒は控えめにし、適度な運動を続ける");}
+  if(g==="lip"){
+    if(has("ldl")&&d("ldl")==="l"){M.push("LDLコレステロールが低めです。甲状腺や肝臓の病気などが隠れていないか確認が必要です。");}
+    if((has("ldl")&&d("ldl")==="h")||(has("nhdl")&&d("nhdl")==="h")){M.push("悪玉（LDL）コレステロールが高めです。血管のかべにたまり、動脈硬化の原因になります。");V.push("肉の脂身・バター・生クリーム・洋菓子を控える","魚・大豆製品・野菜・海藻・きのこを増やす");}
+    if(has("tg")&&d("tg")==="h"){M.push("中性脂肪が高めです。");V.push("お酒・甘いもの・果物・ごはんやパンのとりすぎに注意する");}
+    if(has("hdl")){M.push("善玉（HDL）コレステロールが低めです。");V.push("体を動かす習慣をつける");}
+    if(V.length)V.push("タバコを吸う方は禁煙する");
+  }
+  if(g==="ua"){
+    if(d("ua")==="l"){M.push("尿酸が低めです。体質のことが多いですが、確認をおすすめします。");}
+    else{M.push("尿酸が高めです。痛風や腎臓・尿路の結石の原因になります。");V.push("水分をこまめにとり、尿の量を増やす","ビールなどのお酒を控える","内臓類・干物などプリン体の多い食品や、甘い飲み物を控える");}
+  }
+  if(g==="glu"){
+    if(d("fpg")==="l"&&!(has("a1c")&&d("a1c")==="h")){M.push("空腹時の血糖が低めです。");}
+    else{M.push("血糖（HbA1c）が高めです。糖尿病やその手前の状態の可能性があります。");V.push("甘い飲み物・お菓子を控える","野菜から先に食べ、よくかんで食べる","食後に歩くなど、体を動かす");}
+  }
+  if(g==="crp"){M.push("炎症の指標がやや高めです。かぜなど一時的なことも多い値です。");V.push("体重・喫煙・運動不足でも高くなるため、生活習慣を見直す");}
+  if(g==="lung"){
+    if(has("f1r")){M.push("息を吐き出す力が低めです。タバコの影響（COPD）や、ぜんそくなどの可能性があります。");V.push("タバコを吸う方は禁煙が最も大切");}
+    if(has("pvc")){M.push("肺のふくらむ量が少なめです。検査のときの息の吸い方で低めに出ることもあります。");}
+    V.push("せき・たん・息切れが続くときは受診する");
+  }
+  if(g==="fobt"){M.push("便に血液がまじっている反応がありました。痔のこともありますが、大腸ポリープや大腸がんがないかを確かめるため、大腸内視鏡検査を受けてください。");M.push("便潜血の検査をもう一度受けることでは、精密検査の代わりになりません。");}
+  if(g==="eye"){
+    if(["vr_b","vl_b","vr_c","vl_c"].some(has)){M.push("視力が低めです。眼鏡やコンタクトレンズが合っているかを含めて、眼科で確認しましょう。");}
+    if(["iopr","iopl"].some(id=>d(id)==="h")){M.push("眼圧が高めです。緑内障の検査を眼科で受けてください。");}
+    if(["kwr","kwl","shr","shl","ssr","ssl"].some(has)){M.push("眼底（目の奥の血管）に、血圧や動脈硬化による変化があります。");V.push("血圧の管理を続ける");}
+  }
+  if(g==="blood"){
+    if(has("hb")&&d("hb")==="l"){M.push("貧血があります。鉄分の不足や、胃腸などからの出血が原因のことがあります。");V.push("肉・魚・大豆・緑の野菜など鉄分を含む食品をとる");}
+    if(has("hb")&&d("hb")==="h"){M.push("血色素が多めです。脱水やタバコで高くなることがあります。");V.push("水分を十分にとる","タバコを吸う方は禁煙する");}
+    if(has("wbc")&&d("wbc")==="h"){M.push("白血球が多めです。炎症やタバコで高くなることがあります。");}
+    if(has("wbc")&&d("wbc")==="l"){M.push("白血球が少なめです。体質のこともありますが、確認をおすすめします。");}
+    if(has("plt")){M.push(d("plt")==="l"?"血小板が少なめです。":"血小板が多めです。");}
+  }
+  if(g==="liver"){
+    if(["ast","alt","ggt"].some(has)){M.push("肝臓の数値が高めです。脂肪肝、お酒、薬などが原因のことがあります。");V.push("お酒を控え、週に2日以上は飲まない日をつくる","体重を減らし、甘いもの・脂っこいものを控える");}
+    if(["tp","alb"].some(has)){M.push("栄養の指標（たんぱく）が基準から外れています。");}
+  }
+  if(g==="inf"){
+    if(has("hbsag")){M.push("B型肝炎ウイルスの検査が陽性でした。肝臓の専門医（消化器内科）で詳しい検査を受けてください。");}
+    if(has("hcv")){M.push("C型肝炎ウイルスの抗体が陽性でした。今も感染しているかを詳しい検査で確かめる必要があります。今は飲み薬で治せる病気です。");}
+    if(has("rpr")||has("tpla")){M.push("梅毒の検査で陽性の反応がありました。過去の感染や、ほかの病気で陽性になることもあるため、詳しい検査を受けてください。");}
+  }
+  if(g==="pan"){M.push("膵臓・唾液腺の酵素が基準から外れています。");}
+  if(g==="urine"){
+    if(has("uprot")){M.push("尿に蛋白が出ています。腎臓の働きを確かめる必要があります。");}
+    if(has("ublood")||has("srbc")){M.push("尿に血液の反応がありました。腎臓や膀胱・尿管の病気がないか確かめる必要があります。");}
+    if(has("usug")){M.push("尿に糖が出ています。血糖が高いときのほか、体質や薬で出ることもあります。");}
+    if(has("swbc")){M.push("尿に白血球が多めです。膀胱炎などの可能性があります。");}
+    if(has("cast")){M.push("尿に円柱という成分がみられました。");}
+  }
+  if(g==="kid"){
+    if(has("cr")||has("egfr")){M.push("腎臓の働きが基準より低下しています。");V.push("塩分を控える","血圧・血糖を良い状態に保つ","痛み止めの飲みすぎに注意する");}
+    if(["na","k","cl","bun"].some(has))M.push("電解質や尿素窒素の値が基準から外れています。");
+  }
+  if(!M.length&&!(FX[g]&&s.fx))M.push(GM[g].pn+"の値が基準から外れています。");
+  if(FX[g]&&s.fx){s.fx.sel.forEach(k=>{const x=FX[g].find(y=>y[0]===k);if(x&&x[2]!=="A")M.push(x[3]);});}
+  return {M,V};
+}
+function deptOf(g){
+  let dept=GM[g].dept;
+  if(g==="inf"){const isD=id=>{const f=finalOf(ITM[id]);return f&&f.c==="D";};const p=[];
+    if(isD("hbsag")||isD("hcv"))p.push("消化器内科（肝臓）");if(isD("rpr")||isD("tpla"))p.push("内科");if(p.length)dept=p.join("または");}
+  return dept;
+}
+function actTxt(g,c){
+  const gg=GM[g];
+  if(c==="D")return `精密検査または治療が必要です。この用紙と結果票を持って、${deptOf(g)}を受診してください。`;
+  if(c==="C"){let t=`${rcTxt(gg.fx)}に再検査を受けてください。`;if(g==="bp")t+="家庭で測った血圧の記録もお持ちください。";else t+="それまで下の生活のポイントを続けましょう。";return t;}
+  if(c==="B")return "軽い異常です。日常生活に気をつけ、次回の人間ドックで確認しましょう。";
+  if(c==="E")return "治療中の主治医に、今回の結果をお見せください。";
+  return "";
+}
+function valLine(g,s){
+  if(GM[g].fx){const names=s.fx.sel.map(k=>FX[g].find(x=>x[0]===k)[1]);return (g==="ugi"&&st.ugim?(st.ugim==="es"?"胃カメラ：":"X線："):"")+names.join("、");}
+  const us=unitsOf(g,s.ab||[]);
+  return us.map(u=>`${u.lb} ${u.v}${u.u&&!/^×/.test(u.u)?" "+u.u:""}${u.pv?`（前回 ${u.pv}）`:""}`).join("、");
+}
+function ptHTML(){
+  const {all,by}=summary();
+  if(!all.length)return "";
+  const nm=a=>a.map(x=>x.g.pn).join("、");
+  const h=[];
+  h.push(`<h1>人間ドック 結果のご説明</h1>`);
+  h.push(`<p class="v">受診日　　　年　　月　　日　　　お名前　　　　　　　　　　様</p>`);
+  const sm=[];
+  if(by.D.length)sm.push(`<li><span class="tag">精密検査・治療が必要：</span>${esc(nm(by.D))}</li>`);
+  if(by.C.length)sm.push(`<li><span class="tag">再検査・生活の見直しが必要：</span>${esc(nm(by.C))}</li>`);
+  if(by.B.length)sm.push(`<li><span class="tag">軽い異常：</span>${esc(nm(by.B))}</li>`);
+  if(by.E.length)sm.push(`<li><span class="tag">治療中：</span>${esc(nm(by.E))}</li>`);
+  if(!sm.length)sm.push(`<li>今回受けた検査に、異常はありませんでした。</li>`);
+  h.push(`<div class="box"><b>今回の結果のまとめ</b><ul>${sm.join("")}</ul></div>`);
+  ["D","C","B","E"].forEach(c=>{
+    if(!by[c].length)return;
+    h.push(`<h2>${{D:"精密検査・治療が必要な項目",C:"再検査・生活の見直しが必要な項目",B:"軽い異常がみられた項目",E:"治療中の項目"}[c]}</h2>`);
+    by[c].forEach(x=>{
+      const g=x.g.id,t=ptText(g,x.s);
+      const vl=valLine(g,x.s);
+      h.push(`<div class="gsec"><h3>■ ${esc(x.g.pn)}</h3>${vl?`<p class="v">${esc(vl)}</p>`:""}${t.M.map(m=>`<p>${esc(m)}</p>`).join("")}<p><b>${esc(actTxt(g,c))}</b></p>${(c!=="E"&&t.V.length)?`<p>生活のポイント</p><ul>${t.V.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:""}</div>`);
+    });
+  });
+  if(by.A.length)h.push(`<h2>異常がなかった項目</h2><p>${esc(nm(by.A))}</p>`);
+  if(st.cm.trim())h.push(`<h2>医師から</h2><p>${esc(st.cm).replace(/\n/g,"<br>")}</p>`);
+  h.push(`<p class="ft">症状があるときは、次回の人間ドックを待たずに医療機関を受診してください。この説明は結果票の基準値と、日本人間ドック・予防医療学会の判定区分を参考に作成しています。</p>`);
+  return h.join("");
+}
+function renderPt(){
+  const html=ptHTML();
+  $("ptView").innerHTML=html||`<div class="empty">入力タブで値を入れると、ここに説明文が出ます</div>`;
+  $("printBtn").disabled=!html;$("kcPt").disabled=!html;
+}
+function ptPlain(){
+  const d=document.createElement("div");d.innerHTML=ptHTML();
+  d.querySelectorAll("h1,h2,h3,p,li,div.box>b").forEach(e=>{e.insertAdjacentText("afterend","\n");});
+  d.querySelectorAll("li").forEach(e=>e.insertAdjacentText("afterbegin","・"));
+  return d.textContent.replace(/\n{3,}/g,"\n\n").trim();
+}
+
+/* ---------- カルテ用コピー（共通の ../karte-copy.js） ----------
+   画面の判定から作る（新しい判定は作らない）。薬は扱わない。 */
+const KC_FOOT=()=>"人間ドックナビ "+APP_VER+" 参照";
+function karteText(){
+  const {all,by}=summary();if(!all.length)return "";
+  const U={D:[],C:[],B:[]};
+  all.forEach(x=>{const g=x.g.id;
+    if(x.g.fx){const c=x.s.c;if(!U[c])return;U[c].push(x.g.n+(g==="ugi"&&st.ugim?(st.ugim==="es"?"（内視鏡）":"（X線）"):"")+" "+x.s.fx.sel.filter(k=>FX[g].find(y=>y[0]===k)[2]!=="A").map(k=>FX[g].find(y=>y[0]===k)[1]).join("・"));return;}
+    if(x.s.c==="E")return;
+    unitsOf(g,x.s.ab||[]).forEach(u=>{if(!U[u.c])return;U[u.c].push(`${u.lb} ${u.v}${u.pv&&u.c!=="B"?`（前回${u.pv}）`:""}`);});
+  });
+  const ev=[];
+  if(U.D.length)ev.push("D 要精検・治療："+U.D.join("、"));
+  if(U.C.length)ev.push("C 要再検："+U.C.join("、"));
+  if(U.B.length)ev.push("B 軽度："+U.B.join("、"));
+  if(by.E.length)ev.push("E 治療中："+by.E.map(x=>x.g.n).join("、"));
+  if(by.A.length)ev.push(ev.length?"上記以外の入力項目は異常なし":"入力した項目はすべて異常なし");
+  const plan=[];
+  by.D.forEach(x=>{plan.push(`${x.g.n}：${x.g.id==="fobt"?"大腸内視鏡":"精査・治療"}を勧奨（${x.g.id==="fobt"?"消化器内科":deptOf(x.g.id).replace("かかりつけ医（内科）","内科")}）`);});
+  const cLab=by.C.filter(x=>!x.g.fx).map(x=>x.g.n),cFx=by.C.filter(x=>x.g.fx).map(x=>x.g.n);
+  if(cLab.length)plan.push(`${cLab.join("・")}：${rcTxt(false).replace("（次回の人間ドック）","")}に再検、生活指導`);
+  if(cFx.length)plan.push(`${cFx.join("・")}：1年後に再検`);
+  if(by.E.length)plan.push(`${by.E.map(x=>x.g.n).join("・")}：主治医で治療継続、結果を提示`);
+  if(!plan.length)plan.push(by.B.length?"次回の人間ドックで確認":"次回も定期受診");
+  return WardCopy.build({title:"評価・方針",subject:"人間ドック：総合判定",sections:[{h:"評価",lines:ev},{h:"方針",lines:plan}],footer:KC_FOOT()});
+}
+
+/* ---------- 早見表・未照合の一覧 ---------- */
+const SOCT={
+ bmi:"A 18.5〜24.9／範囲外（区分は未照合）",waist:"A 男84.9以下・女89.9以下／超える（区分は未照合）",
+ sbp:"A 129以下／B 130〜139／C 140〜159／D 160以上",dbp:"A 84以下／B 85〜89／C 90〜99／D 100以上",
+ tg:"A 30〜149／B 150〜299／C 300〜499／D 29以下・500以上",hdl:"A 40以上／30〜39（未照合、C として扱う）／D 29以下",
+ ldl:"A 60〜119／B 120〜139／C 140〜179／D 59以下・180以上",nhdl:"A 90〜149／B 150〜169／C 170〜209／D 89以下・210以上",
+ ua:"A 2.1〜7.0／B 7.1〜7.9／C 2.0以下・8.0〜8.9／D 9.0以上",
+ a1c:"空腹時血糖と組み合わせ：A 血糖70〜99かつ5.5以下／D 血糖126以上かつ6.5以上、または血糖53以下／その間は B・C（割り当ての一部が未照合）",fpg:"HbA1c の行を参照",
+ crp:"A 0.30以下／0.31〜0.99（未照合、B として扱う）／D 1.00以上",
+ pvc:"A 80.0以上／79.9以下（区分は未照合、C として扱う）",f1r:"A 70.0以上／69.9以下で%1秒量80以上は C、79.9以下は D（未照合）",pfev1:"1秒率と組み合わせ",
+ fobt1:"2日法：いずれか陽性で D",vr_c:"A 1.0以上／B 0.7〜0.9／0.6以下（未照合、C として扱う）",
+ iopr:"学会区分なし",kwr:"判定マニュアル参照（このアプリは暫定：I・1 は B、IIa・IIb・2 は C、III 以上・3 以上は D）",
+ wbc:"A 31〜84／B 85〜89／C 90〜99／D 30以下・100以上（×10²/µL）",hb:"男 A 13.1〜16.3／B 16.4〜18.0／C 12.1〜13.0／D 12.0以下・18.1以上　女 A 12.1〜14.5／B 14.6〜16.0／C 11.1〜12.0／D 11.0以下・16.1以上",
+ plt:"A 14.5〜32.9／B 12.3〜14.4・33.0〜39.9／C 10.0〜12.2／D 9.9以下・40.0以上",
+ tp:"A 6.5〜7.9／B 8.0〜8.3／C 6.2〜6.4／D 6.1以下・8.4以上",alb:"A 3.9以上／3.7〜3.8（未照合、C として扱う）／D 3.6以下",
+ tbil:"学会区分なし",alp:"学会区分なし",
+ ast:"A 30以下／B 31〜35／C 36〜50／D 51以上",alt:"A 30以下／B 31〜40／C 41〜50／D 51以上",ggt:"A 50以下／B 51〜80／C 81〜100／D 101以上",
+ rpr:"陰性 A／陽性 D（梅毒反応）",tpla:"陰性 A／陽性 D（梅毒反応）",hbsag:"陰性 A／陽性 D",hcv:"陰性 A／陽性 D",
+ uprot:"A −／B ±／C ＋／D 2＋以上（＋で潜血陽性なら D、未照合）",ublood:"A −／B ±／C ＋／D 2＋以上",usug:"A −／±以上（区分は未照合、± を B・＋以上を C として扱う）",
+ srbc:"A 5未満／B 5〜9／10以上（未照合、D として扱う）",swbc:"A 5未満／B 5〜9／10以上（未照合、C として扱う）",cast:"硝子円柱 B（未照合）／その他の円柱 D（未照合）",
+ cr:"男 A 1.00以下／B 1.01〜1.09／C 1.10〜1.29／D 1.30以上　女 A 0.70以下／B 0.71〜0.79／C 0.80〜0.99／D 1.00以上",
+ egfr:"A 60.0以上／45.0〜59.9（未照合、C として扱う）／D 44.9以下"
+};
+function renderRef(){
+  const rows=[`<tr><th>項目</th><th>結果票の基準</th><th>学会の判定区分（2026年4月）</th></tr>`];
+  IT.forEach(it=>{if(it.info&&!SOCT[it.id])return;if(["vr_b","vl_b","vl_c","iopl","kwl","shr","shl","ssr","ssl","fobt2"].includes(it.id))return;
+    let fs="";if(it.ff!==undefined||it.fm!==undefined){fs=`男 ${it.fm?stdTxt(it.fm,it.u,it):"（なし）"}／女 ${it.ff?stdTxt(it.ff,it.u,it):"（なし）"}`;}else if(it.q&&it.qn){fs=it.qn[0];}else fs=stdTxt(it.f,it.u,it);
+    const nm=it.id==="vr_c"?"視力（矯正があれば矯正）":it.id==="iopr"?"眼圧":it.id==="kwr"?"眼底（KW・Scheie H/S）":it.id==="fobt1"?"便潜血":it.n;
+    rows.push(`<tr><td>${esc(nm)}</td><td>${esc(fs||"—")}</td><td>${esc(SOCT[it.id]||"学会区分なし（結果票の基準のみ）")}</td></tr>`);
+  });
+  $("qtab").innerHTML=rows.join("");
+  const un=["BMI・腹囲の基準外の区分（C として扱う）","HDL 30〜39、アルブミン 3.7〜3.8、eGFR 45.0〜59.9、CRP 0.31〜0.99 の区分","空腹時血糖と HbA1c の組み合わせのうち B・C の割り当て、片方だけ入れたときの区分","呼吸機能（1秒率69.9以下、%肺活量79.9以下）の区分","視力 0.6以下の区分、矯正視力で判定する扱い","尿糖、尿沈渣（赤血球・白血球・円柱）、尿蛋白＋で潜血陽性のときの区分","所見（胸部X線・上部消化管・腎超音波・心電図・眼底・内科診察）の区分はすべて暫定","男性の結果票の基準（体脂肪率・腹囲・血色素・クレアチニン）は結果票が手元にないため学会の A の範囲で代用（体脂肪率は男性の基準なし）","説明文の数値（減塩 1日6g未満、体重の3％、休肝日 週2日）"];
+  $("unList").innerHTML=un.map(x=>`<li>${esc(x)}</li>`).join("");
+}
+
+/* ---------- 架空例（実在の受診者ではない） ---------- */
+const DEMO={sex:"m",age:"52",v:{ht:["171.2","171.5","171.6"],wt:["78.4","76.9","75.2"],waist:["92.1","90.4",""],fat:["26.3","25.8",""],
+ sbp:["148","138","132"],dbp:["92","88","84"],tc:["236","228",""],tg:["182","160","141"],hdl:["44","46","47"],ldl:["152","141","133"],
+ ua:["7.6","7.2","6.9"],a1c:["6.0","5.8","5.7"],fpg:["108","103","98"],crp:["0.05","",""],pvc:["96.0","",""],f1r:["78.4","",""],pfev1:["92.0","",""],
+ fobt1:["−","−",""],fobt2:["+","−",""],vr_c:["1.0","",""],vl_c:["1.2","",""],iopr:["15","",""],iopl:["16","",""],kwr:["0","",""],kwl:["0","",""],shr:["0","",""],shl:["0","",""],ssr:["0","",""],ssl:["0","",""],
+ wbc:["62","58",""],rbc:["480","",""],hb:["15.1","15.0",""],hct:["45.0","",""],mcv:["92","",""],mch:["31.4","",""],mchc:["33.6","",""],plt:["24.5","",""],
+ rpr:["−","",""],tpla:["−","",""],tp:["7.3","",""],alb:["4.5","",""],ag:["1.6","",""],tbil:["0.8","",""],ast:["32","28",""],alt:["48","39",""],alp:["70","",""],ld:["180","",""],ggt:["88","72",""],che:["390","",""],
+ hbsag:["−","",""],hcv:["−","",""],amy:["90","",""],uph:["6.0","",""],usg:["1.018","",""],uprot:["−","",""],usug:["−","",""],uro:["±","",""],ublood:["−","",""],
+ na:["141","",""],k:["4.2","",""],cl:["103","",""],bun:["15.0","",""],cr:["0.92","0.88",""]},
+ fx:{cxr:["n"],ugi:["cg"],pe:["n"],fun:["n"],kus:["cy"],ecg:["irbbb"]},ugim:"es"};
+function loadDemo(){
+  st.v=JSON.parse(JSON.stringify(DEMO.v));st.fx=JSON.parse(JSON.stringify(DEMO.fx));st.ugim=DEMO.ugim;st.age=DEMO.age;st.ov={};st.tx={};st.tr=true;
+  if(WP())WP().set({sex:DEMO.sex,age:"lt65"});
+  const r=document.querySelector(`input[name=sex][value="${DEMO.sex}"]`);if(r)r.checked=true;
+  $("age").value=st.age;save();renderAll(true);toast("架空例を入れました（実在の受診者ではありません）");
+}
+
+/* ---------- 全体の再描画 ---------- */
+function renderAll(full){
+  if(full)renderGroups();else paintInputs();
+  renderVerdict();renderRes();renderPt();
+  $("trBtn").setAttribute("aria-pressed",st.tr?"true":"false");
+  $("onlyAb").setAttribute("aria-pressed",st.only?"true":"false");
+  $("bigBtn").setAttribute("aria-pressed",st.big?"true":"false");
+  document.querySelectorAll("[data-tx]").forEach(b=>b.setAttribute("aria-pressed",st.tx[b.dataset.tx]?"true":"false"));
+}
+function setTab(t){
+  st.tab=t;["in","res","pt","ref"].forEach(x=>{$("t-"+x).hidden=x!==t;});
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));
+  save();
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3000);}
+
+/* ---------- イベント ---------- */
+function bind(){
+  $("age").value=st.age||"";$("rc").value=st.rc;$("cm").value=st.cm||"";
+  $("groups").addEventListener("input",e=>{const el=e.target.closest("[data-id]");if(!el)return;const id=el.dataset.id,c=+el.dataset.c;
+    if(!st.v[id])st.v[id]=["","",""];st.v[id][c]=el.value.trim();save();renderAll(false);});
+  $("groups").addEventListener("change",e=>{const el=e.target;
+    if(el.name==="ugim"){st.ugim=el.value;save();renderAll(false);return;}
+    const d=el.closest("[data-id]");if(d&&d.tagName==="SELECT"){const id=d.dataset.id,c=+d.dataset.c;if(!st.v[id])st.v[id]=["","",""];st.v[id][c]=d.value;save();renderAll(false);}});
+  $("groups").addEventListener("click",e=>{const b=e.target.closest("[data-fk]");if(!b)return;const g=b.closest("[data-fx]").dataset.fx,k=b.dataset.fk;
+    let a=fxSel(g);if(a.includes(k))a=a.filter(x=>x!==k);else{a=k==="n"?["n"]:a.filter(x=>x!=="n").concat(k);}
+    st.fx[g]=a;save();document.querySelectorAll(`[data-fx="${g}"] [data-fk]`).forEach(x=>x.setAttribute("aria-pressed",a.includes(x.dataset.fk)?"true":"false"));renderAll(false);});
+  $("groups").addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.grp")){st.open[d.dataset.g]=d.open?1:0;save();}},true);
+  $("age").addEventListener("input",()=>{st.age=$("age").value;save();renderAll(false);});
+  $("age").addEventListener("change",()=>{const a=numv(st.age);if(WP()&&a>=18&&a<=110)WP().set({age:a<65?"lt65":a<75?"65-74":"ge75"});});
+  document.addEventListener("change",e=>{if(e.target.name==="sex"){save();renderAll(true);}});
+  document.querySelectorAll("[data-tx]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.tx;st.tx[k]=!st.tx[k];save();renderAll(false);}));
+  $("rc").addEventListener("change",()=>{st.rc=$("rc").value;save();renderAll(false);});
+  $("trBtn").addEventListener("click",()=>{st.tr=!st.tr;save();renderAll(true);});
+  $("demoBtn").addEventListener("click",loadDemo);
+  $("onlyAb").addEventListener("click",()=>{st.only=!st.only;save();renderRes();renderAll(false);});
+  $("resList").addEventListener("change",e=>{const s=e.target.closest("[data-ov]");if(!s)return;const k=s.dataset.ov;if(s.value)st.ov[k]=s.value;else delete st.ov[k];save();renderAll(false);});
+  $("cm").addEventListener("input",()=>{st.cm=$("cm").value;save();renderPt();});
+  $("bigBtn").addEventListener("click",()=>{st.big=!st.big;save();renderAll(false);});
+  $("printBtn").addEventListener("click",()=>{const p=$("print");p.innerHTML=`<div class="prt">${ptHTML()}</div>`;p.classList.toggle("large",!!st.big);setTimeout(()=>window.print(),50);});
+  WardCopy.bind($("kcBtn"),karteText);
+  WardCopy.bind($("kcPt"),ptPlain,{done:"文章をコピーしました"});
+  $("goPt").addEventListener("click",()=>{setTab("pt");window.scrollTo({top:0});});
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{setTab(b.dataset.tab);window.scrollTo({top:0});}));
+  $("forceUpdate").addEventListener("click",async()=>{toast("最新版を確認しています…");try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(e){}try{await fetch(location.href,{cache:"reload"});}catch(e){toast("通信できないため更新を確認できません");return;}setTimeout(()=>location.reload(),800);});
+}
+
+load();
+$("appVer").textContent=APP_VER;
+renderRef();bind();setTab(st.tab||"in");renderAll(true);
+document.addEventListener("DOMContentLoaded",()=>{
+  if(WP()){WP().onChange(()=>setTimeout(()=>renderAll(true),0));}
+  renderAll(true);
+});
+</script>
+<script>
+(function(){
+  try{
+    var h=location.hostname;
+    var secure = location.protocol==='https:' || h==='localhost' || h==='127.0.0.1';
+    var onClaude = /(^|\.)claude\.ai$/.test(h) || /claudeusercontent|claude\.site/.test(h) || !!window.claude;
+    if(!('serviceWorker' in navigator) || !secure || onClaude) return;
+    navigator.serviceWorker.register("../sw.js",{scope:"../"}).then(function(reg){
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+<!-- wc-sum:start（病棟アプリ共通の結果の固定表示。編集時はこのブロックごと差し替える。書き換えるのは SRC と HOST だけ） -->
+<style>
+#wcSum{display:none;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 10px;min-height:34px;border:0;border-left:5px solid #6B7A86;border-radius:8px;background:#FFFFFF;color:#1B2428;font:700 13.5px/1.35 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+#wcSum.on{display:flex}
+#wcSum .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wcSum .p{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#6B7A86;color:#fff}
+#wcSum .g{flex:none;font-size:12px;color:#6B7A86;font-weight:500}
+#wcSum.ok{border-left-color:#1F7A4D;background:#E9F6EF}#wcSum.ok .p{background:#1F7A4D}
+#wcSum.warn{border-left-color:#B7791F;background:#FFF5E0}#wcSum.warn .p{background:#B7791F}
+#wcSum.crit{border-left-color:#B42318;background:#FDECEA}#wcSum.crit .p{background:#B42318}
+#wcSum.info{border-left-color:#1E5FA8;background:#EAF2FB}#wcSum.info .p{background:#1E5FA8}
+@media (prefers-color-scheme: dark){
+  #wcSum{background:#1F2427;color:#ECEFF0}#wcSum .g{color:#A9B3B6}
+  #wcSum.ok{background:#12301F}#wcSum.warn{background:#3A2C0C}#wcSum.crit{background:#3A1512}#wcSum.info{background:#122A45}
+}
+@media print{#wcSum{display:none!important}}
+</style>
+<script>
+(function(){
+  /* ① 要約の元にする要素（CSSセレクタ）。画面に見えている最初の1つを使う。.big があればその文、.pill があれば先頭に付ける */
+  var SRC=[".verdict"];
+  /* ② 固定表示を置く場所（sticky のヘッダー）。共通プロファイルの帯があればその下に入る */
+  var HOST="header.top";
+  var h=document.querySelector(HOST)||document.querySelector("body>header")||document.querySelector("header");
+  if(!h||document.getElementById("wcSum"))return;
+  var b=document.createElement("button");b.type="button";b.id="wcSum";b.setAttribute("aria-live","polite");
+  b.innerHTML='<span class="p"></span><span class="t"></span><span class="g">▼</span>';
+  h.appendChild(b);
+  var manual=null,cur=null,last="";
+  function vis(e){return !!(e&&e.getClientRects().length)&&!e.closest("[hidden]");}
+  function tone(e){var c=" "+(e.className||"")+" ";
+    if(/ (crit|red|danger|ng|bad) /.test(c))return"crit";if(/ (warn|caution|yellow|amber) /.test(c))return"warn";
+    if(/ (ok|green|safe|good) /.test(c))return"ok";if(/ (info|blue) /.test(c))return"info";return"";}
+  function txt(n){var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),a=[],x;while((x=w.nextNode()))a.push(x.nodeValue);return a.join(" ");}
+  function clean(s){return String(s||"").replace(/\s+/g," ").trim();}
+  function pick(){
+    for(var i=0;i<SRC.length;i++){var l=document.querySelectorAll(SRC[i]);
+      for(var j=0;j<l.length;j++)if(vis(l[j])&&!b.contains(l[j]))return l[j];}
+    return null;
+  }
+  function draw(){
+    var t="",p="",tn="",e=null;
+    if(manual){t=manual.text;p=manual.pill||"";tn=manual.tone||"";}
+    else{e=pick();if(e){var bg=e.querySelector(".big"),pl=e.querySelector(".pill");
+      t=clean(txt(bg||e));if(t.length>120)t=t.slice(0,118)+"…";p=clean(pl?pl.textContent:"");tn=tone(e);}}
+    cur=e;var key=t+"|"+p+"|"+tn;if(key===last)return;last=key;
+    if(!t){b.className="";return;}
+    b.className="on "+tn;b.querySelector(".t").textContent=t;
+    var pe=b.querySelector(".p");pe.textContent=p;pe.style.display=p?"":"none";
+    b.querySelector(".g").style.display=e?"":"none";
+  }
+  var q=false;function sched(){if(q)return;q=true;requestAnimationFrame(function(){q=false;draw();});}
+  try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(!b.contains(ms[i].target)){sched();return;}}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","class","style","aria-selected"]});}catch(e){}
+  document.addEventListener("input",sched,true);document.addEventListener("change",sched,true);document.addEventListener("click",function(){setTimeout(sched,0);},true);
+  b.addEventListener("click",function(){if(!cur)return;try{cur.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){cur.scrollIntoView();}});
+  /* アプリ側から直接指定するとき：wcSum.set("文", {tone:"crit", pill:"レッド"})、自動に戻す：wcSum.set(null) */
+  window.wcSum={set:function(t,o){manual=t?{text:String(t),tone:o&&o.tone,pill:o&&o.pill}:null;last="";draw();},refresh:function(){last="";draw();}};
+  draw();
+})();
+</script>
+<!-- wc-sum:end -->
+<!-- wc-clear:start（病棟アプリ共通の入力クリア。編集時はこのブロックごと差し替える） -->
+<style>
+#wcClrBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);z-index:2147483000;display:inline-flex;align-items:center;gap:4px;font:700 12.5px/1 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:8px 11px;min-height:34px;border-radius:999px;border:1.5px solid #D9534F;background:#FFFFFF;color:#B42318;box-shadow:0 1px 5px rgba(0,0,0,.18);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wcClrBtn svg{width:14px;height:14px}
+#wcClrDlg{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:24px}
+#wcClrDlg.on{display:flex}
+#wcClrDlg .bx{background:#FFFFFF;color:#1B2428;border-radius:14px;max-width:340px;width:100%;padding:18px 16px 14px;font:15px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#wcClrDlg .bx b{display:block;font-size:16px;margin-bottom:4px}
+#wcClrDlg .bx p{margin:0 0 14px;font-size:13.5px;color:#5B666B}
+#wcClrDlg .rw{display:flex;gap:8px;justify-content:flex-end}
+#wcClrDlg button{font:inherit;font-size:15px;border-radius:9px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid #D0D7DA;background:#FFFFFF;color:#1B2428}
+#wcClrDlg button.dg{background:#B42318;border-color:#B42318;color:#FFFFFF;font-weight:700}
+@media (prefers-color-scheme: dark){
+  #wcClrBtn{background:#1F2427;color:#FF8A80;border-color:#FF8A80}
+  #wcClrDlg .bx{background:#1F2427;color:#ECEFF0}
+  #wcClrDlg .bx p{color:#A9B3B6}
+  #wcClrDlg button{background:#2A3034;color:#ECEFF0;border-color:#3A4246}
+  #wcClrDlg button.dg{background:#D9534F;border-color:#D9534F;color:#fff}
+}
+[data-wc-pad]{padding-right:calc(108px + env(safe-area-inset-right))!important;box-sizing:border-box}
+@media (max-width:430px){[data-wc-hs] small{display:none!important}[data-wc-hs] h1{white-space:normal!important;line-height:1.3}}
+@media print{#wcClrBtn,#wcClrDlg{display:none!important}}
+</style>
+<button type="button" id="wcClrBtn" aria-label="入力をすべてクリア"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>入力クリア</button>
+<div id="wcClrDlg" role="dialog" aria-modal="true" aria-labelledby="wcClrT"><div class="bx"><b id="wcClrT">入力をすべて消しますか？</b><p>この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。元には戻せません。</p><div class="rw"><button type="button" id="wcClrNo">やめる</button><button type="button" class="dg" id="wcClrYes">消す</button></div></div></div>
+<script>
+(function(){
+  var KEYS=["dock-nav-v1"];
+  try{document.querySelectorAll("header.top .brand").forEach(function(e){e.setAttribute("data-wc-pad","");if(true)e.setAttribute("data-wc-hs","");});}catch(e){}
+  var btn=document.getElementById("wcClrBtn"),dlg=document.getElementById("wcClrDlg");
+  function close(){dlg.classList.remove("on");}
+  btn.addEventListener("click",function(){dlg.classList.add("on");document.getElementById("wcClrNo").focus();});
+  document.getElementById("wcClrNo").addEventListener("click",close);
+  dlg.addEventListener("click",function(e){if(e.target===dlg)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  document.getElementById("wcClrYes").addEventListener("click",function(){
+    try{
+      var ls=window.localStorage,orig=ls.setItem.bind(ls);
+      var names=[];
+      KEYS.forEach(function(k){try{
+        if(typeof k==="string"){ls.removeItem(k);names.push(k);return;}
+        /* 保存した記録・ケースなど keep に挙げた項目は残し、入力だけ消す */
+        var o=null;try{o=JSON.parse(ls.getItem(k.k)||"null");}catch(e){}
+        var n={};if(o&&k.keep)k.keep.forEach(function(f){if(f in o)n[f]=o[f];});
+        if(Object.keys(n).length)orig(k.k,JSON.stringify(n));else ls.removeItem(k.k);
+        names.push(k.k);
+      }catch(e){}});
+      /* 再読み込み前の自動保存で書き戻されないように止める */
+      Storage.prototype.setItem=function(k,v){if(this===ls&&names.indexOf(k)>=0)return;return orig(k,v);};
+    }catch(e){}
+    try{Array.prototype.forEach.call(document.querySelectorAll("input,select,textarea"),function(el){
+      if(el.closest&&el.closest("#wcClrDlg"))return;
+      if(el.type==="checkbox"||el.type==="radio")el.checked=el.defaultChecked;
+      else if(el.tagName==="SELECT")el.selectedIndex=Math.max(0,Array.prototype.findIndex.call(el.options,function(o){return o.defaultSelected;}));
+      else if(el.type!=="button"&&el.type!=="submit"&&el.type!=="hidden"&&el.type!=="file")el.value=el.defaultValue;
+    });}catch(e){}
+    try{window.scrollTo(0,0);}catch(e){}
+    location.reload();
+  });
+})();
+</script>
+<!-- wc-clear:end -->
+<script src="../profile.js" defer></script>
+<script src="../share.js" defer></script>
+<script src="../bar.js" defer></script>
+</body>
+</html>
