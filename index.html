@@ -156,7 +156,7 @@ li a{min-height:44px;box-sizing:border-box;line-height:1.5}
 <li data-kw="説明用紙 説明書 患者説明 IC インフォームドコンセント 同意 印刷 パンフレット 薬の説明 副作用 用量 カルテ保存"><a href="setsumei/"><img src="setsumei/icon-192.png" alt="">神経疾患 説明用紙（病気・検査・治療・薬の患者説明をA4印刷）</a></li>
 <li data-kw="病名 保険病名 病名登録 レセプト 査定 適応 効能効果 処方 スクショ 写真 読み取り OCR 傷病名 処方見直し ポリファーマシー 相互作用 併用禁忌 重複 腎機能 高齢者 STOPP-J 持参薬"><a href="byomei/"><img src="byomei/icon-192.png" alt="">処方アシスト（処方から保険病名・併用禁忌・重複・腎機能・高齢者の見直し）</a></li>
 <li data-kw="紹介状 逆紹介 返書 診療情報提供書 情報提供 退院 脳卒中 脳梗塞 再発予防 処方 コピペ 貼り付け 文面"><a href="shokai/"><img src="shokai/icon-192.png" alt="">紹介状アシスト（脳卒中の逆紹介・返書の文面）</a></li>
-<li><a href="referral/"><img src="referral/icon-192.png" alt="">脳神経クリニック紹介先検索</a></li>
+<li><a href="referral/"><img src="referral/icon-192.png" alt="">かかりつけ検索（紹介先検索）</a></li>
 </ul>
 <h2>院内業務</h2>
 <ul>
@@ -224,7 +224,7 @@ li a{min-height:44px;box-sizing:border-box;line-height:1.5}
     imm:"神経免疫 MG 重症筋無力症 NMOSD 視神経脊髄炎 CIDP 分子標的 髄膜炎菌 ワクチン ステロイド",enc:"自己免疫性脳炎 脳症 抗体 Graus irAE",dementia:"認知症 アルツハイマー 抗アミロイド レカネマブ ドナネマブ",
     updrs:"パーキンソン UPDRS 評価 PD",pd:"パーキンソン PD LEDD L-dopa レボドパ 換算 周術期 絶食 ロチゴチン ニュープロ wearing-off ジスキネジア 幻覚 悪性症候群 DAWS",preg:"妊娠 授乳 産後 胎児 母乳",dm:"糖尿病 血糖 インスリン SGLT2 GLP-1 腎",htn:"高血圧 降圧 血圧",lipid:"脂質 コレステロール LDL スタチン",
     inf:"感染症 抗菌薬 抗生剤 サンフォード 腎機能 eGFR 用量",kampo:"漢方 生薬",ren:"腎機能 腎 CCr クレアチニンクリアランス eGFR Cockcroft-Gault 用量調整 透析 DOAC レベチラセタム アシクロビル プレガバリン",na:"低ナトリウム 低Na 高Na ナトリウム 電解質 補正 3% 高張食塩水 SIADH 浸透圧性脱髄 ODS 橋中心髄鞘崩壊 カリウム 高K 低K マグネシウム 低Mg トルバプタン サムスカ ロケルマ",nan:"指定難病 難病 制度 臨個票 介護保険 身障手帳 訪問看護",iken:"主治医意見書 自立度 寝たきり 認知症 介護",
-    shi:"身体障害者手帳 肢体不自由 等級 診断書",referral:"紹介 逆紹介 クリニック 地図",ext:"内線 電話 PHS",qc:"QC 改善 パレート 特性要因図"
+    shi:"身体障害者手帳 肢体不自由 等級 診断書",referral:"かかりつけ 紹介 逆紹介 紹介先 脳神経クリニック クリニック 病院 医院 診療所 診療科 近く 地図",ext:"内線 電話 PHS",qc:"QC 改善 パレート 特性要因図"
   };
   function norm(t){t=String(t||"").normalize("NFKC").toLowerCase();return t.replace(/[\u30a1-\u30f6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);}).replace(/\s+/g," ");}
   function slug(a){var m=/^([^\/]+)\//.exec(a.getAttribute("href")||"");return m?m[1]:null;}

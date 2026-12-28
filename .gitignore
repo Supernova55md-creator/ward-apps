@@ -3,3 +3,4 @@ karte-dist/
 qtext_*.json
 score_qtext/
 check.json
+__pycache__/

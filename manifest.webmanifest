@@ -593,8 +593,8 @@
       ]
     },
     {
-      "name": "脳神経クリニック紹介先検索",
-      "short_name": "神経紹介先",
+      "name": "かかりつけ検索",
+      "short_name": "かかりつけ検索",
       "url": "referral/",
       "icons": [
         {
