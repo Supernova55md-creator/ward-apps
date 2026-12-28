@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="処方アシスト">
 <title>処方アシスト（病名・見直し）</title>
-<script type="application/json" id="wc-log">[["ver5_2026-12-28a","見直しに使う科を選べるようにし、11の科で注意する薬を追加"],["ver4_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver4_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
+<script type="application/json" id="wc-log">[["ver5_2026-12-28b","併用禁忌を全科共通にし、点眼・塗り薬に飲み薬の注意が出ないように"],["ver5_2026-12-28a","見直しに使う科を選べるようにし、11の科で注意する薬を追加"],["ver4_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver4_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -244,7 +244,7 @@ label.ck{min-height:44px}
     <li>投与期間の上限（PPIの胃潰瘍8週など）、用量で適応が違うもの、最適使用推進ガイドラインの要件があるものは「注意」に書いています。</li>
     <li>「審査上認められる事例」は社会保険診療報酬支払基金の審査情報提供事例に基づくもので、適応外使用です。都道府県・保険者で扱いが違うことがあります。</li>
     <li>見直しのルールは、全科共通（併用禁忌・重複・腎機能・高齢者など）と、科ごとの「注意する薬」に分けています。科ごとの分は、薬ごとに代表の製品1つの電子添文をPMDAで確認し、根拠に節の名前と「照合済」の日付を書きました。<b>「未照合」と書いた部分と、根拠が「添付文書」だけのものは照合していません。</b>同じ成分でも製品や剤形で記載が違うことがあります。</li>
-    <li>貼り薬・塗り薬・点眼・吸入薬は、科ごとのルールでは飲み薬と分けて扱います。</li>
+    <li>貼り薬・塗り薬・点眼・吸入薬などの局所の薬は、飲み薬と分けて扱います（全身に効かせる貼り薬は飲み薬と同じ扱い）。</li>
     <li>疑い病名・転帰（治癒・中止）の整理は別に行ってください。</li>
     <li>診療判断・請求の補助です。最終判断は添付文書と院内の医事課の確認で行ってください。</li>
   </ul></div>
@@ -455,14 +455,14 @@ function condOf(c,p){
   return p.preg==="lact"?{l:"crit"}:p.preg==="preg"?null:{h:"（授乳中の場合）"};
 }
 function review(){
-  /* ds：飲み薬・注射・全身に効かせる貼り薬。lo：局所に使う薬（貼り薬・塗り薬・点眼・吸入）。科ごとのルールでは両方を分けて使う */
+  /* ds：飲み薬・注射・全身に効かせる貼り薬。lo：局所に使う薬（貼り薬・塗り薬・点眼・吸入）。種類 loc のルールだけ lo を見る */
   var all=S.sel.map(function(s){return BYID[s.id];}).filter(Boolean);
-  var ds=all.filter(function(d){return !isOut(d);}),lo=all.filter(isLocal),sys=ds.filter(function(d){return !d.x;});
+  var ds=all.filter(function(d){return !isLocal(d);}),lo=all.filter(isLocal);
   var p=prof(),out=[],exs=[];
   function who(list){return list.map(function(d){return d.g.replace(/（[^）]*）/g,"");});}
   REVIEW.forEach(function(r){
     var A=r.m[0],pool=ds,cat="all",co=condOf(r.c,p);
-    if(r.k){var kk=r.k.filter(deptOn);if(!kk.length)return;cat="k"+kk[0];if(r.k[0]!==0)pool=sys;}
+    if(r.k){var kk=r.k.filter(deptOn);if(!kk.length)return;cat="k"+kk[0];}
     if(!co)return;
     if(r.t==="loc")pool=lo;
     var inA=pool.filter(function(d){return A.some(function(t){return hit(t,d);});});

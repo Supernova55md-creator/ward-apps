@@ -113,10 +113,12 @@ YJS = {}
 for m in MI:
     for i in m[3]: YJS.setdefault(i, set()).add(m[1])
 VAR = {c[0]: c[2] for c in CUR}
-# 局所に使う薬（貼り薬・塗り薬・点眼・点鼻・吸入）の印 x。科ごとのルールで、飲み薬と取り違えないために使う。
+# 局所に使う薬（貼り薬・塗り薬・点眼・点鼻・吸入）の印 x。飲み薬の注意が局所の薬に出ないようにするために使う。
 # 貼り薬でも全身に効かせるもの（TDS）は局所にしない（template.html の TDS にも同じものを渡す）
 TDS = ["ロチゴチン", "リバスチグミン", "ドネペジル", "フェンタニル", "ブプレノルフィン", "ビソプロロール", "オキシブチニン", "ニトログリセリン",
        "硝酸イソソルビド", "ツロブテロール", "ブロナンセリン", "グラニセトロン", "エメダスチン", "エストラジオール", "ニコチン"]
+# 区分や名前は局所に見えても、全身に効かせるもの・飲み薬。局所の印を付けない
+SYSTEMIC = ["ミダゾラム（口腔用）", "亜鉛", "ビサコジル"]
 LOCAL = re.compile(r"（(点眼|点鼻|外用|口腔用|吸入|含嗽|貼付)[^）]*）")
 KINDS = {}
 for m in MI:
@@ -124,6 +126,7 @@ for m in MI:
 for d in drugs:
     d["v"] = VAR[d["id"]]; d["y"] = sorted(YJS.get(d["id"], []))
     if any(d["g"].startswith(s) for s in TDS): d["s"] = 1
+    elif d["g"] in SYSTEMIC: pass
     elif LOCAL.search(d["g"]) or KINDS.get(d["id"], {d["v"]}) == {"外"}: d["x"] = 1
 # ---- 処方の見直しルール（review.txt） ----
 # 科の名前は、かかりつけ検索（referral/src/build.py の GROUPS）と同じ呼び方にする
