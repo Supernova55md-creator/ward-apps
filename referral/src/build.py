@@ -23,6 +23,10 @@ CITIES = ["武蔵野市", "三鷹市", "小金井市", "西東京市", "小平�
           "立川市", "東久留米市", "東村山市", "清瀬市", "杉並区", "練馬区", "世田谷区",
           "中野区", "稲城市", "多摩市", "日野市", "昭島市", "東大和市", "武蔵村山市", "八王子市", "新座市", "所沢市"]
 SAITAMA = ["新座市", "所沢市"]
+# 公的データより公式サイトを優先して直すもの。鍵は医療情報ネットの ID
+FIX = {"1311139200390": dict(name="東京西急性期総合病院（旧 東京西徳洲会病院）"),  # 2027-01-01 改称
+       "1311137304180": dict(addr="子安町3-18-1"),  # 清智会記念病院。公的データは3-24-15
+       "1111108001101": dict(la=35.78097, lo=139.43286)}  # 所沢白翔会病院。公的データに座標なし、公式サイトの地図から
 PREF = {"13": ("東京都", [c for c in CITIES if c not in SAITAMA]), "11": ("埼玉県", SAITAMA)}
 DAYS = "月火水木金土日"
 
@@ -155,6 +159,11 @@ def main():
     facs = load(a[0], a[1], 0) + load(a[2], a[3], 1)
     kos = KO.read(a[4:], dict(PREF.values()))
     rest = KO.join(facs, kos)
+    for f in facs:
+        if f["id"] in FIX:
+            f.update(FIX[f["id"]])
+            f["ak"], f["fm"] = KO.addr_key(f["addr"]), KO.forms(f["name"])
+            print("公式サイトに合わせた", f["name"], f["addr"])
     print("厚生局の一覧", len(kos), "／一覧に無い施設", sum(not f["k"] for f in facs), "／医療情報ネットに無い保険医療機関（足す）", len(rest))
     for k in rest:
         facs.append(dict(id="", name=k["name"], city=k["city"], addr=KO.kan2num(k["addr"]), hosp=k["hosp"], la=0, lo=0, url="", k=k,
