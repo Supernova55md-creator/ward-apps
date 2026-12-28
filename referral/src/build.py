@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """かかりつけ検索の全診療科データ（index.html の const KC）を作る。
 
-使い方: python3 referral/src/build.py <診療所の施設票.zip> <診療所の診療科・診療時間票.zip> <病院の施設票.zip> <病院の診療科・診療時間票.zip> <厚生局 shitei_ika_*.zip> [--asof 2026-12-01] [--dry]
+使い方: python3 referral/src/build.py <診療所の施設票.zip> <診療所の診療科・診療時間票.zip> <病院の施設票.zip> <病院の診療科・診療時間票.zip> <厚生局 shitei_ika_*.zip> <厚生局 shitei_shikaheisetsu_*.zip> [--asof 2026-12-01] [--dry]
   （openpyxl が要る。半年ごとの更新は、下の2ページから新しい zip を取って同じ手順で作り直し、APP_VER と sw.js の VERSION を上げる）
 元データ:
   厚生労働省「医療情報ネット（ナビイ）オープンデータ」診療所・病院（それぞれ施設票／診療科・診療時間票）
     https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html
-  関東信越厚生局「コード内容別医療機関一覧表」医科の zip（東京都の xlsx。電話番号、保険医療機関の一覧にあるか、医療情報ネットに無い施設の補い）
+  関東信越厚生局「コード内容別医療機関一覧表」医科の zip と、医科（歯科併設）の zip（東京都と埼玉県の xlsx。東京都は医科の表に歯科併設も入っている。電話番号、保険医療機関の一覧にあるか、医療情報ネットに無い施設の補い）
     https://kouseikyoku.mhlw.go.jp/kantoshinetsu/chousa/shitei.html
+市区を足すときは CITIES の後ろに足し、先に towns.py で町名と駅を入れる（順番は画面の並びと、同じ町名の優先順に使う）。
 元データの zip・csv・pdf はリポジトリに入れない。
 """
 import csv, io, json, math, os, re, sys, unicodedata, zipfile
@@ -19,7 +20,10 @@ import kosei as KO
 HERE = os.path.dirname(os.path.abspath(__file__))
 INDEX = os.path.join(os.path.dirname(HERE), "index.html")
 CITIES = ["武蔵野市", "三鷹市", "小金井市", "西東京市", "小平市", "国分寺市", "調布市", "府中市", "狛江市", "国立市",
-          "立川市", "東久留米市", "東村山市", "清瀬市", "杉並区", "練馬区", "世田谷区"]
+          "立川市", "東久留米市", "東村山市", "清瀬市", "杉並区", "練馬区", "世田谷区",
+          "中野区", "稲城市", "多摩市", "日野市", "昭島市", "東大和市", "武蔵村山市", "八王子市", "新座市", "所沢市"]
+SAITAMA = ["新座市", "所沢市"]
+PREF = {"13": ("東京都", [c for c in CITIES if c not in SAITAMA]), "11": ("埼玉県", SAITAMA)}
 DAYS = "月火水木金土日"
 
 # 診療科のまとめ（画面の絞り込み）。1施設が複数に入る。順番は画面の並び
@@ -112,10 +116,11 @@ def load(a_fac, a_hrs, hosp):
     c_url, c_pref = col(H, "ホームページ"), col(H, "都道府県コード")
     bc = [(s, next((h for h in H if h.startswith(p)), None)) for s, p in BEDS] if hosp else []
     for r in it:
-        if r[c_pref].strip().lstrip("0") != "13":
+        if r[c_pref].strip() not in PREF:
             continue
-        ad = nfkc(r[c_ad]).replace("(改行)", " ").replace("東京都", "", 1).strip()
-        city = next((c for c in CITIES if ad.startswith(c)), None)
+        pref, cities = PREF[r[c_pref].strip()]
+        ad = nfkc(r[c_ad]).replace("(改行)", " ").replace(pref, "", 1).strip()
+        city = next((c for c in cities if ad.startswith(c)), None)
         if not city:
             continue
         beds = [(s, int(float(r[h]))) for s, h in bc if h and re.match(r"^\d+(\.0)?$", (r[h] or "").strip())]
@@ -146,9 +151,9 @@ def main():
     pick = lambda n: json.loads(re.search(r"^const %s = (.*?);?\s*$" % n, html, re.M)[1])
     CL, ADDR = pick("CLINICS"), pick("ADDR")
 
-    assert len(a) == 5, __doc__
+    assert len(a) == 6, __doc__
     facs = load(a[0], a[1], 0) + load(a[2], a[3], 1)
-    kos = KO.read(a[4], CITIES)
+    kos = KO.read(a[4:], dict(PREF.values()))
     rest = KO.join(facs, kos)
     print("厚生局の一覧", len(kos), "／一覧に無い施設", sum(not f["k"] for f in facs), "／医療情報ネットに無い保険医療機関（足す）", len(rest))
     for k in rest:
@@ -159,7 +164,7 @@ def main():
     tel = lambda t: re.sub(r"\D", "", t or "")
     pairs = []
     for ci, c in enumerate(CL):
-        ca = c["address"].replace("東京都", "", 1)
+        ca = re.sub(r"^(東京都|埼玉県)", "", c["address"])
         ca = ca[len(c["city"]):] if ca.startswith(c["city"]) else ca
         ak, fm = KO.addr_key(ca), KO.forms(c["name"])
         for fi, f in enumerate(facs):
@@ -184,7 +189,7 @@ def main():
             if not any(p.search(n) for _, p in gre):
                 other[n] += 1
         prec = 0
-        if not (35.5 < f["la"] < 35.9 and 139.2 < f["lo"] < 139.8):
+        if not (35.5 < f["la"] < 35.9 and 139.1 < f["lo"] < 139.8):
             f["la"], f["lo"], prec = *town(ADDR, f["city"], "".join(f["ak"])), 1
         f["prec"] = prec
         f["n"] = n_of.get(fi, -1)
@@ -201,7 +206,9 @@ def main():
     print("神経系180施設のうち対応づかないもの", [(c["city"], c["name"]) for i, c in enumerate(CL) if i not in done])
     print("隠す理由（1=名称 2=保険医療機関の一覧に無い 4=休止）", Counter((f["why"], f["hosp"]) for f in out))
 
-    dn = [n for n, _ in names.most_common()]
+    # 科の並びは前のデータの順を保ち、新しい科名を後ろに足す（画面の並びを変えないため）
+    old = [n for n in pick("KC")["dep"] if n in names]
+    dn = old + [n for n, _ in names.most_common() if n not in old]
     di = {n: i for i, n in enumerate(dn)}
     R = []
     for f in sorted(out, key=lambda f: (CITIES.index(f["city"]), f["addr"], f["name"])):
@@ -219,7 +226,7 @@ def main():
         R.append([short(f["name"]), CITIES.index(f["city"]), f["addr"], round(f["la"], 5), round(f["lo"], 5),
                   f["url"] if re.match(r"^https?://[^\s\"<>]+$", f["url"]) else "", f["tel"], sc, f["closed"] | f["prec"] << 1 | f["hosp"] << 2 | f["why"] << 3, f["n"], f["id"][3:]]
                  + ([f["beds"], wk] if wk else [f["beds"]] if f["beds"] else []))
-    KC = dict(asof=asof, city=CITIES, dep=dn, grp=[[g, [i for i, n in enumerate(dn) if p.search(n)]] for g, p in gre], rows=R)
+    KC = dict(asof=asof, city=CITIES, pref={c: "埼玉県" for c in SAITAMA}, dep=dn, grp=[[g, [i for i, n in enumerate(dn) if p.search(n)]] for g, p in gre], rows=R)
     KC["nx"] = [i for i in range(len(CL)) if i not in done]  # 神経系のうち、どちらの公的一覧にも見当たらない施設
     KC["grp"].append(["その他", [di[n] for n in other]])
     js = json.dumps(KC, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
