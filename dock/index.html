@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="人間ドックナビ">
 <title>人間ドックナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-28b","かんたん画面に所見のチェックを追加：心電図・腹部エコー・上部内視鏡・胸部X線・眼底・診察の所見を押すと、アドバイスと区分が出る。腹部超音波（肝・胆・膵・脾）と内視鏡の所見を追加"],["ver2_2026-12-28a","最初の画面を「かんたん」に：異常値の項目を選んで値を入れると、受診者に伝えるアドバイスがすぐ出る"],["ver1_2026-12-21b","結果票・カルテのスクリーンショットや貼り付けた文字から値を読み取り、確認してから入力欄に入れる"],["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-28c","所見のチェックに ABI（足関節上腕血圧比）と CAVI を追加"],["ver2_2026-12-28b","かんたん画面に所見のチェックを追加：心電図・腹部エコー・上部内視鏡・胸部X線・眼底・診察の所見を押すと、アドバイスと区分が出る。腹部超音波（肝・胆・膵・脾）と内視鏡の所見を追加"],["ver2_2026-12-28a","最初の画面を「かんたん」に：異常値の項目を選んで値を入れると、受診者に伝えるアドバイスがすぐ出る"],["ver1_2026-12-21b","結果票・カルテのスクリーンショットや貼り付けた文字から値を読み取り、確認してから入力欄に入れる"],["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
 <style>
 :root{
   /* 人間ドック＝青緑。結果の色：ok緑・warn琥珀・crit赤・info青 */
@@ -374,6 +374,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
       <li>視力は矯正視力があれば矯正視力、なければ裸眼視力で判定する（未照合）。</li>
       <li>学会の判定区分表は PDF を直接取得できず、Web 上の読み取り結果を複数回照らし合わせた。読み取りが一致したものを照合済、一致しないものを未照合とした。</li>
       <li>胸部X線・上部消化管・腹部超音波・腎超音波・心電図・眼底・内科診察の区分は所見ごとの目安（暫定）。学会の判定マニュアルとは照合していない。腹部超音波は「腹部超音波検診判定マニュアル」（日本消化器がん検診学会ほか、2021年改訂）の考え方を参考にしたが、大きさによる区分などは照合していない。</li>
+      <li>ABI（足関節上腕血圧比）は左右の低い方で選ぶ。0.90以下・0.91〜0.99（境界域）・1.00〜1.40（正常）・1.40超（圧迫できない血管）の区切りは 2016 AHA/ACC 下肢末梢動脈疾患ガイドラインの定義による（このアプリでは本文と未照合）。A〜Dへの割り当てと CAVI 9.0 の区切りは目安（暫定、学会区分とは未照合）。</li>
       <li>治療中の分野（高血圧・脂質異常症・糖尿病・高尿酸血症）は E とし、値の区分は参考として並べる。</li>
       <li>画像・文字からの読み取り：行の先頭の項目名で項目を決め、後ろの数値を今回・前回・前々回の順に入れる（基準値欄は外す）。空欄の列があると前回・前々回がずれる。0 を 6・9 と読み違えることがあるため、入れる前に確認画面で必ず見直す。視力・眼圧・眼底・所見は読み取らない。文字認識は Tesseract.js（Apache License 2.0、処方アシストと同じ部品）。</li>
     </ul>
@@ -393,6 +394,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
       <li><a href="https://www.ningen-dock.jp/inspection_blood/" target="_blank" rel="noopener">日本人間ドック・予防医療学会 血液検査（一般向けの説明と判定区分）</a></li>
       <li><a href="https://www.ningen-dock.jp/public_method/" target="_blank" rel="noopener">日本人間ドック・予防医療学会 検査表の見方</a></li>
       <li>各項目の基準値：使っている人間ドック結果票の基準値欄を書き写したもの（2026年12月、受診者の値は含まない）。</li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/27840333/" target="_blank" rel="noopener">Gerhard-Herman MD, et al. 2016 AHA/ACC Guideline on the Management of Patients With Lower Extremity Peripheral Artery Disease. Circulation. 2017;135:e726-e779</a>（ABI の区切り）</li>
       <li>説明文の生活の助言は一般的な内容（高血圧治療ガイドライン2019・動脈硬化性疾患予防ガイドライン2022・高尿酸血症・痛風の治療ガイドライン第3版などの要点を自分の言葉でまとめたもの、数値は未照合）。</li>
     </ol>
   </div>
@@ -418,7 +420,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 <!--karte-ocr-->
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-28b";
+const APP_VER="ver2_2026-12-28c";
 const KEY="dock-nav-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -661,6 +663,13 @@ const FX={
   ["aaa","腹部大動脈瘤の疑い","D","おなかの大動脈がふくらんでいる（大動脈瘤）可能性があります。詳しい検査が必要です。"],
   ["asc","腹水","D","おなかに水がたまっている可能性があります。詳しい検査が必要です。"]
  ],
+ abi:[
+  ["n","異常なし（1.00〜1.40）","A","足の血管の検査（ABI）に異常はありませんでした。"],
+  ["bd","境界域（0.91〜0.99）","C","足の血管がやや狭くなっている可能性があります（ABIが境界域）。"],
+  ["pad","0.90以下（末梢動脈疾患の疑い）","D","足の血管が狭くなったりつまったりしている可能性があります（末梢動脈疾患の疑い）。歩くと足が痛む・休むと治まる症状があれば、あわせて伝えてください。"],
+  ["nc","1.40超（血管の石灰化の疑い）","C","足の血管が硬くなり（石灰化）、正しく測れていない可能性があります。糖尿病や腎臓の病気がある方にみられます。"],
+  ["cavi","CAVI 9.0以上（動脈硬化の疑い）","C","血管の硬さの指標（CAVI）が高めで、動脈硬化が進んでいる可能性があります。"]
+ ],
  kus:[
   ["n","異常なし","A","異常はありませんでした。"],
   ["cy","腎嚢胞","B","腎臓に液体のたまった袋（嚢胞）があります。多くは心配のないものです。"],
@@ -695,8 +704,8 @@ const FX={
   ["lv","低電位","B","心電図の波が低めです。体格の影響のこともあります。"]
  ]
 };
-const FXG={cxr:"胸部X線",ugi:"上部消化管",pe:"内科診察",fun:"眼底所見",aus:"腹部超音波",kus:"腎超音波",ecg:"心電図"};
-const FXUN={cxr:1,ugi:1,pe:1,fun:1,aus:1,kus:1,ecg:1}; /* 画像・生理検査（C は1年後） */
+const FXG={cxr:"胸部X線",ugi:"上部消化管",pe:"内科診察",fun:"眼底所見",aus:"腹部超音波",abi:"ABI",kus:"腎超音波",ecg:"心電図"};
+const FXUN={cxr:1,ugi:1,pe:1,fun:1,aus:1,abi:1,kus:1,ecg:1}; /* 画像・生理検査（C は1年後） */
 
 /* ---------- 分野 ---------- */
 const G=[
@@ -721,7 +730,8 @@ const G=[
  {id:"kid",n:"腎機能・電解質",pn:"腎臓の働き",dept:"腎臓内科"},
  {id:"aus",n:"腹部超音波",pn:"おなかの超音波（肝臓・胆のう・膵臓・脾臓など）",dept:"消化器内科",fx:1},
  {id:"kus",n:"腎超音波",pn:"腎臓の超音波",dept:"泌尿器科",fx:1},
- {id:"ecg",n:"心電図",pn:"心電図",dept:"循環器内科",fx:1}
+ {id:"ecg",n:"心電図",pn:"心電図",dept:"循環器内科",fx:1},
+ {id:"abi",n:"ABI（足関節上腕血圧比）",pn:"足の血管の検査（ABI）",dept:"循環器内科または血管外科",fx:1}
 ];
 const GM={};G.forEach(g=>GM[g.id]=g);
 const TXN={bp:"高血圧",lip:"脂質異常症",dm:"糖尿病",ua:"高尿酸血症"};
@@ -856,7 +866,7 @@ function grpStatus(g){
 function renderGroups(){
   const host=$("groups");const h=[];
   const hd=st.tr?`<div class="ir tr hd"><span></span><span>今回</span><span>前回</span><span>前々回</span></div>`:"";
-  const order=["body","bp","lip","ua","glu","crp","lung","cxr","ugi","fobt","pe","eye","fun","blood","liver","inf","pan","urine","kid","aus","kus","ecg"];
+  const order=["body","bp","lip","ua","glu","crp","lung","cxr","ugi","fobt","pe","eye","fun","blood","liver","inf","pan","urine","kid","aus","kus","ecg","abi"];
   order.forEach(g=>{
     const gg=GM[g];const stt=grpStatus(g);
     let body="";
@@ -1013,6 +1023,7 @@ function ptText(g,s){
   }
   if(FX[g]&&s.fx){const on=k=>s.fx.sel.includes(k);
     if(g==="aus"&&on("fl")){V.push("体重を減らす（まず今の体重の3〜5％が目安）","お酒・甘いもの・ごはんやパンのとりすぎを控える","歩くなどの運動を続ける");}
+    if(g==="abi"&&s.fx.sel.some(k=>k!=="n")){V.push("タバコを吸う方は禁煙が最も大切","毎日歩く習慣をつける","血圧・血糖・コレステロールを良い状態に保つ");}
     if(g==="aus"&&on("gbs")){V.push("脂っこい食事のとりすぎに注意する");}
   }
   if(!M.length&&!(FX[g]&&s.fx))M.push(GM[g].pn+"の値が基準から外れています。");
@@ -1349,7 +1360,7 @@ function renderEasy(full){
   renderEasyAdv();
 }
 /* かんたんの所見チェック（詳しくタブの所見と同じ st.fx を使う） */
-const EFX=[["心電図",[["ecg",""]]],["腹部エコー",[["aus","肝臓・胆のう・膵臓・脾臓など"],["kus","腎臓"]]],["上部内視鏡",[["ugi",""]]],["胸部X線",[["cxr",""]]],["眼底",[["fun",""]]],["診察",[["pe",""]]]];
+const EFX=[["心電図",[["ecg",""]]],["腹部エコー",[["aus","肝臓・胆のう・膵臓・脾臓など"],["kus","腎臓"]]],["上部内視鏡",[["ugi",""]]],["胸部X線",[["cxr",""]]],["眼底",[["fun",""]]],["ABI（足関節上腕血圧比）",[["abi",""]]],["診察",[["pe",""]]]];
 function efxOn(){const s=new Set(st.efx||[]);EFX.forEach(e=>{if(e[1].some(x=>fxSel(x[0]).some(k=>k!=="n")))s.add(e[0]);});return EFX.filter(e=>s.has(e[0]));}
 function renderEasyFx(){
   const on=efxOn();const ons=new Set(on.map(e=>e[0]));
