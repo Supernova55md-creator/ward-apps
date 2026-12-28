@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="処方アシスト">
 <title>処方アシスト（病名・見直し）</title>
+<script type="application/json" id="wc-log">[["ver5_2026-12-28a","見直しに使う科を選べるようにし、11の科で注意する薬を追加"],["ver4_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver4_2026-12-11b","コピーを電子カルテ向けの共通部品に"]]</script>
+<script src="../karte-copy.js"></script>
 <style>
 :root{
   --accent:#0f766e; --accent-ink:#fff; --accent-soft:#e3f4f1;
@@ -58,6 +60,12 @@ textarea{min-height:120px;font-size:14px;line-height:1.5}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
 .dnote{font-size:12.5px;line-height:1.5;margin-top:6px;color:var(--muted)}
 .dnote.w{color:var(--warn)}
+.dept{border:1px solid var(--line);border-radius:10px;padding:0 12px;margin:0 0 10px}
+.dept>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-size:15px;list-style:none}
+.dept>summary::-webkit-details-marker{display:none}
+.dept>summary span{min-width:0}
+.dept>summary i{font-style:normal;color:var(--accent);font-weight:700;font-size:14px;white-space:nowrap}
+.dept>.chips{margin:0 0 8px}
 .cus{display:flex;gap:6px;margin-top:6px;align-items:center}
 .cus input{font:inherit;font-size:14px;flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);color:var(--ink)}
 .alt{font:inherit;font-size:12px;border:1px dashed var(--info);background:transparent;color:var(--info);border-radius:8px;padding:3px 8px;margin-top:5px;cursor:pointer}
@@ -171,10 +179,14 @@ label.ck{min-height:44px}
 <div data-pane="rv" hidden>
 <section class="card">
   <h2>処方の見直し <small id="rvN"></small></h2>
-  <p class="lead">「病名」タブに入れた薬（読み取った処方）から、併用禁忌・重複・腎機能・高齢者・神経内科で注意する薬を拾います。年齢と腎機能は上の患者プロファイルの帯で入れると判定が細かくなります。</p>
+  <p class="lead">「病名」タブに入れた薬（読み取った処方）から、併用禁忌・重複・腎機能・高齢者など全科共通の点と、選んだ科で注意する薬を拾います。年齢・腎機能・妊娠授乳は上の患者プロファイルの帯で入れると判定が細かくなります。</p>
+  <details class="dept" id="deptBox"><summary><span>見直しに使う科：<b id="deptNow"></b></span><i>変える</i></summary>
+    <div class="chips" id="deptChips"></div>
+    <p class="lead" style="margin:0 0 10px">いくつでも選べます。どの科を選んでも、全科共通の見直しは必ず出ます。選んだ科はこの端末に残り、入力クリアでは消えません。</p>
+  </details>
   <div id="rvRes"><div class="empty">「病名」タブか「読み取り」で薬を入れてください。</div></div>
   <div class="bar" style="margin-top:10px"><button type="button" class="btn pri" id="rvCopy">見直しをコピー</button><a class="btn" id="rvRen" href="../ren/" style="text-decoration:none;display:inline-flex;align-items:center">腎機能・用量調整ナビ</a></div>
-  <p class="lead" style="margin:10px 0 0">拾うのは主なものだけです（ルールは作成者のまとめで未照合を含む）。ここに出ないことは「問題がない」ことを意味しません。相互作用・用量の最終確認は添付文書で。</p>
+  <p class="lead" style="margin:10px 0 0">拾うのは主なものだけです（ルールは作成者のまとめで未照合を含む。「照合済」と書いたものは日付の時点の電子添文で確認）。ここに出ないことは「問題がない」ことを意味しません。相互作用・用量の最終確認は添付文書で。</p>
 </section>
 </div>
 
@@ -231,11 +243,13 @@ label.ck{min-height:44px}
     <li>病名はレセプト電算処理の標準病名マスターの表記に寄せていますが、照合はしていません。院内の病名検索で選び直してください。</li>
     <li>投与期間の上限（PPIの胃潰瘍8週など）、用量で適応が違うもの、最適使用推進ガイドラインの要件があるものは「注意」に書いています。</li>
     <li>「審査上認められる事例」は社会保険診療報酬支払基金の審査情報提供事例に基づくもので、適応外使用です。都道府県・保険者で扱いが違うことがあります。</li>
+    <li>見直しのルールは、全科共通（併用禁忌・重複・腎機能・高齢者など）と、科ごとの「注意する薬」に分けています。科ごとの分は、薬ごとに代表の製品1つの電子添文をPMDAで確認し、根拠に節の名前と「照合済」の日付を書きました。<b>「未照合」と書いた部分と、根拠が「添付文書」だけのものは照合していません。</b>同じ成分でも製品や剤形で記載が違うことがあります。</li>
+    <li>貼り薬・塗り薬・点眼・吸入薬は、科ごとのルールでは飲み薬と分けて扱います。</li>
     <li>疑い病名・転帰（治癒・中止）の整理は別に行ってください。</li>
     <li>診療判断・請求の補助です。最終判断は添付文書と院内の医事課の確認で行ってください。</li>
   </ul></div>
   <h3>データの扱い</h3>
-  <p class="lead" style="margin:0">選んだ薬の一覧だけをこの端末に保存します（患者情報は持ちません）。画像と読み取った文字は保存しません。写真の読み取りは端末内の文字認識（Tesseract.js・日本語モデル）で行い、通信はしません（準備のための初回ダウンロードのみ）。</p>
+  <p class="lead" style="margin:0">選んだ薬の一覧と、見直しに使う科だけをこの端末に保存します（患者情報は持ちません）。画像と読み取った文字は保存しません。写真の読み取りは端末内の文字認識（Tesseract.js・日本語モデル）で行い、通信はしません（準備のための初回ダウンロードのみ）。</p>
 </section>
 <section class="card">
   <h2>出典</h2>
@@ -258,6 +272,8 @@ label.ck{min-height:44px}
 var DRUGS=__DATA__;
 var MASTER=__MASTER__;
 var REVIEW=__REVIEW__;
+var DEPTS=__DEPTS__;
+var TDS=__TDS__;
 </script>
 <script>
 const APP_VER="__VERSION__";
@@ -270,6 +286,19 @@ function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){fo
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on");},2200);}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+/* ---------- 見直しに使う科（このアプリだけの設定。入力クリアでは消さないので、薬の一覧とは別のキー） ---------- */
+var DKEY="byomei-dept",DP=[0];
+try{var dv=JSON.parse(localStorage.getItem(DKEY)||"null");if(Array.isArray(dv))DP=dv.map(function(n){return DEPTS.indexOf(n);}).filter(function(i){return i>=0;}).sort(function(a,b){return a-b;});}catch(e){}
+function saveDept(){try{localStorage.setItem(DKEY,JSON.stringify(DP.map(function(i){return DEPTS[i];})));}catch(e){}}
+function deptOn(i){return DP.indexOf(i)>=0;}
+function deptLabel(){return DP.length?DP.map(function(i){return DEPTS[i];}).join("、"):"全科共通だけ";}
+function renderDept(){
+  $("deptNow").textContent=deptLabel();
+  $("deptChips").innerHTML=DEPTS.map(function(n,i){return '<button type="button" class="chip" data-dept="'+i+'" aria-pressed="'+deptOn(i)+'">'+esc(n)+'</button>';}).join("");
+}
+/* 注意の文。科の印（nk）が付いたものは、その科を選んでいるときだけ出す */
+function noteOf(d){return d.nt&&(d.nk==null||deptOn(d.nk))?d.nt:"";}
 
 /* ---------- 正規化 ---------- */
 function norm(s){
@@ -334,7 +363,7 @@ function addDrug(id,silent){
   if(!BYID[id]&&MIDX[id]!=null)mdrug(MIDX[id]);
   var d=BYID[id];if(!d)return false;
   if(findSel(id)>=0){if(!silent)toast("すでに入っています");return false;}
-  S.sel.push({id:id,on:d.dz.length?[0]:[],cus:[]});save();if(!silent)toast(d.g+" を追加");return true;
+  S.sel.push({id:id,on:d.dz.length&&(d.nk==null||deptOn(d.nk))?[0]:[],cus:[]});save();if(!silent)toast(d.g+" を追加");return true;
 }
 function dname(d){return d.g+(d.b.length?"（"+d.b.slice(0,2).join("・")+"）":"");}
 function renderSel(){
@@ -352,7 +381,7 @@ function renderSel(){
     else h+='<button type="button" class="alt" data-copen="'+k+'">＋病名を手で足す</button>';
     var tx=s.on.map(function(j){return d.dz[j]&&d.dz[j].t;}).filter(Boolean);
     if(tx.length)h+='<div class="dnote">適応：'+esc(tx.join(" ／ "))+'</div>';
-    if(d.nt)h+='<div class="dnote w">⚠ '+esc(d.nt)+'</div>';
+    if(noteOf(d))h+='<div class="dnote w">⚠ '+esc(noteOf(d))+'</div>';
     if(d.sib&&d.sib.length)d.sib.forEach(function(sid){var o=BYID[sid];if(o)h+='<button type="button" class="alt" data-swap="'+k+'" data-to="'+esc(sid)+'">別の製剤に替える：'+esc(o.g)+'</button> ';});
     h+='</div>';
   });
@@ -367,7 +396,7 @@ function collect(){
       if(!map[z.n]){map[z.n]=[];order.push(z.n);}
       var g=d.g.replace(/（[^）]*）/g,"");if(map[z.n].indexOf(g)<0)map[z.n].push(g);});
     (s.cus||[]).forEach(function(n){if(!map[n]){map[n]=[];order.push(n);}var g=d.g.replace(/（[^）]*）/g,"");if(map[n].indexOf(g)<0)map[n].push(g);});
-    if(d.nt&&!d.unc)notes.push([d.g.replace(/（[^）]*）/g,""),d.nt]);
+    if(noteOf(d)&&!d.unc)notes.push([d.g.replace(/（[^）]*）/g,""),noteOf(d)]);
   });
   return {map:map,order:order,notes:notes};
 }
@@ -380,7 +409,7 @@ function renderRes(){
     h='<div class="big">登録する病名 '+c.order.length+'件（'+S.sel.length+'剤から）</div><ul>';
     c.order.forEach(function(n){h+='<li><b>'+esc(n)+'</b> <small>← '+esc(c.map[n].join("、"))+'</small></li>';});
     h+='</ul>';
-    if(noDz.length)h+='<div class="dnote w">病名が未選択（辞書にない薬は手で入れる）：'+esc(noDz.join("、"))+'</div>';
+    if(noDz.length)h+='<div class="dnote w">病名が未選択（候補を押して選ぶ。辞書にない薬は手で入れる）：'+esc(noDz.join("、"))+'</div>';
     var RV=renderReview();
     try{window.wcSum&&wcSum.set((RV.nc?"併用禁忌など "+RV.nc+"件｜":"")+"病名 "+c.order.length+"件："+c.order.slice(0,5).join("、")+(c.order.length>5?" ほか":"")+(RV.n?"｜見直し "+RV.n+"件":""),{tone:RV.nc?"crit":(noDz.length||RV.n)?"warn":"ok",pill:S.sel.length+"剤"});}catch(e){}
   }
@@ -390,20 +419,14 @@ function renderRes(){
   $("withDrug").checked=S.withDrug;$("withNote").checked=S.withNote;
   renderList();
 }
-function copyStr(t){
-  var done=function(){toast("コピーしました");};
-  var fb=function(){try{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done();}catch(x){toast("コピーできませんでした");}};
-  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb();}catch(e){fb();}
-}
+function copyStr(t,btn){WardCopy.copy(t,{button:btn});}
 function copyText(){
   var c=collect();if(!c.order.length){toast("病名がまだありません");return;}
   var t="【病名候補】\n"+c.order.map(function(n){return "・"+n+(S.withDrug?"（"+c.map[n].join("、")+"）":"");}).join("\n");
   var nd=S.sel.filter(function(s){return !s.on.length&&!(s.cus&&s.cus.length);}).map(function(s){var d=BYID[s.id];return "・"+d.g+"（"+d.c.replace("（辞書外）","")+"）";});
   if(nd.length)t+="\n【病名未選択の薬】\n"+nd.join("\n");
   if(S.withNote&&c.notes.length)t+="\n【確認】\n"+c.notes.map(function(x){return "・"+x[0]+"："+x[1];}).join("\n");
-  var done=function(){toast("コピーしました");};
-  var fb=function(){try{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done();}catch(x){toast("コピーできませんでした");}};
-  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb();}catch(e){fb();}
+  copyStr(t,$("copyBtn"));
 }
 
 /* ---------- 処方の見直し ---------- */
@@ -421,19 +444,34 @@ function hit(tok,d){
 }
 function prof(){try{return (window.WardProfile&&WardProfile.get())||{};}catch(e){return {};}}
 var RLV={"lt60":["30-59","15-29","lt15"],"lt30":["15-29","lt15"],"lt15":["lt15"]};
+function isTDS(d){return !!d.s||TDS.some(function(t){return norm(d.g).indexOf(norm(t))===0;});}
+function isOut(d){return (d.v==="外"||(d.unc&&/^m:.*\|外$/.test(d.id)))&&!isTDS(d);}
+function isLocal(d){return !!d.x||isOut(d);}
+/* 妊娠・授乳のルール：患者プロファイルで当てはまらないと分かれば出さず、当てはまれば赤にする */
+function condOf(c,p){
+  if(!c)return {};
+  if(p.sex==="m"||p.age==="65-74"||p.age==="ge75"||p.preg==="none")return null;
+  if(c==="preg")return p.preg==="preg"?{l:"crit"}:{h:p.preg==="lact"?"":"（妊娠中・妊娠の可能性がある場合）"};
+  return p.preg==="lact"?{l:"crit"}:p.preg==="preg"?null:{h:"（授乳中の場合）"};
+}
 function review(){
-  var ds=S.sel.map(function(s){return BYID[s.id];}).filter(function(d){return d&&d.v!=="外"&&!(d.unc&&/^m:.*\|外$/.test(d.id));});
+  /* ds：飲み薬・注射・全身に効かせる貼り薬。lo：局所に使う薬（貼り薬・塗り薬・点眼・吸入）。科ごとのルールでは両方を分けて使う */
+  var all=S.sel.map(function(s){return BYID[s.id];}).filter(Boolean);
+  var ds=all.filter(function(d){return !isOut(d);}),lo=all.filter(isLocal),sys=ds.filter(function(d){return !d.x;});
   var p=prof(),out=[],exs=[];
   function who(list){return list.map(function(d){return d.g.replace(/（[^）]*）/g,"");});}
   REVIEW.forEach(function(r){
-    var A=r.m[0];
-    var inA=ds.filter(function(d){return A.some(function(t){return hit(t,d);});});
+    var A=r.m[0],pool=ds,cat="all",co=condOf(r.c,p);
+    if(r.k){var kk=r.k.filter(deptOn);if(!kk.length)return;cat="k"+kk[0];if(r.k[0]!==0)pool=sys;}
+    if(!co)return;
+    if(r.t==="loc")pool=lo;
+    var inA=pool.filter(function(d){return A.some(function(t){return hit(t,d);});});
     if(r.t==="ex"){inA.forEach(function(d){exs.push([r.h,d.g.replace(/（[^）]*）/g,"")]);});return;}
     if(!inA.length)return;
-    if(r.t==="dup"){if(inA.length>=2)out.push({c:"dup",l:r.l,h:r.h,d:who(inA),s:r.s,r:r.r});return;}
-    if(r.t==="pair"){var B=r.m[1],inB=ds.filter(function(d){return B.some(function(t){return hit(t,d);})&&inA.indexOf(d)<0;});
-      if(inB.length)out.push({c:r.l==="crit"?"crit":"pair",l:r.l,h:r.h,d:who(inA).concat(["×"],who(inB)),s:r.s,r:r.r});return;}
-    if(r.t==="one"){out.push({c:"neuro",l:r.l,h:r.h,d:who(inA),s:r.s,r:r.r});return;}
+    if(r.t==="dup"){if(inA.length>=2)out.push({c:r.k?cat:"dup",l:r.l,h:r.h,d:who(inA),s:r.s,r:r.r});return;}
+    if(r.t==="pair"){var B=r.m[1],inB=pool.filter(function(d){return B.some(function(t){return hit(t,d);})&&inA.indexOf(d)<0;});
+      if(inB.length)out.push({c:r.l==="crit"?"crit":r.k?cat:"pair",l:r.l,h:r.h,d:who(inA).concat(["×"],who(inB)),s:r.s,r:r.r});return;}
+    if(r.t==="one"||r.t==="loc"){out.push({c:cat,l:co.l||r.l,h:r.h+(co.h||""),d:who(inA),s:r.s,r:r.r});return;}
     if(r.t==="old"){if(p.age==="lt65")return;var sure=p.age==="ge75"||p.age==="65-74";
       out.push({c:"old",l:sure?r.l:"info",h:r.h+(sure?"":"（高齢者の場合）"),d:who(inA),s:r.s,r:r.r});return;}
     if(r.t.indexOf("renal:")===0){var th=r.t.slice(6);
@@ -442,11 +480,11 @@ function review(){
   });
   return {items:out,ex:exs,p:p};
 }
-var RVCAT=[["crit","併用禁忌・重大"],["pair","注意する組み合わせ"],["dup","同じ働きの薬の重複"],["renal","腎機能"],["neuro","神経内科で注意する薬"],["old","高齢者で特に慎重に投与する薬（STOPP-J）"]];
+function rvCat(){return [["crit","併用禁忌・重大"],["pair","注意する組み合わせ"],["dup","同じ働きの薬の重複"],["renal","腎機能"],["all","どの科でも注意する薬"]].concat(DP.map(function(i){return ["k"+i,DEPTS[i]+"で注意する薬"];}),[["old","高齢者で特に慎重に投与する薬（STOPP-J）"]]);}
 function renderReview(){
   var R=review(),h="",n=0,nc=0;
   if(!S.sel.length){$("rvRes").innerHTML='<div class="empty">「病名」タブか「読み取り」で薬を入れてください。</div>';$("rvN").textContent="";return R;}
-  RVCAT.forEach(function(c){
+  rvCat().forEach(function(c){
     var it=R.items.filter(function(x){return x.c===c[0];});if(!it.length)return;
     h+='<div class="rvh">'+esc(c[1])+'（'+it.length+'）</div>';
     it.forEach(function(x){n++;if(x.l==="crit")nc++;
@@ -455,13 +493,13 @@ function renderReview(){
   if(!n)h+='<div class="empty">登録しているルールに当たる点はありませんでした。</div>';
   if(R.ex.length&&!FILE){h+='<div class="rvh">患者さんへの説明用紙（神経疾患 説明用紙）</div>';
     var seen={};R.ex.forEach(function(x){if(seen[x[0]])return;seen[x[0]]=1;h+='<a class="exl" href="../setsumei/#'+encodeURIComponent(x[0])+'">'+esc(x[1])+' の説明用紙 ›</a>';});}
-  var pr=R.p;h='<p class="lead" style="margin:0 0 4px">判定に使った患者プロファイル：年齢 '+(pr.age?({"lt65":"65歳未満","65-74":"65〜74歳","ge75":"75歳以上"}[pr.age]||pr.age):"未入力")+'／腎機能 '+(pr.renal?({"ge60":"eGFR 60以上","30-59":"30〜59","15-29":"15〜29","lt15":"15未満・透析"}[pr.renal]):"未入力")+'</p>'+h;
+  var pr=R.p;h='<p class="lead" style="margin:0 0 4px">判定に使った患者プロファイル：年齢 '+(pr.age?({"lt65":"65歳未満","65-74":"65〜74歳","ge75":"75歳以上"}[pr.age]||pr.age):"未入力")+'／腎機能 '+(pr.renal?({"ge60":"eGFR 60以上","30-59":"30〜59","15-29":"15〜29","lt15":"15未満・透析"}[pr.renal]):"未入力")+(DP.indexOf(DEPTS.indexOf("産婦人科"))>=0?'／妊娠・授乳 '+(pr.sex==="m"?"男性":pr.preg?({"none":"なし","preg":"妊娠中","lact":"授乳中"}[pr.preg]):"未入力"):"")+'</p>'+h;
   $("rvRes").innerHTML=h;$("rvN").textContent=n?n+"件":"";
   R.n=n;R.nc=nc;return R;
 }
 function reviewText(){
-  var R=review(),t="【処方の見直し】";
-  RVCAT.forEach(function(c){var it=R.items.filter(function(x){return x.c===c[0];});if(!it.length)return;
+  var R=review(),t="【処方の見直し】"+(DP.length===1&&DP[0]===0?"":"（"+deptLabel()+"）");
+  rvCat().forEach(function(c){var it=R.items.filter(function(x){return x.c===c[0];});if(!it.length)return;
     t+="\n＜"+c[1]+"＞";it.forEach(function(x){t+="\n・"+x.h+"："+x.d.join("、").replace(/、×、/g," × ")+"。"+x.s;});});
   if(!R.items.length)t+="\n（登録しているルールに当たる点なし）";
   return t;
@@ -475,7 +513,7 @@ function renderList(){
   co.forEach(function(c){
     h+='<details class="cat"'+(openAll?" open":"")+'><summary>'+esc(c)+'（'+cats[c].length+'）</summary>';
     cats[c].forEach(function(d){var inSel=findSel(d.id)>=0;
-      h+='<div class="row"><div class="a"><b>'+esc(d.g)+'</b> <em>'+esc(d.b.join("・"))+'</em><span class="dz">'+esc(d.dz.map(function(z){return z.n;}).join("／"))+'</span>'+(d.nt?'<span class="nt">⚠ '+esc(d.nt)+'</span>':"")+'</div><button type="button" data-add="'+esc(d.id)+'"'+(inSel?" disabled":"")+'>'+(inSel?"済":"追加")+'</button></div>';});
+      h+='<div class="row"><div class="a"><b>'+esc(d.g)+'</b> <em>'+esc(d.b.join("・"))+'</em><span class="dz">'+esc(d.dz.map(function(z){return z.n;}).join("／"))+'</span>'+(noteOf(d)?'<span class="nt">⚠ '+esc(noteOf(d))+'</span>':"")+'</div><button type="button" data-add="'+esc(d.id)+'"'+(inSel?" disabled":"")+'>'+(inSel?"済":"追加")+'</button></div>';});
     h+='</details>';
   });
   $("catList").innerHTML=h||'<div class="empty">該当なし</div>';
@@ -678,13 +716,15 @@ $("addHits").addEventListener("click",function(){
 });
 $("clrSel").addEventListener("click",function(){if(!S.sel.length)return;if(!confirm("選んだ薬をすべて外しますか？"))return;S.sel=[];save();renderSel();});
 $("copyBtn").addEventListener("click",copyText);
-$("rvCopy").addEventListener("click",function(){copyStr(reviewText());});
+$("rvCopy").addEventListener("click",function(){copyStr(reviewText(),$("rvCopy"));});
 if(FILE){$("rvRen").hidden=true;}
 try{if(window.WardProfile)WardProfile.onChange(function(){renderRes();});}catch(e){}
 window.addEventListener("load",function(){try{if(window.WardProfile)WardProfile.onChange(function(){renderRes();});}catch(e){}renderRes();});
 document.addEventListener("click",function(e){
   var t=e.target.closest("button,[data-tab]");if(!t)return;
   if(t.dataset.tab&&t.closest("nav.tabs")){setTab(t.dataset.tab);return;}
+  if(t.dataset.dept!=null){var di=+t.dataset.dept,dq=DP.indexOf(di);if(dq>=0)DP.splice(dq,1);else{DP.push(di);DP.sort(function(a,b){return a-b;});}
+    saveDept();renderDept();renderSel();var db=document.querySelector('[data-dept="'+di+'"]');if(db)db.focus();return;}
   if(t.dataset.add){addDrug(t.dataset.add);$("q").value="";$("sug").innerHTML="";renderSel();return;}
   if(t.dataset.cadd!=null){var k2=+t.dataset.cadd,inp=document.querySelector('[data-cin="'+k2+'"]'),v=(inp&&inp.value||"").trim();if(!v){toast("病名を入れてください");return;}if(S.sel[k2].cus.indexOf(v)<0)S.sel[k2].cus.push(v);save();renderSel();return;}
   if(t.dataset.copen!=null){S.sel[+t.dataset.copen].copen=1;renderSel();var ip=document.querySelector('[data-cin="'+t.dataset.copen+'"]');if(ip)ip.focus();return;}
@@ -706,8 +746,8 @@ load();
 if(!canOCR){$("ocrCard").hidden=true;$("ocrNo").hidden=false;}
 if(EMB){$("prepOcr").hidden=true;$("ocrStat").textContent="このファイルに文字認識の部品が入っています（通信なしで読み取れます）。初回の読み取りは準備に数秒かかります。";}
 $("nAll").textContent=DRUGS.length+"件";$("nVer").textContent=DRUGS.length;$("nM").textContent=MASTER.i.length;
-setTab(S.tab||"rx");renderSel();
-window.__byomei={match:matchText,search:search,norm:norm,state:S};
+renderDept();setTab(S.tab||"rx");renderSel();
+window.__byomei={match:matchText,search:search,norm:norm,state:S,review:review};
 })();
 </script>
 <script>

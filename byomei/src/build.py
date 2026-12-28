@@ -113,23 +113,58 @@ YJS = {}
 for m in MI:
     for i in m[3]: YJS.setdefault(i, set()).add(m[1])
 VAR = {c[0]: c[2] for c in CUR}
+# 局所に使う薬（貼り薬・塗り薬・点眼・点鼻・吸入）の印 x。科ごとのルールで、飲み薬と取り違えないために使う。
+# 貼り薬でも全身に効かせるもの（TDS）は局所にしない（template.html の TDS にも同じものを渡す）
+TDS = ["ロチゴチン", "リバスチグミン", "ドネペジル", "フェンタニル", "ブプレノルフィン", "ビソプロロール", "オキシブチニン", "ニトログリセリン",
+       "硝酸イソソルビド", "ツロブテロール", "ブロナンセリン", "グラニセトロン", "エメダスチン", "エストラジオール", "ニコチン"]
+LOCAL = re.compile(r"（(点眼|点鼻|外用|口腔用|吸入|含嗽|貼付)[^）]*）")
+KINDS = {}
+for m in MI:
+    for i in m[3]: KINDS.setdefault(i, set()).add(m[2])
 for d in drugs:
     d["v"] = VAR[d["id"]]; d["y"] = sorted(YJS.get(d["id"], []))
+    if any(d["g"].startswith(s) for s in TDS): d["s"] = 1
+    elif LOCAL.search(d["g"]) or KINDS.get(d["id"], {d["v"]}) == {"外"}: d["x"] = 1
 # ---- 処方の見直しルール（review.txt） ----
+# 科の名前は、かかりつけ検索（referral/src/build.py の GROUPS）と同じ呼び方にする
+DEPTS = ["脳神経内科", "脳神経外科", "循環器", "呼吸器", "消化器・肛門", "糖尿病・内分泌", "腎臓・透析", "泌尿器科", "外科", "整形外科", "眼科", "産婦人科"]
+ref = os.path.join(ROOT, "referral", "src", "build.py")
+if os.path.exists(ref):
+    gsrc = open(ref, encoding="utf-8").read()
+    for x in DEPTS: assert '("%s",' % x in gsrc, "かかりつけ検索に無い科の名前：" + x
+for d in drugs:
+    m = re.match(r"〔([^〕]+)〕(.*)$", d.get("nt", ""))
+    if m:
+        assert m.group(1) in DEPTS, "drugs.txt の科の名前：" + m.group(1)
+        d["nk"], d["nt"] = DEPTS.index(m.group(1)), m.group(2)
 REVIEW = []
 for ln, line in enumerate(open(os.path.join(HERE, "review.txt"), encoding="utf-8"), 1):
     line = line.rstrip("\n")
     if not line.strip() or line.startswith("#"): continue
     f = line.split("|")
-    while len(f) < 6: f.append("")
-    typ, lvl, ttl, mem, msg, src = [x.strip() for x in f[:6]]
+    while len(f) < 8: f.append("")
+    typ, lvl, ttl, mem, msg, src, dep, cond = [x.strip() for x in f[:8]]
+    assert lvl in ("crit", "warn", "info", "-") and cond in ("", "preg", "lact"), "review line %d" % ln
     if typ == "pair":
         a, b = mem.split(">>")
         mem = [[t.strip() for t in a.split(",") if t.strip()], [t.strip() for t in b.split(",") if t.strip()]]
     else:
         mem = [[t.strip() for t in mem.split(",") if t.strip()]]
-    REVIEW.append({"t": typ, "l": lvl, "h": ttl, "m": mem, "s": msg, "r": src})
-print("review rules:", len(REVIEW))
+    ru = {"t": typ, "l": lvl, "h": ttl, "m": mem, "s": msg, "r": src}
+    if dep:
+        ks = [x.strip() for x in dep.split(",")]
+        for x in ks: assert x in DEPTS, "review line %d：科の名前 %s" % (ln, x)
+        ru["k"] = [DEPTS.index(x) for x in ks]
+        for grp in mem:
+            assert len(set(grp)) == len(grp), "review line %d：対象の重なり %s" % (ln, [t for t in grp if grp.count(t) > 1])
+            for tok in grp:
+                if not any(any(NF(c).startswith(NF(tok)) for c in re.sub(r"（[^）]*）", "", g).split("・"))
+                           for g in [d["g"] for d in drugs] + [m[0] for m in MI]):
+                    print("  注意：辞書にも品目リストにも無い対象（line %d）：%s" % (ln, tok))
+    if cond: ru["c"] = cond
+    REVIEW.append(ru)
+print("review rules:", len(REVIEW), "（うち科ごと", sum(1 for x in REVIEW if x.get("k")), "）")
+for i, x in enumerate(DEPTS): print("  ", x, sum(1 for y in REVIEW if i in y.get("k", [])))
 
 src = open(os.path.join(ROOT, "iken", "index.html"), encoding="utf-8").read()
 blk = re.search(r"<!-- wc-sum:start.*?<!-- wc-clear:end -->", src, re.S).group(0)
@@ -143,6 +178,6 @@ mdata = json.dumps(MASTER, ensure_ascii=False, separators=(",", ":"))
 assert "</script" not in mdata.lower()
 rdata = json.dumps(REVIEW, ensure_ascii=False, separators=(",", ":"))
 data = json.dumps(drugs, ensure_ascii=False, separators=(",", ":"))
-html = tpl.replace("__REVIEW__", rdata).replace("__MASTER__", mdata).replace("__DATA__", data).replace("__VERSION__", VERSION).replace("__WCBLOCKS__", blk)
+html = tpl.replace("__DEPTS__", json.dumps(DEPTS, ensure_ascii=False)).replace("__TDS__", json.dumps(TDS, ensure_ascii=False)).replace("__REVIEW__", rdata).replace("__MASTER__", mdata).replace("__DATA__", data).replace("__VERSION__", VERSION).replace("__WCBLOCKS__", blk)
 open(os.path.join(APP, "index.html"), "w", encoding="utf-8").write(html)
 print("byomei/index.html", len(html), "bytes,", len(drugs), "drugs, version", VERSION)
