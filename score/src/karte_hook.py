@@ -22,8 +22,10 @@ def hook(html, app):
     st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
     qp = os.environ.get("SCORE_QTEXT")
     if qp:
-        raw = from_karte(qp) if qp.lower().endswith((".html", ".htm")) else json.load(open(qp, encoding="utf-8"))
-        plain = st.normalize(raw, os.path.dirname(os.path.abspath(qp)))  # 雛形の形（items が並び）でもよい
+        if qp.lower().endswith((".html", ".htm")):
+            plain = from_karte(qp)  # そろえ済みの形なので、そのまま使う（図も落とさない）
+        else:
+            plain = st.normalize(json.load(open(qp, encoding="utf-8")), os.path.dirname(os.path.abspath(qp)))  # 雛形の形（items が並び）でもよい
         src = "SCORE_QTEXT"
     elif os.environ.get("SCORE_PASS") or os.environ.get("SCORE_KEYFILE"):
         enc = st.read_enc(html)

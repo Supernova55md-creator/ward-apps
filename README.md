@@ -186,7 +186,7 @@ ward-apps/
   4. 確かめ：`SCORE_PASS='…' python3 score/tools/scoretext.py decrypt /tmp/check.json` で復号でき、確かめたら /tmp/check.json は消す。`git diff score/index.html` が qenc の1行（暗号文）だけで、平文が出ていないこと。
   5. APP_VER・wc-log・sw.js の VERSION を上げて commit・push（暗号文だけが入る。平文 JSON は commit しない）。
   6. 残りの6尺度（DASC-21・NPI-Q・NMSQ・WOQ-9・RBDSQ-J・SCOPA-AUT）も足すときは `score/src/qtext-template.json`（辞書の形）を同じ手順で埋め、4尺度と1つのファイルにまとめて暗号化する（暗号化のたびに埋め込みは丸ごと置き換わる）。
-- カルテ端末版：`SCORE_QTEXT` には前に作ったカルテ端末版の HTML（設問文を内蔵したもの）も渡せる（2026-12-28〜。鍵もパスフレーズも要らない）。`SCORE_QTEXT=<平文.json> python3 tools/karte.py score <出力先>`（または `SCORE_PASS=… python3 tools/karte.py score …` で埋め込んだ暗号文をビルド時に復号）で、設問文を平文で内蔵した単体HTMLになる（処理は `score/src/karte_hook.py`）。どちらも無ければ暗号文のまま（開いてパスフレーズで表示）。出力は平文を含むので karte-dist/（.gitignore 済み）など、リポジトリの外かコミットしない場所に作る。
+- カルテ端末版：`SCORE_QTEXT` には前に作ったカルテ端末版の HTML（設問文を内蔵したもの）も渡せる（2026-12-28〜。鍵もパスフレーズも要らない。図もそのまま移る）。`SCORE_QTEXT=<平文.json> python3 tools/karte.py score <出力先>`（または `SCORE_PASS=… python3 tools/karte.py score …` で埋め込んだ暗号文をビルド時に復号）で、設問文を平文で内蔵した単体HTMLになる（処理は `score/src/karte_hook.py`）。どちらも無ければ暗号文のまま（開いてパスフレーズで表示）。出力は平文を含むので karte-dist/（.gitignore 済み）など、リポジトリの外かコミットしない場所に作る。
 - パスフレーズはリポジトリ・コード・コミット・Claude との会話に書かない。
 
 ## テスト勉強計画（study/）について
