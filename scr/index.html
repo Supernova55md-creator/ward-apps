@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="開始前検査">
 <title>治療開始前スクリーニング・定期検査ナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-28a","使う科（リウマチ・消化器・皮膚科など）から薬を選べるように。薬を60項目追加、適応ごとの用量・効果判定と投与日も表示"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","コピーのボタン名を「カルテ用にコピー」に、表記をそろえる（免疫抑制薬・か月）"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-28b","使う科（リウマチ・消化器・皮膚科など）から薬を選べるように。薬を60項目追加、適応ごとの用量・効果判定と投与日も表示"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","コピーのボタン名を「カルテ用にコピー」に、表記をそろえる（免疫抑制薬・か月）"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -193,6 +193,8 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border:1px solid v
 .dzq select{width:100%}
 details.oth{border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-top:12px}
 details.oth>summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:16px}
+details.oth>summary::before{content:"▶";font-size:12px;margin-right:6px;color:var(--accent)}
+details.oth[open]>summary::before{content:"▼"}
 details.oth[open]{padding-bottom:10px}
 table.tb tr.cur td{background:var(--accent-soft)}
 </style>
@@ -351,7 +353,7 @@ table.tb tr.cur td{background:var(--accent-soft)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const MODE=(location.protocol==="file:")?"karte":"pwa";
-const APP_VER="ver2_2026-12-28a";
+const APP_VER="ver2_2026-12-28b";
 const KEY="scr-nav-v1";
 
 /* ---------- 開始前チェックの項目（併用時はキーでまとめる） ---------- */
@@ -640,7 +642,7 @@ const LVN="投与中は生ワクチンを接種しない（電子添文）";
 const Z=(n,d,u,e,x)=>Object.assign({n,d,u,e:e||null},x||{});
 const cxrY=()=>m("cxr",[365],365,"結核：胸部X線などを定期的に（電子添文に間隔の指定なし。年1回は目安）",1);
 const TNFPRE=["hbv","tb","hf","live","cbc","lft","inact?","hz?","hcv?","bdg?","kl6?"];
-const TNFPN={tb:TBN,cbc:"白血球4,000/mm3以上・リンパ球1,000/mm3以上が望ましい（日本リウマチ学会 TNF阻害薬の手引き）",bdg:"陰性が望ましい（同 手引き、関節リウマチ）",hf:"どちらも禁忌（電子添文）"};
+const TNFPN={tb:TBN,cbc:"白血球4,000/mm3以上・リンパ球1,000/mm3以上が望ましい（日本リウマチ学会 TNF阻害薬の手引き）",bdg:"陰性が望ましい（日本リウマチ学会 TNF阻害薬の手引き）",hf:"どちらも禁忌（電子添文）"};
 const TNFMON=()=>[m("cbc",[28,91],91,"電子添文に指定なし（間隔は目安）",1),m("lft",[28,91],91,"HBVキャリア・既往感染では肝機能とHBVマーカーを追う（間隔は目安）",1),cxrY()];
 const TNFNG="禁忌：重篤な感染症、活動性結核、脱髄疾患（多発性硬化症など）とその既往、うっ血性心不全、過敏症の既往";
 const TNFST=["結核の既感染が疑われる人は、原則として抗結核薬を先に始める","ほかの生物学的製剤・アバタセプト〈オレンシア〉との併用は避ける","乾癬の悪化・新規発現があれば中止を考慮","間質性肺炎の既往では定期的に問診し、咳・発熱・呼吸困難で受診を指示"];
@@ -648,7 +650,7 @@ const TNFINF=["重い感染症では休薬。発熱・持続する咳はすぐ�
 const TNFVAC=[LVN,"妊娠中に使った場合、出生した児の生ワクチンは時期に注意（電子添文）"];
 const JAKPRE=["hbv","tb","cbc","lft","ren","lip","risk","live","preg","hz?","inact?","hcv?","bdg?","kl6?","ck?"];
 const JAKMON=()=>[m("cbc",[28,56,84],91,"好中球・リンパ球・Hb（電子添文は「定期的に」。間隔は目安）",1),m("lft",[28,56,84],91,"トランスアミナーゼ（間隔は目安）",1),m("lip",[84],182,"総・LDL・HDLコレステロール、TG（間隔は目安）",1),cxrY()];
-const JAKPN=x=>({tb:TBN,cbc:x,risk:"65歳以上・喫煙・心血管やVTE・悪性腫瘍の既往は、ほかの薬も検討（日本リウマチ学会 JAK阻害薬の手引き 2025年4月）",hz:"帯状疱疹が多い。開始前の組換えワクチンを検討（同 手引き）"});
+const JAKPN=x=>({tb:TBN,cbc:x,risk:"65歳以上・喫煙・心血管やVTE・悪性腫瘍の既往は、ほかの薬も検討（日本リウマチ学会 JAK阻害薬の手引き 2025年4月）",hz:"帯状疱疹が多い。開始前の組換えワクチンを検討（日本リウマチ学会の手引き）"});
 const JAKINF=["帯状疱疹・肺炎に注意。重い感染症では中断"];
 const JAKCO="生物学的製剤、ほかのJAK阻害薬、強力な免疫抑制薬（タクロリムス〈プログラフ〉、シクロスポリン〈ネオーラル〉、アザチオプリン〈イムラン〉、ミゾリビン〈ブレディニン〉など。局所製剤を除く）とは併用しない";
 const ILPRE=["tb","live","hbv?","cbc?","lft?","inact?"];
@@ -718,8 +720,8 @@ D.push(
  dz:[Z("関節リウマチ",[RH],"15 mgを1日1回（7.5 mg可）"),Z("乾癬性関節炎",[RH,DE],"15 mgを1日1回",w(12)),Z("強直性脊椎炎・X線基準を満たさない体軸性脊椎関節炎",[RH],"15 mgを1日1回",w(16)),Z("巨細胞性動脈炎",[RH],"15 mgを1日1回"),
   Z("アトピー性皮膚炎",[DE],"15 mgを1日1回（30 mg可）",w(12)),Z("円形脱毛症",[DE],"15 mgを1日1回（30 mg可）",w(40)),
   Z("潰瘍性大腸炎",[GI],"導入45 mgを1日1回 8週（効果不十分ならさらに8週）→ 維持15 mg（30 mg可）",w(16)),Z("クローン病",[GI],"導入45 mgを1日1回 12週 → 維持15 mg（30 mg可）",w(24))],
- rn:{"15-29":["warn","高度の腎機能障害：アトピー性皮膚炎・円形脱毛症は15 mgまで、潰瘍性大腸炎・クローン病は導入30 mg・維持15 mgまで"],lt15:["warn","高度の腎機能障害：アトピー性皮膚炎・円形脱毛症は15 mgまで、潰瘍性大腸炎・クローン病は導入30 mg・維持15 mgまで"]},lv:{cpC:["crit","重度の肝機能障害は禁忌"]},
- cau:{stop:["禁忌：重篤な感染症、活動性結核、重度の肝機能障害、好中球1,000/mm3未満、リンパ球500/mm3未満、Hb 8 g/dL未満、妊婦","投与中に同じ値を下回ったら、回復するまで休薬","強いCYP3A4阻害薬（クラリスロマイシン〈クラリス〉、イトラコナゾール〈イトリゾール〉など）を続けて併用するときも同じ量に制限（アトピー性皮膚炎・円形脱毛症15 mg、IBDは導入30 mg・維持15 mgまで）",JAKCO],inf:JAKINF,vac:["投与直前と投与中は生ワクチンを接種しない（電子添文）","避妊：投与中と最終投与後1月経周期"]},ver:"v",lab:"2026年11月 第18版",src:"00072193"},
+ rn:{"15-29":["warn","アトピー性皮膚炎・円形脱毛症は15 mgまで、潰瘍性大腸炎・クローン病は導入30 mg・維持15 mgまで（高度の腎機能障害）"],lt15:["warn","アトピー性皮膚炎・円形脱毛症は15 mgまで、潰瘍性大腸炎・クローン病は導入30 mg・維持15 mgまで（高度の腎機能障害）"]},lv:{cpC:["crit","重度の肝機能障害は禁忌"]},
+ cau:{stop:["禁忌：重篤な感染症、活動性結核、重度の肝機能障害、好中球1,000/mm3未満、リンパ球500/mm3未満、Hb 8 g/dL未満、妊婦","投与中に同じ値を下回ったら、回復するまで休薬","強いCYP3A4阻害薬（クラリスロマイシン〈クラリス〉、イトラコナゾール〈イトリゾール〉など）を続けて併用するときは用量を制限（アトピー性皮膚炎・円形脱毛症15 mg、IBDは導入30 mg・維持15 mgまで）",JAKCO],inf:JAKINF,vac:["投与直前と投与中は生ワクチンを接種しない（電子添文）","避妊：投与中と最終投与後1月経周期"]},ver:"v",lab:"2026年11月 第18版",src:"00072193"},
 {id:"filg",s:"FILG",g:"フィルゴチニブ",b:"ジセレカ錠",grp:["jak"],ap:"ok",ind:"関節リウマチ、潰瘍性大腸炎",hbv:"c",noPreg:1,jak:1,is:1,pre:JAKPRE,
  pn:JAKPN("好中球1,000/mm3未満・リンパ球500/mm3未満・Hb 8 g/dL未満は禁忌"),mon:JAKMON(),
  dz:[Z("関節リウマチ",[RH],"200 mgを1日1回（100 mg可）"),Z("潰瘍性大腸炎",[GI],"導入・維持とも200 mgを1日1回（維持は100 mg可）",w(10,"10週までに反応がなければ中止"))],
@@ -1405,6 +1407,10 @@ function renderSch(){
 /* ---------- 描画：注意 ---------- */
 function dzTab(d){if(!d.dz)return "";const c=dzSel(d),o=dzOpts(d),rest=d.dz.filter(z=>o.indexOf(z)<0);
   return '<p class="kv"><b>適応ごとの用量（成人）と効果判定</b></p><table class="tb"><tr><th>適応</th><th>用量</th><th>効果判定</th></tr>'+o.map(z=>'<tr'+(z===c?' class="cur"':'')+'><td>'+esc(z.n)+'</td><td>'+esc(z.u)+'</td><td>'+(z.e?esc(z.e[1]):'時期の指定なし')+'</td></tr>').join("")+'</table>'+(rest.length?'<p class="fine">ほかの科の適応：'+rest.map(z=>esc(z.n)).join("、")+'</p>':'');}
+/* 腎・肝機能ごとの注意（同じ文は1行にまとめる） */
+function orgLine(d){const N={"30-59":"eGFR 30〜59","15-29":"eGFR 15〜29",lt15:"eGFR 15未満",cpB:"Child-Pugh B",cpC:"Child-Pugh C"},L=[];
+  [d.rn,d.lv].forEach(o=>{if(!o)return;const g={};["30-59","15-29","lt15","cpB","cpC"].forEach(k=>{if(o[k])(g[o[k][1]]=g[o[k][1]]||[]).push(N[k]);});Object.keys(g).forEach(t=>L.push(g[t].join("・")+"："+t));});
+  return L.length?'<p class="kv"><b>腎機能・肝機能</b></p><ul class="pl">'+L.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':"";}
 const srcL=d=>d.src?[].concat(d.src):[],KG=c=>"https://www.kegg.jp/medicus-bin/japic_med?japic_code="+c;
 function srcLine(d){return d.lab?'<p class="fine">照合した電子添文：'+esc(d.lab)+' '+srcL(d).map((c,i)=>'<a href="'+KG(c)+'" target="_blank" rel="noopener">KEGG MEDICUS'+(i?'（'+(i+1)+'）':'')+'</a>').join("・")+'</p>':"";}
 function renderCau(){
@@ -1416,7 +1422,7 @@ function renderCau(){
   if(!ds.length){$("cauBox").innerHTML='<p class="hint">薬を選ぶと出ます。</p>';return;}
   $("cauBox").innerHTML=ds.map(d=>{const c=d.cau||{};
     return '<details class="dr" open><summary>'+esc(d.g)+'（'+esc(d.b)+'）'+(d.ver==="v"?'<span class="tag v">照合</span>':d.ver==="p"?'<span class="tag x">一部照合</span>':d.ver==="n"?'<span class="tag x">手技（電子添文なし・目安）</span>':'<span class="tag u">未照合</span>')+'</summary><p class="kv"><b>適応</b>'+esc(indOf(d))+(d.ap==="off"?' <span class="tag off">適応外</span>':'')+'</p>'+
-      dzTab(d)+(c.stop?'<p class="kv"><b>中止・休薬</b></p><ul class="pl">'+c.stop.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+
+      dzTab(d)+orgLine(d)+(c.stop?'<p class="kv"><b>中止・休薬</b></p><ul class="pl">'+c.stop.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+
       (c.inf?'<p class="kv"><b>感染症時</b></p><ul class="pl">'+c.inf.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+
       (c.vac?'<p class="kv"><b>ワクチン・相互作用</b></p><ul class="pl">'+c.vac.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+srcLine(d)+'</details>';}).join("");
 }
