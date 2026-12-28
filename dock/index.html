@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="人間ドックナビ">
 <title>人間ドックナビ</title>
-<script type="application/json" id="wc-log">[["ver1_2026-12-21b","結果票・カルテのスクリーンショットや貼り付けた文字から値を読み取り、確認してから入力欄に入れる"],["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-28a","最初の画面を「かんたん」に：異常値の項目を選んで値を入れると、受診者に伝えるアドバイスがすぐ出る"],["ver1_2026-12-21b","結果票・カルテのスクリーンショットや貼り付けた文字から値を読み取り、確認してから入力欄に入れる"],["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
 <style>
 :root{
   /* 人間ドック＝青緑。結果の色：ok緑・warn琥珀・crit赤・info青 */
@@ -150,6 +150,26 @@ details.grp>summary .st.ab{color:var(--warn)}
 .ptv .ft,.prt .ft{font-size:.88em;margin-top:12px;border-top:1px solid currentColor;padding-top:4px}
 .ptv .tag,.prt .tag{font-weight:700}
 #print{display:none}
+/* かんたん */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chips button{font:inherit;font-size:16px;font-weight:600;min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.er{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.er:first-child{border-top:0}
+.er .lb{font-weight:700;line-height:1.3}
+.er .lb small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.er .st{grid-column:1/-1;font-size:14px;color:var(--muted);margin-top:-2px}
+.er input,.er select{width:100%;font:inherit;font-size:18px;padding:6px 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);min-height:46px;text-align:right}
+.er select{text-align:left}
+.er input.h,.er select.h{border-color:var(--crit);background:var(--crit-soft)}
+.er input.l{border-color:var(--info);background:var(--info-soft)}
+.er .x{min-height:44px;min-width:44px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer}
+.adv{border-top:1px solid var(--line);padding:10px 0 4px}
+.adv:first-child{border-top:0;padding-top:2px}
+.adv h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
+.adv .act{font-weight:700;margin:4px 0}
+.adv ul{margin:2px 0 4px;padding-left:1.3em}
+.adv .v{font-size:14px;color:var(--muted)}
 /* 画像・文字からの読み取り */
 .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
 .prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
@@ -172,7 +192,7 @@ table.qt td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:t
 table.qt td:first-child{font-weight:600;white-space:nowrap}
 .qtw{overflow-x:auto}
 /* 下部タブ */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);column-gap:4px;padding:4px calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);column-gap:4px;padding:4px calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}
 nav.tabs button{font:inherit;font-size:13px;font-weight:600;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:54px;justify-content:center;cursor:pointer;border-radius:10px}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-soft)}
@@ -200,8 +220,34 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 </header>
 
 <main>
-<!-- ============ 入力 ============ -->
-<section id="t-in" role="tabpanel" aria-label="入力">
+<!-- ============ かんたん ============ -->
+<section id="t-easy" role="tabpanel" aria-label="かんたん">
+  <div class="card">
+    <h2>異常値を入れる</h2>
+    <p class="sm mu" style="margin-top:-2px">基準から外れた項目を押して、今回の値を入れる。入れた項目だけでアドバイスを作る。</p>
+    <div class="seg c2" role="radiogroup" aria-label="性別" style="margin:6px 0 4px">
+      <label><input type="radio" name="sex2" value="m" data-wp="sex" data-wp-v="m"><span>男性</span></label>
+      <label><input type="radio" name="sex2" value="f" data-wp="sex" data-wp-v="f"><span>女性</span></label>
+    </div>
+    <div class="chips" id="eChips"></div>
+    <label class="fld" style="margin-top:6px"><b>ほかの項目</b><select id="eMore"><option value="">項目を選んで足す</option></select></label>
+    <div id="eRows"></div>
+  </div>
+  <div class="card" data-wide="side">
+    <h2>受診者に伝えること</h2>
+    <div id="vEasy" class="verdict"><span class="big"><span class="pill">未入力</span>項目を押して値を入れるとアドバイスが出ます</span></div>
+    <div id="eAdv" style="margin-top:8px"></div>
+    <div class="kc">
+      <button type="button" class="kc-btn" id="eCopyPt" disabled>説明文をコピー</button>
+      <button type="button" class="btn" id="ePrint" disabled>印刷する</button>
+      <button type="button" class="btn" id="eKc" disabled>カルテ用にコピー</button>
+    </div>
+    <p class="sm mu" style="margin-top:6px">再検査の時期・治療中・所見・前回値は「詳しく」タブで入れられる。区分は日本人間ドック・予防医療学会の判定区分（2026年4月改定）を参考にしている（一部は未照合、出典タブ参照）。</p>
+  </div>
+</section>
+
+<!-- ============ 入力（詳しく） ============ -->
+<section id="t-in" role="tabpanel" aria-label="詳しく" hidden>
   <div class="card" data-wide="side">
     <h2>総合判定</h2>
     <div id="vAll" class="verdict"><span class="big"><span class="pill">未入力</span>値を入れると判定が出ます</span></div>
@@ -352,17 +398,18 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 <div id="print"></div>
 
 <nav class="tabs" role="tablist" aria-label="画面">
-  <button type="button" role="tab" data-tab="in" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>入力</button>
+  <button type="button" role="tab" data-tab="easy" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>かんたん</button>
+  <button type="button" role="tab" data-tab="in" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>詳しく</button>
   <button type="button" role="tab" data-tab="res" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h3M4 12h3M4 18h3"/><path d="M10 6h10M10 12h10M10 18h10"/></svg>判定</button>
   <button type="button" role="tab" data-tab="pt" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>受診者へ</button>
-  <button type="button" role="tab" data-tab="ref" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg>総論・出典</button>
+  <button type="button" role="tab" data-tab="ref" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg>出典</button>
 </nav>
 <div id="toast" role="status"></div>
 
 <!--karte-ocr-->
 <script>
 "use strict";
-const APP_VER="ver1_2026-12-21b";
+const APP_VER="ver2_2026-12-28a";
 const KEY="dock-nav-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -645,10 +692,10 @@ const GM={};G.forEach(g=>GM[g.id]=g);
 const TXN={bp:"高血圧",lip:"脂質異常症",dm:"糖尿病",ua:"高尿酸血症"};
 
 /* ---------- 状態 ---------- */
-let st={v:{},age:"",tx:{},rc:"3",tr:false,ov:{},fx:{},ugim:"",cm:"",big:false,only:true,open:{body:1},tab:"in"};
+let st={v:{},age:"",tx:{},rc:"3",tr:false,ov:{},fx:{},ugim:"",cm:"",big:false,only:true,open:{body:1},tab:"easy",easy:[]};
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")st=Object.assign(st,o);}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
-function sex(){const p=WP()&&WP().get&&WP().get();if(p&&p.sex)return p.sex;const r=document.querySelector("input[name=sex]:checked");return r?r.value:null;}
+function sex(){const p=WP()&&WP().get&&WP().get();if(p&&p.sex)return p.sex;const r=document.querySelector("input[name=sex]:checked,input[name=sex2]:checked");return r?r.value:null;}
 
 /* 値（列 0=今回 1=前回 2=前々回）。計算項目は空欄なら計算 */
 function raw(id,c){const a=st.v[id];return a&&a[c]!=null&&a[c]!==""?a[c]:null;}
@@ -735,7 +782,9 @@ function prevStr(id){const b=vstr(id,1);return b!==""?b:"";}
 function unitsOf(g,ab){
   const ids=ab.map(x=>x.it.id);const out=[];const used={};
   const pair=(a,b,lb,u)=>{if(ids.includes(a)||ids.includes(b)){const va=vstr(a,0),vb=vstr(b,0);if(va===""&&vb==="")return;
-    const pa=vstr(a,1),pb=vstr(b,1);out.push({lb,v:(va||"−")+"/"+(vb||"−"),u,pv:(pa||pb)?(pa||"−")+"/"+(pb||"−"):"",c:worst([a,b])});used[a]=used[b]=1;}};
+    const pa=vstr(a,1),pb=vstr(b,1);
+    if(va===""||vb===""){const k=va===""?b:a,it=ITM[k];out.push({lb:it.kn||it.n,v:vstr(k,0),u:it.q?"":it.u,pv:vstr(k,1),c:worst([a,b])});used[a]=used[b]=1;return;}
+    out.push({lb,v:va+"/"+vb,u,pv:(pa||pb)?(pa||"−")+"/"+(pb||"−"):"",c:worst([a,b])});used[a]=used[b]=1;}};
   if(g==="bp")pair("sbp","dbp","血圧","mmHg");
   if(g==="glu")pair("a1c","fpg","HbA1c/空腹時血糖","");
   if(g==="fobt")pair("fobt1","fobt2","便潜血（2日法）","");
@@ -819,6 +868,7 @@ function renderVerdict(){
     sub=rest.join("　");
   }
   v.className=cls;v.innerHTML=`<span class="big"><span class="pill">${esc(pill)}</span>${esc(big)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}`;
+  const ve=$("vEasy");ve.className=cls;ve.innerHTML=all.length?v.innerHTML:`<span class="big"><span class="pill">未入力</span>項目を押して値を入れるとアドバイスが出ます</span>`;
   $("cnt").innerHTML=all.length?`<div class="d"><b>${by.D.length}</b>D 要精検</div><div class="c"><b>${by.C.length}</b>C 要再検</div><div class="b"><b>${by.B.length}</b>B 軽度</div><div><b>${by.A.length}</b>A 異常なし</div>`:"";
   $("kcBtn").disabled=!all.length;
 }
@@ -1007,7 +1057,7 @@ function karteText(){
   if(by.E.length)ev.push("E 治療中："+by.E.map(x=>x.g.n).join("、"));
   if(by.A.length)ev.push(ev.length?"上記以外の入力項目は異常なし":"入力した項目はすべて異常なし");
   const plan=[];
-  by.D.forEach(x=>{plan.push(`${x.g.n}：${x.g.id==="fobt"?"大腸内視鏡":"精査・治療"}を勧奨（${x.g.id==="fobt"?"消化器内科":deptOf(x.g.id).replace("かかりつけ医（内科）","内科")}）`);});
+  by.D.forEach(x=>{plan.push(`${x.g.n}：${x.g.id==="fobt"?"大腸内視鏡":"精査・治療"}を勧奨（${x.g.id==="fobt"?"消化器内科":deptOf(x.g.id).replace("かかりつけ医（内科）","内科").replace(/（/g,"・").replace(/）/g,"")}）`);});
   const cLab=by.C.filter(x=>!x.g.fx).map(x=>x.g.n),cFx=by.C.filter(x=>x.g.fx).map(x=>x.g.n);
   if(cLab.length)plan.push(`${cLab.join("・")}：${rcTxt(false).replace("（次回の人間ドック）","")}に再検、生活指導`);
   if(cFx.length)plan.push(`${cFx.join("・")}：1年後に再検`);
@@ -1225,9 +1275,52 @@ function applyHits(){
   save();renderAll(true);toast(n+"項目を入力欄に入れました。値を確かめてください");
 }
 
+/* ---------- かんたん（異常値だけ入れる） ----------
+   入れた値は詳しい入力と同じ st.v の「今回」に入る。アドバイスは受診者向け説明文と同じ文面から作る。 */
+const EASY=[["血圧",["sbp","dbp"]],["LDL",["ldl"]],["HDL",["hdl"]],["中性脂肪",["tg"]],["non-HDL",["nhdl"]],["HbA1c",["a1c"]],["空腹時血糖",["fpg"]],["尿酸",["ua"]],
+ ["AST",["ast"]],["ALT",["alt"]],["γ-GTP",["ggt"]],["BMI",["bmi"]],["腹囲",["waist"]],["Hb",["hb"]],["白血球",["wbc"]],["血小板",["plt"]],
+ ["Cr",["cr"]],["eGFR",["egfr"]],["尿蛋白",["uprot"]],["尿潜血",["ublood"]],["尿糖",["usug"]],["便潜血",["fobt1","fobt2"]],["CRP",["crp"]],
+ ["1秒率",["f1r","pfev1"]],["%肺活量",["pvc"]],["眼圧",["iopr","iopl"]],["視力",["vr_c","vl_c"]],["HBs抗原",["hbsag"]],["HCV抗体",["hcv"]],["梅毒",["rpr","tpla"]]];
+const EASYIDS=new Set(EASY.flatMap(x=>x[1]));
+function easyIds(){const out=[];(st.easy||[]).forEach(k=>{const e=EASY.find(x=>x[0]===k);(e?e[1]:[k]).forEach(id=>{if(ITM[id]&&!out.includes(id))out.push(id);});});return out;}
+function eRow(id){
+  const it=ITM[id];const r=raw(id,0);const f=finalOf(it);const j=f?f.j:null;
+  const sd=it.q?(it.qn?it.qn[0]:""):stdTxt(fstd(it,sex()),it.u,it);
+  const ctl=it.q?`<select data-eid="${id}" class="${j==="h"?"h":""}" aria-label="${esc(it.n)}">${it.q.map(o=>`<option value="${esc(o)}"${(r||"")===o?" selected":""}>${o===""?"—":esc(o)}</option>`).join("")}</select>`
+    :`<input type="text" inputmode="decimal" data-eid="${id}" class="${j==="h"?"h":j==="l"?"l":""}" value="${r!=null?esc(r):""}" aria-label="${esc(it.n)}" autocomplete="off">`;
+  const stt=eStat(it,f,j);
+  return `<div class="er" data-erow="${id}"><div class="lb">${esc(it.n)}<small>${esc(it.q?"":it.u)}${sd?"　基準 "+esc(sd):""}</small></div>${ctl}<button type="button" class="x" data-edel="${id}" aria-label="${esc(it.n)}を外す">×</button><div class="st" data-est="${id}">${esc(stt)}</div></div>`;
+}
+function eStat(it,f,j){if(!f)return "";if(!f.c)return (f.s&&f.s.nt)||"";
+  return `${fjTxt(it,j)||""}　区分 ${f.c} ${CATS[f.c]}${f.vf==="un"?"（未照合）":f.vf==="prov"?"（暫定）":f.vf==="none"&&f.c!=="A"?"（学会区分なし）":""}`;}
+function renderEasy(full){
+  const sel=new Set(st.easy||[]);
+  if(full){
+    $("eChips").innerHTML=EASY.map(x=>`<button type="button" data-ek="${esc(x[0])}" aria-pressed="${sel.has(x[0])}">${esc(x[0])}</button>`).join("");
+    const used=new Set(easyIds());
+    $("eMore").innerHTML=`<option value="">項目を選んで足す</option>`+IT.filter(i=>!i.info&&!i.calc&&!EASYIDS.has(i.id)&&!used.has(i.id)&&!/^v[rl]_b$|^kw|^sh|^ss/.test(i.id)).map(i=>`<option value="${i.id}">${esc(GM[i.g].n)}：${esc(i.n)}</option>`).join("");
+    const ids=easyIds();
+    $("eRows").innerHTML=ids.length?ids.map(eRow).join(""):`<p class="sm mu" style="margin:8px 0 0">項目を押すと、ここに値を入れる欄が出る。</p>`;
+  }else{
+    easyIds().forEach(id=>{const it=ITM[id],f=finalOf(it),j=f?f.j:null;const el=document.querySelector(`[data-eid="${id}"]`);if(el){el.classList.remove("h","l");if(j==="h")el.classList.add("h");else if(j==="l")el.classList.add("l");}
+      const s=document.querySelector(`[data-est="${id}"]`);if(s)s.textContent=eStat(it,f,j);});
+  }
+  renderEasyAdv();
+}
+function renderEasyAdv(){
+  const {all,by}=summary();const h=[];
+  ["D","C","B","E"].forEach(c=>by[c].forEach(x=>{const g=x.g.id,t=ptText(g,x.s),vl=valLine(g,x.s);
+    h.push(`<div class="adv"><h3><span class="cat ${c}">${c}</span>${esc(x.g.pn)}</h3>${vl?`<div class="v">${esc(vl)}</div>`:""}${t.M.map(m=>`<p>${esc(m)}</p>`).join("")}<p class="act">${esc(actTxt(g,c))}</p>${(c!=="E"&&t.V.length)?`<ul>${t.V.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:""}</div>`);}));
+  if(!h.length&&all.length)h.push(`<p>入れた値はすべて基準内です。</p>`);
+  $("eAdv").innerHTML=h.join("");
+  const on=all.length>0;$("eCopyPt").disabled=!on;$("ePrint").disabled=!on;$("eKc").disabled=!on;
+}
+function doPrint(){const p=$("print");p.innerHTML=`<div class="prt">${ptHTML()}</div>`;p.classList.toggle("large",!!st.big);setTimeout(()=>window.print(),50);}
+
 /* ---------- 全体の再描画 ---------- */
 function renderAll(full){
   if(full)renderGroups();else paintInputs();
+  renderEasy(full);
   renderVerdict();renderRes();renderPt();
   $("trBtn").setAttribute("aria-pressed",st.tr?"true":"false");
   $("onlyAb").setAttribute("aria-pressed",st.only?"true":"false");
@@ -1235,7 +1328,7 @@ function renderAll(full){
   document.querySelectorAll("[data-tx]").forEach(b=>b.setAttribute("aria-pressed",st.tx[b.dataset.tx]?"true":"false"));
 }
 function setTab(t){
-  st.tab=t;["in","res","pt","ref"].forEach(x=>{$("t-"+x).hidden=x!==t;});
+  st.tab=t;["easy","in","res","pt","ref"].forEach(x=>{$("t-"+x).hidden=x!==t;});
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));
   save();
 }
@@ -1255,7 +1348,7 @@ function bind(){
   $("groups").addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.grp")){st.open[d.dataset.g]=d.open?1:0;save();}},true);
   $("age").addEventListener("input",()=>{st.age=$("age").value;save();renderAll(false);});
   $("age").addEventListener("change",()=>{const a=numv(st.age);if(WP()&&a>=18&&a<=110)WP().set({age:a<65?"lt65":a<75?"65-74":"ge75"});});
-  document.addEventListener("change",e=>{if(e.target.name==="sex"){save();renderAll(true);}});
+  document.addEventListener("change",e=>{if(e.target.name==="sex"||e.target.name==="sex2"){const v=e.target.value;document.querySelectorAll(`input[name=sex][value="${v}"],input[name=sex2][value="${v}"]`).forEach(x=>x.checked=true);save();renderAll(true);}});
   document.querySelectorAll("[data-tx]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.tx;st.tx[k]=!st.tx[k];save();renderAll(false);}));
   $("rc").addEventListener("change",()=>{st.rc=$("rc").value;save();renderAll(false);});
   $("trBtn").addEventListener("click",()=>{st.tr=!st.tr;save();renderAll(true);});
@@ -1264,7 +1357,20 @@ function bind(){
   $("resList").addEventListener("change",e=>{const s=e.target.closest("[data-ov]");if(!s)return;const k=s.dataset.ov;if(s.value)st.ov[k]=s.value;else delete st.ov[k];save();renderAll(false);});
   $("cm").addEventListener("input",()=>{st.cm=$("cm").value;save();renderPt();});
   $("bigBtn").addEventListener("click",()=>{st.big=!st.big;save();renderAll(false);});
-  $("printBtn").addEventListener("click",()=>{const p=$("print");p.innerHTML=`<div class="prt">${ptHTML()}</div>`;p.classList.toggle("large",!!st.big);setTimeout(()=>window.print(),50);});
+  $("printBtn").addEventListener("click",doPrint);
+  $("ePrint").addEventListener("click",doPrint);
+  WardCopy.bind($("eCopyPt"),ptPlain,{done:"説明文をコピーしました"});
+  WardCopy.bind($("eKc"),karteText);
+  $("eChips").addEventListener("click",e=>{const b=e.target.closest("[data-ek]");if(!b)return;const k=b.dataset.ek;st.easy=st.easy||[];
+    if(st.easy.includes(k)){st.easy=st.easy.filter(x=>x!==k);const en=EASY.find(x=>x[0]===k);(en?en[1]:[]).forEach(id=>{if(st.v[id])st.v[id][0]="";});}
+    else st.easy.push(k);
+    save();renderAll(true);if(!st.easy.includes(k))return;const en=EASY.find(x=>x[0]===k);const el=en&&document.querySelector(`[data-eid="${en[1][0]}"]`);if(el)try{el.focus({preventScroll:false});}catch(x){}});
+  $("eMore").addEventListener("change",function(){const id=this.value;if(!id)return;st.easy=st.easy||[];if(!st.easy.includes(id))st.easy.push(id);save();renderAll(true);const el=document.querySelector(`[data-eid="${id}"]`);if(el)try{el.focus();}catch(x){}});
+  $("eRows").addEventListener("input",e=>{const el=e.target.closest("[data-eid]");if(!el)return;const id=el.dataset.eid;if(!st.v[id])st.v[id]=["","",""];st.v[id][0]=el.value.trim();save();renderAll(false);});
+  $("eRows").addEventListener("change",e=>{const el=e.target.closest("select[data-eid]");if(!el)return;const id=el.dataset.eid;if(!st.v[id])st.v[id]=["","",""];st.v[id][0]=el.value;save();renderAll(false);});
+  $("eRows").addEventListener("click",e=>{const b=e.target.closest("[data-edel]");if(!b)return;const id=b.dataset.edel;
+    const en=EASY.find(x=>x[1].includes(id));const key=en&&st.easy.includes(en[0])?en[0]:id;const ids=en&&key===en[0]?en[1]:[id];
+    ids.forEach(i=>{if(st.v[i])st.v[i][0]="";});st.easy=st.easy.filter(x=>x!==key);save();renderAll(true);});
   WardCopy.bind($("kcBtn"),karteText);
   WardCopy.bind($("kcPt"),ptPlain,{done:"文章をコピーしました"});
   $("goPt").addEventListener("click",()=>{setTab("pt");window.scrollTo({top:0});});
@@ -1289,7 +1395,7 @@ function bind(){
 
 load();
 $("appVer").textContent=APP_VER;
-renderRef();bind();setTab(st.tab||"in");renderAll(true);
+renderRef();bind();setTab(st.tab||"easy");renderAll(true);
 document.addEventListener("DOMContentLoaded",()=>{
   if(WP()){WP().onChange(()=>setTimeout(()=>renderAll(true),0));}
   renderAll(true);
