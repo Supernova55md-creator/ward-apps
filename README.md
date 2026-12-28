@@ -72,7 +72,7 @@ ward-apps/
 ├─ pd/                   … PD薬剤調整ナビ（今の抗PD薬をタップで入れて LEDD〈Jost 2023〉、絶食・周術期の置き換え〈胃管投与・L-dopa注・ロチゴチン貼付〉、wearing-off・ジスキネジア・幻覚の対処順〈GL2018〉、悪性症候群・DAWS の初期対応）
 ├─ pdadv/                … PD生活アドバイスナビ（電子カルテから出力した NMSQ・MDS-UPDRS Part Ⅰ〜Ⅲ のCSVを読み込み、患者IDで抽出→拾い上げた症状ごとの生活アドバイス用紙〈A4印刷〉とカルテ用メモ。CSVはメモリ上だけで扱い保存しない・氏名は読み飛ばす）
 ├─ ans/                  … 自律神経症状ナビ（便秘・排尿障害・起立性低血圧を神経疾患全般で横断。便秘は型と段階から次の一手、排尿は症状×残尿から初手〈β3作動薬・α1遮断薬・間欠導尿・夜間多尿〉、起立は臥位5分→立位3分から起立性低血圧・ΔHR/ΔSBP・臥位高血圧を判定、横断は飲んでいる薬の分類と症状から抗コリン負荷・起立性低血圧・臥位高血圧などの影響を列挙。検査タブは『自律神経機能検査 第5版』〈日本自律神経学会編〉の起立試験・食後低血圧・排尿排便時失神・排尿/排便機能・MIBG・抗gAChR抗体などを自分の言葉で要約。年齢・性別・腎機能は profile.js、結果は wc-sum、カルテ用コピー）
-├─ score/                … スコア計算ナビ（分類タブ：脳卒中〈mRS・GCS・JCS・ABCD2・CHA2DS2-VASc〈CHADS2 も〉・HAS-BLED・ASPECTS・RoPE〈PASCAL〉・ICH・Hunt and Kosnik・WFNS〉・神経免疫/変性/神経筋〈EDSS 簡易・MG-ADL・QMG・INCAT・ALSFRS-R・Barthel〉・認知症〈MMSE・MoCA-J・HDS-R・CDR・FAB・DASC-21・NPI-Q〉・PD〈Hoehn-Yahr・NMSQ・PDQ-8・WOQ-9・RBDSQ-J・ESS・PDSS-2・SCOPA-AUT〉・内科〈qSOFA・SOFA・A-DROP・CURB-65・Wells DVT/PE・Child-Pugh・MELD-Na・eGFR/CCr・CSRS〈dizzy と同じ配点〉・Padua〉＋資料。一覧＋検索→項目を押す→合計と解釈を上に固定〈未入力は「残り○項目」〉→カルテ用コピー〈6行以内〉。NIHSS・MDS-UPDRS・MMT は nih・updrs・mmt へリンク。profile.js〈年齢・性別・体重・腎・肝・抗血栓〉と連動し、区分が決まる値は書き戻す。権利のある尺度の設問文は暗号化して埋め込み〈下の「score について」〉。wc-sum・wc-clear・karte-copy.js・bar.js〈SELF：スコアを開くと履歴を1段積む〉）
+├─ score/                … スコア計算ナビ（下のタブは「スコア」と「資料」。スコアは科から選ぶ：全科共通・救急と、かかりつけ検索と同じ名前の21科。科と見出しの割り当ては `DEPTS`、1つのスコアを複数の科に載せてよい〈すべてのスコアをどこかの科に入れる〉。☆で一覧の先頭に固定〈並べ替え可〉。固定と科は localStorage `score-set-v1` に持ち、入力クリアで消えない。98種：前からの脳卒中・神経・認知症・PD・内科の43種＋2026-12-28 に各科の55種〈NEWS2・4AT・HEART・AKI・ECOG PS・DIC・PECARN・DAS28 など〉。利用の条件が合わない・分からない尺度は入れず、資料タブ「入れていない尺度」に書く）（一覧＋検索→項目を押す→合計と解釈を上に固定〈未入力は「残り○項目」〉→カルテ用コピー〈6行以内〉。NIHSS・MDS-UPDRS・MMT は nih・updrs・mmt へリンク。profile.js〈年齢・性別・体重・腎・肝・抗血栓〉と連動し、区分が決まる値は書き戻す。権利のある尺度の設問文は暗号化して埋め込み〈下の「score について」〉。wc-sum・wc-clear・karte-copy.js・bar.js〈SELF：スコアを開くと履歴を1段積む〉）
 └─ updrs/                … MDS-UPDRS 評価ツール（各フォルダは dm/ と同じ構成）
 ```
 
@@ -175,6 +175,7 @@ ward-apps/
 - 原典の確認は月2回の定期タスクで行う。
 
 ## スコア計算ナビ（score/）について
+- 新しいスコアを足すとき：`S.push({…})` を足し、`DEPTS` の科に id を入れる。配点は原典・公的資料と照らし、`REF` に出典を書く。`mode` が gain などのとき、選択肢の頭に点が自動で付く（数字・T・I・V で始まる選択肢には付かない）。利用の条件（著作権・翻訳・改変）を先に確かめ、分からないものは入れない。
 - 権利者の使用許諾が要る尺度（MMSE・MoCA-J・DASC-21・NPI-Q・NMSQ・PDQ-8・WOQ-9・RBDSQ-J・ESS・PDSS-2・SCOPA-AUT・Barthel Index の各段階の文）は、**設問文の平文をこのリポジトリに置かない。** 画面の項目名・選択肢は要点を自分の言葉で書いたもので、パスフレーズなしでも採点できる。
 - **鍵ファイル方式（2026-12-16〜）**：`SCORE_KEYFILE=<score-key.json> python3 score/tools/scoretext.py encrypt <平文.json>` で、パスフレーズの代わりに鍵ファイルで暗号化する（鍵ファイルが無ければ作る）。画面は「鍵ファイルを選ぶ」になる。鍵ファイルはこのリポジトリ・院内申請の一式に置かない。カルテ端末版は `SCORE_QTEXT=…` のほか `SCORE_KEYFILE=…` でも作れる。
 - 設問文は `score/index.html` の `<script id="qenc">`（score-qtext:start〜end）に暗号文で埋め込む。形式は lab・ext と同じ AES-256-GCM／PBKDF2-SHA256 60万回。開いた端末でパスフレーズを入れると全文が出る（「この端末で記憶する」で IndexedDB `score-db` に取り出せない鍵を保存）。
@@ -185,7 +186,7 @@ ward-apps/
   4. 確かめ：`SCORE_PASS='…' python3 score/tools/scoretext.py decrypt /tmp/check.json` で復号でき、確かめたら /tmp/check.json は消す。`git diff score/index.html` が qenc の1行（暗号文）だけで、平文が出ていないこと。
   5. APP_VER・wc-log・sw.js の VERSION を上げて commit・push（暗号文だけが入る。平文 JSON は commit しない）。
   6. 残りの6尺度（DASC-21・NPI-Q・NMSQ・WOQ-9・RBDSQ-J・SCOPA-AUT）も足すときは `score/src/qtext-template.json`（辞書の形）を同じ手順で埋め、4尺度と1つのファイルにまとめて暗号化する（暗号化のたびに埋め込みは丸ごと置き換わる）。
-- カルテ端末版：`SCORE_QTEXT=<平文.json> python3 tools/karte.py score <出力先>`（または `SCORE_PASS=… python3 tools/karte.py score …` で埋め込んだ暗号文をビルド時に復号）で、設問文を平文で内蔵した単体HTMLになる（処理は `score/src/karte_hook.py`）。どちらも無ければ暗号文のまま（開いてパスフレーズで表示）。出力は平文を含むので karte-dist/（.gitignore 済み）など、リポジトリの外かコミットしない場所に作る。
+- カルテ端末版：`SCORE_QTEXT` には前に作ったカルテ端末版の HTML（設問文を内蔵したもの）も渡せる（2026-12-28〜。鍵もパスフレーズも要らない）。`SCORE_QTEXT=<平文.json> python3 tools/karte.py score <出力先>`（または `SCORE_PASS=… python3 tools/karte.py score …` で埋め込んだ暗号文をビルド時に復号）で、設問文を平文で内蔵した単体HTMLになる（処理は `score/src/karte_hook.py`）。どちらも無ければ暗号文のまま（開いてパスフレーズで表示）。出力は平文を含むので karte-dist/（.gitignore 済み）など、リポジトリの外かコミットしない場所に作る。
 - パスフレーズはリポジトリ・コード・コミット・Claude との会話に書かない。
 
 ## テスト勉強計画（study/）について

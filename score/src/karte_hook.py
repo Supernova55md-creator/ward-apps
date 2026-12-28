@@ -1,11 +1,19 @@
 """score のカルテ端末版：権利のある尺度の設問文を平文で内蔵する（tools/karte.py が hook(html, app) を呼ぶ）。
 
 平文の入手先（上から順に使う。どちらも無ければ暗号文のまま＝パスフレーズ入力で表示）：
-  1. 環境変数 SCORE_QTEXT … 平文 JSON のパス（リポジトリの外に置いたもの）
+  1. 環境変数 SCORE_QTEXT … 平文 JSON のパス（リポジトリの外に置いたもの）。前に作ったカルテ端末版の .html でもよい（内蔵の設問文をそのまま移す）
   2. 環境変数 SCORE_PASS か SCORE_KEYFILE（鍵ファイル方式、2026-12-16〜）… index.html に埋め込んだ暗号文をビルド時に復号する
 出力（karte-dist/ など）は平文を含むので、公開リポジトリにコミットしない（karte-dist/ は .gitignore 済み）。
 """
-import importlib.util, json, os, sys
+import importlib.util, json, os, re, sys
+
+
+def from_karte(path):
+    """前のカルテ端末版 HTML から window.SCORE_QTEXT={…}; を取り出す"""
+    t = open(path, encoding="utf-8").read()
+    m = re.search(r"window\.SCORE_QTEXT\s*=\s*(?=\{)", t)
+    assert m, "この HTML には設問文が内蔵されていません：" + os.path.basename(path)
+    return json.JSONDecoder().raw_decode(t, m.end())[0]
 
 
 def hook(html, app):
@@ -14,7 +22,8 @@ def hook(html, app):
     st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
     qp = os.environ.get("SCORE_QTEXT")
     if qp:
-        plain = st.normalize(json.load(open(qp, encoding="utf-8")), os.path.dirname(os.path.abspath(qp)))  # 雛形の形（items が並び）でもよい
+        raw = from_karte(qp) if qp.lower().endswith((".html", ".htm")) else json.load(open(qp, encoding="utf-8"))
+        plain = st.normalize(raw, os.path.dirname(os.path.abspath(qp)))  # 雛形の形（items が並び）でもよい
         src = "SCORE_QTEXT"
     elif os.environ.get("SCORE_PASS") or os.environ.get("SCORE_KEYFILE"):
         enc = st.read_enc(html)

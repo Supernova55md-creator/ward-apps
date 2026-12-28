@@ -13,7 +13,7 @@
      を集める。アプリごとに同じ語は最初の1つだけ。
    - setsumei（説明書）は DATA の各項目の題名と読み・キーワードを、そのアプリの #id で開くリンクにする。
    - 出力：{v:1, built:"YYYY-MM-DD", apps:{slug:"名前"}, items:[[slug, タブ番号, 種類, 語, 場面名, 別名?], …]}
-       種類：s=場面 h=見出し d=薬 i=項目（setsumei）。リンクは ../slug/#wq=タブ番号:語（setsumei は #id）。
+       種類：s=場面 h=見出し d=薬 i=項目（setsumei・score）。リンクは ../slug/#wq=タブ番号:語（setsumei・score の項目は #id）。
        患者情報・院内情報は入らない（画面に最初から出ている文字だけ。暗号化データは開かない）。
    - アプリを直したら、ついでにこのスクリプトを回して search-index.json を更新する（sw.js の VERSION も上げる）。 */
 "use strict";
@@ -97,6 +97,10 @@ async function one(ctx, base, app) {
       list.forEach(([id, t, kw]) => { if (id && t) add(-2, "i", t, "#" + id, kw); });
       return { items, errs };
     }
+    if (app.s === "score") { /* スコアは #id で直接開く。タブは資料（1）だけ集める */
+      const list = await page.evaluate(() => (window.SCORES || []).filter((s) => !s.link).map((s) => [s.id, s.ab, s.nm + " " + (s.kw || "")]));
+      list.forEach(([id, t, kw]) => add(-2, "i", t, "#" + id, kw));
+    }
     const labels = await page.evaluate(() => {
       const ls = document.querySelectorAll('[role="tablist"]');
       for (const l of ls) {
@@ -110,6 +114,7 @@ async function one(ctx, base, app) {
     const wq = await page.evaluate(() => (Array.isArray(window.WQ_DRUGS) ? window.WQ_DRUGS : []));
     wq.forEach(([i, g, b]) => { add(i, "d", g, labels[i], b); if (b) add(i, "d", b, labels[i], g); });
     for (const i of order) {
+      if (app.s === "score" && i === 0) continue;
       if (i >= 0) {
         await page.evaluate((i) => {
           const ls = document.querySelectorAll('[role="tablist"]');
