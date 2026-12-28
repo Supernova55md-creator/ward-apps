@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="人間ドックナビ">
 <title>人間ドックナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-28d","少しだけ外れた項目の話し方を項目ごとに追加（アミラーゼ・ALP・LD・ビリルビン・電解質・赤血球の大きさ・白血球の内訳・尿の比重やpHなど）。画面には医師メモ（確かめること）も出る。説明文・印刷には医師メモは入らない"],["ver2_2026-12-28c","所見のチェックに ABI（足関節上腕血圧比）と CAVI を追加"],["ver2_2026-12-28b","かんたん画面に所見のチェックを追加：心電図・腹部エコー・上部内視鏡・胸部X線・眼底・診察の所見を押すと、アドバイスと区分が出る。腹部超音波（肝・胆・膵・脾）と内視鏡の所見を追加"],["ver2_2026-12-28a","最初の画面を「かんたん」に：異常値の項目を選んで値を入れると、受診者に伝えるアドバイスがすぐ出る"],["ver1_2026-12-21b","結果票・カルテのスクリーンショットや貼り付けた文字から値を読み取り、確認してから入力欄に入れる"],["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-28e","大きな外れに「少し高め」と出ないよう、項目ごとに少しの外れの範囲を決めた。Na・K は早めの受診の段階（D）を追加"],["ver2_2026-12-28d","少しだけ外れた項目の話し方を項目ごとに追加（アミラーゼ・ALP・LD・ビリルビン・電解質・赤血球の大きさ・白血球の内訳・尿の比重やpHなど）。画面には医師メモ（確かめること）も出る。説明文・印刷には医師メモは入らない"],["ver2_2026-12-28c","所見のチェックに ABI（足関節上腕血圧比）と CAVI を追加"],["ver2_2026-12-28b","かんたん画面に所見のチェックを追加：心電図・腹部エコー・上部内視鏡・胸部X線・眼底・診察の所見を押すと、アドバイスと区分が出る。腹部超音波（肝・胆・膵・脾）と内視鏡の所見を追加"],["ver2_2026-12-28a","最初の画面を「かんたん」に：異常値の項目を選んで値を入れると、受診者に伝えるアドバイスがすぐ出る"],["ver1_2026-12-21b","結果票・カルテのスクリーンショットや貼り付けた文字から値を読み取り、確認してから入力欄に入れる"],["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
 <style>
 :root{
   /* 人間ドック＝青緑。結果の色：ok緑・warn琥珀・crit赤・info青 */
@@ -374,7 +374,8 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
       <li>受診の勧めは日本人間ドック・予防医療学会の判定区分（2026年4月1日改定）を参考に A〜E を付ける。分野ごとに一番重い区分でまとめる。</li>
       <li>血糖は空腹時血糖と HbA1c の組み合わせ、呼吸機能は1秒率・%1秒量・%肺活量の組み合わせで判定する。</li>
       <li>視力は矯正視力があれば矯正視力、なければ裸眼視力で判定する（未照合）。</li>
-      <li>学会区分のない項目（アミラーゼ・ALP・電解質など）は、結果票の基準から外れれば B、基準の上限の1.5倍を超えるか下限の0.7倍を下回れば C とする（このアプリ独自の目安）。</li>
+      <li>学会区分のない項目は、項目ごとに決めた「少しの外れ」の範囲の中なら B（安心させる文を出す）、範囲の外なら C（もう一度調べる）とする。範囲を決めていない項目は B とし、安心させる文は出さない。範囲はこのアプリ独自の目安（未照合）：Na 133〜147、K 3.5〜5.4、Cl 92〜113、BUN 6〜30、アミラーゼ 195まで、膵アミラーゼ 78まで、ALP 25〜170、LD 333まで、総ビリルビン 2.0まで、ChE 150〜500、A/G比 0.9〜2.5、MCV 76〜105、MCH 24〜35、MCHC 31〜37、好酸球 12%まで、好塩基球 3%まで、単球 15%まで、リンパ球 10〜50%、分葉核球 30〜80%、桿状核球 10%まで、尿pH 4.5〜8.5、尿比重 1.002〜1.030、ウロビリノーゲン（+）まで。総蛋白・アルブミン・血小板は学会区分の B・C を少しの外れ、D を大きな外れとする。</li>
+      <li>Na は 130 未満・150 を超える値、K は 3.0 未満・5.5 以上を「早めに受診」（D）とする（このアプリの目安、未照合）。</li>
       <li>少しだけ外れた項目の受診者への言い方と医師メモ（確かめること）は、一般的な内容を自分の言葉でまとめたもの（数値は未照合）。医師メモは画面だけに出し、説明文・印刷・カルテ用コピーには入れない。</li>
       <li>学会の判定区分表は PDF を直接取得できず、Web 上の読み取り結果を複数回照らし合わせた。読み取りが一致したものを照合済、一致しないものを未照合とした。</li>
       <li>胸部X線・上部消化管・腹部超音波・腎超音波・心電図・眼底・内科診察の区分は所見ごとの目安（暫定）。学会の判定マニュアルとは照合していない。腹部超音波は「腹部超音波検診判定マニュアル」（日本消化器がん検診学会ほか、2021年改訂）の考え方を参考にしたが、大きさによる区分などは照合していない。</li>
@@ -424,7 +425,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 <!--karte-ocr-->
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-28d";
+const APP_VER="ver2_2026-12-28e";
 const KEY="dock-nav-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -793,7 +794,7 @@ function finalOf(it){
   const v=val(it.id,0);if(v==null)return null;
   const s=socOf(it),ov=st.ov[it.id];
   let c=s?s.c:null,vf=s?s.vf:"none",auto=c;
-  if(c==null&&!it.info){const j=fj(it,v,sex());if(j==="n"){c="A";}else if(j){c="B";vf="none";const sd=fstd(it,sex());if(typeof v==="number"&&sd&&((j==="h"&&sd.max!=null&&v>sd.max*1.5)||(j==="l"&&sd.min!=null&&v<sd.min*0.7)))c="C";}auto=c;}
+  if(c==null&&!it.info){const j=fj(it,v,sex());if(j==="n"){c="A";}else if(j){vf="none";const sv=sevOf(it,v,j,null);c=sv==="urg"?"D":sv==="big"?"C":"B";}auto=c;}
   if(txOn(it.g)&&!it.info){c="E";}
   if(ov){c=ov;vf="ov";}
   return {c,vf,auto,s,j:fj(it,v,sex())};
@@ -817,7 +818,8 @@ function groupState(g){
   its.forEach(it=>{const f=finalOf(it);if(!f||!f.c)return;
     if(c==null||ORD[f.c]>ORD[c])c=f.c;
     if(f.c!=="A")ab.push({it,f});});
-  return {c:c||"A",items:its,ab};
+  if(c==null)return null; /* 参考値だけ（Ca・P など判定しない項目）のときは「異常なし」にしない */
+  return {c,items:its,ab};
 }
 function allState(){
   const out=[];G.forEach(g=>{const s=groupState(g.id);if(s)out.push({g,s});});return out;
@@ -1059,9 +1061,25 @@ const IEX={
 };
 /* 群ごとの説明で触れている項目（受診者向けの文は群の文を使い、医師メモだけ足す） */
 const IEXCOV=new Set(["bmi","waist","obes","wt","sbp","dbp","ldl","nhdl","tg","hdl","tc","ua","fpg","a1c","crp","f1r","pfev1","pvc","fobt1","fobt2","vr_b","vl_b","vr_c","vl_c","iopr","iopl","kwr","kwl","shr","shl","ssr","ssl","hb","wbc","ast","alt","ggt","hbsag","hcv","rpr","tpla","uprot","ublood","srbc","usug","swbc","cast","cr","egfr"]);
-/* 大きく外れているか（区分Dか、基準の1.5倍を超える・0.7倍を下回る） */
-function bigOff(it){const f=finalOf(it);if(!f)return false;if(f.c==="D")return true;const v=val(it.id,0),s=fstd(it,sex());if(typeof v!=="number"||!s)return false;
-  if(s.max!=null&&v>s.max*1.5)return true;if(s.min!=null&&v<s.min*0.7)return true;return false;}
+/* 「少しの外れ」の範囲（このアプリの目安・未照合）。l〜h の中なら少しの外れ（区分B、安心させる文）、外なら区分C、
+   ul以下・uh以上は早めの受診（区分D）。soc:1 は学会区分を使う項目（B・Cを少し、Dを大きく）。nr:1 は安心させる文を持たない項目。
+   範囲を決めていない項目は、安心させる文を出さない。 */
+const MILD={amy:{l:0,h:195},pamy:{l:0,h:78},alp:{l:25,h:170},ld:{l:0,h:333},tbil:{h:2.0},che:{l:150,h:500},
+ tp:{soc:1},alb:{soc:1},plt:{soc:1},ag:{l:0.9,h:2.5},mcv:{l:76,h:105},mch:{l:24,h:35},mchc:{l:31,h:37},
+ eo:{l:0,h:12},baso:{l:0,h:3},mono:{l:0,h:15},lym:{l:10,h:50},seg:{l:30,h:80},band:{l:0,h:10},
+ na:{l:133,h:147,ul:129,uh:151},k:{l:3.5,h:5.4,ul:2.9,uh:5.5},cl:{l:92,h:113},bun:{l:6,h:30},
+ uph:{l:4.5,h:8.5},usg:{l:1.002,h:1.030},uro:{q:["+"]},fat:{h:35},m2bp:{nr:1}};
+const URGTXT={na:"このアプリでは 130 未満・150 を超える値を早めの受診の目安にしている（未照合）。",k:"このアプリでは 3.0 未満・5.5 以上を早めの受診の目安にしている（未照合）。心電図も確認。"};
+/* 外れの大きさ：mild（少し）／big（大きい）／urg（早めの受診）／unk（範囲を決めていない） */
+function sevOf(it,v,j,c){
+  if(!j||j==="n")return null;const m=MILD[it.id];if(!m)return "unk";
+  if(m.nr)return "mild";
+  if(m.soc)return c==="D"?"big":"mild";
+  if(m.q)return m.q.includes(String(v))?"mild":"big";
+  if(typeof v!=="number")return "unk";
+  if(j==="h"){if(m.uh!=null&&v>=m.uh)return "urg";return (m.h!=null&&v<=m.h)?"mild":"big";}
+  if(m.ul!=null&&v<=m.ul)return "urg";return (m.l!=null&&v>=m.l)?"mild":"big";
+}
 
 /* 分野ごとの意味と生活のポイント（一般的な内容。数値は未照合） */
 function ptText(g,s){
@@ -1132,8 +1150,11 @@ function ptText(g,s){
   IT.filter(i=>i.g===g&&!i.info).forEach(it=>{if(!has(it.id))return;const x=IEX[it.id],dr=d(it.id)==="l"?"l":"h";
     if(x&&x[dr+"m"])DM.push(it.n+"："+x[dr+"m"]);
     if(IEXCOV.has(it.id))return;
-    if(x&&x.m){M.push(bigOff(it)?x.m+"基準から大きく外れているため、もう一度調べて原因を確かめます。":x.m+(x[dr]||""));}
-    else M.push(it.n+"が基準より"+(dr==="l"?"低め":"高め")+"です。");});
+    const ff=finalOf(it),sv=sevOf(it,val(it.id,0),ff?ff.j:null,ff?ff.c:null),hl=dr==="l"?"低め":"高め";
+    if(sv==="urg"){M.push((x&&x.m?x.m:"")+"基準から大きく外れています。早めに（数日のうちに）医療機関を受診してください。");if(URGTXT[it.id])DM.push(it.n+"："+URGTXT[it.id]);}
+    else if(sv==="big")M.push((x&&x.m?x.m:"")+(ff&&ff.c==="D"?"基準から大きく外れているため、詳しい検査で原因を確かめます。":"基準から外れているため、もう一度調べて原因を確かめます。"));
+    else if(sv==="mild"&&x&&x.m)M.push(x.m+(x[dr]||""));
+    else M.push((x&&x.m?x.m:"")+it.n+"が基準より"+hl+"です。");});
   if(!M.length&&!(FX[g]&&s.fx))M.push(GM[g].pn+"の値が基準から外れています。");
   if(FX[g]&&s.fx){s.fx.sel.forEach(k=>{const x=FX[g].find(y=>y[0]===k);if(x&&x[2]!=="A")M.push(x[3]);});}
   return {M,V,DM};
@@ -1141,6 +1162,7 @@ function ptText(g,s){
 function deptOf(g){
   let dept=GM[g].dept;
   if(g==="aus"){const s=fxSel("aus"),D=s.filter(k=>(FX.aus.find(x=>x[0]===k)||[])[2]==="D");if(D.length){const p=[];if(D.some(k=>k!=="aaa"))p.push("消化器内科");if(D.includes("aaa"))p.push("心臓血管外科（または循環器内科）");dept=p.join("と");}}
+  if(g==="kid"){const u=["na","k"].filter(id=>{const it=ITM[id],f=finalOf(it);return f&&f.c==="D"&&sevOf(it,val(id,0),f.j,f.c)==="urg";});if(u.length)dept="内科（かかりつけ医でもよい）";}
   if(g==="inf"){const isD=id=>{const f=finalOf(ITM[id]);return f&&f.c==="D";};const p=[];
     if(isD("hbsag")||isD("hcv"))p.push("消化器内科（肝臓）");if(isD("rpr")||isD("tpla"))p.push("内科");if(p.length)dept=p.join("または");}
   return dept;
