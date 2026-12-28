@@ -106,6 +106,9 @@ async function one(ctx, base, app) {
       return [];
     });
     const order = labels.length ? labels.map((_, i) => i) : [-1];
+    // 薬の一覧を window.WQ_DRUGS（[タブ番号, 一般名, 商品名] の配列）で出すアプリ（ren）は、それを先に入れる
+    const wq = await page.evaluate(() => (Array.isArray(window.WQ_DRUGS) ? window.WQ_DRUGS : []));
+    wq.forEach(([i, g, b]) => { add(i, "d", g, labels[i], b); if (b) add(i, "d", b, labels[i], g); });
     for (const i of order) {
       if (i >= 0) {
         await page.evaluate((i) => {
