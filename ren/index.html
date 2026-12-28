@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="腎・用量ナビ">
 <title>腎機能・用量調整ナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-28a","全科向けに薬を増やし、科と薬効から探せるようにする"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-28b","全科向けに薬を増やし、科と薬効から探せるようにする"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
 <style>
 :root{
   /* 腎＝プラム。結果の色：ok緑・warn琥珀・crit赤・info青 */
@@ -215,7 +215,7 @@ nav.tabs button{font-size:13px}
 .chip[hidden]{display:none}
 .drug .meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--muted);margin:0 12px 6px}
 .drug .meta .vf{margin-right:0}
-.ix{display:inline-block;font-size:13px;font-weight:700;padding:0 6px;border-radius:6px;background:var(--info-soft);color:var(--info)}
+.nm .ix{display:inline-block;margin-top:2px;font-size:13px;font-weight:700;padding:0 6px;border-radius:6px;background:var(--info-soft);color:var(--info)}
 .drug details.cpt{margin:0 0 6px}
 .drug details.cpt>summary{margin:0 12px}
 .drug details.cpt>ul{margin:4px 12px 6px}
@@ -363,7 +363,7 @@ nav.tabs button{font-size:13px}
 
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-28a";
+const APP_VER="ver2_2026-12-28b";
 const KEY="ren-nav-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1674,6 +1674,10 @@ function bindInputs(){
   $("forceUpdate").addEventListener("click",async()=>{toast("最新版を確認しています…");try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration("../");if(r)await r.update();}}catch(e){}try{await fetch(location.href,{cache:"reload"});}catch(e){toast("通信できないため更新を確認できません");return;}setTimeout(()=>location.reload(),800);});
 }
 
+/* 画面を左右に分けたとき、右の一覧は中でスクロールする。検索から開いた薬（scene.js が .wsq-hit を付ける）を一覧の中で見える位置へ */
+function wqScroll(h){if(!/^#wq=/.test(h||""))return;let n=0;const t=setInterval(()=>{const e=document.querySelector(".drug.wsq-hit,.drug .wsq-hit");if(!e&&++n<40)return;clearInterval(t);if(!e)return;
+  const c=e.closest(".drug"),r=c.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)c.scrollIntoView({block:"center"});},100);}
+wqScroll(location.hash);window.addEventListener("hashchange",e=>wqScroll((/#.*$/.exec(e.newURL||"")||[""])[0]));
 load();
 if(CI[st.cls]==null)st.cls="all";
 /* 中身検索の索引（tools/search_index.js）が読む薬の一覧：[分類のタブ番号, 一般名, 商品名] */
