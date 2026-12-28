@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="人間ドックナビ">
 <title>人間ドックナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-28a","最初の画面を「かんたん」に：異常値の項目を選んで値を入れると、受診者に伝えるアドバイスがすぐ出る"],["ver1_2026-12-21b","結果票・カルテのスクリーンショットや貼り付けた文字から値を読み取り、確認してから入力欄に入れる"],["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-28b","かんたん画面に所見のチェックを追加：心電図・腹部エコー・上部内視鏡・胸部X線・眼底・診察の所見を押すと、アドバイスと区分が出る。腹部超音波（肝・胆・膵・脾）と内視鏡の所見を追加"],["ver2_2026-12-28a","最初の画面を「かんたん」に：異常値の項目を選んで値を入れると、受診者に伝えるアドバイスがすぐ出る"],["ver1_2026-12-21b","結果票・カルテのスクリーンショットや貼り付けた文字から値を読み取り、確認してから入力欄に入れる"],["ver1_2026-12-21a","新規：結果票の基準値と学会の判定区分で判定、受診者向け説明文（印刷）とカルテ用コピー"]]</script>
 <style>
 :root{
   /* 人間ドック＝青緑。結果の色：ok緑・warn琥珀・crit赤・info青 */
@@ -163,6 +163,11 @@ details.grp>summary .st.ab{color:var(--warn)}
 .er select{text-align:left}
 .er input.h,.er select.h{border-color:var(--crit);background:var(--crit-soft)}
 .er input.l{border-color:var(--info);background:var(--info-soft)}
+.esub{font-size:17px;margin:14px 0 2px;padding-top:10px;border-top:1px solid var(--line)}
+.efx{padding:8px 0;border-top:1px solid var(--line)}
+.efx:first-child{border-top:0}
+.efx .eh{display:flex;align-items:center;justify-content:space-between}
+.efx .x{min-height:44px;min-width:44px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer}
 .er .x{min-height:44px;min-width:44px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer}
 .adv{border-top:1px solid var(--line);padding:10px 0 4px}
 .adv:first-child{border-top:0;padding-top:2px}
@@ -223,8 +228,8 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 <!-- ============ かんたん ============ -->
 <section id="t-easy" role="tabpanel" aria-label="かんたん">
   <div class="card">
-    <h2>異常値を入れる</h2>
-    <p class="sm mu" style="margin-top:-2px">基準から外れた項目を押して、今回の値を入れる。入れた項目だけでアドバイスを作る。</p>
+    <h2>異常値・所見を入れる</h2>
+    <p class="sm mu" style="margin-top:-2px">基準から外れた項目を押して今回の値を入れ、所見はチェックで選ぶ。入れた項目だけでアドバイスを作る。</p>
     <div class="seg c2" role="radiogroup" aria-label="性別" style="margin:6px 0 4px">
       <label><input type="radio" name="sex2" value="m" data-wp="sex" data-wp-v="m"><span>男性</span></label>
       <label><input type="radio" name="sex2" value="f" data-wp="sex" data-wp-v="f"><span>女性</span></label>
@@ -232,6 +237,10 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
     <div class="chips" id="eChips"></div>
     <label class="fld" style="margin-top:6px"><b>ほかの項目</b><select id="eMore"><option value="">項目を選んで足す</option></select></label>
     <div id="eRows"></div>
+    <h3 class="esub">所見をチェック</h3>
+    <p class="sm mu" style="margin:-2px 0 0">検査を押して、あった所見を押す（いくつでも）。区分は目安（暫定）。</p>
+    <div class="chips" id="eFxChips"></div>
+    <div id="eFx"></div>
   </div>
   <div class="card" data-wide="side">
     <h2>受診者に伝えること</h2>
@@ -364,7 +373,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
       <li>血糖は空腹時血糖と HbA1c の組み合わせ、呼吸機能は1秒率・%1秒量・%肺活量の組み合わせで判定する。</li>
       <li>視力は矯正視力があれば矯正視力、なければ裸眼視力で判定する（未照合）。</li>
       <li>学会の判定区分表は PDF を直接取得できず、Web 上の読み取り結果を複数回照らし合わせた。読み取りが一致したものを照合済、一致しないものを未照合とした。</li>
-      <li>胸部X線・上部消化管・腎超音波・心電図・眼底・内科診察の区分は所見ごとの目安（暫定）。学会の判定マニュアルとは照合していない。</li>
+      <li>胸部X線・上部消化管・腹部超音波・腎超音波・心電図・眼底・内科診察の区分は所見ごとの目安（暫定）。学会の判定マニュアルとは照合していない。腹部超音波は「腹部超音波検診判定マニュアル」（日本消化器がん検診学会ほか、2021年改訂）の考え方を参考にしたが、大きさによる区分などは照合していない。</li>
       <li>治療中の分野（高血圧・脂質異常症・糖尿病・高尿酸血症）は E とし、値の区分は参考として並べる。</li>
       <li>画像・文字からの読み取り：行の先頭の項目名で項目を決め、後ろの数値を今回・前回・前々回の順に入れる（基準値欄は外す）。空欄の列があると前回・前々回がずれる。0 を 6・9 と読み違えることがあるため、入れる前に確認画面で必ず見直す。視力・眼圧・眼底・所見は読み取らない。文字認識は Tesseract.js（Apache License 2.0、処方アシストと同じ部品）。</li>
     </ul>
@@ -409,7 +418,7 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 <!--karte-ocr-->
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-28a";
+const APP_VER="ver2_2026-12-28b";
 const KEY="dock-nav-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -606,6 +615,11 @@ const FX={
   ["barr","バレット食道","C","食道の粘膜が胃の粘膜のように変化しています。定期的な内視鏡検査をおすすめします。"],
   ["smt","粘膜下腫瘍","C","粘膜の下にこぶ（粘膜下腫瘍）があります。大きさの変化を確認する必要があります。"],
   ["ulc","胃・十二指腸潰瘍","D","潰瘍があります。治療が必要です。"],
+  ["hp","ピロリ菌感染を疑う所見","D","ピロリ菌に感染しているときにみられる胃の変化があります。ピロリ菌の検査を受けてください。除菌すると胃がんになりにくくなります。"],
+  ["hpp","過形成性ポリープ","C","胃に過形成性ポリープがあります。ピロリ菌が関係していることが多く、大きさの確認が必要です。"],
+  ["var","食道・胃静脈瘤","D","食道や胃の静脈がふくらんでいます（静脈瘤）。肝臓の病気が関係していることがあり、詳しい検査が必要です。"],
+  ["esl","食道の病変（要精検）","D","食道に詳しく調べる必要のある病変があります。"],
+  ["dul","十二指腸の病変（要精検）","D","十二指腸に詳しく調べる必要のある病変があります。"],
   ["el","隆起性病変（要精検）","D","盛り上がった病変があります。胃カメラで詳しく調べる必要があります。"],
   ["dep","陥凹性病変（要精検）","D","くぼんだ病変があります。胃カメラで詳しく調べる必要があります。"]
  ],
@@ -626,6 +640,26 @@ const FX={
   ["dr","網膜の出血・白斑","D","網膜に出血などの変化があります。眼科で詳しい検査を受けてください。"],
   ["mac","黄斑部の異常","D","ものを見る中心（黄斑）に変化があります。眼科で詳しい検査を受けてください。"],
   ["rvo","網膜静脈閉塞の疑い","D","網膜の血管がつまった跡が疑われます。眼科で詳しい検査を受けてください。"]
+ ],
+ aus:[
+  ["n","異常なし","A","おなかの超音波検査で異常はありませんでした。"],
+  ["fl","脂肪肝","C","肝臓に脂肪がたまっています（脂肪肝）。放っておくと肝臓の病気や動脈硬化につながることがあります。"],
+  ["lcy","肝嚢胞","B","肝臓に液体のたまった袋（嚢胞）があります。多くは心配のないものです。"],
+  ["lhem","肝血管腫の疑い","C","肝臓に良性の腫瘍（血管腫）と思われる影があります。大きさの変化を確認します。"],
+  ["lchr","慢性肝障害の所見","D","肝臓の表面がでこぼこしているなど、肝臓の病気が長く続いているときの変化があります。詳しい検査が必要です。"],
+  ["lmass","肝腫瘤（要精検）","D","肝臓にかたまりがあります。CTなどで詳しく調べる必要があります。"],
+  ["gbs","胆のう結石","C","胆のうに石（胆石）があります。おなかの右上やみぞおちの痛みが出たら受診してください。"],
+  ["gbps","胆のうポリープ（10mm未満）","C","胆のうに小さなポリープがあります。多くは心配のないもので、大きさの変化を確認します。"],
+  ["gbpl","胆のうポリープ（10mm以上）","D","胆のうに大きめのポリープがあります。詳しい検査が必要です。"],
+  ["gbw","胆のう壁の肥厚","C","胆のうのかべが厚くなっています。"],
+  ["cbd","胆管の拡張","D","胆汁の通り道（胆管）が太くなっています。詳しい検査が必要です。"],
+  ["pcy","膵嚢胞","C","膵臓に液体のたまった袋（嚢胞）があります。大きさの変化を定期的に確認します。"],
+  ["pdd","膵管の拡張","D","膵臓の中の管（膵管）が太くなっています。詳しい検査が必要です。"],
+  ["pmass","膵腫瘤（要精検）","D","膵臓にかたまりがあります。CTなどで詳しく調べる必要があります。"],
+  ["spm","脾腫","C","脾臓が大きくなっています。"],
+  ["spc","脾臓の石灰化・副脾","B","脾臓に心配の少ない変化（石灰化・副脾）があります。"],
+  ["aaa","腹部大動脈瘤の疑い","D","おなかの大動脈がふくらんでいる（大動脈瘤）可能性があります。詳しい検査が必要です。"],
+  ["asc","腹水","D","おなかに水がたまっている可能性があります。詳しい検査が必要です。"]
  ],
  kus:[
   ["n","異常なし","A","異常はありませんでした。"],
@@ -661,8 +695,8 @@ const FX={
   ["lv","低電位","B","心電図の波が低めです。体格の影響のこともあります。"]
  ]
 };
-const FXG={cxr:"胸部X線",ugi:"上部消化管",pe:"内科診察",fun:"眼底所見",kus:"腎超音波",ecg:"心電図"};
-const FXUN={cxr:1,ugi:1,pe:1,fun:1,kus:1,ecg:1}; /* 画像・生理検査（C は1年後） */
+const FXG={cxr:"胸部X線",ugi:"上部消化管",pe:"内科診察",fun:"眼底所見",aus:"腹部超音波",kus:"腎超音波",ecg:"心電図"};
+const FXUN={cxr:1,ugi:1,pe:1,fun:1,aus:1,kus:1,ecg:1}; /* 画像・生理検査（C は1年後） */
 
 /* ---------- 分野 ---------- */
 const G=[
@@ -685,6 +719,7 @@ const G=[
  {id:"pan",n:"膵機能",pn:"膵臓",dept:"消化器内科"},
  {id:"urine",n:"尿検査",pn:"尿",dept:"腎臓内科または泌尿器科"},
  {id:"kid",n:"腎機能・電解質",pn:"腎臓の働き",dept:"腎臓内科"},
+ {id:"aus",n:"腹部超音波",pn:"おなかの超音波（肝臓・胆のう・膵臓・脾臓など）",dept:"消化器内科",fx:1},
  {id:"kus",n:"腎超音波",pn:"腎臓の超音波",dept:"泌尿器科",fx:1},
  {id:"ecg",n:"心電図",pn:"心電図",dept:"循環器内科",fx:1}
 ];
@@ -692,7 +727,7 @@ const GM={};G.forEach(g=>GM[g.id]=g);
 const TXN={bp:"高血圧",lip:"脂質異常症",dm:"糖尿病",ua:"高尿酸血症"};
 
 /* ---------- 状態 ---------- */
-let st={v:{},age:"",tx:{},rc:"3",tr:false,ov:{},fx:{},ugim:"",cm:"",big:false,only:true,open:{body:1},tab:"easy",easy:[]};
+let st={v:{},age:"",tx:{},rc:"3",tr:false,ov:{},fx:{},ugim:"",cm:"",big:false,only:true,open:{body:1},tab:"easy",easy:[],efx:[]};
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")st=Object.assign(st,o);}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function sex(){const p=WP()&&WP().get&&WP().get();if(p&&p.sex)return p.sex;const r=document.querySelector("input[name=sex]:checked,input[name=sex2]:checked");return r?r.value:null;}
@@ -821,7 +856,7 @@ function grpStatus(g){
 function renderGroups(){
   const host=$("groups");const h=[];
   const hd=st.tr?`<div class="ir tr hd"><span></span><span>今回</span><span>前回</span><span>前々回</span></div>`:"";
-  const order=["body","bp","lip","ua","glu","crp","lung","cxr","ugi","fobt","pe","eye","fun","blood","liver","inf","pan","urine","kid","kus","ecg"];
+  const order=["body","bp","lip","ua","glu","crp","lung","cxr","ugi","fobt","pe","eye","fun","blood","liver","inf","pan","urine","kid","aus","kus","ecg"];
   order.forEach(g=>{
     const gg=GM[g];const stt=grpStatus(g);
     let body="";
@@ -976,12 +1011,17 @@ function ptText(g,s){
     if(has("cr")||has("egfr")){M.push("腎臓の働きが基準より低下しています。");V.push("塩分を控える","血圧・血糖を良い状態に保つ","痛み止めの飲みすぎに注意する");}
     if(["na","k","cl","bun"].some(has))M.push("電解質や尿素窒素の値が基準から外れています。");
   }
+  if(FX[g]&&s.fx){const on=k=>s.fx.sel.includes(k);
+    if(g==="aus"&&on("fl")){V.push("体重を減らす（まず今の体重の3〜5％が目安）","お酒・甘いもの・ごはんやパンのとりすぎを控える","歩くなどの運動を続ける");}
+    if(g==="aus"&&on("gbs")){V.push("脂っこい食事のとりすぎに注意する");}
+  }
   if(!M.length&&!(FX[g]&&s.fx))M.push(GM[g].pn+"の値が基準から外れています。");
   if(FX[g]&&s.fx){s.fx.sel.forEach(k=>{const x=FX[g].find(y=>y[0]===k);if(x&&x[2]!=="A")M.push(x[3]);});}
   return {M,V};
 }
 function deptOf(g){
   let dept=GM[g].dept;
+  if(g==="aus"){const s=fxSel("aus"),D=s.filter(k=>(FX.aus.find(x=>x[0]===k)||[])[2]==="D");if(D.length){const p=[];if(D.some(k=>k!=="aaa"))p.push("消化器内科");if(D.includes("aaa"))p.push("心臓血管外科（または循環器内科）");dept=p.join("と");}}
   if(g==="inf"){const isD=id=>{const f=finalOf(ITM[id]);return f&&f.c==="D";};const p=[];
     if(isD("hbsag")||isD("hcv"))p.push("消化器内科（肝臓）");if(isD("rpr")||isD("tpla"))p.push("内科");if(p.length)dept=p.join("または");}
   return dept;
@@ -989,7 +1029,7 @@ function deptOf(g){
 function actTxt(g,c){
   const gg=GM[g];
   if(c==="D")return `精密検査または治療が必要です。この用紙と結果票を持って、${deptOf(g)}を受診してください。`;
-  if(c==="C"){let t=`${rcTxt(gg.fx)}に再検査を受けてください。`;if(g==="bp")t+="家庭で測った血圧の記録もお持ちください。";else t+="それまで下の生活のポイントを続けましょう。";return t;}
+  if(c==="C"){let t=`${rcTxt(gg.fx)}に再検査を受けてください。`;if(g==="bp")t+="家庭で測った血圧の記録もお持ちください。";else if(!gg.fx||ptText(g,groupState(g)).V.length)t+="それまで下の生活のポイントを続けましょう。";return t;}
   if(c==="B")return "軽い異常です。日常生活に気をつけ、次回の人間ドックで確認しましょう。";
   if(c==="E")return "治療中の主治医に、今回の結果をお見せください。";
   return "";
@@ -1305,8 +1345,19 @@ function renderEasy(full){
     easyIds().forEach(id=>{const it=ITM[id],f=finalOf(it),j=f?f.j:null;const el=document.querySelector(`[data-eid="${id}"]`);if(el){el.classList.remove("h","l");if(j==="h")el.classList.add("h");else if(j==="l")el.classList.add("l");}
       const s=document.querySelector(`[data-est="${id}"]`);if(s)s.textContent=eStat(it,f,j);});
   }
+  renderEasyFx();
   renderEasyAdv();
 }
+/* かんたんの所見チェック（詳しくタブの所見と同じ st.fx を使う） */
+const EFX=[["心電図",[["ecg",""]]],["腹部エコー",[["aus","肝臓・胆のう・膵臓・脾臓など"],["kus","腎臓"]]],["上部内視鏡",[["ugi",""]]],["胸部X線",[["cxr",""]]],["眼底",[["fun",""]]],["診察",[["pe",""]]]];
+function efxOn(){const s=new Set(st.efx||[]);EFX.forEach(e=>{if(e[1].some(x=>fxSel(x[0]).some(k=>k!=="n")))s.add(e[0]);});return EFX.filter(e=>s.has(e[0]));}
+function renderEasyFx(){
+  const on=efxOn();const ons=new Set(on.map(e=>e[0]));
+  $("eFxChips").innerHTML=EFX.map(e=>`<button type="button" data-efk="${esc(e[0])}" aria-pressed="${ons.has(e[0])}">${esc(e[0])}</button>`).join("");
+  $("eFx").innerHTML=on.map(e=>`<div class="efx"><div class="eh"><b>${esc(e[0])}${e[0]==="上部内視鏡"&&st.ugim==="xr"?"（入力はX線）":""}</b><button type="button" class="x" data-efdel="${esc(e[0])}" aria-label="${esc(e[0])}を外す">×</button></div>${e[1].map(([g,sub])=>{const sel=fxSel(g);
+    return `${sub?`<div class="sm mu" style="margin-top:4px">${esc(sub)}</div>`:""}<div class="fx" data-efx="${g}">${FX[g].filter(x=>x[0]!=="n").map(x=>`<button type="button" data-fk="${x[0]}" aria-pressed="${sel.includes(x[0])}">${esc(x[1])}<span class="c">${x[2]}</span></button>`).join("")}</div>`;}).join("")}</div>`).join("");
+}
+function toggleFx(g,k){let a=fxSel(g);if(a.includes(k))a=a.filter(x=>x!==k);else{a=k==="n"?["n"]:a.filter(x=>x!=="n").concat(k);}st.fx[g]=a;return a;}
 function renderEasyAdv(){
   const {all,by}=summary();const h=[];
   ["D","C","B","E"].forEach(c=>by[c].forEach(x=>{const g=x.g.id,t=ptText(g,x.s),vl=valLine(g,x.s);
@@ -1343,8 +1394,7 @@ function bind(){
     if(el.name==="ugim"){st.ugim=el.value;save();renderAll(false);return;}
     const d=el.closest("[data-id]");if(d&&d.tagName==="SELECT"){const id=d.dataset.id,c=+d.dataset.c;if(!st.v[id])st.v[id]=["","",""];st.v[id][c]=d.value;save();renderAll(false);}});
   $("groups").addEventListener("click",e=>{const b=e.target.closest("[data-fk]");if(!b)return;const g=b.closest("[data-fx]").dataset.fx,k=b.dataset.fk;
-    let a=fxSel(g);if(a.includes(k))a=a.filter(x=>x!==k);else{a=k==="n"?["n"]:a.filter(x=>x!=="n").concat(k);}
-    st.fx[g]=a;save();document.querySelectorAll(`[data-fx="${g}"] [data-fk]`).forEach(x=>x.setAttribute("aria-pressed",a.includes(x.dataset.fk)?"true":"false"));renderAll(false);});
+    const a=toggleFx(g,k);save();document.querySelectorAll(`[data-fx="${g}"] [data-fk]`).forEach(x=>x.setAttribute("aria-pressed",a.includes(x.dataset.fk)?"true":"false"));renderAll(false);});
   $("groups").addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.grp")){st.open[d.dataset.g]=d.open?1:0;save();}},true);
   $("age").addEventListener("input",()=>{st.age=$("age").value;save();renderAll(false);});
   $("age").addEventListener("change",()=>{const a=numv(st.age);if(WP()&&a>=18&&a<=110)WP().set({age:a<65?"lt65":a<75?"65-74":"ge75"});});
@@ -1365,6 +1415,13 @@ function bind(){
     if(st.easy.includes(k)){st.easy=st.easy.filter(x=>x!==k);const en=EASY.find(x=>x[0]===k);(en?en[1]:[]).forEach(id=>{if(st.v[id])st.v[id][0]="";});}
     else st.easy.push(k);
     save();renderAll(true);if(!st.easy.includes(k))return;const en=EASY.find(x=>x[0]===k);const el=en&&document.querySelector(`[data-eid="${en[1][0]}"]`);if(el)try{el.focus({preventScroll:false});}catch(x){}});
+  $("eFxChips").addEventListener("click",e=>{const b=e.target.closest("[data-efk]");if(!b)return;const k=b.dataset.efk;const en=EFX.find(x=>x[0]===k);st.efx=st.efx||[];
+    if(efxOn().some(x=>x[0]===k)){st.efx=st.efx.filter(x=>x!==k);en[1].forEach(([g])=>{st.fx[g]=[];delete st.ov["fx:"+g];});}
+    else{st.efx.push(k);if(k==="上部内視鏡"&&!st.ugim)st.ugim="es";}
+    save();renderAll(true);});
+  $("eFx").addEventListener("click",e=>{const d=e.target.closest("[data-efdel]");if(d){const k=d.dataset.efdel,en=EFX.find(x=>x[0]===k);st.efx=(st.efx||[]).filter(x=>x!==k);en[1].forEach(([g])=>{st.fx[g]=[];delete st.ov["fx:"+g];});save();renderAll(true);return;}
+    const b=e.target.closest("[data-fk]");if(!b)return;const g=b.closest("[data-efx]").dataset.efx;const a=toggleFx(g,b.dataset.fk);save();
+    document.querySelectorAll(`[data-efx="${g}"] [data-fk]`).forEach(x=>x.setAttribute("aria-pressed",a.includes(x.dataset.fk)?"true":"false"));renderAll(false);});
   $("eMore").addEventListener("change",function(){const id=this.value;if(!id)return;st.easy=st.easy||[];if(!st.easy.includes(id))st.easy.push(id);save();renderAll(true);const el=document.querySelector(`[data-eid="${id}"]`);if(el)try{el.focus();}catch(x){}});
   $("eRows").addEventListener("input",e=>{const el=e.target.closest("[data-eid]");if(!el)return;const id=el.dataset.eid;if(!st.v[id])st.v[id]=["","",""];st.v[id][0]=el.value.trim();save();renderAll(false);});
   $("eRows").addEventListener("change",e=>{const el=e.target.closest("select[data-eid]");if(!el)return;const id=el.dataset.eid;if(!st.v[id])st.v[id]=["","",""];st.v[id][0]=el.value;save();renderAll(false);});
