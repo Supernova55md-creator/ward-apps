@@ -221,17 +221,7 @@ def main():
     di = {n: i for i, n in enumerate(dn)}
     R = []
     for f in sorted(out, key=lambda f: (CITIES.index(f["city"]), f["addr"], f["name"])):
-        bys, op = defaultdict(list), set()
-        for n, S in f["D"].items():
-            slots = defaultdict(int)
-            for d, s, e in S:
-                slots[(s, e)] |= 1 << d
-                op.add(d)
-            bys["".join("%02x%s%s" % (mk, b36(s // 5), b36(e // 5)) for (s, e), mk in sorted(slots.items()))].append(di[n])
-        sc = [[sorted(v), k] for k, v in sorted(bys.items(), key=lambda x: (not x[0], -len(x[1]), x[0]))]
-        # 週によって違う曜日：5週とも 0/1 が入っているものだけ使う（1=診療。定義書どおり）
-        wk = "、".join("%s曜は第%s週のみ" % (DAYS[d], "・".join(str(n + 1) for n in range(5) if w[n] == "1"))
-                      for d in sorted(op) for w in [f["wk"].get(DAYS[d], "")] if re.match(r"^[01]{5}$", w) and "0" in w and "1" in w)
+        sc, wk = sched(f, di)
         R.append([short(f["name"]), CITIES.index(f["city"]), f["addr"], round(f["la"], 5), round(f["lo"], 5),
                   f["url"] if re.match(r"^https?://[^\s\"<>]+$", f["url"]) else "", f["tel"], sc, f["closed"] | f["prec"] << 1 | f["hosp"] << 2 | f["why"] << 3, f["n"], f["id"][3:]]
                  + ([f["beds"], wk] if wk else [f["beds"]] if f["beds"] else []))
@@ -245,6 +235,22 @@ def main():
     html, k = re.subn(r"^const KC = .*$", lambda m: "const KC = " + js + ";", html, flags=re.M)
     assert k == 1
     open(INDEX, "w", encoding="utf-8").write(html)
+
+
+def sched(f, di):
+    """診療時間の列（同じ時間割の科をまとめたもの）と、週により診療する曜日の文"""
+    bys, op = defaultdict(list), set()
+    for n, S in f["D"].items():
+        slots = defaultdict(int)
+        for d, s, e in S:
+            slots[(s, e)] |= 1 << d
+            op.add(d)
+        bys["".join("%02x%s%s" % (mk, b36(s // 5), b36(e // 5)) for (s, e), mk in sorted(slots.items()))].append(di[n])
+    sc = [[sorted(v), k] for k, v in sorted(bys.items(), key=lambda x: (not x[0], -len(x[1]), x[0]))]
+    # 週によって違う曜日：5週とも 0/1 が入っているものだけ使う（1=診療。定義書どおり）
+    wk = "、".join("%s曜は第%s週のみ" % (DAYS[d], "・".join(str(n + 1) for n in range(5) if w[n] == "1"))
+                  for d in sorted(op) for w in [f["wk"].get(DAYS[d], "")] if re.match(r"^[01]{5}$", w) and "0" in w and "1" in w)
+    return sc, wk
 
 
 def short(n):
