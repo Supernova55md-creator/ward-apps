@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="腎・用量ナビ">
 <title>腎機能・用量調整ナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-28b","全科向けに薬を増やし、科と薬効から探せるようにする"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
+<script type="application/json" id="wc-log">[["ver3_2026-12-30a","体重がないときは CCr の薬を判定しない、患者の切り替えで全部消す、禁忌をコピーに残す、電子添文を再照合"],["ver2_2026-12-28b","全科向けに薬を増やし、科と薬効から探せるようにする"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"]]</script>
 <style>
 :root{
   /* 腎＝プラム。結果の色：ok緑・warn琥珀・crit赤・info青 */
@@ -77,7 +77,7 @@ details.more>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--a
 /* カルテ用コピー（結論のすぐ下。結論がないときは押せない）と、薬ごとの「コピーに入れる」 */
 .kc{display:flex;margin:8px 0 0}
 .kc-btn{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
-.kc-btn:disabled{opacity:.45;cursor:not-allowed}
+.kc-btn:disabled{cursor:not-allowed}
 .kc-btn[data-copied="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
 .kcsel-w{padding:0 12px 10px}
 .tg.kcsel{font-size:16px}
@@ -128,7 +128,7 @@ details.more>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--a
 .bdg.x{background:var(--crit-soft);color:var(--crit)}
 .bdg.c{background:var(--info-soft);color:var(--info)}
 .drug .now{margin:0 12px 8px;padding:7px 10px;border-radius:10px;font-size:14.5px;font-weight:600;line-height:1.5;background:var(--na-soft)}
-.drug .now.n{background:var(--ok-soft)}.drug .now.r{background:var(--warn-soft)}.drug .now.x{background:var(--crit-soft)}.drug .now.c{background:var(--info-soft)}
+.drug .now.h{background:var(--na-soft)}.drug .now.n{background:var(--ok-soft)}.drug .now.r{background:var(--warn-soft)}.drug .now.x{background:var(--crit-soft)}.drug .now.c{background:var(--info-soft)}
 .drug .now small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
 .drug .dyn{margin:0 12px 8px;font-size:13.5px;padding:6px 10px;border-radius:10px;border:1px dashed var(--accent);background:var(--accent-soft)}
 table.rt{width:calc(100% - 24px);margin:0 12px 6px;border-collapse:collapse;font-size:13.5px}
@@ -137,7 +137,8 @@ table.rt td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:t
 table.rt td.cr{white-space:nowrap;font-family:var(--num);font-size:12.5px;width:1%}
 table.rt tr.hit td{background:var(--accent-soft);font-weight:700}
 table.rt tr.hit td.cr{box-shadow:inset 4px 0 0 var(--accent)}
-table.rt.dim tr:not(.hit) td{opacity:.55}
+table.rt.dim tr:not(.hit) td{color:var(--muted)}
+table.rt.dim tr.k-x:not(.hit) td:last-child{color:var(--crit)}
 table.rt tr.k-x td:last-child{color:var(--crit)}
 table.rt tr.hd td.cr{font-family:var(--font)}
 .drug details{margin:0 12px 8px}
@@ -167,7 +168,28 @@ nav.tabs button[aria-selected=true]{color:var(--accent);background:var(--accent-
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw}
 #toast.on{opacity:.95}
 .disc{font-size:12.5px;color:var(--muted);margin:4px 2px 12px}
-@media print{nav.tabs{display:none}header.top{position:static}}
+.scope{font-size:14px;color:var(--muted);margin:8px 0 0}
+.scope b{color:var(--ink)}
+.kc{flex-wrap:wrap;gap:8px}
+#kcList{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#kcList button{font:inherit;font-size:14px;min-height:36px;padding:4px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+#kcList button.all{border-color:var(--crit);color:var(--crit)}
+.drug .al{margin:0 12px 8px;padding:6px 10px;border-radius:10px;font-size:15px;line-height:1.5;border-left:4px solid var(--crit);background:var(--crit-soft)}
+.drug .al.w{border-left-color:var(--warn);background:var(--warn-soft)}
+.drug .nb{margin:0 12px 8px;font-size:14px;color:var(--warn);font-weight:700}
+.note.x{background:var(--crit-soft);border-left-color:var(--crit)}
+.kc-btn:disabled{opacity:1;background:var(--na-soft);border-color:var(--line);color:var(--muted)}
+#printBox{display:none}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  body>*{display:none!important}
+  body>#printBox{display:block!important;font-size:11pt;color:#000}
+  #printBox table{width:100%;border-collapse:collapse}
+  #printBox th,#printBox td{border:1px solid #555;padding:3px 5px;text-align:left;vertical-align:top;font-size:10pt}
+  #printBox tr{break-inside:avoid}
+  #printBox h1{font-size:14pt;margin:0 0 4px}
+  #printBox p{margin:3px 0}
+}
 /* 第3段 画面の統一（タップ44px・本文16px） */
 .card h3{font-size:16px}
 .seg span{font-size:16px}
@@ -238,23 +260,26 @@ nav.tabs button{font-size:13px}
     <h2>判定に使う腎機能</h2>
     <div id="srcLine" class="sm mu">区分を選ぶか、「計算」タブで CCr を計算してください。</div>
     <div class="seg c4" style="margin-top:8px" role="radiogroup" aria-label="腎機能の区分">
-      <label><input type="radio" name="renal" value="ge60" data-wp="renal" data-wp-v="ge60"><span>60以上</span></label>
-      <label><input type="radio" name="renal" value="30-59" data-wp="renal" data-wp-v="30-59"><span>30〜59</span></label>
-      <label><input type="radio" name="renal" value="15-29" data-wp="renal" data-wp-v="15-29"><span>15〜29</span></label>
-      <label><input type="radio" name="renal" value="lt15" data-wp="renal" data-wp-v="lt15"><span>15未満・透析</span></label>
+      <label><input type="radio" autocomplete="off" name="renal" value="ge60" data-wp="renal" data-wp-v="ge60"><span>60以上</span></label>
+      <label><input type="radio" autocomplete="off" name="renal" value="30-59" data-wp="renal" data-wp-v="30-59"><span>30〜59</span></label>
+      <label><input type="radio" autocomplete="off" name="renal" value="15-29" data-wp="renal" data-wp-v="15-29"><span>15〜29</span></label>
+      <label><input type="radio" autocomplete="off" name="renal" value="lt15" data-wp="renal" data-wp-v="lt15"><span>15未満・透析</span></label>
     </div>
-    <div style="margin-top:8px" data-wp-show="renal:lt15" hidden>
-      <button type="button" class="tg" id="hdBtn" aria-pressed="false"><span class="bx"></span>血液透析（HD）中 — 透析時の用量を表示</button>
+    <div style="margin-top:8px">
+      <button type="button" class="tg" id="hdBtn" aria-pressed="false"><span class="bx"></span>血液透析（HD）中 — 透析時の記載を表示</button>
     </div>
     <div id="vDose" class="verdict info"><span class="big"><span class="pill">未設定</span>腎機能を選ぶと、各薬の該当する用量が強調されます</span></div>
-    <div class="kc"><button type="button" class="kc-btn" id="kcDose" disabled>カルテ用にコピー（0剤）</button></div>
+    <div id="doseNotes"></div>
+    <p class="scope">成人で腎機能が安定しているときの目安。<b>AKI（Cr が動いている）・CRRT・腹膜透析・小児</b>には使えない。肝機能・妊娠・併用薬は判定に入っていない。</p>
+    <div class="kc"><button type="button" class="kc-btn" id="kcDose" disabled>カルテ用にコピー（0剤）</button><button type="button" class="btn" id="prBtn">印刷</button></div>
+    <div id="kcList"></div>
   </div>
 
   <label class="deptw"><b>使う科</b><select id="dept" aria-label="使う科で絞り込む"></select></label>
   <div class="chips" id="chips" role="tablist" aria-label="薬の分類"></div>
-  <input type="search" class="srch" id="q" placeholder="薬の名前・薬効で探す（ひらがな可）" autocomplete="off">
+  <input type="search" class="srch" id="q" placeholder="薬の名前・略語・薬効で探す（ひらがな可）" autocomplete="off">
   <div class="flt2">
-    <button type="button" class="tg adj" id="onlyAdj" aria-pressed="false"><span class="bx"></span>調整が必要な薬だけ</button>
+    <button type="button" class="tg adj" id="onlyAdj" aria-pressed="false"><span class="bx"></span>注意が要る薬だけ（通常量を隠す）</button>
   </div>
   <div id="listHint" class="hint mu" data-wide="side"></div>
   <div id="list" data-wide="side"></div>
@@ -266,27 +291,28 @@ nav.tabs button{font-size:13px}
   <div class="card">
     <h2>CCr・eGFR を計算</h2>
     <div class="row2">
-      <label class="fld"><b>年齢</b><span class="inp"><input type="number" id="age" inputmode="numeric" min="18" max="110" step="1" placeholder="例 78"><span class="u">歳</span></span></label>
-      <label class="fld"><b>血清Cr</b><span class="inp"><input type="number" id="cr" inputmode="decimal" min="0.1" max="20" step="0.01" placeholder="例 1.10"><span class="u">mg/dL</span></span></label>
+      <label class="fld"><b>年齢</b><span class="inp"><input type="text" id="age" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="例 78"><span class="u">歳</span></span></label>
+      <label class="fld"><b>血清Cr</b><span class="inp"><input type="text" id="cr" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="例 1.10"><span class="u">mg/dL</span></span></label>
     </div>
     <div class="fld"><b>性別</b>
       <div class="seg c2" role="radiogroup" aria-label="性別">
-        <label><input type="radio" name="sex" value="m" data-wp="sex" data-wp-v="m"><span>男性</span></label>
-        <label><input type="radio" name="sex" value="f" data-wp="sex" data-wp-v="f"><span>女性</span></label>
+        <label><input type="radio" autocomplete="off" name="sex" value="m" data-wp="sex" data-wp-v="m"><span>男性</span></label>
+        <label><input type="radio" autocomplete="off" name="sex" value="f" data-wp="sex" data-wp-v="f"><span>女性</span></label>
       </div>
     </div>
-    <label class="fld"><b>体重（実体重）</b><span class="inp"><input type="number" id="wt" data-wp="weight" inputmode="decimal" min="20" max="250" step="0.1" placeholder="例 52"><span class="u">kg</span></span></label>
+    <label class="fld"><b>体重（実体重）</b><span class="inp"><input type="text" id="wt" data-wp="weight" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="例 52"><span class="u">kg</span></span></label>
     <details class="more" id="calcMore">
       <summary>詳しく（身長・シスタチンC・Cr の補正）</summary>
       <div class="row2" style="margin-top:6px">
-        <label class="fld"><b>身長</b><span class="inp"><input type="number" id="ht" inputmode="decimal" min="100" max="220" step="0.1" placeholder="任意"><span class="u">cm</span></span><span class="u">体表面積で戻した eGFR・肥満の補正に使う</span></label>
-        <label class="fld"><b>シスタチンC</b><span class="inp"><input type="number" id="cys" inputmode="decimal" min="0.2" max="10" step="0.01" placeholder="任意"><span class="u">mg/L</span></span><span class="u">筋肉量が少ない人で参考に</span></label>
+        <label class="fld"><b>身長</b><span class="inp"><input type="text" id="ht" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="任意"><span class="u">cm</span></span><span class="u">体表面積で戻した eGFR・肥満の補正に使う</span></label>
+        <label class="fld"><b>シスタチンC</b><span class="inp"><input type="text" id="cys" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="任意"><span class="u">mg/L</span></span><span class="u">筋肉量が少ない人で参考に</span></label>
       </div>
       <button type="button" class="tg adj" id="adj02" aria-pressed="false"><span class="bx"></span>CG式に使う Cr に 0.2 を足す（酵素法 Cr の補正）</button>
       <p class="sm mu">CG式はヤッフェ法の Cr で作られた式で、日本の酵素法 Cr では CCr が高めに出るため、0.2 を足して計算する方法がある（目安・未照合）。</p>
       <label class="fld" style="margin-top:8px"><b>用量の判定に使う値</b>
         <select id="basis">
           <option value="ccr">CCr（Cockcroft-Gault・実体重）mL/分 — 既定</option>
+          <option value="abw">CCr（肥満のとき調整体重で計算）mL/分 — 身長が必要</option>
           <option value="egfrInd">eGFR（体表面積で戻した値）mL/分 — 身長が必要</option>
           <option value="egfr">eGFR（mL/分/1.73m²）</option>
           <option value="cys">eGFRcys（mL/分/1.73m²）— シスタチンCが必要</option>
@@ -297,11 +323,11 @@ nav.tabs button{font-size:13px}
     <div class="kc" data-wide="side"><button type="button" class="kc-btn" id="kcCalc" disabled>カルテ用にコピー</button></div>
     <div id="vCalc" class="verdict info" data-wide="side"><span class="big"><span class="pill">計算</span>年齢・性別・体重・Cr を入れると計算します</span></div>
     <div class="btns" data-wide="side">
-      <button type="button" class="btn pri" id="wbCcr" disabled>CCr の区分をプロファイルへ</button>
-      <button type="button" class="btn" id="wbEgfr" disabled>eGFR の区分をプロファイルへ</button>
+      <button type="button" class="btn pri" id="wbCcr" disabled>CCr の区分を上の帯に入れる</button>
+      <button type="button" class="btn" id="wbEgfr" disabled>eGFR の区分を上の帯に入れる</button>
       <button type="button" class="btn" id="goDose">用量を見る</button>
     </div>
-    <p class="sm mu" style="margin-top:6px" data-wide="side">区分（60以上／30〜59／15〜29／15未満）は共通の患者プロファイルに入り、他のナビでも使われます。年齢の区分は年齢を入れると自動で反映されます。</p>
+    <p class="sm mu" style="margin-top:6px" data-wide="side">「上の帯」は画面のいちばん上の患者プロファイル。体重と性別は自動で、区分はボタンを押すと入ります（ほかの病棟アプリと共通）。このアプリでは、計算値があるときは計算値で判定します。</p>
   </div>
   <div class="card sm">
     <b>使い分けの目安</b>
@@ -327,9 +353,9 @@ nav.tabs button{font-size:13px}
       体表面積で戻した eGFR ＝ eGFR × 体表面積 ÷ 1.73（体表面積は DuBois 式）<br>
       理想体重（IBW）＝ 男 50／女 45.5 ＋ 0.91 ×（身長−152.4）。実体重が IBW の 1.3倍を超えるときは、調整体重 IBW＋0.4×(実体重−IBW) の CCr も表示する（目安・未照合）。</dd>
       <dt>区分</dt>
-      <dd>共通プロファイルの区分（60以上／30〜59／15〜29／15未満・透析）は薬の表の境目（例 レベチラセタム 80・50・30）と一致しないことがある。区分だけのときは、区分にかかる行をすべて強調する。数値で絞り込むには「計算」タブで CCr を出す。</dd>
+      <dd>区分ボタン（60以上／30〜59／15〜29／15未満・透析）は薬の表の境目（例 レベチラセタム 80・50・30）と一致しないことがある。区分だけのときは、区分にかかる行をすべて強調する。数値で絞り込むには「計算」タブで CCr を出す。</dd>
       <dt>CCr と eGFR の使い分け</dt>
-      <dd>薬ごとに、添付文書が用量や禁忌を決めている指標を表の見出しに書いた。計算値があるときは、eGFR で決める薬だけ eGFR（mL/分/1.73m²。「判定に使う値」でシスタチンC を選んだときは eGFRcys）、ほかは選んだ値（既定は CCr）で判定する。区分ボタンだけのときは、その薬の指標の区分として読む。</dd>
+      <dd>薬ごとに、添付文書が用量や禁忌を決めている指標を表の見出しに書いた。計算値があるときは、eGFR で決める薬だけ eGFR（mL/分/1.73m²。「判定に使う値」でシスタチンC を選んだときは eGFRcys）、血清Cr で決める薬は血清Cr、ほかは選んだ値（既定は CCr）で判定する。体重がなく CCr を計算できないときは、CCr で決める薬は判定しない（eGFR で代用しない）。計算値は小数第1位で切り捨て、表示した値で判定する。区分ボタンだけのときは、その薬の指標の区分として読む。</dd>
       <dt>境目の数値がない薬</dt>
       <dd>添付文書が「重篤な腎機能障害は禁忌」などとだけ書いている薬は、目安の境目（多くは 30 未満）を置いて表示し、「一部未照合」とした。境目の近くでは、その科の医師・薬剤部に確認する。</dd>
       <dt>透析</dt>
@@ -342,14 +368,14 @@ nav.tabs button{font-size:13px}
   </div>
   <div class="card ref">
     <h2>出典</h2>
-    <p class="sm mu">添付文書は JAPIC 収載の電子添文（KEGG MEDICUS 掲載版）で照合した。はじめの 32 件は 2026年11月14日、追加分は 2026年12月28日に確認（ページの控えは 2026年9〜12月のもの）。最新版は PMDA の医療用医薬品 情報検索で確認する。</p>
+    <p class="sm mu">添付文書は JAPIC 収載の電子添文（KEGG MEDICUS 掲載版）で照合した。2026年12月30日に全 119 件をもう一度読み直した（ページの控えは 2026年10〜12月のもの。一部は PMDA の掲載版で確認）。最新版は PMDA の医療用医薬品 情報検索で確認する。</p>
     <ol id="refList"></ol>
     <details class="more"><summary>薬ごとの電子添文（<span id="refCnt"></span>件）</summary><ol id="refDrug"></ol></details>
   </div>
   <div class="card">
     <h2>このアプリについて</h2>
-    <p class="sm">入力はこの端末の中にだけ保存し、外部に送らない。患者の氏名・ID は入れない。診療判断の補助であり、最終判断は診察と原典（添付文書・ガイドライン）で行う。</p>
-    <div class="btns" style="align-items:center"><span class="sm mu">アプリの版：<b id="appVer"></b></span><button type="button" class="btn sm" id="forceUpdate">最新版に更新</button></div>
+    <p class="sm"><span id="aboutStore">入力はこの端末の中にだけ保存し（12時間たつと、次に開いたときに消える）、外部に送らない。</span>患者の氏名・ID は入れない。診療判断の補助であり、最終判断は診察と原典（添付文書・ガイドライン）で行う。</p>
+    <div class="btns" style="align-items:center"><span class="sm mu">アプリの版：<b id="appVer"></b>（最終更新 2026年12月30日、添付文書の照合 2026年12月30日）</span><button type="button" class="btn sm" id="forceUpdate">最新版に更新</button></div>
   </div>
 </section>
 </main>
@@ -360,10 +386,11 @@ nav.tabs button{font-size:13px}
   <button type="button" role="tab" data-tab="ref" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg>総論・出典</button>
 </nav>
 <div id="toast" role="status"></div>
+<div id="printBox" aria-hidden="true"></div>
 
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-28b";
+const APP_VER="ver3_2026-12-30a";
 const KEY="ren-nav-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -382,7 +409,8 @@ const REF={
 /* ---------- 薬のデータ ----------
   rows: lo≦CLcr<hi（mL/分）。k: n=通常量 r=減量・間隔延長 x=禁忌・避ける c=慎重・要確認
   v: ok=添付文書と照合 part=一部未照合 un=未照合（目安）
-  ix:"egfr" … 添付文書が eGFR で決めている薬（計算値があれば eGFR で判定）。hk … 透析時の扱い（hd の文から決めないとき） */
+  ix:"egfr" … 添付文書が eGFR で決めている薬（計算値があれば eGFR で判定）。ix:"cr" … 血清Cr で決めている薬。
+  al … 閉じた「注意・根拠」でなくカードに出しておく禁忌・併用禁忌。hk … 透析時の扱い（hd の文から決めないとき） */
 const CLS=[["all","すべて"],["abx","抗菌・抗真菌薬"],["av","抗ウイルス薬"],["doac","抗凝固薬"],["cv","循環器"],["dm","糖尿病"],["met","脂質・尿酸"],["bone","骨粗鬆症・骨転移"],["gaba","鎮痛・神経障害性疼痛"],["aed","抗てんかん薬"],["pd","PD・認知症"],["psy","精神"],["gi","消化器"],["uro","泌尿器"],["ra","リウマチ・免疫"],["al","アレルギー"],["oth","その他"]];
 /* 使う科 → 出す薬効。科の名前は「かかりつけ検索」の診療科に合わせる。この設定はこのアプリの中だけ（DKEY） */
 const DEPT=[
@@ -406,16 +434,16 @@ const DEPT=[
 ];
 const D=[
 /* ===== 抗てんかん薬 ===== */
-{id:"lev",cls:["aed"],g:"レベチラセタム",b:"イーケプラ 錠250・500mg／点滴静注500mg",basis:"CLcr（mL/分）",
+{id:"lev",cls:["aed"],kw:"LEV",g:"レベチラセタム",b:"イーケプラ 錠250・500mg／点滴静注500mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:80,hi:INF,c:"≧80",t:"1000〜3000mg/日（通常 500mg×2、最大 1500mg×2）",k:"n"},
   {lo:50,hi:80,c:"50〜80",t:"1000〜2000mg/日（通常 500mg×2、最大 1000mg×2）",k:"r"},
   {lo:30,hi:50,c:"30〜50",t:"500〜1500mg/日（通常 250mg×2、最大 750mg×2）",k:"r"},
   {lo:0,hi:30,c:"<30",t:"500〜1000mg/日（通常 250mg×2、最大 500mg×2）",k:"r"}],
  hd:"透析中：500〜1000mg/日（通常 500mg×1、最大 1000mg×1）＋透析後に 250mg（最大 500mg）を追加",
- notes:["点滴静注も同じ表（重積状態の用量を除く）。点滴は経口と同じ1日量・回数で15分かけて投与。","表はシミュレーションに基づく値。眠気・易刺激性・精神症状をみながら調節。"],
+ notes:["点滴静注も同じ表（重積状態の用量を除く）。点滴は経口と同じ1日量・回数で15分かけて投与。","表はシミュレーションに基づく値。眠気・易刺激性・精神症状をみながら調節。","重度の肝機能障害（Child-Pugh C）では、CLcr だけだと腎機能低下を軽く見積もることがあり、低用量から（7.3）。"],
  v:"ok",src:[["イーケプラ錠 電子添文 7.2（2026年3月改訂 第6版）",KEGG+"00058813"],["イーケプラ点滴静注 電子添文 7.2（2024年4月改訂 第6版）",KEGG+"00063084"]]},
-{id:"lcm",cls:["aed"],g:"ラコサミド",b:"ビムパット 錠50・100mg／点滴静注100・200mg",basis:"CLcr（mL/分）",
+{id:"lcm",cls:["aed"],kw:"LCM",g:"ラコサミド",b:"ビムパット 錠50・100mg／点滴静注100・200mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:30.001,hi:INF,c:">30",t:"通常量：100mg/日から開始、維持 200mg/日（最大 400mg/日）、分2",k:"n"},
   {lo:0,hi:30.001,c:"≦30",t:"1日最高 300mg とするなど慎重に",k:"r"}],
@@ -427,21 +455,22 @@ const D=[
   {lo:70,hi:INF,c:"≧70",t:"通常量：50mg 1日1〜2回で開始、維持 200〜400mg/日 分2（最高 600mg/日）",k:"n"},
   {lo:0,hi:70,c:"<70",t:"投与量を半量にするなど慎重に",k:"r"}],
  hd:"透析中：透析で除去されるため、透析実施日は補充投与を考慮",
- notes:["区分の境目は 70（共通プロファイルの 60 とずれる）。尿路結石・代謝性アシドーシスに注意。"],
+ notes:["区分の境目は 70（区分ボタンの 60 とずれる）。尿路結石・代謝性アシドーシスに注意。"],
  v:"ok",src:[["トピナ錠 電子添文 7.3・9.2（2024年2月改訂 第3版）",KEGG+"00058829"]]},
 {id:"gbp",cls:["aed","gaba"],g:"ガバペンチン",b:"ガバペン 錠200・300・400mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:60,hi:INF,c:"≧60",t:"600〜2400mg/日、分3",k:"n"},
   {lo:30,hi:60,c:"30〜59",t:"400〜1000mg/日、分2",k:"r"},
   {lo:15,hi:30,c:"15〜29",t:"200〜500mg/日、1日1回",k:"r"},
-  {lo:0,hi:15,c:"5〜14",t:"100〜200mg/日（5に近ければ 200mg 2日に1回を考慮）",k:"r"}],
- hd:"透析中：CLcr 5以上は表の量＋透析後に 200mg 追加。CLcr 5未満は初日 200mg 単回、以後は透析後に 200・300・400mg",
- notes:["国内の承認は「他の抗てんかん薬で十分な効果が認められないてんかんの部分発作に対する併用療法」。神経障害性疼痛は適応外。","1日量と回数は照合済み。各区分の初日量・維持量の内訳は表が細かいため電子添文 7.4 で確認。"],
- v:"part",src:[["ガバペン錠 電子添文 7.4・7.5（2026年4月改訂 第4版）",KEGG+"00052158"]]},
+  {lo:5,hi:15,c:"5〜14",t:"100〜200mg/日（維持 300mg 2日に1回、最高 200mg 1日1回。5に近ければさらに間隔をあける → 7.4）",k:"r"},
+  {lo:0,hi:5,c:"<5",t:"透析をしていない人の用量は記載なし（表は 5 以上）",k:"c"}],
+ hd:"透析中：CLcr 5〜14 は 100〜200mg/日＋透析後に 200mg 追加。CLcr 5未満は初日 200mg 単回、以後は透析後に 200・300・400mg",hk:"r",
+ notes:["国内の承認は「他の抗てんかん薬で十分な効果が認められないてんかんの部分発作に対する併用療法」。神経障害性疼痛は適応外。","内訳（初日→維持→最高、7.4）：≧60 は 200mg×3→400か600mg×3→800mg×3／30〜59 は 200mg×2→300か400mg×2→500mg×2／15〜29 は 200mg×1→300か400mg×1→500mg×1。"],
+ v:"ok",src:[["ガバペン錠 電子添文 7.4・7.5（2026年10月改訂 第5版）",KEGG+"00052158"]]},
 {id:"per",cls:["aed"],g:"ペランパネル",b:"フィコンパ 錠2・4mg／細粒1%／点滴静注用2mg",basis:"—",
  rows:[{lo:0,hi:INF,c:"全区分",t:"腎機能による用量調整の規定なし（重度腎障害・透析は臨床試験なし→慎重に）",k:"c"}],
  hd:"透析中：臨床試験なし。慎重に",
- notes:["肝機能で上限あり：軽度 1日最高 8mg、中等度 4mg、重度は禁忌。CYP3A誘導薬で血中濃度低下。"],
+ notes:["肝機能で上限あり：軽度 1日最高 8mg、中等度 4mg、重度は禁忌。透析での除去は期待できない（13.2）。CYP3A誘導薬で血中濃度低下。"],
  v:"ok",src:[["フィコンパ錠 電子添文 7.3・9.2・9.3（2025年10月改訂 第6版）",KEGG+"00068471"]]},
 {id:"ltg",cls:["aed"],g:"ラモトリギン",b:"ラミクタール 錠25・100mg",basis:"—",
  rows:[{lo:0,hi:INF,c:"全区分",t:"腎機能による用量表はなし。腎不全では主代謝物（グルクロン酸抱合体）が高くなる",k:"c"}],
@@ -451,11 +480,11 @@ const D=[
 {id:"fos",cls:["aed"],g:"ホスフェニトイン",b:"ホストイン 静注750mg",basis:"—",
  rows:[{lo:0,hi:INF,c:"全区分",t:"用量の規定なし。重積：初回 22.5mg/kg、維持 5〜7.5mg/kg/日",k:"c"}],
  hd:"透析中：非結合型フェニトインが上昇するおそれ",
- notes:["腎機能障害・低アルブミン血症では非結合型（遊離型）フェニトイン濃度が上昇するおそれ。総濃度が治療域でも中毒症状に注意し、可能なら遊離型濃度を測る。","初回の投与速度は 3mg/kg/分か 150mg/分の低い方を超えない。"],
+ notes:["腎機能障害・低アルブミン血症では非結合型（遊離型）フェニトイン濃度が上昇するおそれ。総濃度が治療域でも中毒症状に注意（遊離型濃度の測定は一般的な助言で、添付文書には記載なし）。","重積の初回は 3mg/kg/分か 150mg/分の低い方を超えない。腎障害・高齢者・心疾患では、さらに緩徐に（7.1）。"],
  v:"ok",src:[["ホストイン静注 電子添文 6・9.1.4・9.2（2026年6月改訂 第5版）",KEGG+"00060154"]]},
 
 /* ===== 抗ウイルス ===== */
-{id:"acv",cls:["av"],g:"アシクロビル（点滴）",b:"ゾビラックス 点滴静注用250",basis:"CLcr（mL/分/1.73m²、外国人データ）",
+{id:"acv",cls:["av"],kw:"ACV ヘルペス",g:"アシクロビル（点滴）",b:"ゾビラックス 点滴静注用250",basis:"CLcr（mL/分/1.73m²、外国人データ）",
  rows:[
   {lo:50.001,hi:INF,c:">50",t:"1回量 100%・8時間毎",k:"n"},
   {lo:25,hi:50.001,c:"25〜50",t:"1回量 100%・12時間毎",k:"r"},
@@ -463,71 +492,74 @@ const D=[
   {lo:0,hi:10,c:"0〜10",t:"1回量 50%・24時間毎",k:"r"}],
  hd:"透析中：0〜10 の行（50%・24時間毎）を目安に、透析日は透析後に投与（透析後投与は未照合の目安）。HD で効率よく除去される（6時間の HD で血漿中濃度 約60%低下）",
  dyn:"acv",
- notes:["1回量：通常 5mg/kg、脳炎・髄膜炎は上限 10mg/kg（1時間以上かけて）。肥満では理想体重で計算する方法がある（未照合）。","曝露が増えると精神神経症状（意識障害・幻覚・振戦など）と腎障害が出やすい。脱水になりやすい患者は適切な水分補給。"],
+ notes:["1回量：通常 5mg/kg、脳炎・髄膜炎は上限 10mg/kg（1時間以上かけて）。高度の肥満では標準体重で計算すべきとの報告がある（15.1）。","曝露が増えると精神神経症状（意識障害・幻覚・振戦など）と腎障害が出やすい。脱水になりやすい患者は適切な水分補給。"],
  v:"ok",src:[["ゾビラックス点滴静注用 電子添文 6・7.2・9.1・9.2・13.2（2026年2月改訂 第3版）",KEGG+"00051720"]]},
-{id:"vacv",cls:["av"],g:"バラシクロビル",b:"バルトレックス 錠500",basis:"CLcr（mL/分）",
+{id:"vacv",cls:["av"],kw:"VACV 帯状疱疹 ヘルペス",g:"バラシクロビル",b:"バルトレックス 錠500",basis:"CLcr（mL/分）",
  rows:[
   {lo:50,hi:INF,c:"≧50",t:"帯状疱疹 1000mg 8時間毎／単純疱疹 500mg 12時間毎",k:"n"},
   {lo:30,hi:50,c:"30〜49",t:"帯状疱疹 1000mg 12時間毎／単純疱疹 500mg 12時間毎",k:"r"},
   {lo:10,hi:30,c:"10〜29",t:"帯状疱疹 1000mg 24時間毎／単純疱疹 500mg 24時間毎",k:"r"},
   {lo:0,hi:10,c:"<10",t:"帯状疱疹 500mg 24時間毎／単純疱疹 500mg 24時間毎",k:"r"}],
- hd:"透析中：<10 の行を目安。アシクロビルは HD で除去される",
+ hd:"透析中：CLcr 10未満の量（500mg 24時間毎）よりさらに減量を考慮（250mg 24時間毎 など）。透析日は透析後に投与（7.2）",
  notes:["高齢・腎障害で活性代謝物アシクロビルが高濃度で続き、精神神経症状（アシクロビル脳症）が出やすい。意識障害が出たら中止し、透析を考慮。","腎機能が気になる帯状疱疹ではアメナメビルも選択肢。"],
  v:"ok",src:[["バルトレックス錠 電子添文 7.2・9.2・9.8（2026年2月改訂 第3版）",KEGG+"00046311"]]},
-{id:"fcv",cls:["av"],g:"ファムシクロビル",b:"ファムビル 錠250",basis:"CLcr（mL/分、外国人データ）",
+{id:"fcv",cls:["av"],kw:"FCV 帯状疱疹 ヘルペス",g:"ファムシクロビル",b:"ファムビル 錠250",basis:"CLcr（mL/分、外国人データ）",
  rows:[
   {lo:60,hi:INF,c:"≧60",t:"帯状疱疹 500mg 1日3回",k:"n"},
   {lo:40,hi:60,c:"40〜59",t:"帯状疱疹 500mg 1日2回",k:"r"},
   {lo:20,hi:40,c:"20〜39",t:"帯状疱疹 500mg 1日1回",k:"r"},
   {lo:0,hi:20,c:"<20",t:"帯状疱疹 250mg 1日1回",k:"r"}],
- hd:"透析中：電子添文 7.1 の表で確認（未照合）",
- notes:["単純疱疹（通常・再発時の1日療法）の減量は電子添文 7.1 の表で確認（表示していない）。"],
+ hd:"透析中：帯状疱疹 250mg を透析直後に投与。次の透析までに追加しない（7.2）",
+ notes:["単純疱疹（通常・再発時の1日療法）の減量は量が違う → 電子添文 7.1 の表で確認（表示していない）。"],
  v:"ok",src:[["ファムビル錠 電子添文 7.1（2026年4月改訂 第5版）",KEGG+"00055027"]]},
-{id:"amnv",cls:["av"],g:"アメナメビル",b:"アメナリーフ 錠200",basis:"—",
+{id:"amnv",cls:["av"],kw:"帯状疱疹 ヘルペス",g:"アメナメビル",b:"アメナリーフ 錠200",basis:"—",
  rows:[{lo:0,hi:INF,c:"全区分",t:"帯状疱疹 400mg 1日1回 食後。腎機能による用量調整の規定なし",k:"n"}],
  hd:"透析中：調整の規定なし",
  notes:["重度腎障害で AUC 約78%増（Cmax は不変）。CYP3A で代謝され、リファンピシンは併用禁忌。相互作用を確認。"],
- v:"ok",src:[["アメナリーフ錠 電子添文 6・16.6（2023年2月改訂 第2版）",KEGG+"00066990"]]},
+ v:"ok",src:[["アメナリーフ錠 電子添文 6・16.6（2026年10月改訂 第3版）",KEGG+"00066990"]]},
 
 /* ===== DOAC ===== */
-{id:"dabi",cls:["doac"],g:"ダビガトラン",b:"プラザキサ カプセル75・110mg",basis:"CLcr（mL/分）",
+{id:"dabi",cls:["doac"],kw:"DOAC",g:"ダビガトラン",b:"プラザキサ カプセル75・110mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:50.001,hi:INF,c:">50",t:"150mg 1日2回（70歳以上・消化管出血の既往・P-gp阻害薬併用では 110mg 1日2回を考慮）",k:"n"},
   {lo:30,hi:50.001,c:"30〜50",t:"110mg 1日2回を考慮（中等度腎障害）",k:"r"},
   {lo:0,hi:30,c:"<30",t:"禁忌（透析を含む高度腎障害）",k:"x"}],
  hd:"透析中：禁忌",
  notes:["腎排泄率が最も高い DOAC。中和薬はイダルシズマブ（プリズバインド）。"],
+ al:"消化管出血の既往・70歳以上・P-gp阻害薬併用で 110mg を考慮。イトラコナゾール（経口）は併用禁忌",
  v:"ok",src:[["プラザキサ 電子添文 2.2・7.1・7.2（2025年11月改訂 第5版）",KEGG+"00059342"]]},
-{id:"riva",cls:["doac"],g:"リバーロキサバン",b:"イグザレルト 錠10・15mg／OD錠",basis:"CLcr（mL/分）",
+{id:"riva",cls:["doac"],kw:"DOAC リバロキサバン",g:"リバーロキサバン",b:"イグザレルト 錠10・15mg／OD錠",basis:"CLcr（mL/分）",
  rows:[
   {lo:50,hi:INF,c:"≧50",t:"心房細動：15mg 1日1回 食後",k:"n"},
   {lo:30,hi:50,c:"30〜49",t:"心房細動：10mg 1日1回",k:"r"},
-  {lo:15,hi:30,c:"15〜29",t:"心房細動：適否を慎重に検討し、投与するなら 10mg 1日1回",k:"r"},
+  {lo:15,hi:30,c:"15〜29",t:"心房細動：適否を慎重に検討し、投与するなら 10mg 1日1回／静脈血栓塞栓症：禁忌",k:"r"},
   {lo:0,hi:15,c:"<15",t:"禁忌（腎不全）",k:"x"}],
  hd:"透析中：禁忌",
- notes:["静脈血栓塞栓症の治療・再発抑制では CLcr 30未満は禁忌（初期3週間 15mg 1日2回→15mg 1日1回）。"],
- v:"ok",src:[["イグザレルト錠 電子添文 2・6・7.1・7.2・9.2（2026年3月改訂 第10版）",KEGG+"00060251"]]},
-{id:"apix",cls:["doac"],g:"アピキサバン",b:"エリキュース 錠2.5・5mg",basis:"CLcr（mL/分）＋減量基準",
+ notes:["静脈血栓塞栓症の治療・再発抑制では CLcr 30未満は禁忌（2.13。初期3週間 15mg 1日2回→15mg 1日1回）。"],
+ v:"ok",src:[["イグザレルト錠 電子添文 2・6・7.1・7.2・9.2（2026年10月改訂 第11版）",KEGG+"00060251"]]},
+{id:"apix",cls:["doac"],kw:"DOAC",g:"アピキサバン",b:"エリキュース 錠2.5・5mg",basis:"CLcr（mL/分）＋減量基準",
  rows:[
-  {lo:15,hi:INF,c:"≧15",t:"心房細動：5mg 1日2回。80歳以上・体重60kg以下・Cr 1.5mg/dL以上のうち2つ以上で 2.5mg 1日2回",k:"n"},
+  {lo:50.001,hi:INF,c:">50",t:"心房細動：5mg 1日2回。80歳以上・体重60kg以下・Cr 1.5mg/dL以上のうち2つ以上で 2.5mg 1日2回",k:"n"},
+  {lo:30,hi:50.001,c:"30〜50",t:"心房細動：5mg 1日2回（80歳以上・体重60kg以下・Cr 1.5mg/dL以上のうち2つ以上で 2.5mg 1日2回）。出血の危険性が増すおそれ → 慎重に",k:"c"},
+  {lo:15,hi:30,c:"15〜29",t:"心房細動：5mg 1日2回（80歳以上・体重60kg以下・Cr 1.5mg/dL以上のうち2つ以上で 2.5mg 1日2回）、出血に注意し慎重に／静脈血栓塞栓症：禁忌",k:"c"},
   {lo:0,hi:15,c:"<15",t:"禁忌（腎不全）",k:"x"}],
- hd:"透析中：禁忌（CLcr 15未満）",
+ hd:"透析中：禁忌（CLcr 15未満）。透析での除去は有効でない",
  dyn:"apix",
  notes:["CLcr 15〜50 は出血の危険性が増大するおそれ（慎重に）。静脈血栓塞栓症では CLcr 30未満は禁忌（10mg 1日2回×7日→5mg 1日2回）。"],
  v:"ok",src:[["エリキュース錠 電子添文 2.4・2.5・6・7.1・9.2（2026年3月改訂 第9版）",KEGG+"00061145"]]},
-{id:"edox",cls:["doac"],g:"エドキサバン",b:"リクシアナ 錠・OD錠 15・30・60mg",basis:"CLcr（mL/分）＋体重",
+{id:"edox",cls:["doac"],kw:"DOAC",g:"エドキサバン",b:"リクシアナ 錠・OD錠 15・30・60mg",basis:"CLcr（mL/分）＋体重",
  rows:[
-  {lo:50.001,hi:INF,c:">50",t:"体重60kg超 60mg、60kg以下 30mg、1日1回（P-gp阻害薬の一部で 30mg）",k:"n"},
-  {lo:30,hi:50.001,c:"30〜50",t:"30mg 1日1回",k:"r"},
-  {lo:15,hi:30,c:"15〜29",t:"有効性・安全性は未確立。慎重に検討し、投与するなら 30mg 1日1回（80歳前後で出血素因があれば 15mg も）",k:"r"},
+  {lo:50.001,hi:INF,c:">50",t:"心房細動・静脈血栓塞栓症：体重60kg超 60mg、60kg以下 30mg、1日1回（P-gp阻害薬の一部で 30mg）",k:"n"},
+  {lo:30,hi:50.001,c:"30〜50",t:"心房細動・静脈血栓塞栓症：30mg 1日1回（下肢整形外科手術後の予防は 15mg 1日1回を考慮）",k:"r"},
+  {lo:15,hi:30,c:"15〜29",t:"有効性・安全性は未確立。慎重に検討し、投与するなら 30mg 1日1回（心房細動で80歳以上・出血素因があれば 15mg も）。下肢整形外科手術後の予防：禁忌",k:"r"},
   {lo:0,hi:15,c:"<15",t:"禁忌（腎不全）※心房細動・VTE治療",k:"x"}],
  hd:"透析中：禁忌",
  dyn:"edox",
- notes:["15mg（心房細動のみ）：80歳前後で、出血素因（重要臓器の出血既往・体重45kg以下・CLcr 15〜30・NSAIDs常用・抗血小板薬併用）が1つ以上あり、通常用量や他の抗凝固薬が使えない場合に考慮。","下肢整形外科手術後の VTE 予防は CLcr 30未満が禁忌。"],
+ notes:["15mg（心房細動のみ）：高齢（80歳以上が目安）で、出血素因（重要臓器の出血既往・体重45kg以下・CLcr 15〜30・NSAIDs常用・抗血小板薬併用）が1つ以上あり、通常用量や他の抗凝固薬が使えない場合に考慮。","下肢整形外科手術後の静脈血栓塞栓症の予防（通常 30mg）は、CLcr 30以上50未満で 15mg を考慮（7.4）、30未満は禁忌。"],
  v:"ok",src:[["リクシアナ錠 電子添文 2.4・2.6・6・7.1〜7.5（2025年11月改訂 第8版）",KEGG+"00063167"]]},
 
 /* ===== ガバペンチノイド ===== */
-{id:"pgb",cls:["gaba"],g:"プレガバリン",b:"リリカ カプセル・OD錠 25・75・150mg",basis:"CLcr（mL/分）",
+{id:"pgb",cls:["gaba"],kw:"痛み止め",g:"プレガバリン",b:"リリカ カプセル・OD錠 25・75・150mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:60,hi:INF,c:"≧60",t:"150〜600mg/日：初期 75mg×2 → 維持 150mg×2（最高 300mg×2）",k:"n"},
   {lo:30,hi:60,c:"30〜59",t:"75〜300mg/日：初期 25mg×3 か 75mg×1 → 維持 50mg×3 か 75mg×2（最高 100mg×3 か 150mg×2）",k:"r"},
@@ -535,26 +567,26 @@ const D=[
   {lo:0,hi:15,c:"<15",t:"25〜75mg/日：初期 25mg×1 → 維持 25〜50mg×1（最高 75mg×1）",k:"r"}],
  hd:"透析中：<15 の量＋透析後に補充（初期 25〜50mg、維持 50〜75mg、最高 100〜150mg）",
  notes:["神経障害性疼痛の表。線維筋痛症は最高量が低い別の表。","めまい・傾眠・浮腫、高齢者の転倒に注意。腎機能低下例ではまず低用量から。"],
- v:"ok",src:[["リリカ 電子添文 7.2（2025年12月改訂 第8版）",KEGG+"00066754"]]},
-{id:"mgb",cls:["gaba"],g:"ミロガバリン",b:"タリージェ 錠・OD錠 2.5・5・10・15mg",basis:"CLcr（mL/分）",
+ v:"ok",src:[["リリカ 電子添文 7.2（2026年10月改訂 第9版）",KEGG+"00066754"]]},
+{id:"mgb",cls:["gaba"],kw:"痛み止め",g:"ミロガバリン",b:"タリージェ 錠・OD錠 2.5・5・10・15mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:60,hi:INF,c:"≧60",t:"初期 5mg×2 → 1週以上あけて 5mgずつ増量、10〜15mg×2",k:"n"},
   {lo:30,hi:60,c:"30〜59",t:"初期 2.5mg×2 → 有効最小 5mg×2、推奨 7.5mg×2",k:"r"},
   {lo:0,hi:30,c:"<30",t:"初期 2.5mg×1 → 有効最小 5mg×1、推奨 7.5mg×1（HD を含む）",k:"r"}],
  hd:"透析中：<30 の行（2.5mg 1日1回から、推奨 7.5mg 1日1回）。HD での除去は 15.3%",
  notes:["めまい・傾眠・浮腫に注意。"],
- v:"ok",src:[["タリージェ 電子添文 6・7・13.2（2025年1月改訂 第9版）",KEGG+"00070625"]]},
+ v:"ok",src:[["タリージェ 電子添文 6・7・13.2（2026年10月改訂 第10版）",KEGG+"00070625"]]},
 
 /* ===== PD・認知症 ===== */
 {id:"amt",cls:["pd"],g:"アマンタジン",b:"シンメトレル 錠50・100mg",basis:"CLcr（mL/分/1.73m²、外国人データ・参考）",
  rows:[
-  {lo:75.001,hi:INF,c:">75",t:"100mg 12時間毎",k:"n"},
+  {lo:75.001,hi:INF,c:">75",t:"100mg 12時間毎（適応ごとの承認量の範囲で）",k:"n"},
   {lo:35,hi:75.001,c:"35〜75",t:"100mg 24時間毎",k:"r"},
   {lo:25,hi:35,c:"25〜35",t:"100mg 2日毎",k:"r"},
   {lo:15,hi:25,c:"15〜25",t:"100mg 3日毎",k:"r"},
   {lo:0,hi:15,c:"<15",t:"表の範囲外。使用を避ける（透析を要する腎障害は禁忌）",k:"x"}],
- hd:"透析中：禁忌（透析を必要とする重篤な腎障害）",
- notes:["腎機能低下で幻覚・せん妄・ミオクローヌス・意識障害が出やすい。高齢者は少量から。","表は 100mg/回としたときの投与間隔の目安（国内の承認用量とは異なる）。"],
+ hd:"透析中：禁忌（透析を必要とする重篤な腎障害）。透析では少ししか除去されない",
+ notes:["腎機能低下で幻覚・せん妄・ミオクローヌス・意識障害が出やすい。高齢者は少量から。","表は 100mg/回としたときの投与間隔の目安（国内の承認用量とは異なる）。承認量：パーキンソン症候群 100mg/日から、維持 200mg/日 分2（最大 300mg/日）／脳梗塞後遺症 100〜150mg/日／A型インフルエンザ 100mg/日。"],
  v:"ok",src:[["シンメトレル錠 電子添文 2.1・7.1（2025年7月改訂 第3版）",KEGG+"00071739"]]},
 {id:"prm",cls:["pd"],g:"プラミペキソール（速放錠）",b:"ビ・シフロール 錠0.125・0.5mg",basis:"CLcr（mL/分）",
  rows:[
@@ -569,36 +601,39 @@ const D=[
   {lo:30,hi:INF,c:"≧30",t:"5mg から開始し週 5mg ずつ増量、維持 20mg 1日1回",k:"n"},
   {lo:0,hi:30,c:"<30",t:"慎重に。維持量は 10mg 1日1回",k:"r"}],
  hd:"透析中：<30 の行に準じる（透析時の記載なし）",
- notes:["腎排泄型。めまい・傾眠・便秘、腎機能低下例ではせん妄にも注意。"],
+ notes:["腎排泄型。めまい・傾眠・便秘、高齢・腎機能低下ではせん妄にも注意（添付文書外の助言）。尿 pH が上がる状態（尿細管性アシドーシス・尿路感染など）でも濃度が上がる（9.1.2）。"],
  v:"ok",src:[["メマリー錠 電子添文 7.2・9.2（2020年6月改訂 第2版）",KEGG+"00062587"]]},
 
 /* ===== 抗菌薬 ===== */
-{id:"ctrx",cls:["abx"],g:"セフトリアキソン",b:"ロセフィン 静注用0.5・1g／点滴静注用1gバッグ",basis:"—",
+{id:"ctrx",cls:["abx"],kw:"CTRX",g:"セフトリアキソン",b:"ロセフィン 静注用0.5・1g／点滴静注用1gバッグ",basis:"—",
  rows:[
-  {lo:15,hi:INF,c:"≧15",t:"1日 1〜2g、分1〜2（難治・重症は 1日 4g まで分2）。腎機能による減量は原則不要",k:"n"},
+  {lo:15,hi:INF,c:"≧15",t:"1日 1〜2g、分1〜2（難治・重症は 1日 4g まで分2）。腎機能別の用量の記載なし（減量は原則不要とされる・未照合）",k:"n"},
   {lo:0,hi:15,c:"高度障害",t:"血中濃度を頻回に測れなければ 1g/日 を超えない",k:"c"}],
- hd:"透析中：1g/日 を超えない（血中濃度を頻回に測れない場合）",
- notes:["胆汁排泄もあるため調整は少ない。細菌性髄膜炎では通常 2g 12時間毎（ガイドラインの量・未照合）で、添付文書の上限 4g/日。","「高度腎障害」の境目は添付文書に数値がなく、ここでは 15 未満で表示（未照合）。"],
+ hd:"透析中：1g/日 を超えない（血中濃度を頻回に測れない場合）。透析では除去されない",hk:"r",
+ notes:["胆汁排泄もあるため調整は少ない。細菌性髄膜炎では通常 2g 12時間毎（ガイドラインの量・未照合）で、添付文書の上限 4g/日。高度腎障害では上の 1g/日 の制限がかかる。","「高度腎障害」の境目は添付文書に数値がなく、ここでは 15 未満で表示（未照合）。"],
+ al:"高度腎障害で脳症（意識障害・痙攣・ミオクローヌス）の報告が多い（11.1.10）",
  v:"part",src:[["ロセフィン 電子添文 6・7・9.2（2026年6月改訂 第2版）",KEGG+"00049429"]]},
-{id:"cfpm",cls:["abx"],g:"セフェピム",b:"セフェピム塩酸塩 静注用0.5・1g（後発品）",basis:"CLcr（mL/分）",
+{id:"cfpm",cls:["abx"],kw:"CFPM",g:"セフェピム",b:"セフェピム塩酸塩 静注用0.5・1g（後発品）",basis:"CLcr（mL/分）",
  rows:[
-  {lo:50.001,hi:INF,c:">50",t:"一般感染症 1回1g（発熱性好中球減少症 2g）、12時間毎",k:"n"},
-  {lo:30,hi:50.001,c:"30〜50",t:"1回0.5g（発熱性好中球減少症 1g）、12時間毎",k:"r"},
+  {lo:50.001,hi:INF,c:">50",t:"一般感染症 1回1g（発熱性好中球減少症、1日4g が要る難治・重症は 2g）、12時間毎",k:"n"},
+  {lo:30,hi:50.001,c:"30〜50",t:"1回0.5g（発熱性好中球減少症、難治・重症は 1g）、12時間毎",k:"r"},
   {lo:10,hi:30,c:"10〜30",t:"1回0.5g、12時間毎",k:"r"},
   {lo:0,hi:10,c:"<10",t:"1回0.5g、24時間毎",k:"r"}],
  hd:"透析中：1回0.5g、24時間毎。透析後に投与",
- notes:["意識障害・昏睡・痙攣・振戦・ミオクローヌスが、特に腎機能障害で減量しなかった場合に出やすい（セフェピム脳症、非痙攣性てんかん重積を含む）。意識が変われば脳波を。","表の列（一般・発熱性好中球減少症・間隔）の対応は電子添文 7.1 で確認。"],
- v:"part",src:[["セフェピム塩酸塩静注用「CMX」電子添文 7.1・11.1.8（2024年3月 第1版）",KEGG+"00058732"]]},
-{id:"mepm",cls:["abx"],g:"メロペネム",b:"メロペン 点滴用バイアル0.25・0.5g／キット0.5g",basis:"CLcr（mL/分）",
+ notes:["意識障害・昏睡・痙攣・振戦・ミオクローヌスが、特に腎機能障害で減量しなかった場合に出やすい（セフェピム脳症）。非痙攣性てんかん重積の形もあり、意識が変われば脳波を（添付文書外の助言）。","高齢者は 1回 0.5g から始め、慎重に（7.2）。30 ちょうどは添付文書の表では両方の行に入る。"],
+ al:"腎機能に合わせて減らさないと脳症（意識障害・痙攣・ミオクローヌス）が出やすい",
+ v:"ok",src:[["セフェピム塩酸塩静注用「CMX」電子添文 7.1・11.1.8（2024年3月 第1版）",KEGG+"00058732"]]},
+{id:"mepm",cls:["abx"],kw:"MEPM",g:"メロペネム",b:"メロペン 点滴用バイアル0.25・0.5g／キット0.5g",basis:"CLcr（mL/分）",
  rows:[
-  {lo:50.001,hi:INF,c:">50",t:"1日 0.5〜1g 分2〜3（重症 1回1g・1日3g まで）。化膿性髄膜炎は 1日6g 分3",k:"n"},
+  {lo:50.001,hi:INF,c:">50",t:"1日 0.5〜1g 分2〜3（重症 1回1g・1日3g まで）。発熱性好中球減少症は 1日3g 分3、化膿性髄膜炎は 1日6g 分3",k:"n"},
   {lo:26,hi:50.001,c:"26〜50",t:"1回量はそのまま、12時間毎",k:"r"},
   {lo:10,hi:26,c:"10〜25",t:"1回量を半量、12時間毎",k:"r"},
   {lo:0,hi:10,c:"<10",t:"1回量を半量、24時間毎",k:"r"}],
- hd:"透析中：<10 の行を目安に、透析日は透析終了後に投与",
- notes:["バルプロ酸ナトリウム投与中は併用禁忌（バルプロ酸の濃度が下がり発作が再発）。抗てんかん薬をレベチラセタムなどに切り替えるか、別の抗菌薬に。"],
+ hd:"透析中：<10 の行を目安に（未照合）、透析日は透析終了後に投与",
+ notes:["バルプロ酸の濃度が下がり、発作が再発する。抗てんかん薬をレベチラセタムなどに切り替えるか、別の抗菌薬に。"],
+ al:"バルプロ酸ナトリウム投与中は併用禁忌",
  v:"ok",src:[["メロペン 電子添文 2.2・6・7.1・7.2（2026年4月改訂 第4版）",KEGG+"00054716"]]},
-{id:"abpc",cls:["abx"],g:"アンピシリン",b:"ビクシリン 注射用0.25・0.5・1・2g",basis:"CLcr（mL/分）",
+{id:"abpc",cls:["abx"],kw:"ABPC",g:"アンピシリン",b:"ビクシリン 注射用0.25・0.5・1・2g",basis:"CLcr（mL/分）",
  rows:[
   {lo:50.001,hi:INF,c:">50",t:"通常量（点滴 1日1〜4g 分1〜2）。髄膜炎は大量（2g 4時間毎が一般的・未照合）",k:"n"},
   {lo:10,hi:50.001,c:"10〜50",t:"目安：投与間隔を 6〜12時間毎に延長（未照合）",k:"r"},
@@ -606,45 +641,46 @@ const D=[
  hd:"透析中：目安 12〜24時間毎、透析日は透析後（未照合）",
  notes:["添付文書は「高度の腎障害では投与間隔をあける」のみで具体的な量はない。区分の量は成書（サンフォード等）の一般的な目安。","腎不全で大量投与すると痙攣など中枢神経症状。"],
  v:"un",src:[["ビクシリン注射用 電子添文 6・9.2・11.2（2023年5月改訂 第2版）",KEGG+"00057343"]]},
-{id:"sbtabpc",cls:["abx"],g:"スルバクタム・アンピシリン",b:"ユナシン-S キット静注用1.5・3g",basis:"CLcr（mL/分）",
+{id:"sbtabpc",cls:["abx"],kw:"SBT/ABPC ABPC/SBT",g:"スルバクタム・アンピシリン",b:"ユナシン-S キット静注用1.5・3g",basis:"CLcr（mL/分）",
  rows:[
-  {lo:60,hi:INF,c:"60〜90",t:"3g 6時間毎（肺炎は 1日6g 分2 が基本、重症で 3g×4・12g/日まで）",k:"n"},
+  {lo:60,hi:INF,c:"≧60",t:"3g 6時間毎（肺炎は 1日6g 分2 が基本、重症で 3g×4・12g/日まで）",k:"n"},
   {lo:30,hi:60,c:"30〜59",t:"3g 6〜8時間毎",k:"r"},
   {lo:15,hi:30,c:"15〜29",t:"3g 12時間毎",k:"r"},
-  {lo:0,hi:15,c:"5〜14",t:"3g 24時間毎",k:"r"}],
- hd:"透析中：記載なし。目安は 3g 24時間毎で透析後（未照合）",
+  {lo:5,hi:15,c:"5〜14",t:"3g 24時間毎",k:"r"},
+  {lo:0,hi:5,c:"<5",t:"記載なし。5〜14 より多くしない（未照合）",k:"c"}],
+ hd:"透析中：記載なし。目安は 3g 24時間毎で透析後（未照合）",hk:"r",
  notes:["表は 3g を30分で点滴したときのシミュレーション（電子添文 16.6.1）で、用量の指示ではない。"],
  v:"ok",src:[["ユナシン-S 電子添文 6・9.2・16.6.1（2025年9月改訂 第4版）",KEGG+"00052370"]]},
-{id:"tazpipc",cls:["abx"],g:"タゾバクタム・ピペラシリン",b:"ゾシン 静注用2.25・4.5／配合点滴静注用バッグ4.5",basis:"CLcr（mL/分）",
+{id:"tazpipc",cls:["abx"],kw:"TAZ/PIPC PIPC/TAZ",g:"タゾバクタム・ピペラシリン",b:"ゾシン 静注用2.25・4.5／配合点滴静注用バッグ4.5",basis:"CLcr（mL/分）",
  rows:[
-  {lo:40,hi:INF,c:">40",t:"4.5g 1日3回（重症・難治の肺炎は 1日4回）",k:"n"},
-  {lo:20,hi:40,c:"20〜40",t:"目安：2.25g 6時間毎（未照合）",k:"r"},
+  {lo:40.001,hi:INF,c:">40",t:"4.5g 1日3回（重症・難治の肺炎、発熱性好中球減少症は 1日4回）。腎盂腎炎・複雑性膀胱炎は 1日2回（3回まで）",k:"n"},
+  {lo:20,hi:40.001,c:"20〜40",t:"目安：2.25g 6時間毎（未照合）",k:"r"},
   {lo:0,hi:20,c:"<20",t:"目安：2.25g 8時間毎（未照合）",k:"r"}],
- hd:"透析中：目安 2.25g 12時間毎、透析後に追加（未照合）",
- notes:["添付文書は「腎機能障害の程度に応じて減量又は投与間隔をあける」のみで具体的な量はない。区分の量は成書（サンフォード等）の一般的な目安。"],
+ hd:"透析中：目安 2.25g 12時間毎、透析後に 0.75g 追加（未照合）",
+ notes:["添付文書は「腎機能障害の程度に応じて減量又は投与間隔をあける」のみで具体的な量はない。区分の量は米国の添付文書の「院内肺炎以外」の量。院内肺炎ではこれより多い（20〜40：3.375g 6時間毎、<20：2.25g 6時間毎、透析：2.25g 8時間毎）。"],
  v:"un",src:[["ゾシン静注用 電子添文 6・7.4・9.2（2023年2月改訂 第2版）",KEGG+"00055816"]]},
-{id:"vcm",cls:["abx"],g:"バンコマイシン（点滴）",b:"塩酸バンコマイシン 点滴静注用0.5g",basis:"CLcr（mL/分）＋TDM",
+{id:"vcm",cls:["abx"],kw:"VCM MRSA",g:"バンコマイシン（点滴）",b:"塩酸バンコマイシン 点滴静注用0.5g",basis:"CLcr（mL/分）＋TDM",
  rows:[
-  {lo:50,hi:INF,c:"≧50",t:"1日2g（0.5g 6時間毎か 1g 12時間毎）。初回から TDM",k:"n"},
-  {lo:0,hi:50,c:"<50",t:"投与量・間隔の調節が必要。具体的な量は TDM・薬剤部の投与設計で（AUC を指標）",k:"r"}],
+  {lo:70,hi:INF,c:"≧70",t:"成人 1日2g（0.5g 6時間毎か 1g 12時間毎）／高齢者 1日1g（0.5g 12時間毎か 1g 24時間毎）。初回から TDM",k:"c"},
+  {lo:0,hi:70,c:"<70",t:"1日2g をそのまま使わない。CLcr から投与量・間隔を修正し、TDM・薬剤部の投与設計で（AUC を指標）",k:"r"}],
  hd:"透析中：TDM・薬剤部の投与設計で",
- notes:["添付文書：腎機能障害では投与量・間隔の調節が必要、投与中は血中濃度のモニタリングが望ましい、ガイドラインでは AUC を指標とした投与設計が推奨。","目標 AUC 400〜600 μg・h/mL・負荷投与 25〜30mg/kg は国内外の TDM ガイドラインの値（未照合）。"],
+ notes:["添付文書に区分ごとの量の表はなく、CLcr から量を出す図がある（7.2）。境目の 70 は、同じ添付文書で半減期が延び始める区分（≧70 で 3.1時間、50〜70 で 7.4時間、30〜50 で 10.7時間。16.6.1）で、用量の境目ではない。","腎機能障害では投与量・間隔の調節が必要、投与中は血中濃度のモニタリングが望ましい、ガイドラインでは AUC を指標とした投与設計が推奨。","目標 AUC 400〜600 μg・h/mL・負荷投与 25〜30mg/kg は国内外の TDM ガイドラインの値（未照合）。"],
  v:"part",src:[["塩酸バンコマイシン点滴静注用 電子添文 6・7.2・8.3・16.8（2026年4月改訂 第2版）",KEGG+"00069571"]]},
-{id:"lvfx",cls:["abx"],g:"レボフロキサシン",b:"クラビット 錠250・500mg／点滴静注500mg",basis:"CLcr（mL/分）",
+{id:"lvfx",cls:["abx"],kw:"LVFX",g:"レボフロキサシン",b:"クラビット 錠250・500mg／点滴静注500mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:50,hi:INF,c:"≧50",t:"500mg 1日1回",k:"n"},
   {lo:20,hi:50,c:"20〜49",t:"初日 500mg、2日目以降 250mg 1日1回",k:"r"},
   {lo:0,hi:20,c:"<20",t:"初日 500mg、3日目以降 250mg 2日に1回",k:"r"}],
- hd:"透析中：<20 の行を目安（透析時の記載なし）",
+ hd:"透析中：<20 の行を目安。HD・CAPD ではほとんど除去されず、透析後の追加は不要（9.2）",
  notes:["重症筋無力症を悪化させることがある。てんかん・痙攣の既往で痙攣、フェニル酢酸系・プロピオン酸系 NSAIDs 併用で痙攣のおそれ。"],
- v:"ok",src:[["クラビット点滴静注 電子添文 6・7.1・9.1・10.2（2020年8月改訂 第1版）",KEGG+"00059158"]]},
-{id:"cez",cls:["abx"],g:"セファゾリン",b:"セファメジンα 注射用0.25〜2g／点滴用キット",basis:"CLcr（mL/分）",
+ v:"ok",src:[["クラビット錠 電子添文（2023年3月改訂 第2版）","https://www.pmda.go.jp/PmdaSearch/bookSearch/01/04987081715657"],["クラビット点滴静注 電子添文 6・7.1・9.1・10.2（2020年8月改訂 第1版）",KEGG+"00059158"]]},
+{id:"cez",cls:["abx"],kw:"CEZ",g:"セファゾリン",b:"セファメジンα 注射用0.25〜2g／点滴用キット",basis:"CLcr（mL/分）",
  rows:[
-  {lo:35,hi:INF,c:"≧35",t:"通常量（1日1g 分2、重症は 1日5g まで）。目安 1〜2g 8時間毎",k:"n"},
+  {lo:35,hi:INF,c:"≧35",t:"通常量（1日1g 分2、重症は 1日5g まで）。目安 1g 8時間毎（2g 8時間毎は承認の上限 1日5g を超える）",k:"n"},
   {lo:11,hi:35,c:"11〜34",t:"目安：1回量を半量、12時間毎（未照合）",k:"r"},
   {lo:0,hi:11,c:"≦10",t:"目安：1回量を半量、24時間毎（未照合）",k:"r"}],
  hd:"透析中：目安 透析後に 1〜2g（週3回）（未照合）",
- notes:["添付文書は「高度の腎障害では減量し、投与間隔をあける」のみで具体的な量はない。区分の量は成書（サンフォード等）の一般的な目安。"],
+ notes:["添付文書は「高度の腎障害では減量し、投与間隔をあける」のみで具体的な量はない。区分の量は米国の添付文書などの一般的な目安。腎不全で大量投与すると痙攣などの神経症状（11.1.10）。"],
  v:"un",src:[["セファメジンα 電子添文 6・9.2・16.6.1（2026年9月改訂 第3版）",KEGG+"00051899"]]},
 
 /* ===== その他 ===== */
@@ -658,17 +694,17 @@ const D=[
  v:"ok",src:[["ガスター錠 電子添文 7.1・11.1.7（2026年9月改訂 第3版）",KEGG+"00049384"]]},
 {id:"bac",cls:["oth"],g:"バクロフェン（内服）",b:"リオレサール 錠5・10mg ほか",basis:"—",
  rows:[
-  {lo:30,hi:INF,c:"軽〜中等度",t:"低用量から開始（通常 5〜15mg/日から、標準 30mg/日）",k:"c"},
+  {lo:30,hi:INF,c:"高度でない",t:"腎機能低下があれば低用量から開始（通常 5〜15mg/日から、標準 30mg/日）",k:"c"},
   {lo:0,hi:30,c:"高度・透析",t:"1日 5mg から開始するなど慎重に。意識障害・呼吸抑制に注意",k:"r"}],
  hd:"透析中：1日 5mg から開始するなど慎重に",
  notes:["腎機能低下で血中濃度が上がり、意識障害・呼吸抑制などの中枢抑制が出やすい。","区分の境目（30）は表示のための目安（添付文書は「腎機能が低下している」「透析を必要とする重篤な腎機能障害」と記載）。"],
  v:"part",src:[["リオレサール錠 電子添文 7.1・9.2・11.1.1（2024年7月改訂 第2版）",KEGG+"00001879"]]},
 {id:"eda",cls:["oth"],g:"エダラボン",b:"ラジカット 注30mg／点滴静注バッグ30mg",basis:"—",
  rows:[
-  {lo:30,hi:INF,c:"重度でない",t:"30mg 1日2回（脳梗塞急性期）。腎機能を頻回に確認",k:"c"},
+  {lo:30,hi:INF,c:"重度でない",t:"脳梗塞急性期：30mg 1日2回／ALS：60mg 1日1回（投与期と休薬期あり）。腎機能を頻回に確認",k:"c"},
   {lo:0,hi:30,c:"重篤な障害",t:"禁忌（重篤な腎機能障害）",k:"x"}],
  hd:"透析中：禁忌",
- notes:["急性腎障害・腎機能悪化があり、致命的な例も。特に投与前の BUN/Cr 比が高い（脱水）例で致命的な経過が多い。","「重篤」の境目は添付文書に数値がなく、ここでは 30 未満で表示（未照合）。"],
+ notes:["急性腎障害・腎機能悪化があり、致命的な例も。特に投与前の BUN/Cr 比が高い（脱水）例で致命的な経過が多い。","「重篤」の境目は添付文書に数値がなく、ここでは 30 未満で表示（未照合）。","ALS など筋萎縮のある人は血清Cr が低く出て、CCr・eGFR が高く計算される → Cr の推移、シスタチンC、蓄尿 CCr でみる（8.3）。","セファゾリン・セフォチアム・ピペラシリンなどの抗菌薬との併用で腎機能障害が悪化するおそれ（10.2）。"],
  v:"part",src:[["ラジカット 電子添文 2.1・8.3・9.2（2026年10月改訂 第6版）",KEGG+"00058525"]]},
 
 /* ########## 全科向けの追加（2026-12-28、電子添文と2回照合） ########## */
@@ -683,9 +719,9 @@ const D=[
  v:"ok",src:[["クレキサン皮下注キット 電子添文 2.4・6・7・9.2・16.6.1（2020年1月改訂 第1版）",KEGG+"00054577"]]},
 {id:"fpx",cls:["doac"],g:"フォンダパリヌクス（VTE 予防）",b:"アリクストラ 皮下注1.5・2.5mg",basis:"CLcr（mL/分）",
  rows:[
-  {lo:50,hi:INF,c:"≧50",t:"2.5mg 1日1回 皮下注",k:"n"},
-  {lo:30,hi:50,c:"30〜50",t:"2.5mg 1日1回。出血の危険性が高ければ 1.5mg 1日1回",k:"r"},
-  {lo:20,hi:30,c:"20〜30",t:"1.5mg 1日1回",k:"r"},
+  {lo:50.001,hi:INF,c:">50",t:"2.5mg 1日1回 皮下注",k:"n"},
+  {lo:30,hi:50.001,c:"30〜50",t:"2.5mg 1日1回。出血の危険性が高ければ 1.5mg 1日1回",k:"r"},
+  {lo:20,hi:30,c:"20〜29",t:"1.5mg 1日1回",k:"r"},
   {lo:0,hi:20,c:"<20",t:"禁忌（重度の腎障害）",k:"x"}],
  hd:"透析中：禁忌（CLcr 20未満）",
  notes:["減量の基準は外国人の成績による。治療用（5・7.5mg）とは禁忌の境目が違う（予防 20未満、治療 30未満）。"],
@@ -693,7 +729,7 @@ const D=[
 {id:"fpxt",cls:["doac"],g:"フォンダパリヌクス（VTE 治療）",b:"アリクストラ 皮下注5・7.5mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:50,hi:INF,c:"≧50",t:"1日1回 皮下注：体重50kg未満 5mg／50〜100kg 7.5mg／100kg超 10mg",k:"n"},
-  {lo:30,hi:50,c:"30〜49",t:"100kg以下は同じ量（出血に注意）。100kg超は 7.5mg への減量を考慮",k:"c"},
+  {lo:30,hi:50,c:"30〜49",t:"体重50kg未満 5mg／50〜100kg 7.5mg（同じ量、出血に注意）。100kg超は 7.5mg への減量を考慮",k:"c"},
   {lo:0,hi:30,c:"<30",t:"禁忌（重度の腎障害）",k:"x"}],
  hd:"透析中：禁忌（CLcr 30未満）",
  notes:["急性肺血栓塞栓症・急性深部静脈血栓症の治療。国内試験で 10mg の使用経験はない。"],
@@ -701,16 +737,17 @@ const D=[
 
 /* ===== 循環器 ===== */
 {id:"dig",cls:["cv"],g:"ジゴキシン",b:"ジゴシン 錠0.125・0.25mg／散0.1%",basis:"—（TDM）",
- rows:[{lo:0,hi:INF,c:"全区分",t:"維持 0.25〜0.5mg/日と記載。腎機能別の用量表はなし。腎疾患では排泄が遅れ中毒を起こすおそれ → 血中濃度をみて減量",k:"c"}],
- hd:"透析中：排泄が遅れる。透析で血清Kが下がり中毒を起こすおそれ",
+ rows:[{lo:0,hi:INF,c:"全区分",t:"腎機能低下・高齢では少量から始め、血中濃度をみて減らす（排泄が遅れ、中毒を起こすおそれ）。腎機能別の用量表はなし。添付文書の維持量 0.25〜0.5mg/日 をそのまま使わない",k:"c"}],
+ hd:"透析中：排泄が遅れ、透析では除去されない。透析で血清K が下がり中毒を起こすおそれ",
  notes:["添付文書の維持量は現在の使い方より多い。高齢・腎機能低下では少量（0.125mg/日以下）が一般的（未照合の目安）。","低K・低Mg・高Ca、アミオダロンやベラパミルなどの併用でも中毒になりやすい。"],
  v:"part",src:[["ジゴシン錠 電子添文 6・7・9.2（2026年3月改訂 第2版）",KEGG+"00048845"]]},
 {id:"spl",cls:["cv"],kw:"MRA 利尿薬",g:"スピロノラクトン",b:"アルダクトンA 錠25・50mg／細粒10%",basis:"—",
  rows:[
   {lo:30,hi:INF,c:"重篤でない",t:"1日 50〜100mg 分割。血清K と腎機能を確認",k:"c"},
-  {lo:0,hi:30,c:"重篤な障害",t:"高K血症・腎機能悪化のおそれ（慎重に）。無尿・急性腎不全は禁忌",k:"c"}],
- hd:"透析中：用量の記載なし。無尿・急性腎不全は禁忌",hk:"c",
+  {lo:0,hi:30,c:"重篤な障害",t:"高K血症があれば禁忌。なくても高K血症・腎機能悪化のおそれ。無尿・急性腎不全は禁忌",k:"c"}],
+ hd:"透析中：用量の記載なし。無尿・急性腎不全・高K血症は禁忌",hk:"c",
  notes:["「重篤」の境目は添付文書に数値がなく、ここでは 30 未満で表示（未照合）。","心不全では 25mg/日前後の少量で使うことが多い（未照合の目安）。"],
+ al:"禁忌：高K血症、無尿・急性腎不全、アジソン病、タクロリムス・エプレレノン・エサキセレノン・ミトタンの併用",
  v:"part",src:[["アルダクトンA 電子添文 2・6・9.2（2025年3月改訂 第4版）",KEGG+"00053638"]]},
 {id:"eple",cls:["cv"],kw:"MRA",g:"エプレレノン（慢性心不全）",b:"セララ 錠25・50・100mg",basis:"CLcr（mL/分）",
  rows:[
@@ -718,15 +755,17 @@ const D=[
   {lo:30,hi:50,c:"30〜49",t:"25mg 隔日で開始、4週以降を目安に 25mg 1日1回へ（最大 25mg/日）",k:"r"},
   {lo:0,hi:30,c:"<30",t:"禁忌（重度の腎機能障害）",k:"x"}],
  hd:"透析中：禁忌（CLcr 30未満）。血液透析では除去されない",
- notes:["高血圧症では境目が違う（下の「高血圧症」を参照）。開始後は血清K を定期的に測り、5.5mEq/L 以上で減量・中断、6.0 以上で中断。"],
+ notes:["高血圧症では境目が違う（下の「高血圧症」を参照）。開始後は血清K を定期的に測り、5.5mEq/L 以上で減量・中断、6.0 以上で中断。","CYP3A4 阻害薬と併用するときは 25mg/日 を超えない（7.1）。"],
+ al:"禁忌：開始時の血清K 5.0mEq/L 超。K保持性利尿薬・MR拮抗薬、イトラコナゾール、リトナビルを含む薬などとは併用禁忌",
  v:"ok",src:[["セララ錠 電子添文 2.3・6・7・9.2・16.6.1（2026年10月改訂 第11版）",KEGG+"00053675"]]},
 {id:"eplh",cls:["cv"],kw:"MRA",g:"エプレレノン（高血圧症）",b:"セララ 錠25・50・100mg",basis:"CLcr（mL/分）",
  rows:[
-  {lo:50,hi:INF,c:"≧50",t:"50mg 1日1回で開始、効果不十分なら 100mg まで",k:"n"},
+  {lo:50,hi:INF,c:"≧50",t:"50mg 1日1回で開始、効果不十分なら 100mg まで。微量アルブミン尿・蛋白尿のある糖尿病は CLcr にかかわらず禁忌",k:"n"},
   {lo:0,hi:50,c:"<50",t:"禁忌（中等度以上の腎機能障害）",k:"x"}],
  hd:"透析中：禁忌",
  notes:["軽度の腎機能障害でも血清K をより頻回に測る。"],
- v:"ok",src:[["セララ錠 電子添文 2.3・2.8・6・9.2（2026年10月改訂 第11版）",KEGG+"00053675"]]},
+ al:"禁忌：微量アルブミン尿・蛋白尿のある糖尿病、開始時の血清K 5.0mEq/L 超、カリウム製剤・K保持性利尿薬・MR拮抗薬の併用",
+ v:"ok",src:[["セララ錠 電子添文 2.2・2.3・2.7・2.8・2.9・6・9.2（2026年10月改訂 第11版）",KEGG+"00053675"]]},
 {id:"esax",cls:["cv"],kw:"MRA",g:"エサキセレノン",b:"ミネブロ 錠・OD錠 1.25・2.5・5mg",basis:"eGFR（mL/分/1.73m²）",ix:"egfr",
  rows:[
   {lo:60,hi:INF,c:"≧60",t:"2.5mg 1日1回、効果不十分なら 5mg まで",k:"n"},
@@ -734,6 +773,7 @@ const D=[
   {lo:0,hi:30,c:"<30",t:"禁忌（重度の腎機能障害）",k:"x"}],
  hd:"透析中：禁忌（eGFR 30未満）",
  notes:["アルブミン尿・蛋白尿を伴う糖尿病では、腎機能にかかわらず 1.25mg から開始。血清K を頻回に測る。"],
+ al:"禁忌：高K血症・開始時の血清K 5.0mEq/L 超、K保持性利尿薬・エプレレノン・カリウム製剤の併用",
  v:"ok",src:[["ミネブロ錠 電子添文 2.3・6・7・9.2（2024年12月改訂 第7版）",KEGG+"00070243"]]},
 {id:"fine",cls:["cv","dm"],kw:"MRA",g:"フィネレノン（2型糖尿病の CKD）",b:"ケレンディア 錠10・20mg",basis:"eGFR（mL/分/1.73m²）",ix:"egfr",
  rows:[
@@ -741,22 +781,24 @@ const D=[
   {lo:25,hi:60,c:"25〜59",t:"10mg 1日1回で開始、K・eGFR をみて4週後を目安に 20mg へ",k:"r"},
   {lo:0,hi:25,c:"<25",t:"適否を慎重に判断（10mg から）。末期腎不全・透析は適応外で、投与中に至ったら中止",k:"r"}],
  hd:"透析中：末期腎不全・透析は適応から除かれている。投与中に透析に至ったら中止",hk:"x",
- notes:["K 4.8以下で増量可（eGFR が 30% を超えて下がっていないとき）、4.8超〜5.5 は維持、5.5超で中止（5.0以下に下がれば 10mg から再開可）。","慢性心不全では、開始時 eGFR 25未満が禁忌。60以上は 20mg で開始し 40mg へ、25〜59 は 10mg で開始し 20mg へ。"],
+ notes:["2型糖尿病の CKD：K 4.8以下で開始・増量可（eGFR が 30% を超えて下がっていないとき）、4.8超〜5.5 は維持、5.5超で中止（5.0以下に下がれば 10mg から再開可）。","慢性心不全は基準が別（K の基準も 7.3 で確認）：開始時 eGFR 25未満が禁忌。60以上は 20mg で開始し 40mg へ、25〜59 は 10mg で開始し 20mg へ。投与中に 25 未満に下がったら中止を考慮（9.2.1）。"],
+ al:"禁忌：開始時の血清K 5.5mEq/L 超（2.3）。CYP3A4 を強く阻害する薬は併用禁忌",
  v:"ok",src:[["ケレンディア錠 電子添文 2.6・5・6・7・9.2（2026年3月改訂 第8版）",KEGG+"00070271"]]},
 {id:"enal",cls:["cv"],kw:"ACE阻害薬 降圧薬",g:"エナラプリル",b:"レニベース 錠2.5・5・10mg",basis:"CLcr（mL/分）または血清Cr",
  rows:[
   {lo:30.001,hi:INF,c:">30",t:"5〜10mg 1日1回（腎性・腎血管性高血圧、心不全で腎障害があれば 2.5mg から）",k:"n"},
   {lo:0,hi:30.001,c:"≦30",t:"減量するか投与間隔をのばすなど慎重に（血清Cr 3mg/dL 以上も同じ）",k:"r"}],
  hd:"透析中：低用量から開始し、増量は徐々に（初回に急な血圧低下のおそれ）。AN69 膜での透析中は禁忌",hk:"r",
- notes:["減量の具体的な量は添付文書に記載がない。両側性腎動脈狭窄では、やむを得ない場合を除き避ける。"],
+ notes:["減量の具体的な量は添付文書に記載がない。アリスキレンは eGFR 60 未満では原則として併用しない（10.2）。両側性腎動脈狭窄では、やむを得ない場合を除き避ける。"],
  v:"ok",src:[["レニベース錠 電子添文 2.4・6・9.2（2025年9月改訂 第5版）",KEGG+"00003979"]]},
 {id:"arni",cls:["cv"],kw:"ARNI",g:"サクビトリルバルサルタン",b:"エンレスト 錠50・100・200mg",basis:"eGFR（mL/分/1.73m²）",ix:"egfr",
  rows:[
   {lo:90,hi:INF,c:"≧90",t:"慢性心不全：50mg 1日2回で開始し、2〜4週ごとに 100mg→200mg 1日2回へ／高血圧症：200mg 1日1回（最大 400mg）",k:"n"},
-  {lo:30,hi:90,c:"30〜89",t:"用量は同じ。血圧・K・腎機能をよくみて、増量の可否を慎重に判断",k:"c"},
-  {lo:0,hi:30,c:"<30",t:"投与の可否を慎重に判断（高血圧症は低用量からの開始を考慮）",k:"r"}],
+  {lo:30,hi:90,c:"30〜89",t:"≧90 と同じ用量（慢性心不全 50mg 1日2回から／高血圧症 200mg 1日1回）。血圧・K・腎機能をよくみて、増量の可否を慎重に判断",k:"c"},
+  {lo:0,hi:30,c:"<30",t:"投与の可否を慎重に判断（高血圧症は 100mg 1日1回からも考慮）",k:"r"}],
  hd:"透析中：投与の可否を慎重に判断し、低用量から徐々に（急な血圧低下のおそれ。高血圧症の項の記載）",
  notes:["慢性心不全で 50mg→100mg に増やす目安：収縮期血圧 95mmHg 以上、K 5.4 以下、eGFR 30以上で低下率 35%以下。"],
+ al:"ACE阻害薬は併用禁忌（中止から36時間以内を含む）",
  v:"ok",src:[["エンレスト錠 電子添文 6・7.1・7.2・9.2（2026年10月改訂 第10版）",KEGG+"00071362"]]},
 {id:"aten",cls:["cv"],kw:"β遮断薬 降圧薬",g:"アテノロール",b:"テノーミン 錠25・50mg",basis:"CLcr または GFR（mL/分）",
  rows:[
@@ -767,10 +809,10 @@ const D=[
  v:"ok",src:[["テノーミン錠 電子添文 6・9.2.1（2025年11月改訂 第3版）",KEGG+"00050120"]]},
 {id:"sota",cls:["cv"],kw:"抗不整脈薬",g:"ソタロール",b:"ソタロール塩酸塩錠 40・80mg「TE」（後発品）",basis:"CLcr（mL/分）＋血清Cr（参考）",
  rows:[
-  {lo:10,hi:INF,c:"≧10",t:"80mg/日 分2 から（最大 320mg/日）。腎機能障害があれば少量から、心電図（QT）を定期的に",k:"c"},
+  {lo:10,hi:INF,c:"≧10",t:"腎機能正常で 80mg/日 分2 から（最大 320mg/日）。腎機能障害があればこれより少量から、心電図（QT）を定期的に",k:"c"},
   {lo:0,hi:10,c:"<10",t:"禁忌（重篤な腎障害）",k:"x"}],
  hd:"透析中：禁忌（CLcr 10未満）",
- notes:["参考（外国人データ、血清Cr mg/dL 別）：1.2未満 通常量／1.2〜2.3未満 3/4／2.3〜3.4未満 1/2／3.4〜5.7未満 1/4。"],
+ notes:["参考（外国人データ、血清Cr mg/dL 別。米国の通常量 160〜320mg/日 に対する割合）：1.2未満 そのまま／1.2〜2.3未満 3/4／2.3〜3.4未満 1/2／3.4〜5.7未満 1/4。5.7 以上は記載なし。"],
  v:"ok",src:[["ソタロール塩酸塩錠「TE」 電子添文 2.3・6・9.2・16.6.2（2025年10月改訂 第3版）",KEGG+"00070036"]]},
 {id:"pils",cls:["cv"],kw:"抗不整脈薬",g:"ピルシカイニド",b:"サンリズム カプセル25・50mg",basis:"CLcr（mL/分）",
  rows:[
@@ -780,17 +822,20 @@ const D=[
  hd:"透析中：25mg/日から開始するなど慎重に。HD の除去率は最大約30%",
  notes:["減量の具体的な量は透析を除いて記載がない。心電図（QRS 幅）を頻回に確認。高齢者は 1回25mg から。"],
  v:"ok",src:[["サンリズムカプセル 電子添文 6・7・9.2・16.6.1（2021年8月改訂 第1版）",KEGG+"00005223"]]},
-{id:"cibe",cls:["cv"],kw:"抗不整脈薬",g:"シベンゾリン",b:"シベノール 錠50・100mg",basis:"血清Cr（mg/dL）",
- rows:[{lo:0,hi:INF,c:"血清Cr で判断",t:"1.3未満：300mg/日 分3（最大 450mg/日）。1.3〜2.9（半減期 約1.5倍）・3.0以上（約3倍）：程度に応じて減量、少量から",k:"r"}],
+{id:"cibe",cls:["cv"],kw:"抗不整脈薬",g:"シベンゾリン",b:"シベノール 錠50・100mg",basis:"血清Cr（mg/dL）",ix:"cr",
+ rows:[
+  {lo:0,hi:1.3,c:"Cr <1.3",t:"300mg/日 分3（最大 450mg/日）",k:"n"},
+  {lo:1.3,hi:3,c:"Cr 1.3〜2.9",t:"程度に応じて減量し、少量から（半減期 約1.5倍）",k:"r"},
+  {lo:3,hi:INF,c:"Cr ≧3.0",t:"程度に応じて減量し、少量から（半減期 約3倍）",k:"r"}],
  hd:"透析中：禁忌（透析でほとんど除去されず、意識障害を伴う低血糖などを起こす）",
- notes:["減量の具体的な量は添付文書に記載がない。この薬だけ血清Cr で決めるため、CCr・eGFR の区分では絞り込まない。","低血糖・QRS 延長に注意し、血中濃度を測る。"],
+ notes:["減量の具体的な量は添付文書に記載がない。血清Cr で決める薬なので、CCr・eGFR の区分だけでは絞り込めない。高齢者は少量（150mg/日など）から（9.8）。","低血糖・QRS 延長に注意し、血中濃度を測る。"],
  v:"ok",src:[["シベノール錠 電子添文 2.3・6・7・9.2（2025年10月改訂 第5版）",KEGG+"00004389"]]},
 {id:"flec",cls:["cv"],kw:"抗不整脈薬",g:"フレカイニド",b:"タンボコール 錠50・100mg／細粒10%",basis:"CLcr（mL/分）",
  rows:[
-  {lo:20.001,hi:INF,c:">20",t:"100mg/日 分2 から、効果不十分なら 200mg/日まで。腎機能障害があれば少量から",k:"n"},
+  {lo:20.001,hi:INF,c:">20",t:"100mg/日 分2 から、効果不十分なら 200mg/日まで。腎機能障害があれば少量から",k:"c"},
   {lo:0,hi:20.001,c:"≦20",t:"1日 100mg（50mg×2）を超えないことが望ましい",k:"r"}],
- hd:"透析中：≦20 の行（透析時の記載なし）",
- notes:["頻回に心電図を確認。心筋梗塞後・うっ血性心不全は禁忌。"],
+ hd:"透析中：≦20 の行（透析時の用量の記載なし）。血液透析では除去できない",
+ notes:["頻回に心電図を確認。うっ血性心不全、心筋梗塞後の無症候性の心室期外収縮などは禁忌。"],
  v:"ok",src:[["タンボコール錠 電子添文 6・7.1・9.2（2021年12月改訂 第1版）",KEGG+"00070174"]]},
 
 /* ===== 糖尿病 ===== */
@@ -802,6 +847,7 @@ const D=[
   {lo:0,hi:30,c:"<30",t:"禁忌（重度の腎機能障害）",k:"x"}],
  hd:"透析中：禁忌（腹膜透析を含む）",
  notes:["乳酸アシドーシス。脱水・ヨード造影剤・過度の飲酒でも危険が高まる。中等度障害では腎機能をより頻回に確認。"],
+ al:"ヨード造影剤は検査前に中止し、投与後48時間は再開しない（緊急時を除く）",
  v:"ok",src:[["メトグルコ錠 電子添文 2・6・7・9.2（2026年12月改訂 第6版）",KEGG+"00061908"]]},
 {id:"sita",cls:["dm"],kw:"DPP-4阻害薬",g:"シタグリプチン",b:"ジャヌビア 錠12.5・25・50・100mg",basis:"CLcr（mL/分）",
  rows:[
@@ -831,7 +877,7 @@ const D=[
   {lo:50,hi:INF,c:"≧50",t:"5mg 1日1回（2.5mg でもよい）",k:"n"},
   {lo:0,hi:50,c:"<50",t:"2.5mg 1日1回",k:"r"}],
  hd:"透析中：2.5mg 1日1回（透析時の量の記載はなく、<50 の行による）",
- notes:["血清Cr での目安：男 1.4超・女 1.2超。"],
+ notes:["血清Cr での目安：男 1.4超・女 1.2超。","心不全の既往や中等度以上の腎機能障害は、心不全が増えるリスク因子とされる（9.1.1）。"],
  v:"ok",src:[["オングリザ錠 電子添文 6・7・9.2（2025年10月改訂 第3版）",KEGG+"00061787"]]},
 {id:"trel",cls:["dm"],kw:"DPP-4阻害薬",g:"トレラグリプチン（週1回）",b:"ザファテック 錠25・50・100mg",basis:"CLcr（mL/分）",
  rows:[
@@ -855,19 +901,20 @@ const D=[
  v:"part",src:[["アマリール錠 電子添文 2.2・6・9.2（2026年10月改訂 第3版）",KEGG+"00058336"]]},
 {id:"dapa",cls:["dm","cv"],kw:"SGLT2阻害薬",g:"ダパグリフロジン",b:"フォシーガ 錠5・10mg",basis:"eGFR（mL/分/1.73m²）",ix:"egfr",
  rows:[
-  {lo:45,hi:INF,c:"≧45",t:"糖尿病 5mg 1日1回（10mg まで）／慢性心不全・CKD 10mg 1日1回",k:"n"},
+  {lo:60,hi:INF,c:"≧60",t:"糖尿病 5mg 1日1回（10mg まで）／慢性心不全・CKD 10mg 1日1回",k:"n"},
+  {lo:45,hi:60,c:"45〜59",t:"糖尿病 5mg 1日1回（10mg まで）／慢性心不全・CKD 10mg 1日1回（量は同じ）。血糖目的は、中等度の腎機能障害では効きが弱いことがあり必要性を慎重に判断",k:"c"},
   {lo:30,hi:45,c:"30〜44",t:"心不全・CKD は 10mg のまま。血糖の改善は十分に得られない可能性（続けて 45 未満なら中止を検討）",k:"c"},
-  {lo:0,hi:30,c:"<30",t:"血糖コントロール目的では投与しない（重度の腎機能障害）。心不全・CKD は 10mg のままだが、25 未満では必要性を慎重に判断",k:"c"}],
- hd:"透析中：血糖コントロール目的では投与しない。心不全・CKD は末期腎不全の試験がなく、必要性を慎重に判断",
- notes:["血糖目的で投与しない「重度」の境目（30）は、同じ添付文書の薬物動態の項（重度＝CLcr 30未満）による。脱水・ケトアシドーシス・尿路性器感染に注意。"],
+  {lo:0,hi:30,c:"<30",t:"血糖コントロール目的では投与しない（重度の腎機能障害）。心不全は 10mg のままだが必要性を慎重に判断。CKD は 10mg のままだが、25 未満では必要性を慎重に判断",k:"c"}],
+ hd:"透析中：血糖コントロール目的では投与しない。CKD は末期腎不全・透析中が適応から除かれている。心不全は必要性を慎重に判断",
+ notes:["血糖目的で投与しない「重度」の境目（30）は、同じ添付文書の薬物動態の項（重度＝CLcr 30未満）による。脱水・ケトアシドーシス・尿路性器感染に注意。","1型糖尿病を合併する心不全・CKD では 5mg から始め、インスリン量を調整してから 10mg へ（7.3.1）。"],
  v:"ok",src:[["フォシーガ錠 電子添文 5.6・6・7・8.2・9.2・16.6.1（2025年4月改訂 第7版）",KEGG+"00062726"]]},
 {id:"empa",cls:["dm","cv"],kw:"SGLT2阻害薬",g:"エンパグリフロジン",b:"ジャディアンス 錠10・25mg",basis:"eGFR（mL/分/1.73m²）",ix:"egfr",
  rows:[
-  {lo:60,hi:INF,c:"≧60",t:"糖尿病 10mg 1日1回（25mg まで）／慢性心不全・CKD 10mg 1日1回",k:"n"},
+  {lo:60,hi:INF,c:"≧60",t:"2型糖尿病 10mg 1日1回（25mg まで）／慢性心不全・CKD 10mg 1日1回",k:"n"},
   {lo:30,hi:60,c:"30〜59",t:"心不全・CKD は 10mg のまま。血糖目的は必要性を慎重に判断（続けて 45 未満なら中止を検討）",k:"c"},
   {lo:20,hi:30,c:"20〜29",t:"心不全・CKD は 10mg のまま。血糖コントロール目的では投与しない（高度の腎機能障害）",k:"c"},
   {lo:0,hi:20,c:"<20",t:"心不全・CKD は必要性を慎重に判断。血糖コントロール目的では投与しない",k:"c"}],
- hd:"透析中：血糖コントロール目的では投与しない。心不全・CKD は試験がなく、必要性を慎重に判断",
+ hd:"透析中：血糖コントロール目的では投与しない。CKD は末期腎不全・透析中が適応から除かれている。心不全は試験がなく、必要性を慎重に判断",
  notes:["血糖目的の「中等度」「高度」の境目は、同じ添付文書の薬物動態の項（中等度 30〜59、高度 15〜29）による。脱水・ケトアシドーシス・尿路性器感染に注意。"],
  v:"ok",src:[["ジャディアンス錠 電子添文 5・6・7・8.2・9.2・16.6.1（2025年9月改訂 第8版）",KEGG+"00065143"]]},
 
@@ -889,11 +936,11 @@ const D=[
  v:"ok",src:[["ベザトールSR錠 電子添文 2・6・7・9.2（2023年3月改訂 第1版）",KEGG+"00050277"]]},
 {id:"feno",cls:["met"],kw:"フィブラート",g:"フェノフィブラート",b:"リピディル 錠53.3・80mg",basis:"CLcr（mL/分）または血清Cr",
  rows:[
-  {lo:60,hi:INF,c:"≧60",t:"106.6〜160mg 1日1回 食後（最大 160mg）",k:"n"},
+  {lo:60,hi:INF,c:"≧60",t:"106.6〜160mg 1日1回 食後（最大 160mg）。ただし血清Cr 1.5 以上なら下の減量の行、2.5 以上は禁忌",k:"n"},
   {lo:40,hi:60,c:"40〜59",t:"減量するか間隔をのばす。血清Cr 1.5〜2.5未満では 53.3mg から開始するか、間隔をのばす",k:"r"},
   {lo:0,hi:40,c:"<40",t:"禁忌（血清Cr 2.5 以上も同じ）",k:"x"}],
  hd:"透析中：禁忌（CLcr 40未満）。HD で除去されない",
- notes:["横紋筋融解症。投与前に腎機能を確認。"],
+ notes:["横紋筋融解症。投与前に腎機能を確認。腎機能検査値に異常がある人のスタチン併用は、やむを得ないときだけ（9.2.3）。"],
  v:"ok",src:[["リピディル錠 電子添文 2.3・6・7.4・9.2（2022年11月改訂 第1版）",KEGG+"00060147"]]},
 {id:"pema",cls:["met"],kw:"フィブラート",g:"ペマフィブラート",b:"パルモディアXR 錠0.2・0.4mg",basis:"eGFR（mL/分/1.73m²）",ix:"egfr",
  rows:[
@@ -905,17 +952,19 @@ const D=[
 {id:"allo",cls:["met"],kw:"尿酸 痛風",g:"アロプリノール",b:"アロプリノール錠 50・100mg「DSP」（後発品）",basis:"CLcr（mL/分、目安）",
  rows:[
   {lo:50.001,hi:INF,c:">50",t:"200〜300mg/日 分2〜3（最初の1週間は 100mg/日が望ましい）",k:"n"},
-  {lo:30,hi:50.001,c:"30〜50",t:"減量か間隔延長を考慮。目安 100mg/日（未照合）",k:"r"},
-  {lo:0,hi:30,c:"<30",t:"減量か間隔延長を考慮。目安 50mg/日（未照合）",k:"r"}],
- hd:"透析中：目安 透析後に 100mg（未照合）",
- notes:["添付文書は「減量や間隔の延長を考慮」のみで具体的な量はない。区分の量は国内の痛風・CKD 診療で広く使われる目安で、原典は未確認。","腎不全では重い副作用（重症薬疹・骨髄抑制など）で死亡例の報告がある。"],
- v:"un",src:[["アロプリノール錠「DSP」 電子添文 6・7・9.2（2024年3月改訂 第1版）",KEGG+"00068838"]]},
+  {lo:30.001,hi:50.001,c:"30超〜50",t:"減量か間隔延長を考慮。目安 100mg/日（学会の表）",k:"r"},
+  {lo:0,hi:30.001,c:"≦30",t:"減量か間隔延長を考慮。目安 50mg/日（学会の表）",k:"r"}],
+ hd:"透析中：目安 透析後に 100mg（学会の表。腹膜透析は 50mg/日）",
+ notes:["添付文書は「減量や間隔の延長を考慮」のみで具体的な量はない。区分の量は、日本腎臓学会『CKD診療ガイド2024』表30（痛風・高尿酸血症の治療ガイドライン第3版より）の目安。","腎不全では重い副作用（重症薬疹・骨髄抑制など）で死亡例の報告がある。"],
+ al:"アザチオプリン・メルカプトプリン併用では、その薬を 1/3〜1/4 に減らす（10.2）",
+ v:"part",src:[["アロプリノール錠「DSP」 電子添文 6・7・9.2（2024年3月改訂 第1版）",KEGG+"00068838"],["日本腎臓学会『CKD診療ガイド2024』第5章 表30","https://jsn.or.jp/data/gl2024_ckd_ch05.pdf"]]},
 {id:"febu",cls:["met"],kw:"尿酸 痛風",g:"フェブキソスタット",b:"フェブリク 錠10・20・40mg",basis:"—",
  rows:[
-  {lo:30,hi:INF,c:"軽〜中等度",t:"10mg 1日1回から、2週以降 20mg、6週以降 40mg（最大 60mg/日）。用量調整の規定なし",k:"n"},
+  {lo:30,hi:INF,c:"軽〜中等度",t:"痛風・高尿酸血症：10mg 1日1回から、2週以降 20mg、6週以降 40mg（最大 60mg/日）。用量調整の規定なし",k:"n"},
   {lo:0,hi:30,c:"重度",t:"用量の規定なし。重度の腎機能障害では臨床試験がない → 慎重に",k:"c"}],
  hd:"透析中：用量の記載なし。慎重に",
- notes:["「重度」の境目は用量の項に数値がなく、ここでは 30 未満で表示（未照合）。アザチオプリン・メルカプトプリンは併用禁忌。"],
+ notes:["「重度」の境目は用量の項に数値がなく、ここでは 30 未満で表示（未照合）。"],
+ al:"アザチオプリン・メルカプトプリンは併用禁忌",
  v:"part",src:[["フェブリク錠 電子添文 2・6・7・9.2・16.6.1（2024年9月改訂 第6版）",KEGG+"00059341"]]},
 {id:"benz",cls:["met"],kw:"尿酸 痛風",g:"ベンズブロマロン",b:"ユリノーム 錠25・50mg",basis:"—",
  rows:[
@@ -930,6 +979,7 @@ const D=[
   {lo:0,hi:30,c:"重度",t:"やむを得ない場合を除き避ける。使うならごく少量から、最小限の期間で",k:"x"}],
  hd:"透析中：避ける（重度の腎機能障害）。HD で除去されない",
  notes:["腎障害があり、CYP3A4 を強く阻害する薬か P糖蛋白を阻害する薬（クラリスロマイシン・シクロスポリンなど）を使っている患者は禁忌。","「重度」の境目は添付文書に数値がなく、ここでは 30 未満で表示（未照合）。"],
+ al:"腎障害か肝障害があり、CYP3A4 を強く阻害する薬・P糖蛋白を阻害する薬（クラリスロマイシンなど）を使っている人は禁忌",
  v:"part",src:[["コルヒチン錠「タカタ」 電子添文 2.2・6・9.2・16.6.3（2026年6月改訂 第4版）",KEGG+"00058355"]]},
 
 /* ===== 骨 ===== */
@@ -949,10 +999,11 @@ const D=[
  v:"ok",src:[["ベネット錠17.5mg 電子添文 2.6・6・9.2（2026年3月改訂 第6版）",KEGG+"00052876"]]},
 {id:"zole",cls:["bone"],kw:"ビスホスホネート",g:"ゾレドロン酸（骨粗鬆症・年1回）",b:"リクラスト 点滴静注液5mg",basis:"CLcr（mL/分）",
  rows:[
-  {lo:35,hi:INF,c:"≧35",t:"5mg 年1回、15分以上かけて点滴。脱水を補正してから",k:"n"},
+  {lo:60,hi:INF,c:"≧60",t:"5mg 年1回、15分以上かけて点滴。脱水を補正してから",k:"n"},
+  {lo:35,hi:60,c:"35〜59",t:"5mg 年1回（量は同じ）。急性腎障害のおそれ → 投与後1〜2週に腎機能検査、水分補給",k:"c"},
   {lo:0,hi:35,c:"<35",t:"禁忌（重度の腎機能障害）",k:"x"}],
  hd:"透析中：禁忌",
- notes:["脱水状態も禁忌（急性腎障害）。"],
+ notes:["脱水状態も禁忌（急性腎障害。警告あり）。腎毒性のある薬・利尿薬の併用でも投与後1〜2週に腎機能検査（9.1.1）。境目の 60 は表示のための目安（未照合）。"],
  v:"ok",src:[["リクラスト点滴静注液 電子添文 2.2・2.3・6・9.2（2026年4月改訂 第7版）",KEGG+"00071673"]]},
 {id:"zoma",cls:["bone"],kw:"ビスホスホネート",g:"ゾレドロン酸（骨転移・骨髄腫）",b:"ゾメタ 点滴静注4mg",basis:"CLcr（mL/分）",
  rows:[
@@ -962,14 +1013,14 @@ const D=[
   {lo:30,hi:40,c:"30〜39",t:"3.0mg",k:"r"},
   {lo:0,hi:30,c:"<30",t:"表に用量の記載なし。重篤な腎障害では慎重に（血清Cr 3.0 以上は十分な使用経験なし）",k:"c"}],
  hd:"透析中：用量の記載なし。慎重に",
- notes:["表は多発性骨髄腫・固形癌骨転移の骨病変のとき。高Ca血症の治療では減量の表はない（血清Cr 4.5 以上は十分な使用経験なし）。"],
+ notes:["表は多発性骨髄腫・固形癌骨転移の骨病変のとき。高Ca血症の治療では減量の表はない（血清Cr 4.5 以上は十分な使用経験なし）。","投与のたびに前もって腎機能検査（8.2）。血清Cr が投与前より 0.5mg/dL 以上（もともと腎機能障害があれば 1.0mg/dL 以上）上がったら中止などを考える（8.7）。"],
  v:"ok",src:[["ゾメタ点滴静注 電子添文 6・7.3・9.2（2021年7月改訂 第2版）",KEGG+"00060836"]]},
 {id:"deno",cls:["bone"],g:"デノスマブ（骨粗鬆症）",b:"プラリア 皮下注60mgシリンジ",basis:"—",
  rows:[
-  {lo:30,hi:INF,c:"重度でない",t:"60mg 6か月に1回 皮下注。用量調整の規定なし",k:"n"},
+  {lo:30,hi:INF,c:"重度でない",t:"60mg 6か月に1回 皮下注。用量調整の規定なし。腎機能障害があれば低Ca血症に注意し、早期から血清Ca を測る",k:"c"},
   {lo:0,hi:30,c:"重度",t:"用量調整の規定はないが、低Ca血症を起こすおそれ（試験では除外）→ Ca を補正・監視",k:"c"}],
  hd:"透析中：用量調整の規定なし。低Ca血症に特に注意",
- notes:["「重度」の境目は添付文書に数値がなく、ここでは 30 未満で表示（未照合）。低Ca血症は禁忌。"],
+ notes:["「重度」の境目は添付文書に数値がなく、ここでは 30 未満で表示（未照合）。低Ca血症は禁忌。","腎機能障害では活性型ビタミンD を使い、Ca の量を調整する。低Ca血症は初回投与から7日以内が約半数（8.3）。"],
  v:"part",src:[["プラリア皮下注 電子添文 2.2・6・8.3・9.2・16.6.1（2023年11月改訂 第6版）",KEGG+"00061356"]]},
 {id:"elde",cls:["bone"],g:"エルデカルシトール",b:"エディロール カプセル0.5・0.75μg",basis:"—",
  rows:[{lo:0,hi:INF,c:"全区分",t:"0.75μg 1日1回（症状により 0.5μg）。腎機能障害では高Ca血症のおそれ → 投与初期は血清Ca を頻回に測る",k:"c"}],
@@ -978,29 +1029,29 @@ const D=[
  v:"ok",src:[["エディロールカプセル 電子添文 6・7・8・9.2（2024年2月改訂 第4版）",KEGG+"00059337"]]},
 
 /* ===== 鎮痛 ===== */
-{id:"loxo",cls:["gaba"],g:"ロキソプロフェン",kw:"NSAIDs 消炎鎮痛",b:"ロキソニン 錠60mg／細粒10%",basis:"—",
+{id:"loxo",cls:["gaba"],g:"ロキソプロフェン",kw:"痛み止め NSAIDs 消炎鎮痛",b:"ロキソニン 錠60mg／細粒10%",basis:"—",
  rows:[
   {lo:30,hi:INF,c:"重篤でない",t:"60mg 1日3回（頓用 60〜120mg）。腎機能障害・その既往では浮腫・Cr 上昇・高K に注意し、短期間で",k:"c"},
   {lo:0,hi:30,c:"重篤な障害",t:"禁忌（重篤な腎機能障害）",k:"x"}],
  hd:"透析中：禁忌（重篤な腎機能障害）",
  notes:["「重篤」の境目は添付文書に数値がなく、ここでは 30 未満で表示（未照合）。","ACE阻害薬・ARB との併用で腎機能が悪化するおそれ（併用注意）。利尿薬も加えた3剤併用は急性腎障害を起こしやすい（未照合）。"],
  v:"part",src:[["ロキソニン錠 電子添文 2.4・6・9.2（2025年3月改訂 第4版）",KEGG+"00057032"]]},
-{id:"cele",cls:["gaba"],g:"セレコキシブ",kw:"NSAIDs 消炎鎮痛 COX-2",b:"セレコックス 錠100・200mg",basis:"—",
+{id:"cele",cls:["gaba"],g:"セレコキシブ",kw:"痛み止め NSAIDs 消炎鎮痛 COX-2",b:"セレコックス 錠100・200mg",basis:"—",
  rows:[
   {lo:30,hi:INF,c:"重篤でない",t:"100〜200mg 1日2回（適応で異なる）。腎障害・その既往では悪化・再発に注意",k:"c"},
   {lo:0,hi:30,c:"重篤な障害",t:"禁忌（重篤な腎障害）",k:"x"}],
  hd:"透析中：禁忌（重篤な腎障害）",
  notes:["定期的な腎機能検査の記載あり。ACE阻害薬・ARB・利尿薬とは併用注意。「重篤」の境目は添付文書に数値がなく、ここでは 30 未満で表示（未照合）。"],
  v:"part",src:[["セレコックス錠 電子添文 2.5・6・9.2（2025年7月改訂 第6版）",KEGG+"00052751"]]},
-{id:"apap",cls:["gaba"],g:"アセトアミノフェン",b:"カロナール 錠200・300・500mg",basis:"—",
+{id:"apap",cls:["gaba"],kw:"痛み止め 解熱",g:"アセトアミノフェン",b:"カロナール 錠200・300・500mg",basis:"—",
  rows:[{lo:0,hi:INF,c:"全区分",t:"鎮痛：300〜1000mg、4〜6時間以上あけて（1日 4000mg まで）。腎障害では減量・間隔延長を考慮（具体的な量の記載なし）",k:"c"}],
  hd:"透析中：減量・間隔延長を考慮（具体的な量の記載なし）",
  notes:["腎機能による禁忌はない。重篤な肝障害は禁忌。"],
  v:"ok",src:[["カロナール錠 電子添文 2・6・7・9.2（2026年8月改訂 第5版）",KEGG+"00063312"]]},
 {id:"tram",cls:["gaba"],kw:"オピオイド",g:"トラマドール",b:"トラマールOD 錠25・50mg",basis:"—",
- rows:[{lo:0,hi:INF,c:"全区分",t:"100〜300mg/日 分4（1回 100mg・1日 400mg まで）。腎機能障害では間隔をのばすなど慎重に",k:"c"}],
+ rows:[{lo:0,hi:INF,c:"全区分",t:"1回 25mg から。100〜300mg/日 分4（1回 100mg・1日 400mg まで、75歳以上は 300mg まで）。腎機能障害では間隔をのばすなど慎重に",k:"c"}],
  hd:"透析中：間隔をのばすなど慎重に。透析でほとんど除去されない",
- notes:["CLcr 80以下で AUC 最大2倍（外国人、静注）。痙攣・セロトニン症候群に注意。"],
+ notes:["CLcr 80以下で AUC 最大2倍（外国人、静注）。痙攣・セロトニン症候群に注意。","添付文書に腎機能別の量はない。日本腎臓学会『CKD診療ガイド2024』第12章は、少量から始め、腎機能正常者の半分までを目安に減らすとしている。"],
  v:"ok",src:[["トラマールOD錠 電子添文 6・9.2・13・16.6.1（2024年6月改訂 第3版）",KEGG+"00063379"]]},
 {id:"dulo",cls:["gaba","psy"],kw:"SNRI 抗うつ薬",g:"デュロキセチン",b:"サインバルタ カプセル20・30mg",basis:"CLcr（mL/分）",
  rows:[
@@ -1012,12 +1063,12 @@ const D=[
 {id:"morp",cls:["gaba"],kw:"オピオイド 麻薬",g:"モルヒネ",b:"MSコンチン 錠10・30・60mg",basis:"—",
  rows:[
   {lo:30,hi:INF,c:"腎不全でない",t:"20〜120mg/日 分2（初回 10mg が望ましい）。腎機能障害では排泄が遅れる → 少量から",k:"c"},
-  {lo:0,hi:30,c:"腎不全",t:"活性代謝物（M6G）がたまり、遷延する意識障害・呼吸抑制の報告 → 避けて、ほかのオピオイドを検討",k:"r"}],
+  {lo:0,hi:30,c:"腎不全",t:"活性代謝物（M6G）がたまり、遷延する意識障害・呼吸抑制の報告 → 避けて、ほかのオピオイドを検討（添付文書の禁忌ではない）",k:"x"}],
  hd:"透析中：意識障害・呼吸抑制の遷延の報告。避けて、ほかのオピオイドを検討",
  notes:["添付文書に用量の数値も禁忌もなく、境目（30）と「避ける」は一般的な目安（未照合）。日本腎臓学会『CKD診療ガイド2024』も、代謝物が腎排泄でたまり呼吸抑制などの危険が高まると記載。"],
  v:"part",src:[["MSコンチン錠 電子添文 6・9.2（2024年11月改訂 第3版）",KEGG+"00002419"]]},
 {id:"oxyc",cls:["gaba"],kw:"オピオイド 麻薬",g:"オキシコドン",b:"オキシコンチンTR 錠5・10・20・40mg",basis:"—",
- rows:[{lo:0,hi:INF,c:"全区分",t:"がん疼痛 10〜80mg/日・慢性疼痛 10〜60mg/日、分2。腎機能障害では排泄が遅れる → 少量から（具体的な量の記載なし）",k:"c"}],
+ rows:[{lo:0,hi:INF,c:"全区分",t:"がん疼痛 10〜80mg/日・慢性疼痛 10〜60mg/日、分2（オピオイドが初めてなら 10〜20mg/日 から）。腎機能障害では排泄が遅れる → 少量から（具体的な量の記載なし）",k:"c"}],
  hd:"透析中：用量の記載なし。少量から慎重に",
  notes:["CLcr 60未満で AUC 約1.6倍・Cmax 約1.4倍、鎮静が増える傾向。"],
  v:"ok",src:[["オキシコンチンTR錠 電子添文 6・9.2・16.6.1（2026年3月改訂 第4版）",KEGG+"00067107"]]},
@@ -1025,10 +1076,10 @@ const D=[
 /* ===== 精神 ===== */
 {id:"lith",cls:["psy"],kw:"気分安定薬",g:"炭酸リチウム",b:"リーマス 錠100・200mg",basis:"—（TDM）",
  rows:[
-  {lo:60,hi:INF,c:"腎障害なし",t:"400〜600mg/日 分2〜3で開始、治療量は通常 1200mg/日まで、維持 200〜800mg/日。血中濃度（トラフ）を測る",k:"c"},
+  {lo:60,hi:INF,c:"腎障害なし",t:"60以上でも腎障害があれば禁忌（既往も慎重に）。400〜600mg/日 分2〜3で開始、治療量は通常 1200mg/日まで、維持 200〜800mg/日。血中濃度（トラフ）を測る",k:"c"},
   {lo:0,hi:60,c:"腎障害あり",t:"禁忌（リチウムがたまり中毒を起こす）",k:"x"}],
  hd:"透析中：禁忌（腎障害）",
- notes:["禁忌は「腎障害のある患者」で数値がなく、ここでは 60 未満で表示（未照合）。","濃度 1.5mEq/L 超で減量・休薬を検討、2.0 超で減量か休薬。脱水・NSAIDs・食塩制限・利尿薬で上がる。"],
+ notes:["禁忌は「腎障害のある患者」で数値がなく、ここでは 60 未満で表示（未照合）。","濃度 1.5mEq/L 超で減量・休薬を検討、2.0 超で減量か休薬。脱水・NSAIDs・食塩制限・利尿薬・ACE阻害薬・ARB・メトロニダゾールで上がる。","血中濃度は、開始・増量時は週1回、維持中は2〜3か月に1回測る（7.）。"],
  v:"part",src:[["リーマス錠 電子添文 2.3・6・7・9.2（2026年6月改訂 第6版）",KEGG+"00048293"]]},
 {id:"pali",cls:["psy"],kw:"抗精神病薬",g:"パリペリドン",b:"インヴェガ 錠3・6・9mg",basis:"CLcr（mL/分）",
  rows:[
@@ -1036,15 +1087,15 @@ const D=[
   {lo:50,hi:80,c:"50〜79",t:"3mg 1日1回から、6mg/日を超えない",k:"r"},
   {lo:0,hi:50,c:"<50",t:"禁忌（中等度から重度の腎機能障害）",k:"x"}],
  hd:"透析中：禁忌（CLcr 50未満）",
- notes:["リスペリドンの活性代謝物。CLcr 80 が境目で、共通プロファイルの 60 とずれる。"],
+ notes:["リスペリドンの活性代謝物。CLcr 80 が境目で、区分ボタンの 60 とずれる。"],
  v:"ok",src:[["インヴェガ錠 電子添文 2.5・6・7.1・9.2（2024年10月改訂 第3版）",KEGG+"00059213"]]},
 {id:"risp",cls:["psy"],kw:"抗精神病薬",g:"リスペリドン",b:"リスパダール 錠1・2・3mg／細粒1%",basis:"—",
- rows:[{lo:0,hi:INF,c:"全区分",t:"1mg 1日2回から、維持 2〜6mg/日（最大 12mg/日）。用量表はなし。腎機能障害では少量から",k:"c"}],
+ rows:[{lo:0,hi:INF,c:"全区分",t:"1mg 1日2回から（高齢者は 1回 0.5mg から）、維持 2〜6mg/日（最大 12mg/日）。用量表はなし。腎機能障害では少量から",k:"c"}],
  hd:"透析中：用量の記載なし。少量から慎重に",
- notes:["活性成分の AUC は中等度（CLcr 30〜60）で 2.7倍、重度（10〜29）で 2.6倍（外国人）。せん妄・高齢者では 0.25〜0.5mg からの少量が一般的（適応外・未照合）。"],
+ notes:["活性成分の AUC は中等度（CLcr 30〜60）で 2.7倍、重度（10〜29）で 2.6倍（外国人）。せん妄では 0.25mg などさらに少量も使われる（適応外・未照合）。"],
  v:"ok",src:[["リスパダール錠 電子添文 6・9.2・16.6.1（2025年1月改訂 第5版）",KEGG+"00049728"]]},
 {id:"sulp",cls:["psy","gi"],g:"スルピリド",b:"ドグマチール 錠・カプセル50mg ほか",basis:"—",
- rows:[{lo:0,hi:INF,c:"全区分",t:"潰瘍 150mg/日 分3／うつ 150〜300mg/日／統合失調症 300〜600mg/日。用量表はなし。腎機能障害では高い濃度が続くおそれ → 少量から",k:"c"}],
+ rows:[{lo:0,hi:INF,c:"全区分",t:"潰瘍 150mg/日 分3／うつ 150〜300mg/日／統合失調症 300〜600mg/日。最大はうつ 600mg/日、統合失調症 1200mg/日。用量表はなし。腎機能障害では高い濃度が続くおそれ → 少量から",k:"c"}],
  hd:"透析中：用量の記載なし。少量から慎重に",
  notes:["薬剤性パーキンソニズム・遅発性ジスキネジアを起こしやすい。高齢・腎機能低下では特に注意。"],
  v:"ok",src:[["ドグマチール錠・カプセル50mg 電子添文 6・9.2（2025年5月改訂 第6版）",KEGG+"00055067"]]},
@@ -1058,58 +1109,60 @@ const D=[
 
 /* ===== 消化器 ===== */
 {id:"mcp",cls:["gi"],g:"メトクロプラミド",b:"プリンペラン 錠5mg",basis:"—",
- rows:[{lo:0,hi:INF,c:"全区分",t:"塩酸塩として 10〜30mg/日 分2〜3 食前。用量表はなし。腎機能障害では高い濃度が続くおそれ → 減量して短期間で",k:"c"}],
- hd:"透析中：用量の記載なし。減量して短期間で",
- notes:["錐体外路症状（アカシジア・ジストニア・パーキンソニズム）。パーキンソン病では避ける。"],
+ rows:[{lo:0,hi:INF,c:"全区分",t:"塩酸塩として 10〜30mg/日 分2〜3 食前。用量表はなし。腎機能障害では高い濃度が続くおそれ → 減量して（添付文書に量の記載なし）、必要最小限に",k:"c"}],
+ hd:"透析中：用量の記載なし。透析で除去されない。必要最小限に",
+ notes:["錐体外路症状（アカシジア・ジストニア・パーキンソニズム）。パーキンソン病では避けるのが一般的（添付文書に記載なし）。"],
  v:"ok",src:[["プリンペラン錠 電子添文 6・7・9.2（2026年8月改訂 第4版）",KEGG+"00054235"]]},
 {id:"mgo",cls:["gi"],kw:"下剤 便秘",g:"酸化マグネシウム",b:"マグミット 錠100・200・250・330・500mg",basis:"—（血清Mg）",
  rows:[
-  {lo:30,hi:INF,c:"軽〜中等度",t:"緩下 1日2g 分3 か就寝前1回（制酸 0.5〜1.0g/日）。必要最小限にし、高齢・長期では血清Mg を定期的に測る",k:"c"},
+  {lo:30,hi:INF,c:"軽〜中等度",t:"緩下 1日2g 分3 か就寝前1回（制酸 0.5〜1.0g/日）。必要最小限にし、高齢者は減量、高齢・長期では血清Mg を定期的に測る",k:"c"},
   {lo:0,hi:30,c:"高度",t:"高Mg血症のおそれ → 別の下剤を優先し、使うなら少量で血清Mg を測る",k:"r"}],
  hd:"透析中：高Mg血症のおそれ → 別の下剤を優先",
- notes:["添付文書は「高Mg血症を起こすおそれ」のみで、境目（30）と「別の下剤を優先」は一般的な目安（未照合）。","嘔吐・徐脈・筋力低下・傾眠があれば中止して血清Mg を測る。"],
+ notes:["添付文書は「高Mg血症を起こすおそれ」のみで、境目（30）と「別の下剤を優先」は一般的な目安（未照合）。","腎機能正常・通常量以下でも重篤な例がある（8.1）。嘔吐・徐脈・筋力低下・傾眠があれば中止して血清Mg を測る。"],
  v:"part",src:[["マグミット錠 電子添文 6・8.1・9.2（2026年9月改訂 第4版）",KEGG+"00071810"]]},
 
 /* ===== 抗菌薬・抗真菌薬（追加） ===== */
-{id:"caz",cls:["abx"],kw:"セフェム",g:"セフタジジム",b:"セフタジジム 静注用0.5・1g「NP」（後発品）",basis:"CLcr（mL/分、外国人データ）",
+{id:"caz",cls:["abx"],kw:"CAZ セフェム",g:"セフタジジム",b:"セフタジジム 静注用0.5・1g「NP」（後発品）",basis:"CLcr（mL/分、外国人データ）",
  rows:[
   {lo:50.001,hi:INF,c:">50",t:"1〜2g/日 分2（難治・重症は 4g/日 分2〜4 まで）",k:"n"},
   {lo:30.001,hi:50.001,c:"31〜50",t:"1回 1g・12時間毎",k:"r"},
   {lo:16,hi:30.001,c:"16〜30",t:"1回 1g・24時間毎",k:"r"},
   {lo:5.001,hi:16,c:"6〜15",t:"1回 0.5g・24時間毎",k:"r"},
   {lo:0,hi:5.001,c:"<5",t:"1回 0.5g・48時間毎",k:"r"}],
- hd:"透析中：<5 の行を目安に、透析日は透析後（透析時の記載なし・未照合）",
+ hd:"透析中：<5 の行を目安に、透析日は透析後（透析時の用量の記載なし・未照合。透析で濃度は下がる）",
  notes:["表は電子添文 7 の「投与法の一例（外国人データ）」。腎機能障害で減量しないと、意識障害・痙攣などの精神神経症状が出やすい。"],
  v:"ok",src:[["セフタジジム静注用「NP」 電子添文 6・7・9.2・13.2（2023年11月改訂 第1版）",KEGG+"00060175"]]},
-{id:"cmz",cls:["abx"],kw:"セフェム",g:"セフメタゾール",b:"セフメタゾン 静注用0.25・0.5・1・2g",basis:"CLcr（mL/分）",
+{id:"cmz",cls:["abx"],kw:"CMZ セフェム",g:"セフメタゾール",b:"セフメタゾン 静注用0.25・0.5・1・2g",basis:"CLcr（mL/分）",
  rows:[
-  {lo:60.001,hi:INF,c:">60",t:"1〜2g/日 分2（1回 1g・12時間毎）",k:"n"},
+  {lo:60.001,hi:INF,c:">60",t:"1〜2g/日 分2（1回 1g・12時間毎）。難治・重症は 4g/日 分2〜4 まで",k:"n"},
   {lo:30,hi:60.001,c:"30〜60",t:"1回 1g・24時間毎 か 0.5g・12時間毎",k:"r"},
   {lo:10,hi:30,c:"10〜30",t:"1回 1g・48時間毎 か 0.25g・12時間毎",k:"r"},
   {lo:0,hi:10,c:"<10",t:"1回 1g・120時間毎 か 0.1g・12時間毎",k:"r"}],
- hd:"透析中：<10 の行を目安に、透析日は透析後（透析時の記載なし・未照合）",
+ hd:"透析中：用量の記載なし。薬剤部に相談",
  notes:["表は「1回 1g・1日2回」を基準にした換算（電子添文 16.6.1）。重症での増量時は比例して考える。ビタミンK 欠乏・飲酒に注意。"],
  v:"ok",src:[["セフメタゾン静注用 電子添文 6・9.2・16.6.1（2022年10月改訂 第1版）",KEGG+"00067982"]]},
-{id:"drpm",cls:["abx"],kw:"カルバペネム",g:"ドリペネム",b:"フィニバックス 点滴静注用0.25・0.5g／キット0.25g",basis:"CLcr（mL/分）",
+{id:"drpm",cls:["abx"],kw:"DRPM カルバペネム",g:"ドリペネム",b:"フィニバックス 点滴静注用0.25・0.5g／キット0.25g",basis:"CLcr（mL/分）",
  rows:[
   {lo:70,hi:INF,c:"≧70",t:"0.25g 1日2〜3回。重症 0.5g 1日3回、最大 1g 1日3回",k:"n"},
   {lo:50,hi:70,c:"50〜69",t:"0.25g 1日2〜3回。重症 0.5g 1日2〜3回、最大量のとき 1g 1日2回",k:"r"},
   {lo:30,hi:50,c:"30〜49",t:"0.25g 1日2回。重症 0.25g 1日3回 か 0.5g 1日2回、最大量のとき 0.5g 1日3回",k:"r"},
   {lo:0,hi:30,c:"<30",t:"0.25g 1日2回（重症でも）。最大量のとき 0.25g 1日3回。低体重では慎重に",k:"r"}],
  hd:"透析中：用量の記載なし（透析で AUC は 43% に低下）。<30 の行を目安に透析後（未照合）",
- notes:["バルプロ酸ナトリウム投与中は併用禁忌。腎機能障害・てんかんの既往・脳血管障害では痙攣・意識障害が起こりやすい。"],
+ notes:["腎機能障害・てんかんの既往・脳血管障害では痙攣・意識障害が起こりやすい。"],
+ al:"バルプロ酸ナトリウム投与中は併用禁忌",
  v:"ok",src:[["フィニバックス 電子添文 2.2・6・7.1・9.2・16.6.1（2020年12月改訂 第1版）",KEGG+"00059816"]]},
-{id:"ipm",cls:["abx"],kw:"カルバペネム",g:"イミペネム・シラスタチン",b:"チエナム 点滴静注用0.5g",basis:"CLcr（mL/分）",
+{id:"ipm",cls:["abx"],kw:"IPM/CS カルバペネム",g:"イミペネム・シラスタチン",b:"チエナム 点滴静注用0.5g",basis:"CLcr（mL/分）",
  rows:[
-  {lo:70,hi:INF,c:"≧70",t:"0.5〜1g/日 分2〜3（重症 2g/日まで）",k:"n"},
-  {lo:50,hi:70,c:"50〜70",t:"0.5g 12時間毎（重症は 1g 12時間毎まで）",k:"r"},
+  {lo:70.001,hi:INF,c:">70",t:"0.5〜1g/日 分2〜3（重症 2g/日まで）",k:"n"},
+  {lo:50,hi:70.001,c:"50〜70",t:"0.5g 12時間毎（重症は 1g 12時間毎まで）",k:"r"},
   {lo:30,hi:50,c:"30〜50",t:"0.25〜0.5g 12時間毎",k:"r"},
   {lo:10.001,hi:30,c:"10〜30",t:"0.125〜0.25g 12時間毎",k:"r"},
   {lo:0,hi:10.001,c:"≦10",t:"用量の記載なし。血液透析を含め慎重に考慮",k:"c"}],
  hd:"透析中：用量の記載なし（透析で除去される）。慎重に考慮",
- notes:["バルプロ酸ナトリウム投与中は併用禁忌。痙攣はカルバペネムの中でも起こしやすい。"],
+ notes:["腎機能障害・てんかんの既往・中枢神経系の障害があると、痙攣・意識障害が起こりやすい。"],
+ al:"バルプロ酸ナトリウム投与中は併用禁忌",
  v:"ok",src:[["チエナム点滴静注用 電子添文 2.2・6・7.1・9.2（2026年2月改訂 第4版）",KEGG+"00071920"]]},
-{id:"teic",cls:["abx"],kw:"抗MRSA グリコペプチド",g:"テイコプラニン",b:"タゴシッド 注射用200mg",basis:"CLcr（mL/分）＋TDM",
+{id:"teic",cls:["abx"],kw:"TEIC MRSA 抗MRSA グリコペプチド",g:"テイコプラニン",b:"タゴシッド 注射用200mg",basis:"CLcr（mL/分）＋TDM",
  rows:[
   {lo:60.001,hi:INF,c:">60",t:"初日 400〜800mg 分2、以後 200〜400mg 1日1回（敗血症 初日 800mg 分2、以後 400mg）",k:"n"},
   {lo:40.001,hi:60.001,c:"40超〜60",t:"3日目まで通常量。4日目から 1日量を半分 か 隔日",k:"r"},
@@ -1118,50 +1171,53 @@ const D=[
  hd:"透析中：≦10 の行と同じ（腹膜透析も）。一般に HD では除去されない",
  notes:["初期の負荷は腎機能によらず減らさない。目標トラフは 5〜10μg/mL、敗血症など重症では 10μg/mL 以上（添付文書）。","国内の TDM ガイドラインはより高い負荷量・目標トラフを勧めている（未照合）。"],
  v:"ok",src:[["注射用タゴシッド 電子添文 6・7.1・7.2・9.2（2023年5月改訂 第2版）",KEGG+"00052365"]]},
-{id:"dap",cls:["abx"],kw:"抗MRSA",g:"ダプトマイシン",b:"キュビシン 静注用350mg",basis:"CLcr（mL/分）",
+{id:"dap",cls:["abx"],kw:"DAP MRSA 抗MRSA",g:"ダプトマイシン",b:"キュビシン 静注用350mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:30,hi:INF,c:"≧30",t:"敗血症・感染性心内膜炎 6mg/kg、皮膚軟部組織 4mg/kg を 24時間毎",k:"n"},
   {lo:0,hi:30,c:"<30",t:"同じ 1回量（6mg/kg・4mg/kg）を 48時間毎",k:"r"}],
  hd:"透析中：48時間毎（週3回の透析に合わせてもよい）。透析日は透析後（CAPD も 48時間毎）",
  notes:["CK を週1回より頻回に測る。肺炎には使わない。"],
  v:"ok",src:[["キュビシン静注用 電子添文 6・7.1・9.2（2024年2月改訂 第4版）",KEGG+"00059760"]]},
-{id:"gm",cls:["abx"],kw:"アミノグリコシド",g:"ゲンタマイシン",b:"ゲンタシン 注10・40・60",basis:"血清Cr（mg/dL）＋TDM",
- rows:[{lo:0,hi:INF,c:"血清Cr で計算",t:"通常 3mg/kg/日 分3（最大 5mg/kg/日 分3〜4）。腎機能障害では ①通常量を「血清Cr×8」時間毎 か ②初回は通常量、以後「通常量÷血清Cr」を 8時間毎",k:"r"}],
+{id:"gm",cls:["abx"],kw:"GM アミノグリコシド アミノグリコシド",g:"ゲンタマイシン",b:"ゲンタシン 注10・40・60",basis:"血清Cr（mg/dL）＋TDM",
+ rows:[{lo:0,hi:INF,c:"血清Cr で計算",t:"通常 3mg/kg/日 分3（最大 5mg/kg/日 分3〜4）。腎機能障害では ①通常量を「血清Cr×8」時間毎 か ②初回は通常量、以後「通常量÷血清Cr」を 8時間毎",k:"c"}],
  hd:"透析中：用量の記載なし（透析で除去される）。TDM・薬剤部の投与設計で",
- notes:["初回から TDM。最高 12μg/mL 以上・最低 2μg/mL 以上が続くと腎障害・第8脳神経障害の危険が大きくなる（16.8.1）。","1日1回投与は添付文書の用法と違う（国内外のガイドラインでは一般的・未照合）。神経筋遮断作用があり、重症筋無力症では注意。"],
+ notes:["初回から TDM。最高 12μg/mL 以上・最低 2μg/mL 以上が続くと腎障害・第8脳神経障害の危険が大きくなる（16.8.1）。","1日1回投与は添付文書の用法と違う（国内外のガイドラインでは一般的・未照合）。神経筋遮断作用があり、重症筋無力症では注意。","「血清Cr×8」の式は腎機能障害のある人のための式。血清Cr が 1 以下の人に当てると間隔が短くなりすぎるため使わない。高齢・筋肉量が少ない人は Cr が低く出るので、TDM で決める。"],
  v:"ok",src:[["ゲンタシン注 電子添文 6・7・9.2・16.6.1・16.8.1（2026年4月改訂 第2版）",KEGG+"00051220"]]},
-{id:"amk",cls:["abx"],kw:"アミノグリコシド",g:"アミカシン",b:"アミカシン硫酸塩 注射液100・200mg「明治」（後発品）",basis:"血清Cr（mg/dL）＋TDM",
- rows:[{lo:0,hi:INF,c:"血清Cr で計算",t:"点滴 100〜200mg 1日2回。腎機能障害では 通常量を「血清Cr×9」時間毎（1回量を CLcr から計算する式もある → 電子添文 7.1）",k:"r"}],
+{id:"amk",cls:["abx"],kw:"AMK アミノグリコシド アミノグリコシド",g:"アミカシン",b:"アミカシン硫酸塩 注射液100・200mg「明治」（後発品）",basis:"血清Cr（mg/dL）＋TDM",
+ rows:[{lo:0,hi:INF,c:"血清Cr で計算",t:"点滴 100〜200mg 1日2回。腎機能障害では 通常量を「血清Cr×9」時間毎（1回量を CLcr から計算する式もある → 電子添文 7.1）",k:"c"}],
  hd:"透析中：用量の記載なし（透析で除去される）。TDM・薬剤部の投与設計で",
- notes:["初回から TDM。15mg/kg 前後の1日1回投与は添付文書の用法と違う（一般的な目安・未照合）。腎障害・第8脳神経障害に注意。"],
+ notes:["初回から TDM。15mg/kg 前後の1日1回投与は添付文書の用法と違う（一般的な目安・未照合）。腎障害・第8脳神経障害に注意。","「血清Cr×9」の式は腎機能障害のある人のための式。血清Cr が 1 以下の人に当てると間隔が短くなりすぎるため使わない。高齢・筋肉量が少ない人は Cr が低く出るので、TDM で決める。"],
  v:"ok",src:[["アミカシン硫酸塩注射液「明治」 電子添文 6・7.1・7.2・9.2（2026年3月改訂 第3版）",KEGG+"00068075"]]},
-{id:"st",cls:["abx"],g:"ST合剤（スルファメトキサゾール・トリメトプリム）",b:"バクタ 配合錠・配合顆粒／バクタミニ配合錠",basis:"CLcr（mL/分）",
+{id:"st",cls:["abx"],kw:"SMX/TMP TMP/SMX",g:"ST合剤（スルファメトキサゾール・トリメトプリム）",b:"バクタ 配合錠・配合顆粒／バクタミニ配合錠",basis:"CLcr（mL/分）",
  rows:[
   {lo:30.001,hi:INF,c:">30",t:"一般感染症 4錠/日 分2／ニューモシスチス肺炎 治療 9〜12錠/日 分3〜4、予防 1〜2錠 1日1回（連日か週3日）",k:"n"},
   {lo:15,hi:30.001,c:"15〜30",t:"通常の 1/2 量",k:"r"},
   {lo:0,hi:15,c:"<15",t:"投与しないことが望ましい",k:"x"}],
  hd:"透析中：投与しないことが望ましい（CLcr 15未満）。用量の記載なし",
  notes:["錠数はバクタ配合錠（バクタミニは4倍の錠数）。高K血症・血清Cr の上昇・血球減少に注意し、ARB・ACE阻害薬・MRA との併用では K を確認。"],
+ al:"高K血症に注意（ARB・ACE阻害薬・MRA との併用で起こりやすい）",
  v:"ok",src:[["バクタ配合錠 電子添文 6・7.1・9.2（2026年6月改訂 第7版）",KEGG+"00070053"]]},
-{id:"cpfx",cls:["abx"],kw:"キノロン",g:"シプロフロキサシン（点滴）",b:"シプロキサン 注200・400mg",basis:"CLcr（mL/分）",
+{id:"cpfx",cls:["abx"],kw:"CPFX キノロン",g:"シプロフロキサシン（点滴）",b:"シプロキサン 注200・400mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:60.001,hi:INF,c:">60",t:"400mg 1日2回（状態により1日3回）",k:"n"},
   {lo:30,hi:60.001,c:"30〜60",t:"200mg 12時間毎（必要なら 1回 400mg）",k:"r"},
   {lo:0,hi:30,c:"<30",t:"200mg 24時間毎（必要なら 1回 400mg）",k:"r"}],
  hd:"透析中：必要に応じて 200mg 24時間毎など慎重に。除去は約10%",
- notes:["ケトプロフェン・チザニジン・ロミタピドは併用禁忌。てんかんなどの痙攣性疾患・重症筋無力症では注意。"],
+ notes:["てんかんなどの痙攣性疾患・重症筋無力症では注意。"],
+ al:"ケトプロフェン（注射・坐剤）・チザニジン・ロミタピドは併用禁忌",
  v:"ok",src:[["シプロキサン注 電子添文 2・6・7.1・7.2・9.2（2026年9月改訂 第2版）",KEGG+"00066050"]]},
-{id:"ampc",cls:["abx"],kw:"ペニシリン",g:"アモキシシリン",b:"サワシリン 錠250／カプセル125・250",basis:"—",
+{id:"ampc",cls:["abx"],kw:"AMPC ペニシリン",g:"アモキシシリン",b:"サワシリン 錠250／カプセル125・250",basis:"—",
  rows:[
   {lo:30,hi:INF,c:"高度でない",t:"250mg 1日3〜4回（ピロリ除菌 750mg 1日2回）",k:"n"},
   {lo:0,hi:30,c:"高度の障害",t:"程度に応じて減量し、間隔をあける（具体的な量の記載なし）",k:"r"}],
  hd:"透析中：用量の記載なし。減量・間隔延長し、透析日は透析後（未照合）",
  notes:["慢性腎不全で半減期 0.97→12.6時間。「高度」の境目は添付文書に数値がなく、ここでは 30 未満で表示（未照合）。"],
  v:"part",src:[["サワシリン 電子添文 6・9.2・16.6.1（2026年11月改訂 第6版）",KEGG+"00059434"]]},
-{id:"cam",cls:["abx"],kw:"マクロライド",g:"クラリスロマイシン",b:"クラリス 錠200",basis:"—",
+{id:"cam",cls:["abx"],kw:"CAM マクロライド マクロライド",g:"クラリスロマイシン",b:"クラリス 錠200",basis:"—",
  rows:[{lo:0,hi:INF,c:"全区分",t:"400mg/日 分2（非結核性抗酸菌症 800mg/日 分2）。用量表はなし。腎機能障害では濃度が上がるおそれ",k:"c"}],
  hd:"透析中：用量の記載なし。濃度上昇に注意",
- notes:["CLcr 約30で AUC 約2倍、約5で約4倍。腎障害か肝障害があり、コルヒチンを使っている患者は禁忌。","CLcr 30 未満で半量にする目安がある（未照合）。CYP3A4 の相互作用が多い。"],
+ notes:["CLcr 約50・約30で AUC が2倍以上、約5で約4倍（約100と比べて。16.6.1）。腎機能障害では、アトルバスタチン・シンバスタチンとの併用で横紋筋融解症に特に注意（10.2）。","CLcr 30 未満で半量にする目安がある（未照合）。CYP3A4 の相互作用が多い。"],
+ al:"腎障害か肝障害があり、コルヒチンを使っている人は禁忌",
  v:"ok",src:[["クラリス錠200 電子添文 2.3・6・9.2・16.6.1（2026年3月改訂 第6版）",KEGG+"00016704"]]},
 {id:"ctlz",cls:["abx"],g:"タゾバクタム・セフトロザン",b:"ザバクサ 配合点滴静注用",basis:"CLcr（mL/分）",
  rows:[
@@ -1169,24 +1225,24 @@ const D=[
   {lo:30,hi:50.001,c:"30〜50",t:"尿路・腹腔内 750mg 1日3回／敗血症・肺炎 1.5g 1日3回",k:"r"},
   {lo:15,hi:30,c:"15〜29",t:"尿路・腹腔内 375mg 1日3回／敗血症・肺炎 750mg 1日3回",k:"r"},
   {lo:0,hi:15,c:"<15",t:"透析をしていない患者では推奨用量の根拠となるデータがない",k:"c"}],
- hd:"透析中：尿路・腹腔内 初回 750mg→150mg 1日3回／敗血症・肺炎 初回 2.25g→450mg 1日3回。透析日は透析後すみやかに",
+ hd:"透析中：尿路・腹腔内 初回 750mg→150mg 1日3回／敗血症・肺炎 初回 2.25g→450mg 1日3回。透析日は透析後すみやかに",hk:"r",
  notes:["量は配合剤としての合計（タゾバクタム：セフトロザン＝1：2）。腹腔内感染ではメトロニダゾール注射と併用。"],
  v:"ok",src:[["ザバクサ配合点滴静注用 電子添文 6・7.1・9.2（2021年11月改訂 第1版）",KEGG+"00067880"]]},
-{id:"lzd",cls:["abx"],kw:"抗MRSA",g:"リネゾリド",b:"ザイボックス 錠600mg／注射液600mg",basis:"—",
+{id:"lzd",cls:["abx"],kw:"LZD MRSA 抗MRSA",g:"リネゾリド",b:"ザイボックス 錠600mg／注射液600mg",basis:"—",
  rows:[{lo:0,hi:INF,c:"全区分",t:"600mg 12時間毎。用量調整は不要とされるが、重度・透析では血小板減少が増えるおそれ",k:"c"}],
  hd:"透析中：600mg 12時間毎、透析日は透析後が望ましい（3時間の透析で約30%除去）。血小板減少に注意",
- notes:["血液検査を週1回を目処に行う。セロトニン作動薬との併用に注意。"],
+ notes:["血液検査を週1回を目処に行う。投与は28日を超えないことが望ましい（7.1）。セロトニン作動薬との併用に注意。"],
  v:"ok",src:[["ザイボックス錠 電子添文 6・9.2・16.1.3（2026年6月改訂 第7版）",KEGG+"00047641"]]},
-{id:"flcz",cls:["abx"],kw:"抗真菌 アゾール",g:"フルコナゾール",b:"ジフルカン カプセル50・100mg",basis:"CLcr（mL/分）",
+{id:"flcz",cls:["abx"],kw:"FLCZ 抗真菌 アゾール",g:"フルコナゾール",b:"ジフルカン カプセル50・100mg",basis:"CLcr（mL/分）",
  rows:[
-  {lo:50.001,hi:INF,c:">50",t:"カンジダ 50〜100mg 1日1回／クリプトコッカス 50〜200mg 1日1回（重症 400mg/日まで）",k:"n"},
-  {lo:0,hi:50.001,c:"≦50",t:"半量（透析患者を除く）",k:"r"}],
- hd:"透析中：透析後に通常量",
+  {lo:50.001,hi:INF,c:">50",t:"カンジダ 50〜100mg 1日1回／クリプトコッカス 50〜200mg 1日1回（重症 400mg/日まで）／造血幹細胞移植の予防 400mg 1日1回",k:"n"},
+  {lo:0,hi:50.001,c:"≦50",t:"半量（透析患者を除く。腟カンジダの単回投与は対象外）",k:"r"}],
+ hd:"透析中：透析後に通常量",hk:"c",
  notes:["初回の負荷投与は減量しないのが一般的（未照合）。フェニトイン・ワルファリンの濃度や作用を上げる。"],
  v:"ok",src:[["ジフルカンカプセル 電子添文 6・7.1・9.2（2026年4月改訂 第5版）",KEGG+"00001295"]]},
 
 /* ===== 抗ウイルス（追加） ===== */
-{id:"osel",cls:["av"],kw:"インフルエンザ",g:"オセルタミビル",b:"タミフル カプセル75",basis:"CLcr（mL/分、外国人データ）",
+{id:"osel",cls:["av"],kw:"インフルエンザ インフルエンザ",g:"オセルタミビル",b:"タミフル カプセル75",basis:"CLcr（mL/分、外国人データ）",
  rows:[
   {lo:30.001,hi:INF,c:">30",t:"治療 75mg 1日2回・5日間／予防 75mg 1日1回・7〜10日間",k:"n"},
   {lo:10.001,hi:30.001,c:"10超〜30",t:"治療 75mg 1日1回／予防 75mg 隔日",k:"r"},
@@ -1194,7 +1250,7 @@ const D=[
  hd:"透析中：推奨用量は確立していない。1回 75mg を単回とする方法がある（未照合）",
  notes:["CLcr 30以下で活性体の AUC は約10倍。"],
  v:"ok",src:[["タミフルカプセル 電子添文 6・7.4・9.2・16.6.2（2024年10月改訂 第2版）",KEGG+"00050037"]]},
-{id:"pera",cls:["av"],kw:"インフルエンザ",g:"ペラミビル",b:"ラピアクタ 点滴静注液バッグ300mg／バイアル150mg",basis:"CLcr（mL/分）",
+{id:"pera",cls:["av"],kw:"インフルエンザ インフルエンザ",g:"ペラミビル",b:"ラピアクタ 点滴静注液バッグ300mg／バイアル150mg",basis:"CLcr（mL/分）",
  rows:[
   {lo:50,hi:INF,c:"≧50",t:"300mg 単回（重症化のおそれ：600mg 1日1回、連日も可）",k:"n"},
   {lo:30,hi:50,c:"30〜49",t:"100mg（重症化のおそれ：200mg）",k:"r"},
@@ -1206,15 +1262,16 @@ const D=[
 {id:"nmv",cls:["av"],kw:"コロナ COVID-19",g:"ニルマトレルビル・リトナビル",b:"パキロビッド パック300・600",basis:"eGFR（mL/分）",ix:"egfr",
  rows:[
   {lo:60,hi:INF,c:"≧60",t:"ニルマトレルビル 300mg＋リトナビル 100mg 1日2回・5日間",k:"n"},
-  {lo:30,hi:60,c:"30〜59",t:"ニルマトレルビル 150mg＋リトナビル 100mg 1日2回・5日間",k:"r"},
+  {lo:30,hi:60,c:"30〜59",t:"パキロビッドパック300 を処方：ニルマトレルビル 150mg＋リトナビル 100mg 1日2回・5日間",k:"r"},
   {lo:0,hi:30,c:"<30",t:"投与は推奨しない（重度の腎機能障害）",k:"x"}],
  hd:"透析中：投与は推奨しない（eGFR 30未満。透析時の記載なし）",
- notes:["減量するのはニルマトレルビルだけ。腎障害か肝障害があり、コルヒチンを使っている患者は禁忌。併用禁忌・注意薬がとても多い（抗てんかん薬・抗凝固薬・スタチンなど）。"],
+ notes:["減量するのはニルマトレルビルだけ。パック600 と取り違えると2倍量になる（14.1.1）。"],
+ al:"腎障害か肝障害があり、コルヒチンを使っている人は禁忌。併用禁忌がとても多い（抗てんかん薬・抗凝固薬・スタチンなど）",
  v:"ok",src:[["パキロビッドパック 電子添文 2.3・6・7.2・9.2（2026年12月改訂 第11版）",KEGG+"00071997"]]},
 {id:"rdv",cls:["av"],kw:"コロナ COVID-19",g:"レムデシビル",b:"ベクルリー 点滴静注用100mg",basis:"—",
- rows:[{lo:0,hi:INF,c:"全区分",t:"初日 200mg、2日目以降 100mg 1日1回（10日まで）。腎機能による用量調整の規定なし",k:"n"}],
+ rows:[{lo:0,hi:INF,c:"全区分",t:"初日 200mg、2日目以降 100mg 1日1回（目安は3日目まで、肺炎は5日目まで。改善がなければ10日目まで）。用量調整の規定はないが、投与前と投与中に腎機能を検査",k:"c"}],
  hd:"透析中：調整の規定なし（添加剤がたまり、腎機能障害が悪化するおそれ）",
- notes:["添加剤（SBECD）の曝露は末期腎不全で 8〜20倍。"],
+ notes:["添加剤（SBECD）がたまり、腎機能障害が悪化するおそれ（8.3・9.2）。曝露は末期腎不全で 8〜20倍。"],
  v:"ok",src:[["ベクルリー点滴静注用 電子添文 6・7・9.2・16.6.2（2026年5月改訂 第12版）",KEGG+"00069661"]]},
 {id:"vgcv",cls:["av"],kw:"サイトメガロ CMV",g:"バルガンシクロビル",b:"バリキサ 錠450mg",basis:"CLcr（mL/分）",
  rows:[
@@ -1223,7 +1280,7 @@ const D=[
   {lo:25,hi:40,c:"25〜39",t:"初期 450mg 1日1回／維持・予防 450mg 2日に1回",k:"r"},
   {lo:10,hi:25,c:"10〜24",t:"初期 450mg 2日に1回／維持・予防 450mg 週2回",k:"r"},
   {lo:0,hi:10,c:"<10",t:"錠剤の用量の記載なし（ドライシロップを使う）",k:"c"}],
- hd:"透析中：錠剤は用いず、ドライシロップで 初期 200mg／維持 100mg を週3回 透析後",
+ hd:"透析中：錠剤は用いず、ドライシロップで 初期 200mg／維持 100mg を週3回 透析後",hk:"r",
  notes:["骨髄抑制（好中球 500/mm³ 未満・血小板 25,000/mm³ 未満は禁忌）。"],
  v:"ok",src:[["バリキサ錠 電子添文 2・6・7.2・16.6.1（2025年12月改訂 第5版）",KEGG+"00067727"]]},
 {id:"gcv",cls:["av"],kw:"サイトメガロ CMV",g:"ガンシクロビル（点滴）",b:"デノシン 点滴静注用500mg",basis:"CLcr（mL/分）",
@@ -1234,7 +1291,7 @@ const D=[
   {lo:10,hi:25,c:"10〜24",t:"初期 1.25mg/kg 24時間毎／維持 0.625mg/kg 24時間毎",k:"r"},
   {lo:0,hi:10,c:"<10",t:"初期 1.25mg/kg／維持 0.625mg/kg を透析後 週3回",k:"r"}],
  hd:"透析中：初期 1.25mg/kg／維持 0.625mg/kg を透析後 週3回",
- notes:["表は米国の標準的な目安として記載。1時間以上かけて点滴。骨髄抑制に注意。"],
+ notes:["表は米国の標準的な目安として記載。1時間以上かけて点滴。骨髄抑制に注意。","好中球 500/mm³ 未満・血小板 25,000/mm³ 未満は禁忌（2.1）。"],
  v:"ok",src:[["デノシン点滴静注用 電子添文 2・6・7.4（2025年12月改訂 第4版）",KEGG+"00051509"]]},
 {id:"etv",cls:["av"],kw:"B型肝炎 HBV",g:"エンテカビル",b:"バラクルード 錠0.5mg",basis:"CLcr（mL/分）",
  rows:[
@@ -1247,27 +1304,28 @@ const D=[
  v:"ok",src:[["バラクルード錠 電子添文 6・7.2・9.2（2022年7月改訂 第1版）",KEGG+"00052162"]]},
 
 /* ===== 免疫・リウマチ ===== */
-{id:"mtx",cls:["ra"],g:"メトトレキサート（関節リウマチ）",b:"リウマトレックス カプセル2mg",basis:"—",
+{id:"mtx",cls:["ra"],kw:"MTX",g:"メトトレキサート（関節リウマチ）",b:"リウマトレックス カプセル2mg",basis:"—",
  rows:[
   {lo:60,hi:INF,c:"腎障害なし",t:"6mg/週 から（最大 16mg/週）。週1回か、2〜3回に分割して残りは休薬",k:"n"},
   {lo:0,hi:60,c:"腎障害あり",t:"禁忌（腎障害のある患者。数値の記載なし）",k:"x"}],
  hd:"透析中：禁忌（骨髄抑制）",
  notes:["禁忌は「腎障害のある患者」で数値がなく、ここでは 60 未満で表示（未照合）。日本リウマチ学会の診療ガイドライン（2011年版の簡易版）は、GFR 30 未満で投与しない、60 未満で慎重に投与。最新の2023年版は未確認で、軽い低下での可否は専門医に確認。","投与前と投与中に腎機能を検査。NSAIDs・ST合剤との併用で骨髄抑制が起こりやすい。"],
+ al:"NSAIDs・ST合剤との併用で骨髄抑制が起こりやすい",
  v:"part",src:[["リウマトレックスカプセル 電子添文 1.6・2.5・6・9.2（2026年3月改訂 第4版）",KEGG+"00045664"],["日本リウマチ学会 関節リウマチ治療における MTX 診療ガイドライン 2011年版 簡易版",MTXG]]},
 {id:"bari",cls:["ra"],kw:"JAK阻害薬",g:"バリシチニブ",b:"オルミエント 錠1・2・4mg",basis:"eGFR（mL/分/1.73m²）",ix:"egfr",
  rows:[
   {lo:60,hi:INF,c:"≧60",t:"4mg 1日1回（状態により 2mg に減量）",k:"n"},
   {lo:30,hi:60,c:"30〜59",t:"2mg 1日1回",k:"r"},
-  {lo:0,hi:30,c:"<30",t:"禁忌（関節リウマチ・アトピー性皮膚炎・円形脱毛症）。COVID-19 肺炎は、有益性が上回るときだけ 15〜29 で 2mg 48時間毎（最大7回）、15未満は禁忌",k:"x"}],
+  {lo:0,hi:30,c:"<30",t:"禁忌（関節リウマチ・アトピー性皮膚炎・円形脱毛症・若年性特発性関節炎）。COVID-19 肺炎は、有益性が上回るときだけ 15〜29 で 2mg 48時間毎（最大7回）、15未満は禁忌",k:"x"}],
  hd:"透析中：禁忌",
- notes:["プロベネシド併用では減量。感染症・血栓に注意。"],
+ notes:["プロベネシド併用では 2mg 1日1回（7.1）。表は成人の量で、体重30kg未満の小児は半分の量（7.12）。感染症・血栓に注意。"],
  v:"ok",src:[["オルミエント錠 電子添文 2.6・2.9・6・7.3・7.8・9.2（2026年7月改訂 第13版）",KEGG+"00072022"]]},
-{id:"tofa",cls:["ra"],kw:"JAK阻害薬",g:"トファシチニブ",b:"ゼルヤンツ 錠5mg",basis:"—",
+{id:"tofa",cls:["ra"],kw:"JAK阻害薬",g:"トファシチニブ",b:"ゼルヤンツ 錠5mg",basis:"CLcr（mL/分、境目は米国の添付文書）",
  rows:[
-  {lo:50,hi:INF,c:"正常〜軽度",t:"関節リウマチ 5mg 1日2回／潰瘍性大腸炎 導入 10mg 1日2回、維持 5mg 1日2回",k:"n"},
-  {lo:0,hi:50,c:"中等度・重度",t:"関節リウマチ 5mg 1日1回／潰瘍性大腸炎は 1回量を減らす（できなければ回数を減らす）",k:"r"}],
+  {lo:50.001,hi:INF,c:"正常〜軽度（>50）",t:"関節リウマチ 5mg 1日2回／潰瘍性大腸炎 導入 10mg 1日2回、維持 5mg 1日2回",k:"n"},
+  {lo:0,hi:50.001,c:"中等度・重度（≦50）",t:"関節リウマチ 5mg 1日1回／潰瘍性大腸炎は 1回量を減らす（できなければ回数を減らす）",k:"r"}],
  hd:"透析中：中等度・重度の行（透析時の用量の記載なし）",
- notes:["「中等度」の境目は添付文書に数値がなく、ここでは 50 未満で表示（未照合）。"],
+ notes:["「中等度」の境目は国内の添付文書に数値がなく、米国の添付文書（中等度 CLcr 30〜50）で表示。"],
  v:"part",src:[["ゼルヤンツ錠 電子添文 6・7.1・7.6・9.2・16.6.1（2026年8月改訂 第10版）",KEGG+"00061355"]]},
 {id:"mzr",cls:["ra"],g:"ミゾリビン",b:"ブレディニン 錠25・50",basis:"CLcr（mL/分、半減期の参考）",
  rows:[
@@ -1284,7 +1342,7 @@ const D=[
   {lo:30,hi:80.001,c:"30〜80",t:"5mg 1日1回から。増量は慎重に",k:"c"},
   {lo:0,hi:30,c:"<30",t:"2.5mg 1日1回から、5mg まで",k:"r"}],
  hd:"透析中：<30 の行（透析時の記載なし）",
- notes:["抗コリン作用（せん妄・便秘・尿閉）。認知症の高齢者では避けることが多い（未照合）。"],
+ notes:["抗コリン作用（せん妄・便秘・尿閉）。認知症があれば悪化のおそれ（9.1.6）。"],
  v:"ok",src:[["ベシケア錠 電子添文 6・7.2・9.2（2026年11月改訂 第3版）",KEGG+"00051452"]]},
 {id:"feso",cls:["uro"],kw:"過活動膀胱 抗コリン",g:"フェソテロジン",b:"トビエース 錠4・8mg",basis:"CLcr（mL/分）",
  rows:[
@@ -1299,7 +1357,8 @@ const D=[
   {lo:15,hi:30,c:"15〜29",t:"25mg 1日1回から",k:"r"},
   {lo:0,hi:15,c:"<15",t:"用量の記載なし",k:"c"}],
  hd:"透析中：用量の記載なし",
- notes:["フレカイニド・プロパフェノンは併用禁忌。血圧上昇・QT 延長に注意。"],
+ notes:["血圧上昇・QT 延長に注意。"],
+ al:"フレカイニド・プロパフェノンは併用禁忌",
  v:"ok",src:[["ベタニス錠 電子添文 6・7.2・9.2（2026年11月改訂 第3版）",KEGG+"00059757"]]},
 {id:"tada",cls:["uro"],g:"タダラフィル（前立腺肥大症）",b:"ザルティア 錠2.5・5mg",basis:"CLcr（mL/分）",
  rows:[
@@ -1307,14 +1366,16 @@ const D=[
   {lo:30.001,hi:50.001,c:"31〜50",t:"2.5mg 1日1回から始めることも考慮（中等度の腎障害）",k:"r"},
   {lo:0,hi:30.001,c:"≦30",t:"禁忌（重度の腎障害）",k:"x"}],
  hd:"透析中：禁忌（重度の腎障害）",
- notes:["用量・禁忌の項は「中等度」「重度」とだけ書かれ、境目は同じ添付文書の薬物動態の項（中等度 CLcr 31〜50）による。硝酸薬・NO 供与薬・リオシグアトは併用禁忌。"],
+ notes:["用量・禁忌の項は「中等度」「重度」とだけ書かれ、境目は同じ添付文書の薬物動態の項（中等度 CLcr 31〜50）による。"],
+ al:"硝酸薬・NO供与薬・リオシグアトは併用禁忌。最近6か月以内の脳梗塞・脳出血も禁忌",
  v:"ok",src:[["ザルティア錠 電子添文 2.5・6・7.1・9.2・16.6.1（2026年10月改訂 第5版）",KEGG+"00062691"]]},
 {id:"ddavp",cls:["uro"],g:"デスモプレシン（男性の夜間頻尿）",b:"ミニリンメルト OD錠25・50μg",basis:"CLcr（mL/分）",
  rows:[
   {lo:50,hi:INF,c:"≧50",t:"50μg 1日1回 就寝前（低Na血症を起こしやすい人は 25μg から考慮）。50〜80 でも半減期が延びる",k:"n"},
   {lo:0,hi:50,c:"<50",t:"禁忌（中等度以上の腎機能障害）",k:"x"}],
  hd:"透析中：禁忌",
- notes:["低Na血症・水中毒。血清Na を投与前、開始・増量から1週以内（3〜7日）、1か月後、その後も定期的に測る。中枢性尿崩症などで使う 60〜240μg 錠は別の添付文書。"],
+ notes:["低Na血症・水中毒。血清Na を投与前、開始・増量から1週以内（3〜7日）、1か月後、その後も定期的に測る。中枢性尿崩症などで使う 60〜240μg 錠は別の添付文書だが、こちらも CLcr 50 未満は禁忌。"],
+ al:"チアジド系・ループ利尿薬、副腎皮質ステロイド（注射・内服・吸入など）は併用禁忌",
  v:"ok",src:[["ミニリンメルトOD錠25・50μg 電子添文 1・2.6・6・7.1・9.2（2025年6月改訂 第8版）",KEGG+"00068217"]]},
 
 /* ===== アレルギー ===== */
@@ -1325,7 +1386,7 @@ const D=[
   {lo:10,hi:30,c:"10〜29",t:"5mg 2日に1回",k:"r"},
   {lo:0,hi:10,c:"<10",t:"禁忌（重度の腎機能障害）",k:"x"}],
  hd:"透析中：禁忌（CLcr 10未満）。透析で除去されない",
- notes:["眠気・せん妄。"],
+ notes:["眠気・幻覚・激越。高齢者は低用量（5mg など）から（7.3）。"],
  v:"ok",src:[["ジルテック錠 電子添文 2.2・6・7.1・9.2・13.2（2025年4月改訂 第2版）",KEGG+"00056683"]]},
 {id:"lctz",cls:["al"],kw:"抗ヒスタミン",g:"レボセチリジン",b:"ザイザル 錠5mg",basis:"CLcr（mL/分）",
  rows:[
@@ -1335,17 +1396,22 @@ const D=[
   {lo:10,hi:30,c:"10〜29",t:"2.5mg 週2回（3〜4日に1回）",k:"r"},
   {lo:0,hi:10,c:"<10",t:"禁忌（重度の腎障害）",k:"x"}],
  hd:"透析中：禁忌（CLcr 10未満）",
- notes:["CLcr 50〜79 でも半量になる（共通プロファイルの 60 以上でも減量が要ることがある）。"],
+ notes:["CLcr 50〜79 でも半量になる（区分ボタンの「60以上」でも減量が要ることがある）。","高齢者は低用量（2.5mg など）から（7.3）。透析で除去されない（13.）。"],
  v:"ok",src:[["ザイザル錠 電子添文 2.2・6・7.1・9.2（2025年8月改訂 第2版）",KEGG+"00059189"]]}
 ];
+const vOf=d=>d.v==="ok"&&/未照合/.test(d.hd+d.rows.map(r=>r.t).join(""))?"part":d.v;
 /* 表示は薬効の順。カルテ用コピーの並びは D の順のまま */
 const CI={};CLS.forEach((c,i)=>{CI[c[0]]=i;});
 const DS=D.map((d,i)=>[d,i]).sort((a,b)=>CI[a[0].cls[0]]-CI[b[0].cls[0]]||a[1]-b[1]).map(x=>x[0]);
 
 /* ---------- 状態 ---------- */
-let st={tab:"dose",age:"",cr:"",ht:"",cys:"",adj02:false,basis:"ccr",hd:false,cls:"all",q:"",onlyAdj:false,ignoreCalc:false,kc:[]};
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s);}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+/* 患者ごとの入力。「新しい患者」「入力クリア」と、保存から12時間たったときに全部消す */
+const BLANK=()=>({age:"",cr:"",ht:"",cys:"",adj02:false,basis:"ccr",hd:false,ignoreCalc:false,kc:[]});
+let st=Object.assign({tab:"dose",cls:"all",q:"",onlyAdj:false,at:0},BLANK());
+const OLD_MS=12*3600*1000;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s);}catch(e){}
+  if(!st.at||Date.now()-st.at>OLD_MS)Object.assign(st,BLANK(),{q:"",onlyAdj:false});}
+function save(){st.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 /* 使う科は表示の設定なので、入力クリアでは消さない別のキーに置く */
 const DKEY="ren-dept-v1";
 let dept="";try{dept=localStorage.getItem(DKEY)||"";}catch(e){}
@@ -1355,42 +1421,68 @@ function deptCls(){const x=DEPT.find(x=>x[0]===dept);return x?x[1]:null;}
 const WP=()=>window.WardProfile||null;
 
 /* ---------- 計算 ---------- */
-function num(v){const n=parseFloat(v);return isFinite(n)?n:null;}
+/* 全角も読む。「1,1」のように読めないものは null（桁を落とした値で計算しない） */
+const nz=v=>String(v==null?"":v).normalize("NFKC").trim();
+function num(v){const s=nz(v);return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):null;}
+/* 小数第1位で切り捨て。画面に出す値と判定に使う値を同じにする */
+const r1=x=>x==null?null:Math.floor(x*10+1e-6)/10;
+const LIM={age:[18,110,"年齢","歳"],wt:[20,250,"体重","kg"],cr:[0.1,20,"Cr","mg/dL"],ht:[100,220,"身長","cm"],cys:[0.2,10,"シスタチンC","mg/L"]};
+function rd(k,raw){const s=nz(raw),n=num(s),L=LIM[k];if(!s)return {v:null};
+  if(n==null)return {v:null,e:`${L[2]}「${s}」を数字として読めない`};
+  if(n<L[0]||n>L[1])return {v:null,e:`${L[2]} ${s} は範囲外（${L[0]}〜${L[1]}${L[3]}）${k==="cr"&&n>20?"。μmol/L の値なら 88.4 で割る":k==="age"&&n<18?"。小児には使えない":""}`};
+  return {v:n};}
 function sexVal(){const r=document.querySelector('input[name=sex]:checked');return r?r.value:null;}
-function wtVal(){const n=num($("wt").value);return n&&n>=20&&n<=250?n:null;}
+function wtVal(){return rd("wt",$("wt").value).v;}
 function catOf(x){if(x==null)return null;return x>=60?"ge60":x>=30?"30-59":x>=15?"15-29":"lt15";}
 const CATL={"ge60":"60以上","30-59":"30〜59","15-29":"15〜29","lt15":"15未満"};
 const CATR={"ge60":[60,INF],"30-59":[30,60],"15-29":[15,30],"lt15":[0,15]};
 function calc(){
-  const a=num(st.age),cr=num(st.cr),w=wtVal(),s=sexVal(),h=num(st.ht),cy=num(st.cys);
-  const o={a,cr,w,s,h,cy,miss:[]};
-  if(!(a>=18&&a<=110))o.miss.push("年齢");
+  const g={age:rd("age",st.age),cr:rd("cr",st.cr),wt:rd("wt",$("wt").value),ht:rd("ht",st.ht),cys:rd("cys",st.cys)};
+  const a=g.age.v,cr=g.cr.v,w=g.wt.v,s=sexVal(),h=g.ht.v,cy=g.cys.v;
+  const o={a,cr,w,s,h,cy,miss:[],err:Object.keys(g).map(k=>g[k].e).filter(Boolean)};
+  if(a==null)o.miss.push("年齢");
   if(!s)o.miss.push("性別");
   if(!w)o.miss.push("体重");
-  if(!(cr>=0.1&&cr<=20))o.miss.push("Cr");
+  if(cr==null)o.miss.push("Cr");
   const fs=s==="f";
   if(a>=18&&a<=110&&cr>=0.1&&cr<=20&&s){
-    o.egfr=194*Math.pow(cr,-1.094)*Math.pow(a,-0.287)*(fs?0.739:1);
+    o.egfrRaw=194*Math.pow(cr,-1.094)*Math.pow(a,-0.287)*(fs?0.739:1);o.egfr=r1(o.egfrRaw);
   }
   if(a>=18&&a<=110&&cr>=0.1&&cr<=20&&s&&w){
     const crc=st.adj02?cr+0.2:cr;
-    o.ccr=(140-a)*w/(72*crc)*(fs?0.85:1);
+    o.ccr=r1((140-a)*w/(72*crc)*(fs?0.85:1));
     if(h>=100&&h<=220){
       const ibw=(fs?45.5:50)+0.91*(h-152.4);
       o.ibw=ibw;
-      if(ibw>0&&w>1.3*ibw){const abw=ibw+0.4*(w-ibw);o.abw=abw;o.ccrAbw=(140-a)*abw/(72*crc)*(fs?0.85:1);}
+      if(ibw>0&&w>1.3*ibw){const abw=ibw+0.4*(w-ibw);o.abw=abw;o.ccrAbw=r1((140-a)*abw/(72*crc)*(fs?0.85:1));}
+      o.ccrB=o.ccrAbw!=null?o.ccrAbw:o.ccr;
     }
   }
-  if(w&&h>=100&&h<=220){o.bsa=0.007184*Math.pow(w,0.425)*Math.pow(h,0.725);if(o.egfr!=null)o.egfrInd=o.egfr*o.bsa/1.73;}
-  if(a>=18&&a<=110&&s&&cy>=0.2&&cy<=10){o.cys=104*Math.pow(cy,-1.019)*Math.pow(0.996,a)*(fs?0.929:1)-8;if(o.cys<0)o.cys=0;}
-  // 用量判定に使う値
-  const pick={ccr:["ccr","CCr"],egfrInd:["egfrInd","eGFR（個別）"],egfr:["egfr","eGFR"],cys:["cys","eGFRcys"]};
+  if(w&&h>=100&&h<=220){o.bsa=0.007184*Math.pow(w,0.425)*Math.pow(h,0.725);if(o.egfr!=null)o.egfrInd=r1(o.egfrRaw*o.bsa/1.73);}
+  if(a>=18&&a<=110&&s&&cy>=0.2&&cy<=10){o.cys=104*Math.pow(cy,-1.019)*Math.pow(0.996,a)*(fs?0.929:1)-8;o.cys=o.cys<0?0:r1(o.cys);}
+  // 用量判定に使う値。選んだ指標が出せないときは CCr。CCr も出せないときに eGFR で代用はしない（小柄な高齢者で過量になる）
+  const pick={ccr:["ccr","CCr"],abw:["ccrB",o.ccrAbw!=null?"CCr（調整体重）":"CCr"],egfrInd:["egfrInd","eGFR（体表面積で戻す）"],egfr:["egfr","eGFR"],cys:["cys","eGFRcys"]};
   let b=pick[st.basis]||pick.ccr;
-  if(o[b[0]]==null){o.fallback=true;b=o.ccr!=null?pick.ccr:(o.egfr!=null?pick.egfr:null);}
+  if(o[b[0]]==null){o.fallback=st.basis!=="ccr";b=o.ccr!=null?pick.ccr:null;}
   if(b){o.use=o[b[0]];o.useKey=b[0];o.useLbl=b[1];}
   return o;
 }
-const r0=x=>x==null?"—":(Math.round(x*10)/10).toFixed(x<20?1:0);
+const r0=x=>x==null?"—":x.toFixed(1);
+/* 計算値をそのまま信じにくいとき。計算タブ・用量タブ・コピーに同じ文を出す */
+function cautions(o){
+  const n=[];if(o.ccr==null&&o.egfr==null)return n;
+  if(o.ccrAbw!=null)n.push(`肥満（実体重が理想体重 ${o.ibw.toFixed(1)}kg の1.3倍を超える）：CCr は高めに出やすい。調整体重 ${o.abw.toFixed(1)}kg では ${r0(o.ccrAbw)} mL/分（目安）`);
+  else if(o.w>=90&&o.h==null)n.push("体重 90kg 以上：身長を入れると、肥満のときの調整体重の CCr も出る");
+  if(o.w&&o.h&&o.w/(o.h*o.h/1e4)<18.5)n.push(`やせ（BMI ${(o.w/(o.h*o.h/1e4)).toFixed(1)}）：筋肉量が少ないと CCr・eGFR とも高めに出やすい`);
+  if(o.cr<0.6)n.push("Cr 0.6 未満：筋肉量が少ないと CCr・eGFR とも高めに出やすい。シスタチンC や蓄尿 CCr を参考に");
+  if(o.cr>=10)n.push(`Cr ${o.cr}：単位（mg/dL）と、透析中でないかを確認`);
+  if(o.ccr>150)n.push(`CCr ${r0(o.ccr)} は通常より高い：入力（Cr・体重）を確認`);
+  if(o.ccr!=null&&o.egfr!=null&&catOf(o.ccr)!==catOf(o.egfr))n.push(`CCr と eGFR で区分が違う（CCr ${CATL[catOf(o.ccr)]}／eGFR ${CATL[catOf(o.egfr)]}）。薬ごとに添付文書の指標で判定している`);
+  if(o.cys!=null&&o.egfr!=null&&Math.abs(o.cys-o.egfr)>15)n.push(`eGFRcreat ${r0(o.egfr)} と eGFRcys ${r0(o.cys)} の差が大きい。筋肉量の少ない人では eGFRcys の方が実際に近いことが多い`);
+  if(o.fallback&&o.useLbl)n.push(`選んだ指標は計算できないため、${o.useLbl} で判定している`);
+  if(o.useKey==="egfr"||o.useKey==="cys")n.push(`CLcr で決める薬も ${o.useLbl}（mL/分/1.73m²）で判定する設定になっている。小柄な人では過量になりやすい`);
+  return n;
+}
 const unit=k=>(k==="egfr"||k==="cys")?"mL/分/1.73m²":"mL/分";
 
 function renderCalc(){
@@ -1404,26 +1496,22 @@ function renderCalc(){
     if(o.egfrInd!=null)h+=box("egfrInd","eGFR（体表面積で戻す）",o.egfrInd,"mL/分",`体表面積 ${o.bsa.toFixed(2)}m²`);
     if(o.cys!=null)h+=box("cys","eGFRcys",o.cys,"mL/分/1.73m²","");
     h+=`</div>`;
-    const notes=[];
-    if(o.ccr!=null&&o.egfr!=null&&catOf(o.ccr)!==catOf(o.egfr))notes.push(`CCr と eGFR で区分が違う（CCr ${CATL[catOf(o.ccr)]}／eGFR ${CATL[catOf(o.egfr)]}）。添付文書が CLcr で決めている薬は CCr で判断する。`);
-    if(o.ccrAbw!=null)notes.push(`実体重が理想体重（${o.ibw.toFixed(1)}kg）の 1.3倍を超える。調整体重 ${o.abw.toFixed(1)}kg で計算した CCr は ${r0(o.ccrAbw)} mL/分（実体重の CCr は過大評価になりやすい・目安）。`);
-    if(o.a>=75&&o.cr<0.6)notes.push("高齢で Cr が 0.6 未満。筋肉量が少ないと CCr・eGFR とも過大評価になりやすい。シスタチンCや尿中 Cr を参考に。");
-    if(o.cys!=null&&o.egfr!=null&&Math.abs(o.cys-o.egfr)>15)notes.push("eGFRcreat と eGFRcys の差が大きい。筋肉量の少ない例では eGFRcys の方が実際に近いことが多い。");
-    if(o.fallback&&o.useLbl)notes.push(`選んだ指標は計算できないため、${o.useLbl} で用量を判定している。`);
-    h+=notes.map(n=>`<div class="note">${esc(n)}</div>`).join("");
+    h+=cautions(o).map(n=>`<div class="note">${esc(n)}</div>`).join("");
   }
+  h+=o.err.map(n=>`<div class="note x">${esc(n)}</div>`).join("");
+  if(st.hd)h+=`<div class="note x">用量タブは「血液透析（HD）中」の表示のまま（計算値は使っていない）。<button type="button" class="btn sm" data-hdoff>透析の表示をやめる</button></div>`;
   $("calcOut").innerHTML=h;
   const v=$("vCalc");
   if(o.use!=null){
     const c=catOf(o.use);const tone=c==="ge60"?"ok":c==="lt15"?"crit":"warn";
     v.className="verdict "+tone;
-    v.innerHTML=`<span class="big"><span class="pill">${esc(o.useLbl)} ${r0(o.use)}</span>${unit(o.useKey)} → 区分 ${CATL[c]}${o.ccr!=null&&o.egfr!=null?`（CCr ${r0(o.ccr)}・eGFR ${r0(o.egfr)}）`:""}</span><span class="sub">用量タブはこの値で該当する行を強調する</span>`;
+    v.innerHTML=`<span class="big"><span class="pill">${esc(o.useLbl)} ${r0(o.use)}</span>${unit(o.useKey)} → 区分 ${CATL[c]}${o.ccr!=null&&o.egfr!=null?`（CCr ${r0(o.ccr)}・eGFR ${r0(o.egfr)}）`:""}</span><span class="sub">${st.hd?"用量タブは透析時の記載を表示中":"用量タブはこの値で該当する行を強調する"}</span>`;
   }else if(o.egfr!=null){
     v.className="verdict info";
-    v.innerHTML=`<span class="big"><span class="pill">eGFR ${r0(o.egfr)}</span>eGFR ${r0(o.egfr)} mL/分/1.73m²。CCr には体重が必要</span>`;
+    v.innerHTML=`<span class="big"><span class="pill">eGFR ${r0(o.egfr)}</span>eGFR ${r0(o.egfr)} mL/分/1.73m²。体重がないと CCr を計算できず、CCr で決める薬は判定しない</span>`;
   }else{
     v.className="verdict info";
-    v.innerHTML=`<span class="big"><span class="pill">計算</span>入力が足りない：${esc(o.miss.join("・"))}</span>`;
+    v.innerHTML=`<span class="big"><span class="pill">計算</span>${o.err.length?"入力を確認：":"入力が足りない："}${esc(o.miss.join("・"))}</span>`;
   }
   $("wbCcr").disabled=o.ccr==null;$("wbEgfr").disabled=o.egfr==null;
   $("kcCalc").disabled=o.ccr==null&&o.egfr==null;
@@ -1431,145 +1519,181 @@ function renderCalc(){
 }
 
 /* ---------- 用量の判定 ---------- */
-function profRenal(){const r=document.querySelector('input[name=renal]:checked');return r?r.value:null;}
+/* 上の帯（患者プロファイル）の区分。ボタンの見た目は判定に合わせて描き直すので、値は帯から読む */
+function profRenal(){if(WP())return WP().get().renal||null;const r=document.querySelector('input[name=renal]:checked');return r?r.value:null;}
+/* 判定の元は1つに決める：透析 ＞ 計算値（Cr を入れたとき）＞ 区分ボタン */
 function renalState(o){
-  if(st.hd&&profRenal()==="lt15")return {mode:"hd"};
-  if(o.use!=null&&!st.ignoreCalc)return {mode:"num",x:o.use,lbl:`${o.useLbl} ${r0(o.use)} ${unit(o.useKey)}`,cat:catOf(o.use)};
+  if(st.hd)return {mode:"hd"};
+  if(nz(st.cr)&&!st.ignoreCalc){
+    if(o.use!=null)return {mode:"num",x:o.use,lbl:`${o.useLbl} ${r0(o.use)} ${unit(o.useKey)}`,cat:catOf(o.use)};
+    const why=o.err.length?o.err.join("。"):`CCr の計算に ${o.miss.join("・")} が足りない`;
+    if(o.egfr!=null||o.cr!=null)return {mode:"part",why};
+    return {mode:"none",why};
+  }
   const c=profRenal();
   if(c)return {mode:"cat",cat:c,rng:CATR[c],lbl:`区分 ${CATL[c]}`};
   return {mode:"none"};
 }
-/* eGFR で決める薬は、計算値があれば eGFR（シスタチンC を選んだときは eGFRcys）で判定する */
+/* 薬ごとの判定の値。eGFR で決める薬は eGFR（シスタチンC を選んだときは eGFRcys）、血清Cr で決める薬は血清Cr */
 function rsOf(d,rs,o){
-  if(d.ix!=="egfr"||rs.mode!=="num")return rs;
-  const cy=st.basis==="cys"&&o.cys!=null,x=cy?o.cys:o.egfr;
-  if(x==null)return rs;
-  return {mode:"num",x,lbl:`${cy?"eGFRcys":"eGFR"} ${x.toFixed(1)}`,cat:catOf(x),own:true};
+  if(rs.mode==="hd"||rs.mode==="none")return rs;
+  if(d.ix==="cr")return o.cr!=null&&rs.mode!=="cat"?{mode:"num",x:o.cr,lbl:`血清Cr ${o.cr}`,own:true}:{mode:"all"};
+  if(rs.mode==="cat")return rs;
+  if(d.ix==="egfr"){
+    const cy=st.basis==="cys"&&o.cys!=null,x=cy?o.cys:o.egfr;
+    if(x!=null)return {mode:"num",x,lbl:`${cy?"eGFRcys":"eGFR"} ${r0(x)}`,cat:catOf(x),own:true};
+    return {mode:"none",why:"年齢・性別・Cr がそろうと eGFR で判定"};
+  }
+  if(rs.mode==="part")return d.rows.length===1?{mode:"all"}:{mode:"none",why:rs.why};
+  return rs;
 }
-const norm=s=>String(s).normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
-D.forEach(d=>{d.key=norm(d.g+" "+d.b+" "+(d.kw||"")+" "+d.cls.map(c=>CLS[CI[c]][1]).join(" "));});
+const norm=s=>String(s).normalize("NFKC").toLowerCase().replace(/[\s・･\-]/g,"").replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+const KWC={abx:"抗生剤 抗生物質",gaba:"痛み止め 鎮痛薬",doac:"血液サラサラ 抗凝固",met:"コレステロール",gi:"胃薬 下剤"};
+D.forEach(d=>{d.key=norm(d.g+" "+d.b+" "+(d.kw||"")+" "+d.cls.map(c=>CLS[CI[c]][1]+" "+(KWC[c]||"")).join(" "));});
 function hits(d,rs){
   if(rs.mode==="num")return d.rows.map(r=>rs.x>=r.lo&&rs.x<r.hi);
   if(rs.mode==="cat"){const[a,b]=rs.rng;return d.rows.map(r=>Math.min(r.hi,b)-Math.max(r.lo,a)>0.5);}
-  if(rs.mode==="hd")return d.rows.map(r=>r.lo<1);
-  return d.rows.map(()=>false);
+  if(rs.mode==="hd"){const r=hdRef(d);return d.rows.map(x=>r?x===r:x.lo<1);}
+  return d.rows.map(()=>rs.mode==="all");
 }
+/* 透析の文が「<10 の行を目安」のように表の行を指すとき、その行の用量も出す（文だけでは量が分からないため） */
+function hdRef(d){const m=/(<\s?\d+|≦\d+|中等度・重度) ?の(?:行|量)/.exec(d.hd||"");return m?d.rows.find(r=>r.c===m[1]||r.c.indexOf(m[1])===0)||null:null;}
+function hdText(d){const r=hdRef(d);return (d.hd||"透析時の記載なし")+(r?`【${r.c} の行：${r.t}】`:"");}
 const KL={n:"通常量",r:"減量・間隔延長",x:"禁忌・避ける",c:"慎重・要確認"};
+const KM={n:"通常量",r:"減量になる範囲あり",x:"禁忌になる範囲あり",c:"要確認の範囲あり"};
+const SEV={n:0,c:1,r:2,x:3};
+const worst=ks=>ks.reduce((a,b)=>a==null||SEV[b]>SEV[a]?b:a,null);
 function status(d,h,rs){
   if(rs.mode==="none")return null;
   if(rs.mode==="hd"){
     if(d.hk)return d.hk;
-    const hdt=d.hd||"";
-    if(/禁忌/.test(hdt))return "x";
-    const r=d.rows.filter((_,i)=>h[i]);return r.length?(r.some(x=>x.k==="x")?"x":r[0].k==="n"?"n":r[0].k):"c";
+    if(/禁忌/.test((d.hd||"").replace(/禁忌ではない/g,"")))return "x";
+    return worst(d.rows.filter((_,i)=>h[i]).map(r=>r.k))||"c";
   }
-  const ks=d.rows.filter((_,i)=>h[i]).map(r=>r.k);
-  if(!ks.length)return "c";
-  const u=[...new Set(ks)];
-  if(u.length===1)return u[0];
-  if(u.includes("x"))return "x";
-  return u.includes("r")?"r":u[0];
+  return worst(d.rows.filter((_,i)=>h[i]).map(r=>r.k))||"c";
 }
-function needsAdj(k){return k==="r"||k==="x";}
+const inRow=(d,x)=>d.rows.find(r=>x>=r.lo&&x<r.hi);
+/* 画面・件数・絞り込み・コピーは、すべてこの1つの判定から作る */
+function judge(d,rs0,o){
+  const rs=rsOf(d,rs0,o),hv=hits(d,rs),dy=d.dyn?dynLine(d,o,rs):{h:""},rows=d.rows.filter((_,i)=>hv[i]);
+  let k=status(d,hv,rs);const mix=rs.mode!=="hd"&&new Set(rows.map(r=>r.k)).size>1;
+  if(k&&dy.k)k=worst([k,dy.k]);
+  let near=null;
+  if(rs.mode==="num"){const w=d.ix==="cr"?0.1:2;const b=d.rows.map(r=>d.ix==="cr"?r.lo:Math.round(r.lo)).filter(b=>b>0&&Math.abs(rs.x-b)<=w+1e-9);if(b.length)near=b[0];}
+  return {rs,hv,rows,k,mix,dy,near};
+}
+const idxName=d=>d.ix==="cr"?"血清Cr":d.ix==="egfr"?"eGFR":"CCr";
 
 function dynLine(d,o,rs){
   const p=WP()?WP().get():{};
   if(d.dyn==="acv"){
-    const w=wtVal();if(!w)return "体重を入れると 1回量（mg）を表示";
+    const w=wtVal();if(!w)return {h:"体重を入れると 1回量（mg）を表示"};
     const a=Math.round(w*5),b=Math.round(w*10);
-    let fr="";
-    if(rs.mode==="num"||rs.mode==="hd"){const x=rs.mode==="hd"?0:rs.x;if(x<10){fr=`（0〜10 の行：50% → ${Math.round(a/2)}〜${Math.round(b/2)}mg・24時間毎）`;}}
-    return `体重 ${w}kg：5mg/kg＝約 <b>${a}mg</b>、10mg/kg（脳炎・髄膜炎）＝約 <b>${b}mg</b> ${fr}`;
+    let fr="",t=`体重 ${w}kg：5mg/kg＝約 ${a}mg、10mg/kg（脳炎・髄膜炎）＝約 ${b}mg`;
+    const x=rs.mode==="hd"?0:rs.mode==="num"?rs.x:null;
+    if(x!=null&&x<10){fr=` → 0〜10 の行は 50%：約 <b>${Math.round(a/2)}〜${Math.round(b/2)}mg</b>・24時間毎`;t+=` → 50% で約 ${Math.round(a/2)}〜${Math.round(b/2)}mg`;}
+    return {h:`体重 ${w}kg：5mg/kg＝約 <b>${a}mg</b>、10mg/kg（脳炎・髄膜炎）＝約 <b>${b}mg</b>${fr}${o.ccrAbw!=null?"（肥満：標準体重で計算すべきとの報告あり）":""}`,t};
   }
+  const low=rs.mode==="hd"||(rs.mode==="num"&&rs.x<15)||(rs.mode==="cat"&&rs.cat==="lt15");
   if(d.dyn==="apix"){
-    let n=0,known=0,it=[];
-    const age=num(st.age);
-    if(age!=null){known++;if(age>=80){n++;it.push("80歳以上");}}else if(p.age==="ge75"){it.push("年齢は75歳以上（80歳以上かは不明）");}
-    const w=wtVal();if(w!=null){known++;if(w<=60){n++;it.push("体重60kg以下");}}
-    const cr=num(st.cr);if(cr!=null){known++;if(cr>=1.5){n++;it.push("Cr 1.5以上");}}
-    if(rs.mode==="hd"||(rs.mode==="num"&&rs.x<15)||(rs.mode==="cat"&&rs.cat==="lt15"))return "CLcr 15未満は禁忌";
-    if(known===0)return "年齢・体重・Cr を入れると減量基準（3項目中2つ以上）を判定";
-    const dose=n>=2?"<b>2.5mg 1日2回</b>（減量）":known===3?"<b>5mg 1日2回</b>":(n===1?"あと1項目の確認が必要":"未入力の項目あり");
-    return `減量基準 ${n}/3 該当${it.length?"（"+it.join("・")+"）":""}：${dose}${known<3?`（${3-known}項目未入力）`:""}`;
+    if(low)return {h:"CLcr 15未満は禁忌"};
+    let n=0,known=0;const it=[];
+    if(o.a!=null){known++;if(o.a>=80){n++;it.push("80歳以上");}}else if(p.age==="ge75")it.push("年齢は75歳以上（80歳以上かは不明）");else if(p.age)known++;
+    if(o.w!=null){known++;if(o.w<=60){n++;it.push("体重60kg以下");}}
+    if(o.cr!=null){known++;if(o.cr>=1.5){n++;it.push("Cr 1.5以上");}}
+    if(known===0)return {h:"年齢・体重・Cr を入れると、心房細動の減量基準（3項目中2つ以上）を判定"};
+    const li=it.length?"（"+it.join("・")+"）":"",hd=`心房細動の減量基準 ${n}/3 該当${li}`;
+    if(n>=2)return {h:`${hd}：<b>2.5mg 1日2回</b>（減量）`,k:"r",t:`${hd}：2.5mg 1日2回`};
+    if(n+(3-known)<2)return {h:`${hd}：<b>5mg 1日2回</b>`,t:`${hd}：5mg 1日2回`};
+    return {h:`${hd}：未入力の項目があり、決まらない`,k:"c",t:`${hd}：未入力の項目があり未判定`};
   }
   if(d.dyn==="edox"){
-    const w=wtVal();
-    if(rs.mode==="hd"||(rs.mode==="num"&&rs.x<15)||(rs.mode==="cat"&&rs.cat==="lt15"))return "CLcr 15未満は禁忌";
-    if(rs.mode==="num"){
-      if(rs.x<=50)return `CLcr ${r0(rs.x)}：<b>30mg 1日1回</b>${rs.x<30?"（15〜29：慎重に。80歳前後で出血素因があれば 15mg も）":""}`;
-      if(w==null)return "体重を入れると 60mg／30mg を判定";
-      return `体重 ${w}kg・CLcr ${r0(rs.x)}：<b>${w<=60?"30mg":"60mg"} 1日1回</b>（P-gp阻害薬の併用を確認）`;
-    }
-    if(w!=null&&w<=60)return `体重 ${w}kg（60kg以下）：腎機能にかかわらず <b>30mg 1日1回</b>`;
-    return w!=null?`体重 ${w}kg：CLcr 50超なら 60mg、30〜50 なら 30mg`:"体重を入れると 60mg／30mg を判定";
+    if(low)return {h:"CLcr 15未満は禁忌"};
+    const w=o.w,ind="心房細動・静脈血栓塞栓症";
+    if(rs.mode==="num"&&rs.x<=50)return {h:`${ind}：<b>30mg 1日1回</b>${rs.x<30?"（15〜29：慎重に）":""}`,t:`${ind}：30mg 1日1回`};
+    if(w==null)return {h:"体重を入れると 60mg／30mg を判定",k:rs.mode==="none"?null:"c"};
+    if(w<=60)return {h:`体重 ${w}kg（60kg以下）→ ${ind}：<b>30mg 1日1回</b>`,k:"r",t:`体重 ${w}kg：${ind} 30mg 1日1回`};
+    if(rs.mode==="num")return {h:`体重 ${w}kg・CCr ${r0(rs.x)} → ${ind}：<b>60mg 1日1回</b>（P-gp阻害薬の併用を確認）`,t:`体重 ${w}kg：${ind} 60mg 1日1回（P-gp阻害薬の併用を確認）`};
+    return {h:`体重 ${w}kg：CLcr 50超なら 60mg、30〜50 なら 30mg`};
   }
-  return "";
+  return {h:""};
 }
 
 function renderDose(o){
   const rs=renalState(o);
   // 判定に使う腎機能の行
   let sl="";
-  if(rs.mode==="num")sl=`計算値：<b>${esc(rs.lbl)}</b>（区分 ${CATL[rs.cat]}）　<button type="button" class="btn sm" id="ignCalc">区分で見る</button>`;
-  else if(rs.mode==="cat")sl=`共通プロファイルの区分：<b>${CATL[rs.cat]}</b>${o.use!=null?`　<button type="button" class="btn sm" id="useCalc">計算値（${esc(o.useLbl)} ${r0(o.use)}）で見る</button>`:"。数値で絞るには「計算」タブで CCr を出す"}`;
+  if(rs.mode==="num")sl=`計算値で判定：<b>${esc(rs.lbl)}</b>（区分 ${CATL[rs.cat]}）`;
+  else if(rs.mode==="part")sl=`<b>${esc(rs.why)}</b>。CCr で決める薬は判定しない。${o.egfr!=null?`eGFR ${r0(o.egfr)} で決める薬だけ判定`:""}`;
+  else if(rs.mode==="cat")sl=`区分ボタンで判定：<b>${CATL[rs.cat]}</b>${st.ignoreCalc&&o.use!=null?`　<button type="button" class="btn sm" id="useCalc">計算値（${esc(o.useLbl)} ${r0(o.use)}）で判定する</button>`:"。CCr か eGFR かは区別しない。数値で絞るには「計算」タブへ"}`;
   else if(rs.mode==="hd")sl=`<b>血液透析（HD）中</b>の記載を表示`;
+  else if(rs.why)sl=`<b>判定できない：${esc(rs.why)}</b>。「計算」タブで直すか、区分を選ぶ`;
   else sl="区分を選ぶか、「計算」タブで CCr を計算してください。";
   $("srcLine").innerHTML=sl;
+  /* 区分ボタンの見た目を、実際に判定に使っている区分に合わせる */
+  const cs=rs.mode==="hd"?"lt15":rs.cat||null;
+  document.querySelectorAll('input[name=renal]').forEach(r=>{r.checked=r.value===cs;});
+  const pr=profRenal(),dn=[];
+  if(rs.mode==="num"){dn.push(...cautions(o));if(o.use<15)dn.push("CCr 15 未満：血液透析中なら、上の「血液透析（HD）中」を押す（用量が違う）");
+    if(pr&&pr!==rs.cat)dn.push(`上の帯の区分（${CATL[pr]}）は計算値と違う。このアプリは計算値で判定している`);}
+  if(rs.mode==="hd"&&o.ccr>=15)dn.push(`計算タブの CCr は ${r0(o.ccr)}。透析中の人の値か確認（別の患者なら透析の表示をやめる）`);
+  if(WP()&&WP().isStale())dn.push("上の帯（体重・性別など）は12時間以上前の入力。別の患者なら「新しい患者」で消す");
+  const pp=WP()?WP().get():{};if(pp.preg==="preg"||pp.preg==="lact")dn.push("妊娠・授乳中の可否はこのアプリでは見ていない。添付文書で確認");
+  $("doseNotes").innerHTML=dn.map(n=>`<div class="note">${esc(n)}</div>`).join("");
   // 一覧
   const q=norm(st.q.trim()),dc=deptCls();
-  const list=DS.filter(d=>(st.cls==="all"||d.cls.includes(st.cls))&&(q?d.key.includes(q):!dc||st.cls!=="all"||d.cls.some(c=>dc.includes(c))));
+  const list=DS.filter(d=>q?d.key.includes(q):(st.cls==="all"||d.cls.includes(st.cls))&&(!dc||st.cls!=="all"||d.cls.some(c=>dc.includes(c))));
   /* 科を選んだときは、その科の並びの分類順に出す */
   const gc=d=>{if(!dc||q||st.cls!=="all")return d.cls[0];return dc.find(c=>d.cls.includes(c))||d.cls[0];};
   if(dc&&!q&&st.cls==="all")list.sort((a,b)=>dc.indexOf(gc(a))-dc.indexOf(gc(b)));
   const compact=list.length>30;
-  let nAdj=0,nX=0,h="",lastCls="";
+  let nAdj=0,nX=0,nC=0,nU=0,nHid=0,h="",lastCls="";
   const shown=[];
   list.forEach(d=>{
-    const ds=rsOf(d,rs,o),hv=hits(d,ds),k=status(d,hv,ds),eg=d.ix==="egfr";
-    if(k==="x")nX++;else if(k==="r")nAdj++;
-    if(st.onlyAdj&&rs.mode!=="none"&&!needsAdj(k))return;
+    const j=judge(d,rs,o),ds=j.rs,hv=j.hv,k=j.k,eg=d.ix==="egfr";
+    if(k==="x")nX++;else if(k==="r")nAdj++;else if(k==="c")nC++;else if(k==null)nU++;
+    if(st.onlyAdj&&rs.mode!=="none"&&k==="n"){nHid++;return;}
     shown.push(d.id);
     const grp=CLS[CI[gc(d)]][1];
-    if(st.cls==="all"&&grp!==lastCls){h+=`<div class="grp">${esc(grp)}</div>`;lastCls=grp;}
+    if((st.cls==="all"||q)&&grp!==lastCls){h+=`<div class="grp">${esc(grp)}</div>`;lastCls=grp;}
     const any=hv.some(Boolean);
     let now="";
-    if(rs.mode==="hd"){now=`<div class="now ${k||""}">${esc(d.hd||"透析時の記載なし")}</div>`;}
-    else if(any){const t=d.rows.filter((_,i)=>hv[i]);now=`<div class="now ${k}">${t.map(r=>(t.length>1?`<small>${esc(r.c)}：</small>`:"")+esc(r.t)).join("")}${t.length>1?`<small>区分の中で用量が分かれる。${eg?"eGFR":"CCr"} を計算すると1つに絞れる</small>`:""}${eg?`<small>${ds.own?`${esc(ds.lbl)} で判定`:"eGFR の区分として判定"}</small>`:""}</div>`;}
-    const dy=d.dyn?dynLine(d,o,rs):"";
-    const rows=d.rows.map((r,i)=>`<tr class="${hv[i]&&rs.mode!=="hd"?"hit ":""}k-${r.k}"><td class="cr">${esc(r.c)}</td><td>${esc(r.t)}</td></tr>`).join("")
+    if(rs.mode==="hd"){now=`<div class="now ${k||""}">${esc(hdText(d))}</div>`;}
+    else if(any){const t=j.rows;now=`<div class="now ${k}">${t.map(r=>(t.length>1?`<small>${esc(r.c)}：</small>`:"")+esc(r.t)).join("")}${t.length>1?`<small>区分の中で用量が分かれる。${ds.mode==="all"?"血清Cr を入れる":idxName(d)+" を計算する"}と1つに絞れる</small>`:""}${eg||ds.own?`<small>${ds.own?`${esc(ds.lbl)} で判定`:"区分を eGFR の区分として判定"}</small>`:""}</div>`;}
+    else if(ds.why)now=`<div class="now h">判定していない：${esc(ds.why)}</div>`;
+    const dy=j.dy.h;
+    const rows=d.rows.map((r,i)=>`<tr class="${hv[i]&&(rs.mode!=="hd"||hdRef(d)===r)?"hit ":""}k-${r.k}"><td class="cr">${esc(r.c)}</td><td>${esc(r.t)}</td></tr>`).join("")
       +(d.hd?`<tr class="hd${rs.mode==="hd"?" hit":""} k-c"><td class="cr">透析</td><td>${esc(d.hd.replace(/^透析中：/,""))}</td></tr>`:"");
-    const vf=d.v==="ok"?`<span class="vf ok">照合済</span>`:d.v==="part"?`<span class="vf part">一部未照合</span>`:`<span class="vf un">未照合</span>`;
+    const vk=vOf(d),vf=vk==="ok"?`<span class="vf ok">照合済</span>`:vk==="part"?`<span class="vf part">一部未照合</span>`:`<span class="vf un">未照合</span>`;
     const tb=`<table class="rt${any||rs.mode==="hd"?" dim":""}"><thead><tr><th>${esc(d.basis)}</th><th>用量</th></tr></thead><tbody>${rows}</tbody></table>`,
       ul=d.notes.map(n=>`<li>${esc(n)}</li>`).join(""),
       sc=`<div class="src">${vf}${d.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("／")}</div>`;
     h+=`<article class="drug" id="d-${d.id}">
-      <div class="hd"><div class="nm"><b>${esc(d.g)}</b><span>${esc(d.b)}</span>${eg?'<span class="ix">eGFR で判断</span>':""}</div>${k?`<span class="bdg ${k}">${KL[k]}</span>`:""}</div>
-      ${now}${dy?`<div class="dyn">${dy}</div>`:""}
-      ${compact?`<div class="meta">${vf}<span>基準：${esc(d.basis)}</span></div><details class="cpt"><summary>用量の表・注意・根拠</summary>${tb}<ul>${ul}</ul>${sc}</details>`
+      <div class="hd"><div class="nm"><b>${esc(d.g)}</b><span>${esc(d.b)}</span>${eg?'<span class="ix">eGFR で判断</span>':d.ix==="cr"?'<span class="ix">血清Cr で判断</span>':""}</div>${k?`<span class="bdg ${k}">${j.mix?KM[k]:KL[k]}</span>`:rs.mode!=="none"?'<span class="bdg">未判定</span>':""}</div>
+      ${now}${dy?`<div class="dyn">${dy}</div>`:""}${d.al?`<div class="al${/禁忌/.test(d.al)?"":" w"}">${esc(d.al)}</div>`:""}${j.near!=null?`<div class="nb">境目の ${j.near} に近い値。前後の行も確認</div>`:""}
+      ${compact?`<div class="meta">${vf}<span>基準：${esc(d.basis==="—"?"添付文書に数値の基準なし":d.basis)}</span></div><details class="cpt"><summary>用量の表・注意・根拠</summary>${tb}<ul>${ul}</ul>${sc}</details>`
         :`${tb}<details><summary>注意・根拠</summary><ul>${ul}</ul></details>${sc}`}
       <div class="kcsel-w"><button type="button" class="tg kcsel" data-kcsel="${d.id}" aria-pressed="${st.kc.includes(d.id)}"><span class="bx"></span>コピーに入れる</button></div>
     </article>`;
   });
-  $("list").innerHTML=h||`<div class="empty">該当する薬がありません${st.cls!=="all"||st.onlyAdj?'<br><button type="button" class="btn sm" id="allBtn">すべての薬から探す</button>':""}</div>`;
-  $("listHint").textContent=`${dept&&!q&&st.cls==="all"?`${dept}でよく使う分類の薬 `:""}${shown.length}件`+(compact?"。薬をしぼると用量の表まで開いて出る":"");
-  const ab=$("allBtn");if(ab)ab.onclick=()=>{st.cls="all";st.onlyAdj=false;setDept("");save();renderChips();renderAll();};
+  $("list").innerHTML=h||`<div class="empty">${q?`「${esc(st.q)}」は、このアプリに入っていないか、別の名前です。<br><b>「調整不要」という意味ではありません。</b>添付文書か薬剤部で確認してください。`:"該当する薬がありません"}${st.cls!=="all"||st.onlyAdj||dept||q?'<br><button type="button" class="btn sm" id="allBtn">すべての薬から探す</button>':""}</div>`;
+  $("listHint").textContent=`${q?"全分類から検索 ":dept&&st.cls==="all"?`${dept}でよく使う分類の薬 `:""}${shown.length}件${nHid?`（通常量の ${nHid}件を隠している）`:""}`+(compact?"。薬をしぼると用量の表まで開いて出る":"");
+  const ab=$("allBtn");if(ab)ab.onclick=()=>{st.cls="all";st.onlyAdj=false;st.q="";$("q").value="";setDept("");save();renderChips();renderAll();};
   // 判定の要約
   const v=$("vDose");
-  const scope=st.cls!=="all"?`（${CLS[CI[st.cls]][1]}）`:dept&&!q?`（${dept}）`:"";
-  if(rs.mode==="none"){v.className="verdict info";v.innerHTML=`<span class="big"><span class="pill">未設定</span>腎機能を選ぶと、各薬の該当する用量が強調されます</span>`;}
+  const scope=q?"（検索した薬の中）":st.cls!=="all"?`（${CLS[CI[st.cls]][1]}）`:dept&&!q?`（${dept}）`:"";
+  if(rs.mode==="none"){v.className="verdict "+(rs.why?"warn":"info");v.innerHTML=`<span class="big"><span class="pill">${rs.why?"判定なし":"未設定"}</span>${rs.why?esc(rs.why):"腎機能を選ぶと、各薬の該当する用量が強調されます"}</span>`;}
   else{
     const c=rs.mode==="hd"?"lt15":rs.cat;
     const tone=rs.mode==="hd"||c==="lt15"?"crit":c==="ge60"?"ok":"warn";
-    const pill=rs.mode==="hd"?"透析":rs.mode==="num"?`${o.useLbl} ${r0(o.use)}`:CATL[c];
-    const head=rs.mode==="hd"?"血液透析中":rs.mode==="num"?`区分 ${CATL[c]}`:"共通プロファイルの区分";
+    const pill=rs.mode==="hd"?"透析":rs.mode==="part"?"CCr なし":rs.mode==="num"?`${o.useLbl} ${r0(o.use)}`:CATL[c];
+    const head=rs.mode==="hd"?"血液透析中":rs.mode==="num"?`区分 ${CATL[c]}`:rs.mode==="part"?"eGFR・Cr の薬だけ判定":"区分ボタンの値";
     v.className="verdict "+tone;
-    v.innerHTML=`<span class="big"><span class="pill">${esc(pill)}</span>${esc(head)}：減量・間隔延長 ${nAdj}剤${nX?`／禁忌・避ける ${nX}剤`:""}${scope}</span>`;
+    v.innerHTML=`<span class="big"><span class="pill">${esc(pill)}</span>${esc(head)}：禁忌・避ける ${nX}剤／減量・間隔延長 ${nAdj}剤／慎重・要確認 ${nC}剤${nU?`／未判定 ${nU}剤`:""}${scope}</span>`;
   }
   const n=kcSel().length,kd=$("kcDose");
   kd.textContent=`カルテ用にコピー（${n}剤）`;kd.disabled=!(n&&rs.mode!=="none");
-  const ig=$("ignCalc");if(ig)ig.onclick=()=>{st.ignoreCalc=true;
-    const c=catOf(o.use);if(c){const r=document.querySelector(`input[name=renal][value="${c}"]`);if(r&&!profRenal())r.checked=true;}
-    save();renderAll();};
+  $("kcList").innerHTML=n?kcSel().map(d=>`<button type="button" data-kcrm="${d.id}" aria-label="${esc(d.g)}をコピーから外す">${esc(d.g)} ×</button>`).join("")+`<button type="button" class="all" data-kcrm="*">選んだ薬を全部外す</button>`:"";
   const uc=$("useCalc");if(uc)uc.onclick=()=>{st.ignoreCalc=false;save();renderAll();};
 }
 
@@ -1584,10 +1708,10 @@ function renderRefs(){
   const it=[];
   DS.forEach(d=>d.src.forEach(s=>it.push(`<li>${esc(d.g)}：<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`)));
   $("refDrug").innerHTML=it.join("");$("refCnt").textContent=it.length;
-  const vn=v=>D.filter(d=>d.v===v).length;
+  const vn=v=>D.filter(d=>vOf(d)===v).length; /* 透析・区分の文に「未照合」が残る薬は一部未照合と数える */
   $("cntList").textContent=`全 ${D.length}件（${CLS.slice(1).map(c=>`${c[1]} ${D.filter(d=>d.cls[0]===c[0]).length}`).join("、")}）。照合済 ${vn("ok")}、一部未照合 ${vn("part")}、未照合 ${vn("un")}。適応で用量が違う薬は分けて数えた。`;
-  items.push(`<li>添付文書に具体的な量がない抗菌薬の目安（アンピシリン・タゾバクタム/ピペラシリン・セファゾリン、透析時の一部）、アロプリノールの区分の量：『サンフォード感染症治療ガイド』など成書の一般的な目安（未照合）。</li>`);
-  items.push(`<li>日本腎臓学会『CKD診療ガイド2024』第12章：<a href="https://jsn.or.jp/data/gl2024_ckd_ch12.pdf" target="_blank" rel="noopener">薬物療法の注意（NSAIDs・モルヒネなど）</a></li>`);
+  items.push(`<li>添付文書に具体的な量がない抗菌薬の目安（アンピシリン・セファゾリン、透析時の一部）：成書や米国の添付文書の一般的な目安（未照合）。タゾバクタム/ピペラシリンの目安は米国の添付文書の量。</li>`);
+  items.push(`<li>日本腎臓学会『CKD診療ガイド2024』第12章：<a href="https://jsn.or.jp/data/gl2024_ckd_ch12.pdf" target="_blank" rel="noopener">薬物療法の注意（NSAIDs・モルヒネ・トラマドールなど）</a></li>`);
   $("refList").innerHTML=items.join("");
 }
 
@@ -1599,27 +1723,48 @@ const KC_FOOT=()=>"腎機能・用量調整ナビ "+APP_VER+" 参照";
 function brandOf(d){return /後発品/.test(d.b)?"":d.b.split(" ")[0];}
 function kbn(d){const b=brandOf(d);return KC_BRAND&&b?`${d.g}（${b}）`:d.g;}
 function kcSel(){return D.filter(d=>st.kc.includes(d.id));}
+const cauLines=o=>cautions(o).map(x=>"注意："+x);
 function calcText(){
   const o=calc();if(o.ccr==null&&o.egfr==null)return "";
-  const ev=[`${o.a}歳 ${o.s==="f"?"女性":"男性"}${o.w?` ${o.w}kg`:""} Cr ${o.cr}${st.adj02?"（CG式は Cr＋0.2 で計算）":""}`,o.cys!=null?`シスタチンC ${num(st.cys)}`:""];
+  const ev=[`${o.a}歳 ${o.s==="f"?"女性":"男性"}${o.w?` ${o.w}kg`:""}${o.h?` ${o.h}cm`:""} Cr ${o.cr}${st.adj02?"（CG式は Cr＋0.2 で計算）":""}`,o.cy!=null?`シスタチンC ${o.cy}`:""];
   const plan=[];
   if(o.ccr!=null)plan.push(`CCr ${r0(o.ccr)} mL/分（Cockcroft-Gault）区分 ${CATL[catOf(o.ccr)]}`);
   if(o.egfr!=null)plan.push(`eGFRcreat ${r0(o.egfr)} mL/分/1.73m²`);
-  if(o.ccrAbw!=null)plan.push(`調整体重 ${o.abw.toFixed(1)}kg の CCr ${r0(o.ccrAbw)} mL/分（未照合）`);
-  return WardCopy.build({title:"評価・方針",subject:"腎機能",sections:[{h:"評価",lines:ev},{h:"方針",lines:plan}],footer:KC_FOOT()});
+  if(o.egfrInd!=null)plan.push(`eGFR（体表面積で戻した値）${r0(o.egfrInd)} mL/分`);
+  if(o.cys!=null)plan.push(`eGFRcys ${r0(o.cys)} mL/分/1.73m²`);
+  return WardCopy.build({title:"評価・方針",subject:"腎機能",sections:[{h:"評価",lines:ev},{h:"計算値",lines:plan.concat(cauLines(o))}],footer:KC_FOOT()});
 }
+/* 薬1つ分の文。区分の中で行が分かれるときは全部の行を書く（禁忌の行を落とさない） */
+function doseLine(d,rs0,o){
+  const j=judge(d,rs0,o),rs=j.rs,vk=vOf(d);let t;
+  if(rs.mode==="hd")t=hdText(d).replace(/^透析中：/,"透析中 ");
+  else if(!j.rows.length)t="未判定（"+(rs.why||"腎機能が未入力")+"）";
+  else{
+    const nm=/^(—|血清Cr)/.test(d.basis)?"":idxName(d)+" ";
+    t=j.rows.map(r=>(j.rows.length>1?`${nm}${r.c}：`:"")+r.t).join("／")+(j.rows.length>1?`（${rs.mode==="all"?"血清Cr 未入力":idxName(d)+" 未計算"}のため範囲で記載）`:"")+(rs.own?`（${rs.lbl} で判定）`:"");
+    if(j.dy.t)t+=`【${j.dy.t}】`;
+  }
+  return `${kbn(d)} ${t}${vk==="part"?"（一部未照合）":vk==="un"?"（未照合の目安）":""}`;
+}
+function srcText(rs0,o){return rs0.mode==="num"?`計算値：${rs0.lbl}（区分 ${CATL[rs0.cat]}）`:rs0.mode==="cat"?`腎機能の区分：${CATL[rs0.cat]}（CCr は未計算）`:rs0.mode==="part"?`CCr は未計算（${rs0.why}）${o.egfr!=null?`。eGFR ${r0(o.egfr)}`:""}`:"血液透析（HD）中";}
 function doseText(){
   const o=lastO||calc(),rs0=renalState(o),sel=kcSel();if(rs0.mode==="none"||!sel.length)return "";
-  const src=rs0.mode==="num"?`計算値：${rs0.lbl}（区分 ${CATL[rs0.cat]}）`:rs0.mode==="cat"?`共通プロファイルの区分：${CATL[rs0.cat]}`:"血液透析（HD）中";
-  const plan=sel.map(d=>{
-    const rs=rsOf(d,rs0,o),adj=(d.ix==="egfr"?"eGFR":"CCr")+" に合わせて調整";
-    let t;
-    if(rs.mode==="hd")t=d.hd?d.hd.replace(/^透析中：/,"透析中 "):adj;
-    else{const r=d.rows.filter((_,i)=>hits(d,rs)[i]);t=(r.length===1?r[0].t:adj)+(rs.own?`（${rs.lbl} で判定）`:"");}
-    return `${kbn(d)} ${t}${d.v!=="ok"?"（未照合）":""}`;
-  });
-  return WardCopy.build({title:"評価・方針",subject:"腎機能：用量調整",sections:[{h:"評価",lines:[src]},{h:"方針",lines:plan}],footer:KC_FOOT()});
+  const ev=[o.cr!=null&&rs0.mode!=="cat"&&rs0.mode!=="hd"?`${o.a!=null?o.a+"歳 ":""}${o.s?(o.s==="f"?"女性 ":"男性 "):""}${o.w?o.w+"kg ":""}Cr ${o.cr}`:"",srcText(rs0,o)].concat(rs0.mode==="num"?cauLines(o):[]);
+  return WardCopy.build({title:"評価・方針",subject:"腎機能：用量の確認",sections:[{h:"評価",lines:ev},{h:"添付文書などの用量",lines:sel.map(d=>doseLine(d,rs0,o))}],footer:KC_FOOT()});
 }
+/* 印刷：選んだ薬（なければ画面に出ている薬）を1つの表にする */
+function buildPrint(){
+  const o=calc(),rs0=renalState(o),sel=kcSel(),ids=[...document.querySelectorAll("#list .drug")].map(e=>e.id.slice(2));
+  const L=sel.length?sel:ids.map(i=>D.find(d=>d.id===i)),n=new Date();
+  const who=nz(st.cr)&&o.cr!=null?`${o.a!=null?o.a+"歳 ":""}${o.s?(o.s==="f"?"女性 ":"男性 "):""}${o.w?o.w+"kg ":""}Cr ${o.cr}　`:"";
+  $("printBox").innerHTML=`<h1>腎機能・用量の確認</h1><p>印刷 ${n.getFullYear()}/${n.getMonth()+1}/${n.getDate()} ${n.getHours()}:${String(n.getMinutes()).padStart(2,"0")}　${esc(who)}${rs0.mode==="none"?"腎機能は未入力（用量の表の全行）":esc(srcText(rs0,o))}</p>`
+   +(rs0.mode==="num"?cautions(o).map(x=>`<p>※ ${esc(x)}</p>`).join(""):"")
+   +`<table><thead><tr><th>薬</th><th>用量（添付文書など）</th><th>禁忌・注意</th><th>根拠</th></tr></thead><tbody>`
+   +L.map(d=>{const t=rs0.mode==="none"?d.rows.map(r=>`${r.c}：${r.t}`).concat(d.hd).join("／"):doseLine(d,rs0,o).slice(kbn(d).length+1);return `<tr><td>${esc(kbn(d))}<br>${KVL[vOf(d)]}</td><td>${esc(t)}</td><td>${esc((d.al?d.al+"。":"")+(d.notes[0]||""))}</td><td>${d.src.map(s=>esc(s[0])).join("<br>")}</td></tr>`;}).join("")
+   +`</tbody></table><p>腎機能・用量調整ナビ ${APP_VER}。成人で腎機能が安定しているときの目安。最終判断は診察と最新の添付文書で行う。</p>`;
+}
+const KVL={ok:"照合済",part:"一部未照合",un:"未照合"};
+window.addEventListener("beforeprint",buildPrint);
 
 let lastO=null;
 function renderAll(){
@@ -1642,6 +1787,8 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clear
 function bindInputs(){
   $("age").value=st.age;$("cr").value=st.cr;$("ht").value=st.ht;$("cys").value=st.cys;$("basis").value=st.basis;$("q").value=st.q;
   if(st.ht||st.cys||st.adj02||st.basis!=="ccr")$("calcMore").open=true;
+  /* 全角で入れた数字は、確定したときに半角へ直す（帯の患者プロファイルが読む前に） */
+  window.addEventListener("change",e=>{const t=e.target;if(t&&t.inputMode&&/^(age|cr|wt|ht|cys)$/.test(t.id)){const v=nz(t.value);if(v!==t.value)t.value=v;}},true);
   const onNum=(id,k)=>$(id).addEventListener("input",()=>{st[k]=$(id).value;st.ignoreCalc=false;save();renderAll();});
   onNum("age","age");onNum("cr","cr");onNum("ht","ht");onNum("cys","cys");
   $("age").addEventListener("change",()=>{const a=num(st.age);if(WP()&&a>=18&&a<=110){WP().set({age:a<65?"lt65":a<75?"65-74":"ge75"});}});
@@ -1650,9 +1797,12 @@ function bindInputs(){
   $("q").addEventListener("input",()=>{st.q=$("q").value;save();renderDose(lastO||calc());});
   document.addEventListener("change",e=>{
     if(e.target.name==="sex"){st.ignoreCalc=false;save();renderAll();}
-    if(e.target.name==="renal"){if(e.target.value!=="lt15")st.hd=false;if(e.isTrusted)st.ignoreCalc=true;save();renderAll();}
+    if(e.target.name==="renal"&&e.isTrusted){if(e.target.value!=="lt15")st.hd=false;st.ignoreCalc=true;save();renderAll();}
   });
-  $("hdBtn").addEventListener("click",()=>{st.hd=!st.hd;save();renderAll();});
+  $("hdBtn").addEventListener("click",()=>{st.hd=!st.hd;if(st.hd&&WP())WP().set({renal:"lt15"});save();renderAll();});
+  $("calcOut").addEventListener("click",e=>{if(e.target.closest("[data-hdoff]")){st.hd=false;st.ignoreCalc=false;save();renderAll();}});
+  $("kcList").addEventListener("click",e=>{const b=e.target.closest("[data-kcrm]");if(!b)return;st.kc=b.dataset.kcrm==="*"?[]:st.kc.filter(x=>x!==b.dataset.kcrm);save();renderDose(lastO||calc());});
+  $("prBtn").addEventListener("click",()=>window.print());
   $("list").addEventListener("click",e=>{const b=e.target.closest("[data-kcsel]");if(!b)return;const id=b.dataset.kcsel;
     st.kc=st.kc.includes(id)?st.kc.filter(x=>x!==id):st.kc.concat(id);save();renderDose(lastO||calc());});
   WardCopy.bind($("kcCalc"),calcText);WardCopy.bind($("kcDose"),doseText);
@@ -1665,9 +1815,8 @@ function bindInputs(){
   function wb(val,lbl){
     const c=catOf(val);if(!c)return;
     if(WP()){WP().set({renal:c});}
-    const r=document.querySelector(`input[name=renal][value="${c}"]`);if(r){r.checked=true;}
     if(c!=="lt15")st.hd=false;
-    save();renderAll();toast(`${lbl} ${r0(val)} → 区分「${CATL[c]}」をプロファイルに入れました`);
+    save();renderAll();toast(`${lbl} ${r0(val)} → 区分「${CATL[c]}」を上の帯に入れました`);
   }
   $("wbCcr").addEventListener("click",()=>{const o=calc();st.basis=st.basis;wb(o.ccr,"CCr");});
   $("wbEgfr").addEventListener("click",()=>{const o=calc();wb(o.egfr,"eGFR");});
@@ -1678,14 +1827,28 @@ function bindInputs(){
 function wqScroll(h){if(!/^#wq=/.test(h||""))return;let n=0;const t=setInterval(()=>{const e=document.querySelector(".drug.wsq-hit,.drug .wsq-hit");if(!e&&++n<40)return;clearInterval(t);if(!e)return;
   const c=e.closest(".drug"),r=c.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)c.scrollIntoView({block:"center"});},100);}
 wqScroll(location.hash);window.addEventListener("hashchange",e=>wqScroll((/#.*$/.exec(e.newURL||"")||[""])[0]));
+/* 前の患者の値を1つも残さない（帯の「新しい患者」と同じ動き） */
+function clearPatient(){
+  Object.assign(st,BLANK(),{q:"",onlyAdj:false});
+  ["age","cr","ht","cys","wt","q"].forEach(i=>{$(i).value="";});$("basis").value="ccr";
+  document.querySelectorAll("input[name=sex],input[name=renal]").forEach(r=>{r.checked=false;});
+  save();renderAll();
+}
 load();
+$("wt").value="";document.querySelectorAll("input[name=sex],input[name=renal]").forEach(r=>{r.checked=false;});
 if(CI[st.cls]==null)st.cls="all";
 /* 中身検索の索引（tools/search_index.js）が読む薬の一覧：[分類のタブ番号, 一般名, 商品名] */
 window.WQ_DRUGS=DS.map(d=>[CI[d.cls[0]],d.g.replace(/（.*$/,""),brandOf(d).replace(/（.*$/,"")]);
 $("appVer").textContent=APP_VER;
+if(location.protocol==="file:")$("forceUpdate").hidden=true;
 renderChips();renderRefs();bindInputs();setTab(st.tab||"dose");renderAll();
 document.addEventListener("DOMContentLoaded",()=>{
-  if(WP()){WP().onChange(p=>{if(p.renal!=="lt15"&&st.hd){st.hd=false;save();}setTimeout(renderAll,0);});}
+  /* 入力クリア：体重・性別・区分は上の帯にも入っているので、帯も一緒に消すのを既定にする */
+  const cb=$("wcClrBtn");if(cb)cb.addEventListener("click",()=>setTimeout(()=>{const c=$("wpClrChk");if(c)c.checked=true;},0));
+  if(WP()){WP().onChange(p=>{
+    if(p.updatedAt==null)clearPatient();               /* 「新しい患者（全消去）」 */
+    else if(p.renal!=="lt15"&&st.hd){st.hd=false;save();}
+    setTimeout(renderAll,0);});}
   renderAll();
 });
 </script>
