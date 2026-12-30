@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="抗てんかん薬ナビ">
 <title>抗てんかん薬ナビ</title>
-<script type="application/json" id="wc-log">[["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる（試行）"]]</script>
+<script type="application/json" id="wc-log">[["ver2_2026-12-30a","ラモトリギンを中断した後の再開の目安を、電子添文に合わせて併用薬ごとの時間に"],["ver2_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる（試行）"]]</script>
 <style>
 :root{
   --accent:#0e6b6b; --accent-ink:#fff; --accent-soft:#e3f2f1;
@@ -513,7 +513,7 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
         <tr><td>ラコサミド</td><td>あり（同量）</td><td>DSあり</td></tr>
         <tr><td>ブリーバラセタム</td><td>あり（同量）</td><td>—</td></tr>
         <tr><td>バルプロ酸</td><td><b>国内に静注製剤なし</b></td><td>シロップ・細粒で経管。徐放顆粒は砕かない。長引くならレベチラセタム静注でつなぐ</td></tr>
-        <tr><td>ラモトリギン</td><td>なし</td><td>錠小児用（分散錠）で経管。<b>5半減期（目安5日）以上中断したら最初の漸増からやり直す</b>（皮疹）</td></tr>
+        <tr><td>ラモトリギン</td><td>なし</td><td>錠小児用（分散錠）で経管。<b>中断が次の時間を超えたら、最初の量から漸増をやり直す</b>（皮疹。電子添文 7.3、半減期の5倍）：バルプロ酸を併用 約350時間（約2週間）／誘導薬を併用しバルプロ酸なし 約65時間（3日弱）／どちらもなし 約170時間（約7日）。それより短い中断でも、維持量より少ない量から漸増する。皮疹で中止した人には原則として再投与しない</td></tr>
         <tr><td>カルバマゼピン</td><td>なし</td><td>細粒で経管。中断すると誘導が抜け、併用薬の濃度が上がる</td></tr>
         <tr><td>ペランパネル</td><td>なし</td><td>細粒あり。半減期が約100時間と長く、短い中断の影響は小さい</td></tr>
         <tr><td>フェニトイン</td><td>ホスフェニトイン（内服量×1.5）</td><td>経管栄養と同時だと吸収が落ちる（前後で栄養を止める）</td></tr>
@@ -614,7 +614,7 @@ details.more>summary{font-size:16px;min-height:44px;display:flex;align-items:cen
 <script src="../karte-copy.js"></script>
 <script>
 "use strict";
-const APP_VER="ver2_2026-12-13a";
+const APP_VER="ver2_2026-12-30a";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="aed-nav-v1";
@@ -795,7 +795,7 @@ function doseOf(k,p){
     if(hd||lt30)o.adj.push("高度腎障害：代謝物が蓄積するため維持量を減らして慎重に");
     if(p.fem==="pg")o.adj.push("妊娠中はクリアランスが上がり濃度が下がる → 血中濃度を見て調整、産後は速やかに戻す");
     if(p.co.has("oc"))o.adj.push("エストロゲン含有の避妊薬で濃度が約半分に（休薬期間に上昇）");
-    o.mon="開始8週間は皮疹（SJS/TEN）。漸増の速度を守る。5半減期以上中断したら最初からやり直す";break;}
+    o.mon="開始8週間は皮疹（SJS/TEN）。漸増の速度を守る。"+(vpa?"約350時間（約2週間）":ind?"約65時間（3日弱）":"約170時間（約7日）")+"を超えて中断したら最初の量からやり直す。それより短くても維持量より少ない量から漸増（電子添文 7.3）";break;}
   case "BRV":{
     o.st="25mg×2回/日（50mg/日）";o.ti="症状により適宜増減";o.mt="50〜200mg/日";o.mx="200mg/日";
     if(cp&&cp!=="0")o.adj.push("肝障害（Child-Pugh A〜C）：血中濃度が上がる → 少量で慎重に（海外では最高150mg/日）");
