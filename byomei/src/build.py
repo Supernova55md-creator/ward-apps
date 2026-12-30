@@ -17,9 +17,9 @@ for ln, line in enumerate(open(os.path.join(HERE, "drugs.txt"), encoding="utf-8"
     if not line or line.startswith("#"):
         continue
     f = [x.strip() for x in line.split("|")]
-    while len(f) < 6:
+    while len(f) < 7:
         f.append("")
-    cat, g, brands, dz, note, alias = f[:6]
+    cat, g, brands, dz, note, alias, scope = f[:7]
     assert g and dz, "line %d" % ln
     assert g not in ids, "dup %s (line %d)" % (g, ln)
     ids.add(g)
@@ -29,10 +29,12 @@ for ln, line in enumerate(open(os.path.join(HERE, "drugs.txt"), encoding="utf-8"
         if not z:
             continue
         n, _, t = z.partition("=")
-        dl.append({"n": n.strip(), "t": t.strip()})
+        it = {"n": n.strip(), "t": t.strip()}
+        if re.search(r"適応外|審査上認められる", t): it["o"] = 1  # 適応外使用（コピーにも印を付ける）
+        dl.append(it)
     drugs.append({"id": g, "c": cat, "g": g,
                   "b": [b.strip() for b in brands.split(",") if b.strip()],
-                  "dz": dl, "nt": note,
+                  "dz": dl, "nt": note, "sc": scope,
                   "a": [a.strip() for a in alias.split(",") if a.strip()]})
 
 # ---- 薬価基準収載品目リスト（master.tsv）：品名の呼び名 → 成分名・薬効分類、成分名 → 辞書の薬 ----
@@ -50,48 +52,89 @@ YK = {}
 for line in open(os.path.join(HERE, "yakkou.tsv"), encoding="utf-8"):
     if line.startswith("#") or not line.strip(): continue
     a, b = line.rstrip("\n").split("\t"); YK[a] = b
-def variant(d):
-    if re.search(r"（注）|（重積）", d["g"]) or any(re.search(r"注$|注射|静注", b) for b in d["b"]): return "注"
-    if re.search(r"（貼付）", d["g"]) or any(re.search(r"テープ|パップ|軟膏|貼付", b) for b in d["b"]): return "外"
-    return "内"
-CUR = []
-for d in drugs:
-    comps = [core(c) for c in re.sub(r"（[^）]*）", "", d["g"]).split("・")]
-    CUR.append((d["id"], comps, variant(d)))
-def pick(cands, k):
-    # 区分（内用・注射・外用）が同じ製剤を優先。内用・外用の薬を注射だけの辞書項目にはつながない
-    if not cands: return None
-    same = [c for c in cands if c[2] == k]
-    if same: return same[0][0]
-    if k in ("内", "外"):
-        other = [c for c in cands if c[2] != "注"]
-        return other[0][0] if other else None
-    return cands[0][0]
-def matchc(ic, dc):
-    return ic == dc or ic.startswith(dc) or (len(dc) >= 8 and dc in ic)
-MI, MIX, MB = [], {}, {}
+# ---- 剤形の範囲：辞書の薬がどの区分（内・注・外）と薬効コードの製剤を指すか ----
+# 飲み薬と点眼・貼り薬・注射を取り違えないため、薬価リストの区分と薬効コード（4桁）で決める。
+# drugs.txt の7列目に「区分:薬効コードの先頭」を書けば、それを優先する（例：内:2190、外:264）。「-」は薬価リストの一般名からはつながない（商品名・規格だけで決める薬）
+# 貼り薬・坐剤でも全身に効かせるもの（TDS）は局所にしない（template.html の TDS にも同じものを渡す）
+TDS = ["ロチゴチン", "リバスチグミン", "ドネペジル", "フェンタニル", "ブプレノルフィン", "ビソプロロール", "オキシブチニン", "ニトログリセリン",
+       "硝酸イソソルビド", "ツロブテロール", "ブロナンセリン", "グラニセトロン", "エメダスチン", "エストラジオール", "ニコチン", "ロピニロール", "ドンペリドン", "デスモプレシン"]
+ROUTE = [(r"点眼", ["外:13"]), (r"点鼻", ["外:132", "外:24"]), (r"吸入", ["外:22"]), (r"貼付", ["外:"]), (r"外用", ["外:26", "外:12", "外:25", "外:27", "外:21"]),
+         (r"口腔用", ["外:23", "外:62", "内:"]), (r"含嗽", ["外:22", "外:23"]), (r"注|重積", ["注:"]), (r"内服|内用|単剤|高用量", ["内:"])]
+def is_local(ing, k, yj):
+    # 局所に使う外用薬（点眼・塗り薬・湿布・吸入・点鼻・注腸・腟など）。坐剤など全身に効くものは含めない
+    if k != "外" or any(ing.startswith(t) for t in TDS) or (ing.startswith("ミコナゾール") and yj.startswith("62")): return False
+    return bool(re.match(r"(12|13|22|23|25|26|27|28|62|63|79|71|72|73)", yj))
+MROWS = []
 for line in open(os.path.join(HERE, "master.tsv"), encoding="utf-8"):
     if line.startswith("#") or not line.strip(): continue
-    k, yj, ing, b = line.rstrip("\n").split("\t")
-    key = ing + "|" + k
+    MROWS.append(line.rstrip("\n").split("\t"))
+def scopes(d):
+    if d["sc"] == "-": return []
+    if d["sc"]: return [x.strip() for x in d["sc"].split(",")]
+    par = "".join(re.findall(r"（([^）]*)）", d["g"]))
+    for pat, v in ROUTE:
+        if re.search(pat, par): return v
+    out = set()
+    for b in d["b"]:
+        n = NF(b)
+        for k, yj, ing, name in MROWS:
+            nn = NF(name)
+            if len(nn) >= 2 and (nn == n or (len(nn) >= 3 and n.startswith(nn) and len(n) - len(nn) <= 3)): out.add((k, yj, ing))
+    # 同じ成分の飲み薬・注射・坐剤も引き受ける（（注）（貼付）など剤形つきの項目が別にある区分は、そちらに任せる）
+    comps = compsof(d["g"])
+    same = {(k, yj, ing) for k, yj, ing, _ in MROWS if len(ing.split("・")) == len(comps) and all(any(matchc(a, c) for c in comps) for a in ingc(ing, yj)) and all(any(matchc(a, c) for a in ingc(ing, yj)) for c in comps)}
+    out |= same
+    nonlocal_ = {x for x in out if not is_local(x[2], x[0], x[1])}
+    # 飲み薬・注射の項目は、同じ成分・同じ商品名の点眼・塗り薬・湿布・吸入まで引き受けない（吸入や塗り薬しかない薬はそのまま）
+    brandlocal = [x for x in out - same if is_local(x[2], x[0], x[1])]
+    if nonlocal_: out = nonlocal_ | ({x for x in brandlocal} if not [x for x in out - same if x in nonlocal_] and brandlocal else set())
+    sib = {sc[0] for o in drugs if o is not d and base0(o["g"]) == base0(d["g"]) and "（" in o["g"] and not o["sc"] for pat, v in ROUTE if re.search(pat, "".join(re.findall(r"（([^）]*)）", o["g"]))) for sc in v}
+    keep = {x for x in out if x[0] not in sib or x[0] == "外"}
+    r = sorted({"%s:%s" % (k, yj) for k, yj, _ in keep})
+    return r or ["内:"]
+def base0(g): return re.sub(r"（[^）]*）", "", g)
+METAL = re.compile(r"アスパラギン酸|塩化|グルコン酸|ヨウ化|炭酸|乳酸")
+def onec(c): return NF(re.sub(r"水和物$", "", NF(c))) if METAL.search(c) else core(c)
+def compsof(g): return [onec(c) for c in base0(g).split("・")]
+# 皮下注を助ける添加の成分（ボルヒアルロニダーゼ）は成分として数えない
+def ingc(ing, yj): return [onec(c) for c in ing.split("・") if not c.startswith("ボルヒアルロニダーゼ") or "・" not in ing]
+def matchc(ic, dc):
+    return ic == dc or ic.startswith(dc) or (len(dc) >= 8 and dc in ic)
+CUR = []
+for d in drugs:
+    # カルシウム・カリウムなど、塩の部分が成分そのものの薬（薬効32x）は塩を落とさない
+    comps = compsof(d["g"])
+    d["ks"] = scopes(d)
+    CUR.append((d["id"], comps, d["ks"]))
+def inscope(sc, k, yj): return any(x[0] == k and yj.startswith(x[2:]) for x in sc)
+def pick(cands, k, yj):
+    same = [c for c in cands if inscope(c[2], k, yj)]
+    # 薬効コードまで書いてある項目を優先
+    same.sort(key=lambda c: -max(len(x) for x in c[2] if x[0] == k and yj.startswith(x[2:])))
+    return same[0][0] if same else None
+# 薬の名前ではない語（用途・対象）。品名の先頭から切り出されて呼び名になってしまうもの
+GENERIC = {"W/V", "w/v", "カプセル", "経口", "経口用", "調剤", "調剤用", "小児", "小児用", "幼児", "幼児用", "治療", "治療用", "診断", "診断用", "輸血", "輸血用", "麻酔", "麻酔用", "含嗽", "含嗽用", "消毒", "消毒用", "健胃", "薬", "薬用", "注射用", "吸入用", "外用", "内服", "点滴", "静注"}
+MI, MIX, MB = [], {}, {}
+for k, yj, ing, b in MROWS:
+    key = ing + "|" + k + "|" + yj
     if key not in MIX:
-        comps = [core(c) for c in ing.split("・")]
+        ics = ingc(ing, yj)
         ids = []
         # 配合剤は成分の並び順が違っても同じ薬とみなす
-        full = [c for c in CUR if len(c[1]) == len(comps) > 1 and all(any(matchc(a, bb) for bb in c[1]) for a in comps) and all(any(matchc(a, bb) for a in comps) for bb in c[1])]
+        full = [c for c in CUR if len(c[1]) == len(ics) > 1 and all(any(matchc(a, bb) for bb in c[1]) for a in ics) and all(any(matchc(a, bb) for a in ics) for bb in c[1])]
         if full:
-            ids = [x for x in [pick(full, k)] if x]
-        else:
-            for a in comps:
-                cs = [c for c in CUR if len(c[1]) == 1 and matchc(a, c[1][0])]
-                if cs:
-                    L = max(len(c[1][0]) for c in cs)
-                    i = pick([c for c in cs if len(c[1][0]) == L], k)
-                    if i and i not in ids: ids.append(i)
+            ids = [x for x in [pick(full, k, yj)] if x]
+        elif len(ics) == 1:
+            cs = [c for c in CUR if len(c[1]) == 1 and matchc(ics[0], c[1][0])]
+            if cs:
+                L = max(len(c[1][0]) for c in cs)
+                i = pick([c for c in cs if len(c[1][0]) == L], k, yj)
+                if i: ids.append(i)
         MIX[key] = len(MI)
         MI.append([ing, yj, k, ids])
-        cr = core(ing)
+        cr = onec(ing) if "・" not in ing else core(ing)
         if len(cr) >= 3: MB.setdefault(cr, set()).add(MIX[key])
+    if NF(b) in GENERIC: continue
     if len(NF(b)) >= 3 or (len(b) >= 2 and re.fullmatch(r"[一-龥]+", b)):
         MB.setdefault(NF(b), set()).add(MIX[key])
 # 4成分以上にまたがる呼び名（「ソリタ」「ハイ」など）は照合に使わない
@@ -101,33 +144,47 @@ def narrow(b, v):
         single = [i for i in v if "・" not in MI[i][0] and core(MI[i][0]).startswith(core(b)[:max(3, len(core(b)) - 2)])]
         if single: return set(single)
     return v
-MBL = []
+MBL, DROPPED = [], []
 for b, v in sorted(MB.items()):
     v = narrow(b, v)
     if len(set(MI[i][0] for i in v)) <= 3: MBL.append([b, sorted(v)])
+    else: DROPPED.append(b)
 nmap = sum(1 for m in MI if m[3])
-print("master:", len(MI), "成分（区分別）,", len(MBL), "呼び名,", nmap, "成分が辞書の薬につながる")
+for m in MI:
+    if is_local(m[0], m[2], m[1]): m.append(1)
+print("master:", len(MI), "成分（区分・薬効別）,", len(MBL), "呼び名,", nmap, "成分が辞書の薬につながる。使わない呼び名：", " ".join(DROPPED))
 MASTER = {"i": MI, "b": MBL, "y": YK}
-# 辞書の薬に、区分（内/注/外）と薬価基準コード先頭4桁を付ける
-YJS = {}
-for m in MI:
-    for i in m[3]: YJS.setdefault(i, set()).add(m[1])
-VAR = {c[0]: c[2] for c in CUR}
-# 局所に使う薬（貼り薬・塗り薬・点眼・点鼻・吸入）の印 x。飲み薬の注意が局所の薬に出ないようにするために使う。
-# 貼り薬でも全身に効かせるもの（TDS）は局所にしない（template.html の TDS にも同じものを渡す）
-TDS = ["ロチゴチン", "リバスチグミン", "ドネペジル", "フェンタニル", "ブプレノルフィン", "ビソプロロール", "オキシブチニン", "ニトログリセリン",
-       "硝酸イソソルビド", "ツロブテロール", "ブロナンセリン", "グラニセトロン", "エメダスチン", "エストラジオール", "ニコチン"]
-# 区分や名前は局所に見えても、全身に効かせるもの・飲み薬。局所の印を付けない
-SYSTEMIC = ["ミダゾラム（口腔用）", "亜鉛", "ビサコジル"]
-LOCAL = re.compile(r"（(点眼|点鼻|外用|口腔用|吸入|含嗽|貼付)[^）]*）")
-KINDS = {}
-for m in MI:
-    for i in m[3]: KINDS.setdefault(i, set()).add(m[2])
+SYSTEMIC = ["ミダゾラム（口腔用）", "亜鉛", "ビサコジル", "モルヒネ"]
 for d in drugs:
-    d["v"] = VAR[d["id"]]; d["y"] = sorted(YJS.get(d["id"], []))
-    if any(d["g"].startswith(s) for s in TDS): d["s"] = 1
-    elif d["g"] in SYSTEMIC: pass
-    elif LOCAL.search(d["g"]) or KINDS.get(d["id"], {d["v"]}) == {"外"}: d["x"] = 1
+    sc = d.pop("ks"); d.pop("sc")
+    d["v"] = sc[0][0] if sc else "内"
+    d["ks"] = sc
+    g = re.sub(r"（[^）]*）", "", d["g"])
+    if d["g"] in SYSTEMIC or any(g.startswith(t) for t in TDS): d["s"] = 1
+    elif sc and all(x[0] == "外" for x in sc) and not re.search(r"坐剤", d["g"]): d["x"] = 1
+# ---- 併用禁忌の表（ci.tsv）と、併用禁忌の有無まで読んだ成分（ci_checked.tsv） ----
+CKED, PART = {}, []
+for line in open(os.path.join(HERE, "ci_checked.tsv"), encoding="utf-8"):
+    if line.startswith("#") or not line.strip(): continue
+    f = line.rstrip("\n").split("\t")
+    t = NF(re.sub(r"（[^）]*）", "", f[0]))
+    if len(f) > 5 and f[5]: PART.append(t)
+    else: CKED[t] = f[2]
+def known(tok):
+    t = NF(re.sub(r"[@$*].*$", "", tok))
+    if "（" in tok: return any(d["g"] == tok for d in drugs)
+    return any(any(NF(c).startswith(t) for c in re.sub(r"（[^）]*）", "", g).split("・")) or NF(g.replace("・", "")).startswith(t.replace("・", "")) for g in ALLG)
+NOPRE = lambda x: re.sub(r"^(dl|DL|d|D|l|L)-(?!アスパラ)", "", x)
+ALLG = [d["g"] for d in drugs] + sorted({NOPRE(NF(m[0])) for m in MI})
+CI, NOTLISTED, SRCS = [], set(), []
+for line in open(os.path.join(HERE, "ci.tsv"), encoding="utf-8"):
+    if line.startswith("#") or not line.strip(): continue
+    f = line.rstrip("\n").split("\t")
+    bad = [t for t in f[:2] if not known(t)]
+    if bad: NOTLISTED.update(bad); continue
+    CI.append(f[:6])
+print("併用禁忌の表:", len(CI), "組、読んだ成分", len(CKED), "、部分", PART, "。薬価リストにも辞書にも無いため入れなかった相手：", "、".join(sorted(NOTLISTED)))
+CIDATA = {"p": CI, "k": sorted(CKED), "part": PART}
 # ---- 処方の見直しルール（review.txt） ----
 # 科の名前は、かかりつけ検索（referral/src/build.py の GROUPS）と同じ呼び方にする
 DEPTS = ["脳神経内科", "脳神経外科", "循環器", "呼吸器", "消化器・肛門", "糖尿病・内分泌", "腎臓・透析", "泌尿器科", "外科", "整形外科", "眼科", "産婦人科"]
@@ -181,6 +238,6 @@ mdata = json.dumps(MASTER, ensure_ascii=False, separators=(",", ":"))
 assert "</script" not in mdata.lower()
 rdata = json.dumps(REVIEW, ensure_ascii=False, separators=(",", ":"))
 data = json.dumps(drugs, ensure_ascii=False, separators=(",", ":"))
-html = tpl.replace("__DEPTS__", json.dumps(DEPTS, ensure_ascii=False)).replace("__TDS__", json.dumps(TDS, ensure_ascii=False)).replace("__REVIEW__", rdata).replace("__MASTER__", mdata).replace("__DATA__", data).replace("__VERSION__", VERSION).replace("__WCBLOCKS__", blk)
+html = tpl.replace("__DEPTS__", json.dumps(DEPTS, ensure_ascii=False)).replace("__TDS__", json.dumps(TDS, ensure_ascii=False)).replace("__REVIEW__", rdata).replace("__CI__", json.dumps(CIDATA, ensure_ascii=False, separators=(",", ":"))).replace("__MASTER__", mdata).replace("__DATA__", data).replace("__VERSION__", VERSION).replace("__WCBLOCKS__", blk)
 open(os.path.join(APP, "index.html"), "w", encoding="utf-8").write(html)
 print("byomei/index.html", len(html), "bytes,", len(drugs), "drugs, version", VERSION)
