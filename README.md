@@ -186,6 +186,10 @@ ward-apps/
   4. 確かめ：`SCORE_PASS='…' python3 score/tools/scoretext.py decrypt /tmp/check.json` で復号でき、確かめたら /tmp/check.json は消す。`git diff score/index.html` が qenc の1行（暗号文）だけで、平文が出ていないこと。
   5. APP_VER・wc-log・sw.js の VERSION を上げて commit・push（暗号文だけが入る。平文 JSON は commit しない）。
   6. 残りの6尺度（DASC-21・NPI-Q・NMSQ・WOQ-9・RBDSQ-J・SCOPA-AUT）も足すときは `score/src/qtext-template.json`（辞書の形）を同じ手順で埋め、4尺度と1つのファイルにまとめて暗号化する（暗号化のたびに埋め込みは丸ごと置き換わる）。
+- **院内版（カルテ端末版）の扱い（2026-12-30〜、`score/src/karte_hook.py`）**：入力・患者プロファイル・科の設定を端末に保存しない（localStorage をページ内のメモリに置き換え、前の版の `score-v1`・`score-set-v1` は開いたときに消す）。30分さわらなければ入力を消す。☆固定は出さない。`SCORE_OWNER='作成・問い合わせ：…'` を付けて作ると、画面の下に出る（院内の情報なので、このリポジトリに書かない）。公開版は従来どおり端末に残し、3時間より前の入力には知らせを出す。
+- **設問文なし版（2026-12-30〜）**：`SCORE_NOTEXT=1 python3 tools/karte.py score <出力先> --link` で、設問文を平文でも暗号文でも入れない単体HTMLになる。用紙で行い、点だけ入れる。
+- 権利と使用条件：`window.SCORE_LCN`（n＝許諾・登録などが要る、u＝条件の記載が見つからない、c＝表示などの条件で使える）。各スコアの「解釈と出典」と、資料タブの「権利と使用条件」に出る。確かめた日を直してから増やす。
+- 計算の約束（2026-12-30〜）：数値の欄は打っている途中で作り直さない（小数点の後が切れるため。`renderItems` と `syncItems`）。範囲外・数字以外は赤字で知らせ、計算に入れない。`calc` が `{bad:"…"}` を返すと「入力が食い違っています」と出て、コピーできない。「残りの『あり・なし』を『なし』に」は、あり・なしの項目だけ（測定値・年齢・性別・段階は埋めない。`FILLSET` の尺度は全項目）。
 - カルテ端末版：`SCORE_QTEXT` には前に作ったカルテ端末版の HTML（設問文を内蔵したもの）も渡せる（2026-12-28〜。鍵もパスフレーズも要らない。図もそのまま移る）。`SCORE_QTEXT=<平文.json> python3 tools/karte.py score <出力先>`（または `SCORE_PASS=… python3 tools/karte.py score …` で埋め込んだ暗号文をビルド時に復号）で、設問文を平文で内蔵した単体HTMLになる（処理は `score/src/karte_hook.py`）。どちらも無ければ暗号文のまま（開いてパスフレーズで表示）。出力は平文を含むので karte-dist/（.gitignore 済み）など、リポジトリの外かコミットしない場所に作る。
 - パスフレーズはリポジトリ・コード・コミット・Claude との会話に書かない。
 
