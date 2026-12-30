@@ -34,7 +34,8 @@ def rep(html, old, new):
     return html.replace(old, new)
 
 
-def hook(html, app):
+def embed_ocr(html, app):
+    """文字認識の部品だけを内蔵する。人間ドックナビ（dock）と脳卒中二次予防ナビ（ssp）の karte_hook.py もこれを呼ぶので、byomei だけの処理はここに入れない"""
     o = os.path.join(app, "ocr")
     rd = lambda f: open(os.path.join(o, f), encoding="utf-8").read()
     main, wk, core = rd("tesseract.min.js"), rd("worker.min.js"), rd("tesseract-core-lstm.wasm.js")
@@ -47,7 +48,11 @@ def hook(html, app):
            '<script type="text/plain" id="ocr-worker">' + wk + "</script>\n"
            '<script type="text/plain" id="ocr-jpn">' + jpn + "</script>\n")
     assert "<!--karte-ocr-->" in html
-    html = html.replace("<!--karte-ocr-->", emb, 1)
+    return html.replace("<!--karte-ocr-->", emb, 1)
+
+
+def hook(html, app):
+    html = embed_ocr(html, app)
     html = rep(html, "</title>", "</title>\n" + MEM)
     html = rep(html, "この画面に入力した内容（この端末に保存された入力途中のデータを含む）を消して、最初の状態に戻します。", "この画面に入力した内容を消して、最初の状態に戻します。")
     html = html.replace("この端末の病棟アプリすべてで共有します。", "このアプリの中だけで使い、閉じると消えます。")
