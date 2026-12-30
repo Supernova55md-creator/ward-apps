@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="開始前検査">
 <title>治療開始前スクリーニング・定期検査ナビ</title>
-<script type="application/json" id="wc-log">[["ver3_2026-12-30b","全部の薬を電子添文と照合し直し、項目ごとに根拠を表示。前の患者の入力が残らないようにし、薬の検索を追加"],["ver2_2026-12-28b","使う科（リウマチ・消化器・皮膚科など）から薬を選べるように。薬を60項目追加、適応ごとの用量・効果判定と投与日も表示"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","コピーのボタン名を「カルテ用にコピー」に、表記をそろえる（免疫抑制薬・か月）"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
+<script type="application/json" id="wc-log">[["ver3_2026-12-30c","全部の薬を電子添文と照合し直し、項目ごとに根拠を表示。前の患者の入力が残らないようにし、薬の検索を追加"],["ver2_2026-12-28b","使う科（リウマチ・消化器・皮膚科など）から薬を選べるように。薬を60項目追加、適応ごとの用量・効果判定と投与日も表示"],["ver1_2026-12-13a","開いた折りたたみ画面で入力と結論を左右に並べる"],["ver1_2026-12-11c","コピーのボタン名を「カルテ用にコピー」に、表記をそろえる（免疫抑制薬・か月）"],["ver1_2026-12-11b","カルテ用コピーを共通の部品に（文面は同じ）"]]</script>
 <script src="../karte-copy.js"></script>
 <style>
 :root{
@@ -367,7 +367,7 @@ table.tb tr.cur td{background:var(--accent-soft)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const MODE=(location.protocol==="file:")?"karte":"pwa";
-const APP_VER="ver3_2026-12-30b";
+const APP_VER="ver3_2026-12-30c";
 const KEY="scr-nav-v1";
 
 /* ---------- 開始前チェックの項目（併用時はキーでまとめる） ---------- */
@@ -1704,7 +1704,7 @@ function renderCk(){
     h+='<div class="cat">'+c+'</div>';
     items.forEach(k=>{const e=M[k],dn=isDone(k),auto=RESK(k);
       const g={};e.bs.forEach(([w,t,x])=>{(g[t+x]=g[t+x]||{t,x,w:[]}).w.push(w);});const G=Object.values(g),bt='<div class="bs">根拠：'+G.map(o=>'<span class="b'+o.t+'">'+esc(o.x)+'</span>'+(e.who.length>1&&G.length>1?'〔'+esc(o.w.map(whoN).join("・"))+'〕':'')).join("／")+'</div>';
-      h+='<label class="ck'+(dn?' done':'')+(e.req?'':' opt')+'"><input type="checkbox" data-ck="'+k+'"'+(dn?' checked':'')+(auto?' disabled':'')+'><span class="bd"><span class="t">'+esc(CK[k].l)+'</span><span class="who">　'+esc(e.who.map(whoN).join("・"))+(CK[k].res?'　→ 結果を上の欄に入れると済になる':'')+'</span>'+bt+(e.notes.length?'<div class="nt">'+e.notes.map(esc).join("<br>")+'</div>':'')+'</span></label>';});
+      h+='<label class="ck'+(dn?' done':'')+(e.req?'':' opt')+'"><input type="checkbox" data-ck="'+k+'"'+(dn?' checked':'')+(auto?' disabled':'')+'><span class="bd"><span class="t">'+esc(CK[k].l)+'</span><span class="who">　'+esc(e.who.map(whoN).join("・"))+(CK[k].res?'　→「結果で方針が分かれる項目」に入れると済になる':'')+'</span>'+bt+(e.notes.length?'<div class="nt">'+e.notes.map(esc).join("<br>")+'</div>':'')+'</span></label>';});
   });
   $("ckBox").innerHTML=h;
 }
